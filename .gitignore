@@ -1,21 +1,33 @@
-/.phpunit.cache
-/node_modules
+# Laravel default
 /vendor
+/node_modules
 /public/build
-/public/hoty
+/public/hot
 /public/storage
 /storage/*.key
+/storage/logs/*.log
+/bootstrap/cache/*.php
+
+# Environment
 .env
-.env.backup
-.env.production
-.phpactor.json
+.env.*
+!.env.example
+
+# PHPUnit
+.phpunit.cache
 .phpunit.result.cache
-Homestead.json
-Homestead.yaml
-auth.json
-npm-debug.log
-yarn-error.log
-/.fleet
+
+# IDE & editor
 /.idea
 /.vscode
+/.fleet
+.phpactor.json
+Homestead.json
+Homestead.yaml
+
+# NPM/Yarn
+npm-debug.log
+yarn-error.log
+
+# Database dump
 arsip.sql
