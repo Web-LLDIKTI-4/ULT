@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <meta name="description" content="{{ $setting->app_name ?? config('app.name') }}">
+    <meta name="author" content="{{ $setting->app_name ?? config('app.name') }}">
+
+    {{-- Title --}}
+    <title>Register - {{ $setting->app_name ?? config('app.name') }}</title>
+
+    {{-- Favicon icon --}}
+    <link rel="shortcut icon" href="{{ safe_image_url($setting->logo_small) }}" type="image/x-icon">
+
+    {{-- Bootstrap CSS --}}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    {{-- tabler icons CSS --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
+    {{-- Font --}}
+    <link href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i" rel="stylesheet">
+
+    {{-- Page CSS --}}
+    <link rel="stylesheet" href="{{ asset('css/page-auth.css') }}">
+
+    <style>
+        .toggle-password-btn {
+            display: none;
+        }
+
+        .login-background {
+            position: relative;
+            min-height: 100vh;
+            overflow: hidden;
+        }
+
+        .login-background::before {
+            content: "";
+            background-image: url('{{ asset("images/$setting->background_image") }}');
+            background-size: cover;
+            background-position: center;
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.4;
+            /* Atur tingkat transparansi */
+            z-index: 0;
+        }
+
+        .container-fluid { 
+            position: relative;
+            z-index: 1;
+            /* Pastikan kontennya tetap di atas background */
+        }
+    </style>
+</head>
+
+<body class="login-background">
+    <div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center">
+        <div class="row w-100 bg-white rounded-4 shadow overflow-hidden" style="max-width: 960px;">
+
+            <!-- Kolom Kiri -->
+            <div class="col-12 col-md-7 d-flex flex-column justify-content-center align-items-center text-center p-5">
+                <div style="max-width: 200px; margin-bottom: 20px;">
+                    <img src="{{ safe_image_url($setting->logo_small) }}" alt="Logo Instansi" class="img-fluid" style="width: 100%; height: auto;">
+                </div>
+                <h4 class="fw-bold mb-2">
+                    Selamat Datang di
+                    <span style="color: {{$setting->theme_color}};">{{ $setting ? $setting->app_name : 'SPLT NamaPT-Pelayanan' }}</span>
+                </h4>
+                <p class="text-muted fs-6">Sistem Penerima Layanan Tamu Nama PT- Pelayanan</p>
+            </div>
+
+
+            <!-- Kolom Kanan - Form Login -->
+            <div class="col-12 col-md-5 d-flex align-items-center justify-content-center bg-light h-100 p-4">
+                <div class="card shadow w-100 border-0" style="max-width: 400px; border-radius: 1rem;">
+                    <div class="card-body px-4 py-4">
+                        <!-- Judul -->
+                        <h5 class="text-center mb-1 fw-semibold" style="color: {{$setting->theme_color}};">{{ $setting ? $setting->app_name : 'SPLT NamaPT-Pelayanan' }}</h5>
+                        <p class="text-center text-muted mb-4">Silahkan Register Akun Anda</p>
+
+                        <!-- Alert -->
+                        <x-alert></x-alert>
+
+                        <!-- Form -->
+                        <form action="{{ route('register.store') }}" method="POST">
+                            {{-- CSRF Token --}}
+                            @csrf
+
+                            <!-- Name -->
+                            <div class="form-floating mb-3">
+                                <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" placeholder="Masukkan Nama Lengkap" value="{{ old('name') }}">
+                                <label><i class="ti ti-user"></i> <span class="ps-2">Nama Lengkap</span></label>
+                                @error('name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <!-- Email -->
+                            <div class="form-floating mb-3">
+                                <input type="text" name="email" class="form-control @error('email') is-invalid @enderror" placeholder="Email" value="{{ old('email') }}">
+                                <label><i class="ti ti-mail"></i> <span class="ps-2">Email</span></label>
+                                @error('email')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <!-- Password -->
+                            <div class="form-floating mb-3 position-relative">
+                                <input
+                                    type="password"
+                                    name="password"
+                                    class="form-control toggle-password @error('password') is-invalid @enderror"
+                                    placeholder="Password"
+                                    id="form-password"
+                                    oninput="validatePassword()">
+                                <label for="form-password"><i class="ti ti-lock"></i> <span class="ps-2">Password</span></label>
+
+                                {{-- Icon mata --}}
+                                <span
+                                    class="position-absolute d-flex align-items-center justify-content-center toggle-password-btn"
+                                    style="top: 0; bottom: 0; right: 0.75rem; height: 100%; cursor: pointer; z-index: 10;">
+                                    <i id="eyeIcon" class="ti ti-eye" style="font-size: 1.3rem; color:rgb(142, 138, 138);"></i>
+                                </span>
+                            </div>
+
+                            <!-- Password Strength Progress & Validation -->
+                            <div class="mt-2">
+                                <div class="progress" style="height: 6px;">
+                                    <div id="passwordStrengthBar" class="progress-bar" role="progressbar" style="width: 0%; background-color: #dc3545;"></div>
+                                </div>
+                                <ul class="list-unstyled mt-2 mb-0" style="font-size: 0.95rem;">
+                                    <li id="pw-length" class="text-danger"><i class="ti ti-x"></i> Minimal 8 karakter</li>
+                                    <li id="pw-uppercase" class="text-danger"><i class="ti ti-x"></i> Minimal 1 huruf besar</li>
+                                    <li id="pw-number" class="text-danger"><i class="ti ti-x"></i> Minimal 1 angka</li>
+                                    <li id="pw-symbol" class="text-danger"><i class="ti ti-x"></i> Minimal 1 simbol</li>
+                                </ul>
+                            </div>
+
+                            @error('password')
+                            <div class=" invalid-feedback d-block">
+                                {{ $message }}
+                            </div>
+                            @enderror
+
+                            <div class="g-recaptcha my-3" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                            @error('g-recaptcha-response')
+                            <div class="text-danger mb-3" style="font-size: 0.9rem;">
+                                {{ $message }}
+                            </div>
+                            @enderror
+
+                            <!-- Tombol -->
+                            <x-button
+                                type="submit"
+                                class="btn-custom w-100"
+                                theme_color="{{ $setting->theme_color }}"
+                                id="registerButton"
+                                loading_button="true"
+                            >
+                                Register
+                            </x-button>
+                        </form>
+                        <small class="text-muted d-block text-center mt-3">
+                            Sudah punya akun? <a href="{{ route('login') }}" class="text-decoration-none text-primary">Login di sini</a>
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ asset('js/visibility-password.js') }}"></script>
+
+    <script src="{{ asset('js/validated-password.js') }}"></script>
+</body>
+</html>

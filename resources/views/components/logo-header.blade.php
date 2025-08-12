@@ -1,11 +1,7 @@
-@php
-    $profil = \App\Models\Profil::first();
-@endphp
-
 <div class="logo-header" data-background-color="white">
     {{-- Logo --}}
     <a href="{{ route('dashboard.index') }}" class="logo d-flex align-items-center">
-        <img src="{{ safe_image_url($profil->logo_instansi ?? null, 'logo', 'images/logo.png') }}" 
+        <img src="{{ safe_image_url($attributes['logo_instansi']) }}" 
              alt="Logo Instansi" 
              class="navbar-brand me-2" 
              style="height: 50px; width: auto; max-width: 120px; object-fit: contain;">

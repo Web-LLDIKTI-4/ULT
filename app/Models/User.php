@@ -2,11 +2,11 @@
 
 namespace App\Models;
 
+use App\Models\Role; // Tambahkan ini jika belum ada
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Database\Eloquent\Relations\BelongsTo; // Tambahkan ini
-use App\Models\Role; // Tambahkan ini jika belum ada
 
 class User extends Authenticatable
 {
@@ -19,8 +19,9 @@ class User extends Authenticatable
      * @var array<int, string>
      */
     protected $fillable = [
-        'nama_user',
-        'username',
+        'roleid',
+        'name',
+        'email',
         'password',
         'role',
         'foto',
@@ -47,13 +48,7 @@ class User extends Authenticatable
         ];
     }
 
-    public function roles()
-    {
-        return $this->belongsTo(Role::class, 'role');
-    }
-
-    public function arsipDibuat()
-    {
-        return $this->hasMany(Arsip::class, 'dibuat_oleh');
+    public function roles(){
+        return $this->belongsTo(Role::class, 'roleid');
     }
 }

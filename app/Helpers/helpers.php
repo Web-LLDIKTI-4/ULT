@@ -1,46 +1,26 @@
 <?php
 
-use App\Models\LogAktivitas;
-use App\Models\User;
-use Illuminate\Support\Facades\Auth;
-
-if (! function_exists('log_aktivitas')) {
-    function log_aktivitas(string $aktivitas): void
+if (!function_exists('safe_image_url')) {
+    function safe_image_url($filename = null, $folder = 'images', $default = null)
     {
-        $user = Auth::user(); // akan selalu ada karena kita tidak izinkan anonymous
+        // Default image jika tidak diberikan
+        $defaultImage = $default ?? ($folder . '/avatar.png');
 
-        // Tambahkan pengecekan tambahan jika perlu
-        if (!$user) {
-            return; // Tidak mencatat log jika tidak login
+        // Jika filename kosong atau null, gunakan default
+        if (empty($filename)) {
+            return asset($defaultImage);
         }
 
-        LogAktivitas::create([
-            'user_id' => $user->id,
-            'aktivitas' => $aktivitas,
-        ]);
-    }
-}
+        // Path lengkap file
+        $fullPath = $folder . '/' . $filename;
+        $publicPath = public_path($fullPath);
 
-if (! function_exists('safe_image_url')) {
-    function safe_image_url($filename, $folder = 'logo', $fallback = 'images/logo.png', $addTimestamp = false)
-    {
-        if (!$filename) {
-            return asset($fallback);
+        // Cek apakah file ada di public directory
+        if (file_exists($publicPath)) {
+            return asset($fullPath);
         }
-        
-        $fullPath = public_path("storage/{$folder}/{$filename}");
-        
-        if (file_exists($fullPath)) {
-            $url = asset("storage/{$folder}/{$filename}");
-            
-            // Selalu tambahkan timestamp untuk avatar agar tidak ter-cache
-            if ($addTimestamp || $folder === 'foto_user') {
-                $url .= '?t=' . filemtime($fullPath);
-            }
-            
-            return $url;
-        }
-        
-        return asset($fallback);
+
+        // Jika file tidak ditemukan, gunakan default
+        return asset($defaultImage);
     }
 }

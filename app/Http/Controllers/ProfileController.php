@@ -2,87 +2,101 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Http\RedirectResponse;
-use Illuminate\View\View;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Log;
 
 class ProfileController extends Controller
 {
     /**
-     * Show the form for editing the user's profile.
+     * Display a listing of the resource.
      */
-    public function edit(): View
+    public function index()
     {
-        $user = User::find(Auth::id());
-        
-        return view('profile.edit', [
-            'user' => $user
-        ]);
+        $setting = \App\Models\Settings::first();
+        return view('dashboard.profile.index', compact('setting'));
     }
 
     /**
-     * Update the user's profile information.
+     * Show the form for creating a new resource.
      */
-    public function update(Request $request): RedirectResponse
+    public function create()
     {
-        $userId = Auth::id();
-        $user = User::find($userId);
+        //
+    }
 
-        // Validasi form
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request)
+    {
+        //
+    }
+
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id)
+    {
+        //
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id)
+    {
+        //
+    }
+
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id)
+    {
         $request->validate([
-            'nama_user' => 'required|string|max:255',
-            'username' => 'required|string|max:255|unique:users,username,' . $userId,
-            'foto' => 'nullable|image|mimes:jpg,jpeg,png|max:2048', // max 2MB
+            'name' => 'required|max:100',
+            'email' => 'required|email',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ], [
-            'nama_user.required' => 'Nama tidak boleh kosong.',
-            'username.required' => 'Username tidak boleh kosong.',
-            'username.unique' => 'Username sudah digunakan.',
+            'name.required' => 'Nama tidak boleh kosong.',
+            'name.max' => 'Nama maksimal 100 karakter.',
+            'email.required' => 'Email tidak boleh kosong.',
+            'email.email' => 'Format email tidak valid.',
             'foto.image' => 'File harus berupa gambar.',
-            'foto.mimes' => 'Format foto harus jpg, jpeg, atau png.',
-            'foto.max' => 'Ukuran foto maksimal 2MB.',
+            'foto.mimes' => 'Gambar harus berformat jpeg, png, jpg, gif, atau svg.',
+            'foto.max' => 'Ukuran gambar maksimal 2MB.'
         ]);
 
-        // Data yang akan diupdate
-        $dataUpdate = [
-            'nama_user' => $request->nama_user,
-            'username' => $request->username,
-        ];
+        // Cek email sudah dipakai user lain
+        $user = auth()->user();
+        $emailExists = \App\Models\User::where('email', $request->email)->where('id', '!=', $user->id)->exists();
+        if ($emailExists) {
+            return back()->withErrors(['email' => 'Email sudah terdaftar pada akun lain.'])->withInput();
+        }
 
-        // Jika ada file foto baru
+        $user->name = $request->name;
+        $user->email = $request->email;
+
+        // Hapus foto lama jika ada dan upload foto baru
         if ($request->hasFile('foto')) {
-            // Hapus foto lama jika ada
-            if ($user->foto && Storage::exists('public/foto_user/' . $user->foto)) {
-                Storage::delete('public/foto_user/' . $user->foto);
+            if (!empty($user->foto) && file_exists(public_path('foto_profiles/' . $user->foto))) {
+                @unlink(public_path('foto_profiles/' . $user->foto));
             }
-
-            // Simpan foto baru - hanya nama file, bukan dengan folder prefix
-            $fotoPath = $request->file('foto')->store('foto_user', 'public');
-            // Extract hanya nama file tanpa folder prefix
-            $dataUpdate['foto'] = basename($fotoPath);
-        }
-        // Jika user ingin hapus foto (tanpa upload foto baru)
-        elseif ($request->has('hapus_foto') && $request->hapus_foto == '1') {
-            // Hapus foto lama jika ada
-            if ($user->foto && Storage::exists('public/foto_user/' . $user->foto)) {
-                Storage::delete('public/foto_user/' . $user->foto);
-            }
-            // Set foto menjadi null
-            $dataUpdate['foto'] = null;
+            $foto = $request->file('foto');
+            $fotoName = 'foto_profile_' . time() . '.' . $foto->getClientOriginalExtension();
+            $foto->move(public_path('foto_profiles'), $fotoName);
+            $user->foto = $fotoName;
         }
 
-        // Update data user
-        $user->update($dataUpdate);
+        $user->save();
 
-        // Refresh auth session tanpa logout/login
-        // Gunakan session()->invalidate() dan reload user baru
-        if ($request->hasFile('foto')) {
-            $request->session()->put('auth.photo_updated', true);
-        }
+        return redirect()->route('profile.index')->with('success', 'Profile updated successfully.');
+    }
 
-        return back()->with('success', 'Profil berhasil diperbarui.');
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id)
+    {
+        //
     }
 }

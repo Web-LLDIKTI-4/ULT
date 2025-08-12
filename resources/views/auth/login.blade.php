@@ -5,14 +5,14 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="{{ config('app.name') }}">
-    <meta name="author" content="{{ config('app.author') }}">
+    <meta name="description" content="{{ $setting->app_name ?? config('app.name') }}">
+    <meta name="author" content="{{ $setting->app_name ?? config('app.name') }}">
 
     {{-- Title --}}
-    <title>Login - {{ config('app.name') }}</title>
+    <title>Login - {{ $setting->app_name ?? config('app.name') }}</title>
 
     {{-- Favicon icon --}}
-    <link rel="shortcut icon" href="{{ asset('images/favicon.ico') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ safe_image_url($setting->logo_small) }}" type="image/x-icon">
 
     {{-- Bootstrap CSS --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
@@ -37,7 +37,7 @@
 
         .login-background::before {
             content: "";
-            background-image: url('{{ asset("images/rektorat-building.jpg") }}');
+            background-image: url('{{ asset("images/$setting->background_image") }}');
             background-size: cover;
             background-position: center;
             position: absolute;
@@ -65,13 +65,13 @@
             <!-- Kolom Kiri -->
             <div class="col-12 col-md-7 d-flex flex-column justify-content-center align-items-center text-center p-5">
                 <div style="max-width: 200px; margin-bottom: 20px;">
-                    <img src="{{ safe_image_url($profil ? $profil->logo_instansi : null) }}" alt="Logo Instansi" class="img-fluid" style="width: 100%; height: auto;">
+                    <img src="{{ safe_image_url($setting->logo_small) }}" alt="Logo Instansi" class="img-fluid" style="width: 100%; height: auto;">
                 </div>
                 <h4 class="fw-bold mb-2">
                     Selamat Datang di
-                    <span class="text-primary">{{ $profil ? $profil->nama_aplikasi : 'SIAD NamaPT-Arsip' }}</span>
+                    <span style="color: {{$setting->theme_color}};">{{ $setting ? $setting->app_name : 'SPLT NamaPT-Pelayanan' }}</span>
                 </h4>
-                <p class="text-muted fs-6">{{ $profil ? $profil->kepanjangan_aplikasi : 'Sistem Informasi Administrasi Digital Nama PT- Arsip' }}</p>
+                <p class="text-muted fs-6">Sistem Penerima Layanan Tamu Nama PT- Pelayanan</p>
             </div>
 
 
@@ -80,21 +80,22 @@
                 <div class="card shadow w-100 border-0" style="max-width: 400px; border-radius: 1rem;">
                     <div class="card-body px-4 py-4">
                         <!-- Judul -->
-                        <h5 class="text-center mb-1 fw-semibold text-primary">{{ $profil ? $profil->nama_aplikasi : 'SIAD NamaPT-Arsip' }}</h5>
+                        <h5 class="text-center mb-1 fw-semibold" style="color: {{$setting->theme_color}};">{{ $setting ? $setting->app_name : 'SPLT NamaPT-Pelayanan' }}</h5>
                         <p class="text-center text-muted mb-4">Silahkan Login untuk masuk ke Dashboard</p>
 
                         <!-- Alert -->
-                        <x-alert></x-alert>
+                        <x-alert />
 
                         <!-- Form -->
                         <form action="{{ route('login.authenticate') }}" method="POST">
+                            {{-- CSRF Token --}}
                             @csrf
 
-                            <!-- Username -->
+                            <!-- Email -->
                             <div class="form-floating mb-3">
-                                <input type="text" name="username" class="form-control @error('username') is-invalid @enderror" placeholder="Username" value="{{ old('username') }}">
-                                <label><i class="ti ti-user"></i> <span class="ps-2">Username</span></label>
-                                @error('username')
+                                <input type="text" name="email" class="form-control @error('email') is-invalid @enderror" placeholder="Email" value="{{ old('email') }}">
+                                <label><i class="ti ti-mail"></i> <span class="ps-2">Email</span></label>
+                                @error('email')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -106,81 +107,66 @@
                                     name="password"
                                     class="form-control toggle-password @error('password') is-invalid @enderror"
                                     placeholder="Password"
-                                    id="loginPassword">
-                                <label for="loginPassword"><i class="ti ti-lock"></i> <span class="ps-2">Password</span></label>
+                                    id="form-password">
+                                <label for="form-password"><i class="ti ti-lock"></i> <span class="ps-2">Password</span></label>
 
                                 {{-- Icon mata --}}
                                 <span
-                                    class="position-absolute top-50 end-0 translate-middle-y pe-3 toggle-password-btn"
-                                    style="cursor: pointer; z-index: 10;">
-                                    <i class="ti ti-eye" style="font-size: 1.3rem; color:rgb(142, 138, 138);"></i>
+                                    class="position-absolute d-flex align-items-center justify-content-center toggle-password-btn"
+                                    style="top: 0; bottom: 0; right: 0.75rem; height: 100%; cursor: pointer; z-index: 10;">
+                                    <i id="eyeIcon" class="ti ti-eye" style="font-size: 1.3rem; color:rgb(142, 138, 138);"></i>
                                 </span>
 
 
                                 @error('password')
-                                <div class=" invalid-feedback d-block">{{ $message }}
+                                <div class=" invalid-feedback d-block">
+                                    {{ $message }}
                                 </div>
                                 @enderror
                             </div>
 
-
-                            <div class="mb-3">
-                                {!! htmlFormSnippet() !!}
-                            </div>
-
+                            <div class="g-recaptcha my-3" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
                             @error('g-recaptcha-response')
                             <div class="text-danger mb-3" style="font-size: 0.9rem;">
                                 {{ $message }}
                             </div>
                             @enderror
 
-                            <!-- Tombol -->
-                            <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold mb-3" style="border-radius: 0.5rem;">LOGIN</button>
+                            <!-- Tombol Lupa Password -->
+                            <div class="d-flex justify-content-between mb-3">
+                                <a href="{{ route('forgot-password.index') }}" class="text-decoration-none text-primary">Lupa Password?</a>
+                            </div>
 
+                            <!-- Tombol -->
+                            <x-button
+                                type="submit"
+                                class="btn-custom w-100"
+                                theme_color="{{ $setting->theme_color }}"
+                                id="loginButton"
+                                loading_button="true"
+                            >
+                                LOGIN
+                            </x-button>
+                            <x-button
+                                type="button"
+                                class="btn-outline-secondary w-100 mt-2"
+                                onclick="window.location.href='{{ route('register.index') }}'"
+                            >
+                                REGISTER
+                            </x-button>
                         </form>
                     </div>
                 </div>
             </div>
         </div>
     </div>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script>
-        document.addEventListener('DOMContentLoaded', function() {
-            const passwordInput = document.getElementById('loginPassword');
-            const toggleIcon = document.querySelector('.toggle-password-btn');
 
-            // Fungsi untuk toggle visibilitas icon
-            function toggleIconVisibility() {
-                if (passwordInput.value.trim() !== '') {
-                    toggleIcon.style.display = 'block';
-                } else {
-                    toggleIcon.style.display = 'none';
-                }
-            }
-
-            // Inisialisasi awal
-            toggleIconVisibility();
-
-            // Perbarui setiap kali input berubah
-            passwordInput.addEventListener('input', toggleIconVisibility);
-
-            // Toggle visibility password
-            toggleIcon.addEventListener('click', function() {
-                const icon = this.querySelector('i');
-                const isPassword = passwordInput.type === 'password';
-                passwordInput.type = isPassword ? 'text' : 'password';
-                icon.classList.toggle('ti-eye');
-                icon.classList.toggle('ti-eye-off');
-            });
-        });
-    </script>
-
-
-
-    {!! htmlScriptTagJsApi() !!}
-
+    {{-- Custom --}}
+    <script src="{{ asset('js/visibility-password.js') }}"></script>
 </body>
 
 </html>

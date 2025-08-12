@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use App\View\Composers\ProfilComposer;
 use Carbon\Carbon;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\View;
@@ -23,9 +22,6 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        // share data profil instansi
-        View::composer('*', ProfilComposer::class);
-
         // Pagination
         Paginator::useBootstrapFive();
 

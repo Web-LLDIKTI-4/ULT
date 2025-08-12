@@ -1,8 +1,9 @@
 body {
     font-family: Nunito, sans-serif;
     font-size: 15px;
-    background-color: #082A99;
+    background-color: #082a99;
     color: #29343d;
+    padding: 10px 0px 10px 0px;
 }
 
 h1,
@@ -21,14 +22,14 @@ h6,
 }
 
 .page-wrapper {
-    position: relative
+    position: relative;
 }
 
 .card {
     --bs-card-spacer-y: 1rem;
     --bs-card-spacer-x: 1.75rem;
     border-radius: 12px !important;
-    box-shadow: 2px 6px 15px 0 rgba(69, 65, 78, .1);
+    box-shadow: 2px 6px 15px 0 rgba(69, 65, 78, 0.1);
     border: 0;
 }
 
@@ -57,37 +58,37 @@ h6,
     box-shadow: none;
 }
 
-.form-floating>.form-control {
+.form-floating > .form-control {
     padding: 1rem 1.1rem;
 }
 
-.form-floating>.form-control:focus {
+.form-floating > .form-control:focus {
     box-shadow: none;
 }
 
-.form-floating>label {
+.form-floating > label {
     color: #29343d;
 }
 
-.form-floating>label>i {
+.form-floating > label > i {
     font-size: 18px;
-    margin-left: .25rem !important;
-    margin-right: .5rem !important;
+    margin-left: 0.25rem !important;
+    margin-right: 0.5rem !important;
     vertical-align: middle;
 }
 
-.form-floating>label>span {
+.form-floating > label > span {
     vertical-align: middle;
 }
 
 .btn {
-    padding: .75rem 1rem;
+    padding: 0.75rem 1rem;
     border-radius: 10px;
 }
 
 .btn-primary {
-    background: #14438B !important;
-    border-color: #14438B !important;
+    background: #14438b !important;
+    border-color: #14438b !important;
 }
 
 .btn-primary:hover,

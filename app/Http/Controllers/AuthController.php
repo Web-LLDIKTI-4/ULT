@@ -13,10 +13,10 @@ class AuthController extends Controller
      * Login form.
      */
     public function login(): View
-    {
+{
         // tampilkan form login
-        $profil = \App\Models\Profil::first();
-        return view('auth.login', compact('profil'));
+        $setting = \App\Models\Settings::first();
+        return view('auth.login', compact('setting'));
     }
 
     /**
@@ -26,24 +26,42 @@ class AuthController extends Controller
 {
     // validasi form termasuk reCAPTCHA
     $credentials = $request->validate([
-        'username' => 'required',
+        'email' => 'required|email',
         'password' => 'required',
         'g-recaptcha-response' => 'required|recaptcha',
     ], [
-        'username.required' => 'Username tidak boleh kosong.',
+        'email.required' => 'Email tidak boleh kosong.',
+        'email.email' => 'Format email tidak valid.',
         'password.required' => 'Password tidak boleh kosong.',
         'g-recaptcha-response.required' => 'Verifikasi CAPTCHA wajib diisi.',
         'g-recaptcha-response.captcha' => 'Verifikasi CAPTCHA gagal. Coba lagi.',
     ]);
 
     // jika login berhasil
-    if (Auth::attempt($request->only('username', 'password'))) {
+    if (Auth::attempt($request->only('email', 'password'))) {
         $request->session()->regenerate();
-        return redirect()->intended(route('dashboard.index'));
+
+        $user = Auth::user();
+
+        // Periksa role pengguna dan arahkan ke dashboard yang sesuai
+        // if ($user->role) { // Pastikan role tidak null
+        //     switch ($user->role->jenis_role) {
+        //         case 'OPERATOR WHATSAPP':
+        //             return redirect()->intended(route('dashboard.whatsapp.index')); // Sesuaikan dengan nama route Anda
+        //             break;
+        //         default:
+        //             return redirect()->intended(route('dashboard.index')); // Default jika role tidak terdaftar atau tidak memiliki dashboard spesifik
+        //             break;
+        //     }
+        // }
+
+        // Jika user tidak memiliki role atau role tidak terdefinisi
+        // return redirect()->intended(route('login'));
+        return redirect()->route('dashboard.index');
     }
 
     // jika login gagal
-    return back()->with('error', 'Username atau Password salah. Cek kembali Username dan Password Anda.');
+    return back()->with('error', 'Email atau Password salah. Cek kembali Email dan Password Anda.');
 }
 
     /**
