@@ -29,7 +29,7 @@ class DatabaseSeeder extends Seeder
             ['permission_name' => 'Manajemen Users', 'group_name' => 'manage-users'], []
         );
         $permPermissions = Permissions::firstOrCreate(
-            ['permission_name' => 'Manajemen Permissions', 'group_name' => 'manage-permissions'], []
+            ['permission_name' => 'Lihat Permissions', 'group_name' => 'view-permissions'], []
         );
         $permRoles = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Roles', 'group_name' => 'manage-roles'], []

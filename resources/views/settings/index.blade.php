@@ -9,154 +9,116 @@
                 <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST">
                     @csrf
                     @method('PUT')
-                    <!-- APP Name -->
                     <input type="hidden" name="form_type" value="app_name" />
-
                     <div class="form-floating mb-3">
                         <input type="text" name="app_name" class="form-control @error('app_name') is-invalid @enderror" placeholder="Nama Aplikasi / Instansi" value="{{ $setting->app_name }}">
                         <label>
                             <i class="ti ti-buildings"></i> 
-                            <span class="ps-2">
-                                Nama Aplikasi / Instansi <span class="text-danger">*</span>
-                            </span>
+                            <span class="ps-2">Nama Aplikasi / Instansi <span class="text-danger">*</span></span>
                         </label>
                         @error('app_name')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-
-                    <x-button
-                        type="submit"
-                        class="btn-custom ms-auto d-block"
-                        theme_color="{{ $setting->theme_color }}"
-                    >
-                        Simpan
-                    </x-button>
+                    <x-button type="submit" class="btn-custom ms-auto d-block" theme_color="{{ $setting->theme_color }}">Simpan</x-button>
                 </form>
             </div>
         </div>
         <!-- Card 2: Appearance -->
         <div class="col-12 col-md-6 col-lg-4">
             <div class="card p-3 position-relative align-self-start">
-            <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST">
-                @csrf
-                @method('PUT')
-                <!-- APP Name -->
-                <input type="hidden" name="form_type" value="appearance" />
-
-                <div class="space-y-4">
-                    <label class="form-label fw-semibold mb-3">Pilih Warna Tema</label>
-                    <div class="d-flex gap-3 mt-2" id="colorRadioGroup">
-                        @php
-                            $colors = ['#14438b', '#ffc108', '#0d6dfc', '#6711f2']; // Daftar warna yang tersedia
-                        @endphp
-                        @foreach ($colors as $color)
-                            <label class="btn btn-light border rounded-circle p-0 d-flex align-items-center justify-content-center color-radio" style="width: 40px; height: 40px; transition: border-color .2s;">
-                                <input type="radio" name="color" value="{{ $color }}" class="d-none">
-                                <span class="d-block rounded-circle" style="width:32px; height:32px; background:{{ $color }};"></span>
-                            </label>
-                        @endforeach
-                    </div>
-                    <!-- Custom pilihan dan input HEX di pinggir -->
-                    <div class="d-flex align-items-start gap-2 mt-3">
-                        <label class="btn btn-outline-secondary rounded-pill px-3 py-1 d-flex align-items-center color-radio" style="height:40px; transition: border-color .2s;">
-                            <input type="radio" name="color" value="custom" class="d-none">
-                            <span class="d-block">Custom</span>
-                        </label>
-                        <div id="customColorInput" style="display:none;">
-                            <input type="text" name="custom_color" placeholder="#000000"
-                                class="form-control w-auto d-inline-block" style="width:120px;" />
+                <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="form_type" value="appearance" />
+                    <div class="space-y-4">
+                        <label class="form-label fw-semibold mb-3">Pilih Warna Tema</label>
+                        <div class="d-flex gap-3 mt-2" id="colorRadioGroup">
+                            @php
+                                $colors = ['#14438b', '#ffc108', '#0d6dfc', '#6711f2'];
+                            @endphp
+                            @foreach ($colors as $color)
+                                <label class="btn btn-light border rounded-circle p-0 d-flex align-items-center justify-content-center color-radio" style="width: 40px; height: 40px; transition: border-color .2s;">
+                                    <input type="radio" name="color" value="{{ $color }}" class="d-none">
+                                    <span class="d-block rounded-circle" style="width:32px; height:32px; background:{{ $color }};"></span>
+                                </label>
+                            @endforeach
                         </div>
-                    </div>
-
-                    @error('color')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                    
-                    <script>
-                        document.addEventListener('DOMContentLoaded', function() {
-                            const radios = document.querySelectorAll('input[name="color"]');
-                            const colorRadios = document.querySelectorAll('.color-radio');
-                            const customInput = document.getElementById('customColorInput');
-                            function updateColorRadio() {
-                                radios.forEach((radio, idx) => {
-                                    if (radio.checked) {
-                                        colorRadios[idx].classList.add('border-primary', 'shadow');
+                        <div class="d-flex align-items-start gap-2 mt-3">
+                            <label class="btn btn-outline-secondary rounded-pill px-3 py-1 d-flex align-items-center color-radio" style="height:40px; transition: border-color .2s;">
+                                <input type="radio" name="color" value="custom" class="d-none">
+                                <span class="d-block">Custom</span>
+                            </label>
+                            <div id="customColorInput" style="display:none;">
+                                <input type="text" name="custom_color" placeholder="#000000" class="form-control w-auto d-inline-block" style="width:120px;" />
+                            </div>
+                        </div>
+                        @error('color')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <script>
+                            document.addEventListener('DOMContentLoaded', function() {
+                                const radios = document.querySelectorAll('input[name="color"]');
+                                const colorRadios = document.querySelectorAll('.color-radio');
+                                const customInput = document.getElementById('customColorInput');
+                                function updateColorRadio() {
+                                    radios.forEach((radio, idx) => {
+                                        if (radio.checked) {
+                                            colorRadios[idx].classList.add('border-primary', 'shadow');
+                                        } else {
+                                            colorRadios[idx].classList.remove('border-primary', 'shadow');
+                                        }
+                                    });
+                                    const customRadio = document.querySelector('input[name="color"][value="custom"]');
+                                    if (customRadio.checked) {
+                                        customInput.style.display = 'block';
                                     } else {
-                                        colorRadios[idx].classList.remove('border-primary', 'shadow');
+                                        customInput.style.display = 'none';
                                     }
-                                });
-                                // Show/hide custom input
-                                const customRadio = document.querySelector('input[name="color"][value="custom"]');
-                                if (customRadio.checked) {
-                                    customInput.style.display = 'block';
-                                } else {
-                                    customInput.style.display = 'none';
                                 }
-                            }
-                            radios.forEach(radio => {
-                                radio.addEventListener('change', updateColorRadio);
+                                radios.forEach(radio => {
+                                    radio.addEventListener('change', updateColorRadio);
+                                });
+                                updateColorRadio();
                             });
-                            updateColorRadio();
-                        });
-                    </script>
-                </div>
-
-                <x-button
-                    type="submit"
-                    class="btn-custom ms-auto d-block"
-                    theme_color="{{ $setting->theme_color }}"
-                >
-                    Simpan
-                </x-button>
-            </form>
+                        </script>
+                    </div>
+                    <x-button type="submit" class="btn-custom ms-auto d-block" theme_color="{{ $setting->theme_color }}">Simpan</x-button>
+                </form>
             </div>
         </div>
         <!-- Card 3: Images -->
         <div class="col-12 col-lg-4">
             <div class="card p-3 align-self-start">
-            <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST" enctype="multipart/form-data">
-                @csrf
-                @method('PUT')
-                <input type="hidden" name="form_type" value="image" />
-
-                <div class="d-flex flex-column gap-3">
-                    <!-- Logo Small -->
-                    <div class="col-12 col-md">
-                        <label for="logo_small" class="form-label">Logo Icon</label>
-                        <input name="logo_small" class="form-control" type="file" id="logo_small">
+                <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="form_type" value="image" />
+                    <div class="d-flex flex-column gap-3">
+                        <div class="col-12 col-md">
+                            <label for="logo_small" class="form-label">Logo Icon</label>
+                            <input name="logo_small" class="form-control" type="file" id="logo_small">
+                        </div>
+                        @error('logo_small')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="col-12 col-md">
+                            <label for="logo_large" class="form-label">Logo Besar / Landscape</label>
+                            <input name="logo_large" class="form-control" type="file" id="logo_large">
+                        </div>
+                        @error('logo_large')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="col-12 col-md">
+                            <label for="background_image" class="form-label">Background Login Image</label>
+                            <input name="background_image" class="form-control" type="file" id="background_image">
+                        </div>
+                        @error('background_image')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
-                    @error('logo_small')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-
-                    <!-- Logo Large -->
-                    <div class="col-12 col-md">
-                        <label for="logo_large" class="form-label">Logo Besar / Landscape</label>
-                        <input name="logo_large" class="form-control" type="file" id="logo_large">
-                    </div>
-                    @error('logo_large')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-
-                    <!-- Background Image -->
-                    <div class="col-12 col-md">
-                        <label for="background_image" class="form-label">Background Login Image</label>
-                        <input name="background_image" class="form-control" type="file" id="background_image">
-                    </div>
-                    @error('background_image')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-
-                <x-button
-                    type="submit"
-                    class="btn-custom ms-auto d-block mt-3"
-                    theme_color="{{ $setting->theme_color }}"
-                >
-                    Simpan
-                </x-button>
-            </form>
+                    <x-button type="submit" class="btn-custom ms-auto d-block mt-3" theme_color="{{ $setting->theme_color }}">Simpan</x-button>
+                </form>
             </div>
         </div>
     </div>
