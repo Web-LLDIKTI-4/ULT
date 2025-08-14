@@ -12,7 +12,7 @@
     <title>Register - {{ $setting->app_name ?? config('app.name') }}</title>
 
     {{-- Favicon icon --}}
-    <link rel="shortcut icon" href="{{ safe_image_url($setting->logo_small) }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ safe_image_url($setting->logo_small, 'images', 'images/default/logo.png') }}" type="image/x-icon">
 
     {{-- Bootstrap CSS --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
@@ -37,7 +37,7 @@
 
         .login-background::before {
             content: "";
-            background-image: url('{{ asset("images/$setting->background_image") }}');
+            background-image: url('{{ safe_image_url($setting->background_image, "images", "images/default/bg-image.jpg") }}');
             background-size: cover;
             background-position: center;
             position: absolute;
@@ -65,7 +65,7 @@
             <!-- Kolom Kiri -->
             <div class="col-12 col-md-7 d-flex flex-column justify-content-center align-items-center text-center p-5">
                 <div style="max-width: 200px; margin-bottom: 20px;">
-                    <img src="{{ safe_image_url($setting->logo_small) }}" alt="Logo Instansi" class="img-fluid" style="width: 100%; height: auto;">
+                    <img src="{{ safe_image_url($setting->logo_small, 'images', 'images/default/logo.png') }}" alt="Logo Instansi" class="img-fluid" style="width: 100%; height: auto;">
                 </div>
                 <h4 class="fw-bold mb-2">
                     Selamat Datang di
@@ -87,12 +87,12 @@
                         <x-alert></x-alert>
 
                         <!-- Form -->
-                        <form action="{{ route('register.store') }}" method="POST">
+                        <form action="{{ route('register.store') }}" method="POST" class="d-flex flex-column gap-3">
                             {{-- CSRF Token --}}
                             @csrf
 
                             <!-- Name -->
-                            <div class="form-floating mb-3">
+                            <div class="form-floating">
                                 <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" placeholder="Masukkan Nama Lengkap" value="{{ old('name') }}">
                                 <label><i class="ti ti-user"></i> <span class="ps-2">Nama Lengkap</span></label>
                                 @error('name')
@@ -101,7 +101,7 @@
                             </div>
 
                             <!-- Email -->
-                            <div class="form-floating mb-3">
+                            <div class="form-floating">
                                 <input type="text" name="email" class="form-control @error('email') is-invalid @enderror" placeholder="Email" value="{{ old('email') }}">
                                 <label><i class="ti ti-mail"></i> <span class="ps-2">Email</span></label>
                                 @error('email')
@@ -109,8 +109,17 @@
                                 @enderror
                             </div>
 
+                            <!-- Phone -->
+                            <div class="form-floating">
+                                <input type="text" name="phone" class="form-control @error('phone') is-invalid @enderror" placeholder="Nomor Telepon +62" value="{{ old('phone') }}">
+                                <label><i class="ti ti-phone"></i> <span class="ps-2">Nomor Telepon +62</span></label>
+                                @error('phone')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
                             <!-- Password -->
-                            <div class="form-floating mb-3 position-relative">
+                            <div class="form-floating position-relative">
                                 <input
                                     type="password"
                                     name="password"
@@ -143,13 +152,6 @@
 
                             @error('password')
                             <div class=" invalid-feedback d-block">
-                                {{ $message }}
-                            </div>
-                            @enderror
-
-                            <div class="g-recaptcha my-3" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
-                            @error('g-recaptcha-response')
-                            <div class="text-danger mb-3" style="font-size: 0.9rem;">
                                 {{ $message }}
                             </div>
                             @enderror

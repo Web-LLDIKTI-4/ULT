@@ -15,9 +15,9 @@ class CheckRole
             return redirect()->route('login');
         }
 
-        $userRole = Auth::user()->roles->jenis_role;
+        $userRoleId = Auth::user()->roleid;
 
-        if (!in_array($userRole, $roles)) {
+        if (!in_array($userRoleId, $roles)) {
             abort(403, 'Kamu tidak memiliki akses halaman ini.');
         }
 

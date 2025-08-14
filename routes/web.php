@@ -7,6 +7,8 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ChangePasswordController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\PermissionsController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UsersController;
 
 use Illuminate\Support\Facades\Route;
@@ -32,6 +34,7 @@ Route::middleware('guest')->group(function () {
 
 //  Route yang dapat diakses jika user sudah login
 Route::middleware('auth')->group(function () {
+    // Route yang hanya bisa diakses oleh user yang sudah login
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
 
     Route::get('profile', [ProfileController::class, 'index'])->name('profile.index');
@@ -42,10 +45,38 @@ Route::middleware('auth')->group(function () {
 
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
-    Route::middleware('role:SUPERADMIN')->group(function () {
+    // Gunakan middleware permission untuk group
+    Route::middleware('permission:manage-settings')->group(function () {
         Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
-        Route::resource('settings', SettingsController::class);
+        Route::put('settings/{id}/update', [SettingsController::class, 'update'])->name('settings.update');
+    });
 
-        Route::get('dashboard/users', [UsersController::class, 'index'])->name('dashboard.users.index');
+    Route::middleware('permission:view-permissions')->group(function () {
+        Route::get('permissions', [PermissionsController::class, 'index'])->name('permissions.index');
+    });
+
+    Route::middleware('permission:manage-roles')->group(function () {
+        Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
+        Route::get('roles/create', [RoleController::class, 'create'])->name('roles.create');
+        Route::post('roles/store', [RoleController::class, 'store'])->name('roles.store');
+        Route::get('roles/{id}/edit', [RoleController::class, 'edit'])->name('roles.edit');
+        Route::put('roles/{id}/update', [RoleController::class, 'update'])->name('roles.update');
+        Route::delete('roles/{id}/delete', [RoleController::class, 'destroy'])->name('roles.destroy');
+    });
+
+    Route::middleware('permission:manage-users')->group(function () {
+        Route::get('users', [UsersController::class, 'index'])->name('users.index');
+        Route::get('users/create', [UsersController::class, 'create'])->name('users.create');
+        Route::post('users/store', [UsersController::class, 'store'])->name('users.store');
+        Route::get('users/{id}/edit', [UsersController::class, 'edit'])->name('users.edit');
+        Route::put('users/{id}/update', [UsersController::class, 'update'])->name('users.update');
+        Route::put('users/{id}/update', [UsersController::class, 'update_status'])->name('users.update_status');
+        Route::delete('users/{id}/delete', [UsersController::class, 'destroy'])->name('users.destroy');
+    });
+
+    Route::middleware('permission:operator')->group(function () {
+        Route::get('operator', function () {
+            return view('operator.index');
+        })->name('operator.index');
     });
 });

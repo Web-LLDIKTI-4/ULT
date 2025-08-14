@@ -12,7 +12,7 @@
     <title>{{ $title }} - {{ $attributes['app_name'] }}</title>
 
     {{-- Favicon icon --}}
-    <link rel="shortcut icon" href="/images/{{ $attributes['logo_icon'] }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ safe_image_url($attributes['logo_icon'], 'images', 'images/default/logo.png') }}" type="image/x-icon">
 
     {{-- Bootstrap CSS --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
@@ -82,7 +82,7 @@
                                                     <i class="ti ti-home fs-5" style="color: #ffffff"></i>
                                                 </a>
                                             </li>
-                                            <li class="breadcrumb-item ps-1">
+                                            <li class="breadcrumb-item ps-1 text-white">
                                                 <i class="ti ti-chevron-right align-middle op-7"></i>
                                             </li>
                                             <li class="breadcrumb-item ps-0" aria-current="page">
@@ -91,7 +91,7 @@
                                                 </span>
                                             </li>
                                             @isset($breadcrumb)
-                                            <li class="breadcrumb-item ps-0">
+                                            <li class="breadcrumb-item ps-0 text-white">
                                                 <i class="ti ti-chevron-right align-middle op-7"></i>
                                             </li>
                                             <li class="breadcrumb-item ps-0" aria-current="page">
@@ -126,7 +126,7 @@
         </div>
 
         {{-- Modal logout --}}
-        <x-modal-logout></x-modal-logout>
+        <x-modal-logout />
     </div>
 
     {{-- Bootstrap JS --}}

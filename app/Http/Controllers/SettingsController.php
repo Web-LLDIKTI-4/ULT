@@ -13,7 +13,7 @@ class SettingsController extends Controller
      */
     public function index()
     {
-        return view('dashboard.settings.index', [
+        return view('settings.index', [
             'setting' => \App\Models\Settings::first()
         ]);
     }

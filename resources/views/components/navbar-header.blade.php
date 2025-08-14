@@ -17,7 +17,7 @@
                 {{-- User Profile --}}
                 <a class="dropdown-toggle profile-pic" data-bs-toggle="dropdown" href="#" aria-expanded="false">
                     <div class="avatar-sm">
-                        <img src="{{ safe_image_url($userFoto, 'foto_profiles', 'images/avatar.png') }}" alt="image profile" class="avatar-img rounded-circle">
+                        <img src="{{ safe_image_url($userFoto, 'foto_profiles', 'images/default/avatar.png') }}" alt="image profile" class="avatar-img rounded-circle">
                     </div>
                     <span class="profile-username">
                         <span class="fw-bold">
@@ -31,7 +31,7 @@
                         <li>
                             <div class="user-box">
                                 <div class="avatar-lg">
-                                    <img src="{{ safe_image_url($userFoto, 'foto_profiles', 'images/avatar.png') }}" alt="image profile" class="avatar-img rounded-circle">
+                                    <img src="{{ safe_image_url($userFoto, 'foto_profiles', 'images/default/avatar.png') }}" alt="image profile" class="avatar-img rounded-circle">
                                 </div>
                                 <div class="u-text">
                                     <h4>{{ $currentUser->name ?? auth()->user()->name }}</h4>

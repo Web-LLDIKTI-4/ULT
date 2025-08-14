@@ -12,7 +12,7 @@
     <title>Login - {{ $setting->app_name ?? config('app.name') }}</title>
 
     {{-- Favicon icon --}}
-    <link rel="shortcut icon" href="{{ safe_image_url($setting->logo_small) }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ safe_image_url($setting->logo_small, 'images', 'images/default/logo.png') }}" type="image/x-icon">
 
     {{-- Bootstrap CSS --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
@@ -37,7 +37,7 @@
 
         .login-background::before {
             content: "";
-            background-image: url('{{ asset("images/$setting->background_image") }}');
+            background-image: url('{{ safe_image_url($setting->background_image, "images", "images/default/bg-image.jpg") }}');
             background-size: cover;
             background-position: center;
             position: absolute;
@@ -65,7 +65,7 @@
             <!-- Kolom Kiri -->
             <div class="col-12 col-md-7 d-flex flex-column justify-content-center align-items-center text-center p-5">
                 <div style="max-width: 200px; margin-bottom: 20px;">
-                    <img src="{{ safe_image_url($setting->logo_small) }}" alt="Logo Instansi" class="img-fluid" style="width: 100%; height: auto;">
+                    <img src="{{ safe_image_url($setting->logo_small, 'images', 'images/default/logo.png') }}" alt="Logo Instansi" class="img-fluid" style="width: 100%; height: auto;">
                 </div>
                 <h4 class="fw-bold mb-2">
                     Selamat Datang di
@@ -143,7 +143,7 @@
                                 class="btn-custom w-100"
                                 theme_color="{{ $setting->theme_color }}"
                                 id="loginButton"
-                                loading_button="true"
+                                component_type="loading"
                             >
                                 LOGIN
                             </x-button>

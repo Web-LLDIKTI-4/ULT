@@ -23,8 +23,10 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'phone',
         'role',
         'foto',
+        'status_account'
     ];
 
     /**
@@ -50,5 +52,10 @@ class User extends Authenticatable
 
     public function roles(){
         return $this->belongsTo(Role::class, 'roleid');
+    }
+
+    public function hasPermission($permission) {
+        if (!$this->roles) return false;
+        return $this->roles->permissions->contains('group_name', $permission);
     }
 }

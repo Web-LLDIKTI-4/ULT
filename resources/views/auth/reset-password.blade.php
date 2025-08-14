@@ -37,7 +37,7 @@
 
         .login-background::before {
             content: "";
-            background-image: url('{{ asset("images/$setting->background_image") }}');
+            background-image: url('{{ safe_image_url($setting->background_image, "images", "images/default/bg-image.jpg") }}');
             background-size: cover;
             background-position: center;
             position: absolute;
@@ -78,6 +78,7 @@
                         </ul>
                     </div>
                 @endif
+                
                 <!-- Form -->
                 <form action="{{ route('password.update') }}" method="POST">
                     @csrf

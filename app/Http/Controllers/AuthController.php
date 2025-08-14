@@ -23,46 +23,51 @@ class AuthController extends Controller
      * Login authentication.
      */
     public function authenticate(Request $request): RedirectResponse
-{
-    // validasi form termasuk reCAPTCHA
-    $credentials = $request->validate([
-        'email' => 'required|email',
-        'password' => 'required',
-        'g-recaptcha-response' => 'required|recaptcha',
-    ], [
-        'email.required' => 'Email tidak boleh kosong.',
-        'email.email' => 'Format email tidak valid.',
-        'password.required' => 'Password tidak boleh kosong.',
-        'g-recaptcha-response.required' => 'Verifikasi CAPTCHA wajib diisi.',
-        'g-recaptcha-response.captcha' => 'Verifikasi CAPTCHA gagal. Coba lagi.',
-    ]);
+    {
+        // validasi form termasuk reCAPTCHA
+        $credentials = $request->validate([
+            'email' => 'required|email',
+            'password' => 'required',
+            'g-recaptcha-response' => 'required|recaptcha',
+        ], [
+            'email.required' => 'Email tidak boleh kosong.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Password tidak boleh kosong.',
+            'g-recaptcha-response.required' => 'Verifikasi CAPTCHA wajib diisi.',
+            'g-recaptcha-response.captcha' => 'Verifikasi CAPTCHA gagal. Coba lagi.'
+        ]);
 
-    // jika login berhasil
-    if (Auth::attempt($request->only('email', 'password'))) {
-        $request->session()->regenerate();
+        // Ambil user berdasarkan email
+        $user = \App\Models\User::where('email', $credentials['email'])->first();
+        // Cek status akun sebelum autentikasi
+        if ($user && $user->status_account === 'inactive') {
+            return back()->with('error', 'Akun anda belum diverifikasi oleh administrator.');
+        }
 
-        $user = Auth::user();
+        // Proses autentikasi
+        if (Auth::attempt($request->only('email', 'password'))) {
+            $request->session()->regenerate();
+            $user = Auth::user();
 
-        // Periksa role pengguna dan arahkan ke dashboard yang sesuai
-        // if ($user->role) { // Pastikan role tidak null
-        //     switch ($user->role->jenis_role) {
-        //         case 'OPERATOR WHATSAPP':
-        //             return redirect()->intended(route('dashboard.whatsapp.index')); // Sesuaikan dengan nama route Anda
-        //             break;
-        //         default:
-        //             return redirect()->intended(route('dashboard.index')); // Default jika role tidak terdaftar atau tidak memiliki dashboard spesifik
-        //             break;
-        //     }
-        // }
+            // Cek dan arahkan sesuai role
+            // if ($user->role && $user->role->jenis_role) {
+            //     switch ($user->role->jenis_role) {
+            //         case 'OPERATOR WHATSAPP':
+            //             return redirect()->intended(route('dashboard.whatsapp.index'));
+            //         case 'SUPERADMIN':
+            //             return redirect()->intended(route('dashboard.superadmin.index'));
+            //         default:
+            //             return redirect()->intended(route('dashboard.index'));
+            //     }
+            // }
 
-        // Jika user tidak memiliki role atau role tidak terdefinisi
-        // return redirect()->intended(route('login'));
-        return redirect()->route('dashboard.index');
+            // Jika user tidak memiliki role
+            return redirect()->intended(route('dashboard.index'));
+        }
+
+        // jika login gagal
+        return back()->with('error', 'Email atau Password salah. Cek kembali Email dan Password Anda.');
     }
-
-    // jika login gagal
-    return back()->with('error', 'Email atau Password salah. Cek kembali Email dan Password Anda.');
-}
 
     /**
      * Logout.

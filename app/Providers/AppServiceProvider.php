@@ -27,5 +27,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Localization Carbon
         Carbon::setLocale(config('app.locale'));
+
+        // Registrasi alias middleware permission agar bisa dipakai di route
+        \Illuminate\Support\Facades\Route::aliasMiddleware('permission', \App\Http\Middleware\PermissionsMiddleware::class);
     }
 }

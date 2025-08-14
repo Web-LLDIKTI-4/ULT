@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
 
 class UsersController extends Controller
 {
@@ -14,6 +15,8 @@ class UsersController extends Controller
         $setting = \App\Models\Settings::first();
         $query = $request->query('query');
         $limit = $request->query('limit', 5);
+        $role = $request->query('role');
+        $status = $request->query('status');
 
         $users = \App\Models\User::with('roles')
             ->when($query, function($q) use ($query) {
@@ -22,9 +25,18 @@ class UsersController extends Controller
                         ->orWhere('email', 'like', '%' . $query . '%');
                 });
             })
+            ->when($role, function($q) use ($role) {
+                $q->whereHas('roles', function($r) use ($role) {
+                    $r->where('jenis_role', $role);
+                });
+            })
+            ->when($status, function($q) use ($status) {
+                $q->where('status_account', $status);
+            })
+            ->orderByDesc('created_at')
             ->paginate($limit);
 
-        return view('dashboard.users.index', compact('setting', 'users'));
+        return view('users.index', compact('setting', 'users'));
     }
 
     /**
@@ -32,7 +44,9 @@ class UsersController extends Controller
      */
     public function create()
     {
-        //
+        $setting = \App\Models\Settings::first();
+        $roles = \App\Models\Role::get();
+        return view('users.create', compact('setting', 'roles'));
     }
 
     /**
@@ -40,7 +54,56 @@ class UsersController extends Controller
      */
     public function store(Request $request)
     {
-        //
+        $request->validate([
+            'name' => 'required|max:100',
+            'email' => 'required|email|unique:users,email',
+            'phone' => 'required|max:15|regex:/^62[0-9\s]+$/',
+            'role' => 'required|exists:role,id',
+            'password' => 'required|min:8|confirmed',
+            'password_confirmation' => 'required',
+        ], [
+            'name.required' => 'Nama tidak boleh kosong.',
+            'email.required' => 'Email tidak boleh kosong.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'phone.required' => 'Nomor telepon tidak boleh kosong.',
+            'phone.max' => 'Nomor telepon maksimal 15 karakter.',
+            'phone.regex' => 'Nomor telepon harus diawali dengan 62 dan hanya berisi angka.',
+            'role.required' => 'Role harus dipilih.',
+            'password.required' => 'Password tidak boleh kosong.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password_confirmation.required' => 'Konfirmasi password tidak boleh kosong.'
+        ]);
+
+
+        $existingUser = \App\Models\User::where(function($query) use ($request) {
+            $query->where('email', $request->email)
+              ->orWhere('phone', $request->phone);
+        })->first();
+
+        if ($existingUser) {
+            $errors = [];
+            if ($existingUser->email === $request->email) {
+                $errors['email'] = 'Email sudah tersedia!';
+            }
+            if ($existingUser->phone === $request->phone) {
+                $errors['phone'] = 'Nomor telepon sudah tersedia!';
+            }
+            return back()->withErrors($errors)->withInput();
+        }
+
+        // Proses pendaftaran pengguna
+        $user = \App\Models\User::create([
+            'roleid' => $request->role, // Asumsikan 2 adalah ID untuk 'PENGGUNA'
+            'name' => $request->name,
+            'email' => $request->email,
+            'phone' => $request->phone, // Tambahkan nomor telepon jika ada
+            'status_account' => $request->status, // Tambahkan status akun jika ada
+            'password' => Hash::make($request->password)
+        ]);
+
+        return redirect()->route('users.create')->with('success', 'User berhasil ditambahkan.');
     }
 
     /**
@@ -56,7 +119,11 @@ class UsersController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $setting = \App\Models\Settings::first();
+        $user = \App\Models\User::with('roles')->findOrFail($id);
+        $roles = \App\Models\Role::get();
+
+        return view('users.update', compact('setting', 'user', 'roles'));
     }
 
     /**
@@ -64,14 +131,69 @@ class UsersController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $request->validate([
+            'name' => 'required|max:100',
+            'email' => 'required|email|unique:users,email,' . $id,
+            'phone' => 'required|max:15|regex:/^62[0-9\s]+$/',
+            'role' => 'required|exists:role,id',
+            'password' => 'required|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
+            'password_confirmation' => 'required',
+        ], [
+            'name.required' => 'Nama tidak boleh kosong.',
+            'email.required' => 'Email tidak boleh kosong.',
+            'email.email' => 'Format email tidak valid.',
+            'email.unique' => 'Email sudah terdaftar.',
+            'phone.required' => 'Nomor telepon tidak boleh kosong.',
+            'phone.max' => 'Nomor telepon maksimal 15 karakter.',
+            'phone.regex' => 'Nomor telepon harus diawali dengan 62 dan hanya berisi angka.',
+            'role.required' => 'Role harus dipilih.',
+            'password.required' => 'Password tidak boleh kosong.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.regex' => 'Password harus mengandung setidaknya satu huruf besar, satu angka, dan satu karakter khusus.',
+            'password_confirmation.required' => 'Konfirmasi password tidak boleh kosong.'
+        ]);
+
+        // Cek apakah email atau phone sudah digunakan oleh user lain
+        $existingUser = \App\Models\User::where(function($query) use ($request, $id) {
+            $query->where('email', $request->email)
+                  ->orWhere('phone', $request->phone);
+        })->where('id', '!=', $id)->first();
+
+        // Jika ada user lain dengan email atau phone yang sama, tampilkan error
+        if ($existingUser) {
+            $errors = [];
+            if ($existingUser->email === $request->email) {
+                $errors['email'] = 'Email sudah tersedia!';
+            }
+            if ($existingUser->phone === $request->phone) {
+                $errors['phone'] = 'Nomor telepon sudah tersedia!';
+            }
+            return back()->withErrors($errors)->withInput();
+        }
+
+        $user = \App\Models\User::findOrFail($id);
+        $user->update([
+            'name' => $request->name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+            'roleid' => $request->role,
+            'status_account' => $request->status
+        ]);
+
+        return redirect()->route('users.index')->with('success', 'User berhasil diperbarui.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
-    {
-        //
+    public function destroy(string $id) {
+        $user = \App\Models\User::findOrFail($id);
+        if ($user->roles->jenis_role === 'SUPERADMIN') {
+            return redirect()->back()->withErrors(['error' => 'Tidak dapat menghapus Superadmin.']);
+        }
+
+        $user->delete();
+        return redirect()->route('users.index')->with('success', 'User berhasil dihapus.');
     }
 }

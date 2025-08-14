@@ -12,7 +12,7 @@ class ProfileController extends Controller
     public function index()
     {
         $setting = \App\Models\Settings::first();
-        return view('dashboard.profile.index', compact('setting'));
+        return view('profile.index', compact('setting'));
     }
 
     /**
@@ -55,12 +55,16 @@ class ProfileController extends Controller
         $request->validate([
             'name' => 'required|max:100',
             'email' => 'required|email',
+            'phone' => 'required|max:15|regex:/^62[0-9\s]+$/',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ], [
             'name.required' => 'Nama tidak boleh kosong.',
             'name.max' => 'Nama maksimal 100 karakter.',
             'email.required' => 'Email tidak boleh kosong.',
             'email.email' => 'Format email tidak valid.',
+            'phone.required' => 'Nomor telepon tidak boleh kosong.',
+            'phone.max' => 'Nomor telepon maksimal 15 karakter.',
+            'phone.regex' => 'Format nomor telepon tidak valid.',
             'foto.image' => 'File harus berupa gambar.',
             'foto.mimes' => 'Gambar harus berformat jpeg, png, jpg, gif, atau svg.',
             'foto.max' => 'Ukuran gambar maksimal 2MB.'
@@ -68,13 +72,16 @@ class ProfileController extends Controller
 
         // Cek email sudah dipakai user lain
         $user = auth()->user();
-        $emailExists = \App\Models\User::where('email', $request->email)->where('id', '!=', $user->id)->exists();
-        if ($emailExists) {
-            return back()->withErrors(['email' => 'Email sudah terdaftar pada akun lain.'])->withInput();
+
+        foreach (['email', 'phone'] as $field) {
+            if (\App\Models\User::where($field, $request->$field)->where('id', '!=', $user->id)->exists()) {
+            return back()->withErrors([$field => ucfirst($field) . ' sudah terdaftar pada akun lain.'])->withInput();
+            }
         }
 
         $user->name = $request->name;
         $user->email = $request->email;
+        $user->phone = $request->phone;
 
         // Hapus foto lama jika ada dan upload foto baru
         if ($request->hasFile('foto')) {

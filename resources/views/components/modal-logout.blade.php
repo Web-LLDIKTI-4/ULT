@@ -12,7 +12,7 @@
                 </p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Batal</button>
+                <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">Batal</button>
                 {{-- button konfirmasi logout --}}
                 <form action="{{ route('logout') }}" method="POST" class="ps-2">
                     @csrf

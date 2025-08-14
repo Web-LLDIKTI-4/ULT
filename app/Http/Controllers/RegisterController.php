@@ -26,6 +26,11 @@ class RegisterController extends Controller
         $credentials = $request->validate([
             'name' => 'required|string|max:100',
             'email' => 'required|email',
+            'phone' => [
+                'required',
+                'max:15',
+                'regex:/^62[0-9]+$/'
+            ],
             'password' => [
                 'required',
                 'min:8',
@@ -37,6 +42,9 @@ class RegisterController extends Controller
             'name.max' => 'Nama maksimal 100 karakter.',
             'email.required' => 'Email tidak boleh kosong.',
             'email.email' => 'Format email tidak valid.',
+            'phone.max' => 'Nomor telepon maksimal 15 digit.',
+            'phone.regex' => 'Nomor telepon hanya boleh berisi angka.',
+            'phone.prefix' => 'Nomor telepon harus diawali dengan 62.',
             'password.required' => 'Password tidak boleh kosong.',
             'password.min' => 'Password minimal 8 karakter.',
             'password.regex' => 'Password harus mengandung minimal 1 huruf besar, angka, dan simbol.'
@@ -53,13 +61,11 @@ class RegisterController extends Controller
             'roleid' => 2, // Asumsikan 2 adalah ID untuk 'PENGGUNA'
             'name' => $credentials['name'],
             'email' => $credentials['email'],
-            'password' => Hash::make($credentials['password']),
+            'phone' => $credentials['phone'], // Tambahkan nomor telepon jika ada
+            'password' => Hash::make($credentials['password'])
         ]);
 
-        // Jika pendaftaran berhasil, login pengguna
-        Auth::login($user);
-
         // Redirect ke dashboard atau halaman yang diinginkan
-        return redirect()->route('dashboard.index')->with('success', 'Pendaftaran berhasil, selamat datang!');
+        return redirect()->route('login')->with('success', 'Pendaftaran berhasil, menunggu verifikasi!');
     }
 }

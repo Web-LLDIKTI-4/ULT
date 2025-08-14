@@ -20,11 +20,29 @@
                     <span class="sidebar-mini-icon">
                         <i class="ti ti-dots fs-5"></i>
                     </span>
-                    <h4 class="text-section">Pengaturan</h4>
+                    <h4 class="text-section">Master Data</h4>
                 </li>
-                
                 <li class="nav-item">
-                    <x-sidebar-link href="{{ route('dashboard.users.index') }}" :active="request()->routeIs('dashboard.users.*')">
+                    <x-sidebar-link href="{{ route('permissions.index') }}" :active="request()->routeIs('permissions.*')">
+                        <i class="ti ti-accessible"></i>
+                        <p>Permissions</p>
+                    </x-sidebar-link>
+                </li>
+                <li class="nav-item">
+                    <x-sidebar-link href="{{ route('roles.index') }}" :active="request()->routeIs('roles.*')">
+                        <i class="ti ti-user-circle"></i>
+                        <p>Role</p>
+                    </x-sidebar-link>
+                </li>
+
+                <li class="nav-section">
+                    <span class="sidebar-mini-icon">
+                        <i class="ti ti-dots fs-5"></i>
+                    </span>
+                    <h4 class="text-section">Manajemen Pengguna</h4>
+                </li>
+                <li class="nav-item">
+                    <x-sidebar-link href="{{ route('users.index') }}" :active="request()->routeIs('users.*')">
                         <i class="ti ti-users"></i>
                         <p>Manajemen User</p>
                     </x-sidebar-link>

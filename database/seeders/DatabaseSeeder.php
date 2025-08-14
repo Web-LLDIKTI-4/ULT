@@ -2,7 +2,9 @@
 
 namespace Database\Seeders;
 
+use App\Models\Permissions;
 use App\Models\Role;
+use App\Models\RolePermissions;
 use App\Models\User;
 use App\Models\Settings;
 
@@ -19,31 +21,55 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         echo "Persiapan Seeding Data ke Database Sistem Penerima Layanan Tamu... \n";
-        
-        Role::create([
-            'jenis_role' => 'SUPERADMIN'
-        ]);
-        Role::create([
-            'jenis_role' => 'PENGGUNA'
+
+        $permSettings = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Settings', 'group_name' => 'manage-settings'], []
+        );
+        $permUsers = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Users', 'group_name' => 'manage-users'], []
+        );
+        $permPermissions = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Permissions', 'group_name' => 'manage-permissions'], []
+        );
+        $permRoles = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Roles', 'group_name' => 'manage-roles'], []
+        );
+        $permHalamanSekretaris = Permissions::firstOrCreate(
+            ['permission_name' => 'Halaman Sekretaris', 'group_name' => 'sekretaris-pimpinan'], []
+        );
+        $permHalamanPengusul = Permissions::firstOrCreate(
+            ['permission_name' => 'Halaman Pengusul', 'group_name' => 'pengusul'], []
+        );
+
+        $roleSuperadmin = Role::firstOrCreate(['jenis_role' => 'SUPERADMIN'], []);
+        $roleSuperadmin->permissions()->syncWithoutDetaching([
+            $permSettings->id, $permUsers->id, $permPermissions->id, $permRoles->id
         ]);
 
-        $roleid = Role::where('jenis_role', 'SUPERADMIN')->first()->id;
+        $roleSekretaris = Role::firstOrCreate(['jenis_role' => 'SEKRETARIS PIMPINAN'], []);
+        $roleSekretaris->permissions()->syncWithoutDetaching([$permHalamanSekretaris->id]);
 
-        User::create([
-            'roleid' => $roleid,
-            'name' => 'Super Admin',
-            'email' => 'superadmin@gmail.com',
-            'password' => Hash::make('123'),
-        ]);
+        $rolePengusul = Role::firstOrCreate(['jenis_role' => 'PENGUSUL'], []);
+        $rolePengusul->permissions()->syncWithoutDetaching([$permHalamanPengusul->id]);
 
-        Settings::create([
-            'settingsid' => Str::random(12),
-            'app_name' => 'Sistem Penerima Layanan Tamu',
-            'theme_color' => '#007bff', // Warna ungu
-            'logo_small' => 'logo.png',
-            'logo_large' => 'logo-landscape.png',
-            'background_image' => 'bg-image.jpg',
-        ]);
+        $user = User::firstOrCreate(
+            ['email' => 'superadmin@gmail.com'],
+            [
+                'roleid' => $roleSuperadmin->id,
+                'name' => 'Super Admin',
+                'phone' => '6281234567890',
+                'password' => Hash::make('123'),
+                'status_account' => null,
+            ]
+        );
+
+        Settings::firstOrCreate(
+            ['settingsid' => 1],
+            [
+                'app_name' => 'Sistem Penerima Layanan Tamu',
+                'theme_color' => '#007bff'
+            ]
+        );
 
         echo "Seeding Data Berhasil...! \n";
     }
