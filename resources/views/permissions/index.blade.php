@@ -28,7 +28,7 @@
                     @forelse ($permissions as $permission)
                         <tr>
                             <td class="whitespace-nowrap text-center">
-                                {{ $loop->iteration }}
+                                {{ $loop->iteration + ($permissions->currentPage() - 1) * $permissions->perPage() }}
                             </td>
                             <td class="whitespace-nowrap">
                                 {{ $permission->permission_name }}

@@ -74,6 +74,7 @@
             <table class="table table-sm">
                 <thead>
                     <tr>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Foto Profile</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
@@ -86,6 +87,9 @@
                 <tbody>
                     @forelse ($users as $user)
                         <tr>
+                            <td class="whitespace-nowrap text-center">
+                                {{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}
+                            </td>
                             <td class="whitespace-nowrap text-center">
                                 <img src="{{ safe_image_url($user->foto, 'foto_profiles', 'images/default/avatar.png') }}" alt="{{ $user->name }}" class="rounded-circle" style="width: 40px; height: 40px;">
                             </td>

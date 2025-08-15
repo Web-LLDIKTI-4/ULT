@@ -10,6 +10,9 @@ use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\PermissionsController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UsersController;
+use App\Http\Controllers\SekretarisController;
+use App\Http\Controllers\PengajuanAudiensiController;
+use App\Http\Controllers\MeetController;
 
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
@@ -78,5 +81,29 @@ Route::middleware('auth')->group(function () {
         Route::get('operator', function () {
             return view('operator.index');
         })->name('operator.index');
+    });
+
+    Route::middleware('permission:sekretaris-pimpinan')->group(function () {
+        Route::get('sekretaris', [SekretarisController::class, 'index'])->name('sekretaris.index');
+        Route::get('sekretaris/pengajuan', [SekretarisController::class, 'showAll'])->name('sekretaris.pengajuan.index');
+        Route::get('sekretaris/pengajuan/{id}/detail', [SekretarisController::class, 'show'])->name('sekretaris.pengajuan.detail');
+        Route::get('sekretaris/pengajuan/{id}/edit', [SekretarisController::class, 'edit'])->name('sekretaris.pengajuan.edit');
+        Route::put('sekretaris/pengajuan/{id}/update', [SekretarisController::class, 'update'])->name('sekretaris.pengajuan.update');
+        
+        Route::get('sekretaris/pengajuan/export', [SekretarisController::class, 'export'])->name('sekretaris.pengajuan.export');
+        Route::post('/pengajuan/import', [SekretarisController::class, 'import'])->name('sekretaris.pengajuan.import');
+    });
+
+    Route::middleware('permission:pengusul')->group(function () {
+        Route::get('pengusul', [PengajuanAudiensiController::class, 'index'])->name('pengusul.index');
+        Route::get('pengusul/pengajuan', [PengajuanAudiensiController::class, 'create'])->name('pengusul.pengajuan.create');
+        Route::post('pengusul/pengajuan/store', [PengajuanAudiensiController::class, 'store'])->name('pengusul.pengajuan.store');
+        Route::get('pengusul/history', [PengajuanAudiensiController::class, 'history'])->name('pengusul.history.index');
+    });
+
+    // Untuk mengizinkan akses jika user memiliki salah satu dari permission 'sekretaris-pimpinan' atau 'pengusul',
+    // pastikan middleware permission mendukung multiple permission (biasanya dari spatie/laravel-permission).
+    Route::middleware('multi_permission:sekretaris-pimpinan,pengusul')->group(function () {
+        Route::get('/meet/{id}', [MeetController::class, 'show'])->name('meet.index');
     });
 });

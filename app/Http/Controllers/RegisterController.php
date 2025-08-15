@@ -58,7 +58,7 @@ class RegisterController extends Controller
 
         // Proses pendaftaran pengguna
         $user = User::create([
-            'roleid' => 2, // Asumsikan 2 adalah ID untuk 'PENGGUNA'
+            'roleid' => 3, // Asumsikan 3 adalah ID untuk 'PENGUSUL'
             'name' => $credentials['name'],
             'email' => $credentials['email'],
             'phone' => $credentials['phone'], // Tambahkan nomor telepon jika ada

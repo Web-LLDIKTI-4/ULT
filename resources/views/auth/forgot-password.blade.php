@@ -89,9 +89,9 @@
                         class="btn-custom w-100"
                         theme_color="{{ $setting->theme_color }}"
                         id="forgotPasswordButton"
-                        loading_button="true"
+                        component_type="loading"
                     >
-                        SEND LINK
+                        Kirim Link Reset Password
                     </x-button>
                 </form>
                 <!-- Link ke Halaman Login -->

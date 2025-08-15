@@ -3,6 +3,8 @@
 namespace App\Models;
 
 use App\Models\Role; // Tambahkan ini jika belum ada
+use App\Models\Layanan;
+use App\Models\PengajuanAudiensi;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -57,5 +59,13 @@ class User extends Authenticatable
     public function hasPermission($permission) {
         if (!$this->roles) return false;
         return $this->roles->permissions->contains('group_name', $permission);
+    }
+
+    public function layanan() {
+        return $this->hasMany(Layanan::class, 'userid');
+    }
+
+    public function pengajuan_audiensi () {
+        return $this->hasMany(PengajuanAudiensi::class, 'userid');
     }
 }

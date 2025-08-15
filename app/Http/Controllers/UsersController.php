@@ -185,6 +185,17 @@ class UsersController extends Controller
     }
 
     /**
+     * Change user status.
+     */
+    public function update_status(Request $request, string $id)
+    {
+        $user = \App\Models\User::findOrFail($id);
+        $user->status_account = $request->status;
+        $user->save();
+        return redirect()->route('users.index')->with('success', 'Status akun berhasil diperbarui.');
+    }
+
+    /**
      * Remove the specified resource from storage.
      */
     public function destroy(string $id) {

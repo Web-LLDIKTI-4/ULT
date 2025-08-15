@@ -49,17 +49,19 @@ class AuthController extends Controller
             $request->session()->regenerate();
             $user = Auth::user();
 
-            // Cek dan arahkan sesuai role
-            // if ($user->role && $user->role->jenis_role) {
-            //     switch ($user->role->jenis_role) {
-            //         case 'OPERATOR WHATSAPP':
-            //             return redirect()->intended(route('dashboard.whatsapp.index'));
-            //         case 'SUPERADMIN':
-            //             return redirect()->intended(route('dashboard.superadmin.index'));
-            //         default:
-            //             return redirect()->intended(route('dashboard.index'));
-            //     }
-            // }
+            // Jika user memiliki role
+            if ($user->roles && $user->roles->id) {
+                switch ($user->roles->id) {
+                    case 1: // SUPERADMIN
+                        return redirect()->intended(route('dashboard.index'));
+                    case 2: // Sekretaris
+                        return redirect()->intended(route('sekretaris.index'));
+                    case 3: // Pengusul
+                        return redirect()->intended(route('pengusul.index'));
+                    default:
+                        return redirect()->intended(route('dashboard.index'));
+                }
+            }
 
             // Jika user tidak memiliki role
             return redirect()->intended(route('dashboard.index'));

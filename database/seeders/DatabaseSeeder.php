@@ -34,6 +34,21 @@ class DatabaseSeeder extends Seeder
         $permRoles = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Roles', 'group_name' => 'manage-roles'], []
         );
+        $permKategoriPelapor = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Kategori Pelapor', 'group_name' => 'manage-kategori-pelapor'], []
+        );
+        $permKlasifikasiLayanan = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Klasifikasi Layanan', 'group_name' => 'manage-klasifikasi-layanan'], []
+        );
+        $permStatusLayanan = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Status Layanan', 'group_name' => 'manage-status-layanan'], []
+        );
+        $permTimKerja = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Tim Kerja', 'group_name' => 'manage-tim-kerja'], []
+        );
+        $permHalamanOperator = Permissions::firstOrCreate(
+            ['permission_name' => 'Halaman Operator', 'group_name' => 'operator'], []
+        );
         $permHalamanSekretaris = Permissions::firstOrCreate(
             ['permission_name' => 'Halaman Sekretaris', 'group_name' => 'sekretaris-pimpinan'], []
         );
@@ -46,7 +61,7 @@ class DatabaseSeeder extends Seeder
             $permSettings->id, $permUsers->id, $permPermissions->id, $permRoles->id
         ]);
 
-        $roleSekretaris = Role::firstOrCreate(['jenis_role' => 'SEKRETARIS PIMPINAN'], []);
+        $roleSekretaris = Role::firstOrCreate(['jenis_role' => 'SEKRETARIS'], []);
         $roleSekretaris->permissions()->syncWithoutDetaching([$permHalamanSekretaris->id]);
 
         $rolePengusul = Role::firstOrCreate(['jenis_role' => 'PENGUSUL'], []);

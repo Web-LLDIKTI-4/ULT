@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Layanan;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class TimKerja extends Model
+{
+    /** @use HasFactory<\Database\Factories\TimKerjaFactory> */
+    use HasFactory;
+    protected $table = 'tim_kerja';
+    protected $fillable = [
+        'nama_tim',
+    ];
+
+    public function layanan() {
+        return $this->hasMany(Layanan::class, 'timkerjaid');
+    }
+}

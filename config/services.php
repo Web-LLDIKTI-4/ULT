@@ -40,4 +40,8 @@ return [
         'secret_key' => env('RECAPTCHA_SECRET_KEY'),
     ],
 
+    'jitsi' => [
+        'app_id' => env('JITSI_APP_ID'),
+    ],
+
 ];

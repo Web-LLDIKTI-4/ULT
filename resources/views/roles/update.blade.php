@@ -18,7 +18,7 @@
                 <label for="permissions" class="form-label">Pilih Hak Akses</label>
                 <div class="row">
                     @foreach ($permissions as $index => $permission)
-                        <div class="col-md-3">
+                        <div class="col-md-4">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" name="permissions[]" value="{{ $permission->id }}" id="permission_{{ $permission->id }}" @if($role->permissions->contains($permission->id)) checked @endif>
                                 <label class="form-check-label" for="permission_{{ $permission->id }}">
@@ -26,7 +26,7 @@
                                 </label>
                             </div>
                         </div>
-                        @if(($index + 1) % 4 == 0)
+                        @if(($index + 1) % 5 == 0)
                             </div><div class="row">
                         @endif
                     @endforeach
@@ -38,6 +38,7 @@
             <div class="d-flex justify-content-end mt-3 gap-3">
                 <x-button
                     type="submit"
+                    id="submitRoleButton"
                     class="btn-custom"
                     theme_color="{{ $setting->theme_color }}"
                     component_type="loading"

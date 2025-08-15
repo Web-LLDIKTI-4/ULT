@@ -1,0 +1,22 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Layanan;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class KategoriPelapor extends Model
+{
+    /** @use HasFactory<\Database\Factories\KategoriPelaporFactory> */
+    use HasFactory;
+    protected $table = 'kategori_pelapor';
+    protected $fillable = [
+        'nama_kategori',
+    ];
+
+    public function layanan(){
+        return $this->hasMany(Layanan::class, 'kategoripelaporid');
+    }
+}

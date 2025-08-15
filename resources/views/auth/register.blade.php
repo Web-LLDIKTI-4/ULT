@@ -46,14 +46,15 @@
             width: 100%;
             height: 100%;
             opacity: 0.4;
-            /* Atur tingkat transparansi */
             z-index: 0;
         }
 
         .container-fluid { 
             position: relative;
             z-index: 1;
-            /* Pastikan kontennya tetap di atas background */
+            height: 100vh;
+            overflow-y: auto;
+            /* Pastikan kontennya tetap di atas background dan bisa scroll */
         }
     </style>
 </head>
@@ -162,7 +163,7 @@
                                 class="btn-custom w-100"
                                 theme_color="{{ $setting->theme_color }}"
                                 id="registerButton"
-                                loading_button="true"
+                                component_type="loading"
                             >
                                 Register
                             </x-button>
