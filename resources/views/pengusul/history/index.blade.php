@@ -3,21 +3,15 @@
     <x-slot:breadcrumb>History Pengajuan</x-slot:breadcrumb>
 
     <div class="card p-3">
-        <div class="d-flex justify-content-end gap-3 mb-5">
-            <x-button 
-                type="button"
-                class="btn-custom btn-success text-whit" 
-            >
-                <i class="ti ti-file-export me-1"></i> Export
-            </x-button>
-        </div>
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('pengusul.history.index') }}" method="GET">
-                <select name="limit" class="form-select" onchange="this.form.submit()">
+            <form action="{{ route('pengusul.history.index') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
+                <label for="limit">Tampilkan</label>
+                <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
                     @foreach([5, 10, 25, 50, 100] as $limit)
                         <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
                     @endforeach
                 </select>
+                <span>data per halaman</span>
             </form>
             <form action="{{ route('pengusul.history.index') }}" method="GET" class="d-flex gap-2">
                 <input type="text" name="query" class="form-control" placeholder="Search data...">

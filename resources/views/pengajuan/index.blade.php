@@ -1,35 +1,41 @@
 <x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo_instansi="{{ $setting->logo_landscape }}" logo_icon="{{ $setting->logo_small }}">
-    <x-slot:title>Sekretaris Dashboard</x-slot:title>
+    @if (auth()->user()->roles && auth()->user()->hasPermission('superadmin'))
+        <x-slot:title>Data Pengajuan Audiensi</x-slot:title>
+    @else
+        <x-slot:title>Sekretaris Dashboard</x-slot:title>
+    @endif
 
     <x-alert />
     <div class="card p-3">
-        <div class="d-flex justify-content-end gap-3 mb-5">
-            <form action="{{ route('sekretaris.pengajuan.import') }}" method="POST" enctype="multipart/form-data" class="d-inline">
-                @csrf
-                <input type="file" name="file" accept=".xlsx,.xls,.csv" id="importFileInput" hidden>
+        @if (auth()->user()->roles->jenis_role === 'SEKRETARIS' || auth()->user()->roles->jenis_role === 'SUPERADMIN')
+            <div class="d-flex justify-content-end gap-3 mb-5">
+                <form action="{{ route('pengajuan.import') }}" method="POST" enctype="multipart/form-data" class="d-inline">
+                    @csrf
+                    <input type="file" name="file" accept=".xlsx,.xls,.csv" id="importFileInput" hidden>
+                    <x-button 
+                        type="button"
+                        class="btn btn-primary"
+                        onclick="document.getElementById('importFileInput').click();"
+                    >
+                        <i class="ti ti-file-import"></i> Import
+                    </x-button>
+                </form>
+                <script>
+                    document.getElementById('importFileInput').addEventListener('change', function() {
+                        this.form.submit();
+                    });
+                </script>
                 <x-button 
                     type="button"
-                    class="btn btn-primary"
-                    onclick="document.getElementById('importFileInput').click();"
+                    onclick="window.location.href='{{ route('pengajuan.export') }}'"
+                    class="btn-custom btn-success text-white" 
                 >
-                    <i class="ti ti-file-import"></i> Import
+                    <i class="ti ti-file-export"></i> Export
                 </x-button>
-            </form>
-            <script>
-                document.getElementById('importFileInput').addEventListener('change', function() {
-                    this.form.submit();
-                });
-            </script>
-            <x-button 
-                type="button"
-                onclick="window.location.href='{{ route('sekretaris.pengajuan.export') }}'"
-                class="btn-custom btn-success text-white" 
-            >
-                <i class="ti ti-file-export"></i> Export
-            </x-button>
-        </div>
+            </div>
+        @endif
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('sekretaris.pengajuan.index') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
+            <form action="{{ route('pengajuan.index') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
                 <label for="limit">Tampilkan</label>
                 <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
                     @foreach([5, 10, 25, 50, 100] as $limit)
@@ -38,7 +44,7 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <form action="{{ route('sekretaris.pengajuan.index') }}" method="GET" class="d-flex gap-2">
+            <form action="{{ route('pengajuan.index') }}" method="GET" class="d-flex gap-2">
                 <input type="text" name="query" class="form-control" placeholder="Search data...">
                 <button type="submit" class="btn btn-primary">Cari</button>
             </form>
@@ -80,7 +86,7 @@
                             </td>
                             <td class="whitespace-nowrap">
                                 <div class="d-flex flex-column flex-md-row gap-3">
-                                    <x-button type="button" class="btn-custom btn-info col" onclick="window.location.href='{{ route('sekretaris.pengajuan.detail', $item->id) }}'">
+                                    <x-button type="button" class="btn-custom btn-info col" onclick="window.location.href='{{ route('pengajuan.edit', $item->id) }}'">
                                         <i class="ti ti-eye"></i>
                                     </x-button>
                                 </div>

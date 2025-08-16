@@ -9,83 +9,24 @@ class PengajuanAudiensiController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
-    {
+    public function index() {
         $setting = \App\Models\Settings::first();
-        $pengajuan = \App\Models\PengajuanAudiensi::with('user')->orderByDesc('created_at')->first();
-        return view('pengusul.index', compact('setting', 'pengajuan'));
-    }
 
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function history()
-    {
-        $setting = \App\Models\Settings::first();
-        $query = \App\Models\PengajuanAudiensi::where('userid', auth()->id());
+        $search = request('query');
+        $limit = request('limit', 5);
 
-        if ($search = request('query')) {
+        $query = \App\Models\PengajuanAudiensi::with('user');
+
+        if ($search) {
             $query->where(function($q) use ($search) {
             $q->where('perihal', 'like', "%{$search}%")
               ->orWhere('deskripsi', 'like', "%{$search}%");
             });
         }
 
-        $limit = request('limit', 10);
-        $pengajuan = $query->paginate($limit);
+        $pengajuan = $query->orderByDesc('created_at')->paginate($limit);
 
-        return view('pengusul.history.index', compact('setting', 'pengajuan'));
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        $setting = \App\Models\Settings::first();
-        return view('pengusul.pengajuan.create', compact('setting'));
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'userid' => 'required|exists:users,id',
-            'tanggal_pertemuan' => 'required|date',
-            'waktu_pertemuan_start' => 'required|date_format:H:i',
-            'waktu_pertemuan_end' => 'required|date_format:H:i',
-            'perihal' => 'required|string|max:255',
-            'deskripsi' => 'required|string',
-        ], [
-            'userid.required' => 'User ID masih kosong.',
-            'tanggal_pertemuan.required' => 'Tanggal pertemuan masih kosong.',
-            'waktu_pertemuan_start.required' => 'Waktu mulai pertemuan masih kosong.',
-            'waktu_pertemuan_end.required' => 'Waktu selesai pertemuan masih kosong.',
-            'perihal.required' => 'Perihal masih kosong.',
-            'deskripsi.required' => 'Deskripsi masih kosong.',
-        ]);
-
-        \App\Models\PengajuanAudiensi::create([
-            'userid' => $request->userid,
-            'tanggal_pertemuan' => $request->tanggal_pertemuan,
-            'waktu_pertemuan_start' => $request->waktu_pertemuan_start,
-            'waktu_pertemuan_end' => $request->waktu_pertemuan_end,
-            'perihal' => $request->perihal,
-            'deskripsi' => $request->deskripsi,
-            'tempat_pertemuan' => '-',
-        ]);
-
-        return redirect()->route('pengusul.index')->with('success', 'Pengajuan berhasil dikirim.');
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
+        return view('pengajuan.index', compact('setting', 'pengajuan'));
     }
 
     /**
@@ -93,7 +34,9 @@ class PengajuanAudiensiController extends Controller
      */
     public function edit(string $id)
     {
-        //
+        $setting = \App\Models\Settings::first();
+        $pengajuan = \App\Models\PengajuanAudiensi::with('user')->findOrFail($id);
+        return view('pengajuan.edit', compact('setting', 'pengajuan'));
     }
 
     /**
@@ -101,14 +44,62 @@ class PengajuanAudiensiController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $rules = [
+            'tempat_pertemuan' => 'string|max:100',
+            'status' => 'required',
+            'catatan' => 'string|max:255',
+        ];
+
+        $messages = [
+            'tempat_pertemuan.string' => 'Tempat pertemuan harus berupa teks.',
+            'tempat_pertemuan.max' => 'Tempat pertemuan tidak boleh lebih dari 100 karakter.',
+            'status.required' => 'Status pengajuan harus dipilih.',
+            'status.in' => 'Status pengajuan tidak valid.',
+            'catatan.string' => 'Catatan harus berupa teks.',
+            'catatan.max' => 'Catatan tidak boleh lebih dari 255 karakter.',
+        ];
+
+        $request->validate($rules, $messages);
+        $pengajuan = \App\Models\PengajuanAudiensi::findOrFail($id);
+        $pengajuan->update($request->only('tempat_pertemuan', 'status', 'catatan'));
+
+        return back()->with('success', 'Pengajuan berhasil diperbarui.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
-    {
-        //
+    public function destroy(string $id) {
+        $pengajuan = \App\Models\PengajuanAudiensi::findOrFail($id);
+        $pengajuan->delete();
+
+        return back()->with('success', 'Pengajuan berhasil dihapus.');
     }
+
+    /**
+     * Import pengajuan data from Excel.
+     */
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls,csv|max:2048',
+        ], [
+            'file.required' => 'File tidak boleh kosong.',
+            'file.mimes' => 'File harus berupa file Excel atau CSV.',
+            'file.max' => 'Ukuran file tidak boleh lebih dari 2MB.',
+        ]);
+
+        // Proses import file
+        Excel::import(new \App\Imports\PengajuanImport, $request->file('file'));
+
+        return back()->with('success', 'Data pengajuan berhasil diimpor.');
+    }
+
+    /**
+     * Export pengajuan data to Excel.
+     */
+    public function export()
+    {
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\PengajuanExport, 'pengajuan.xlsx');
+    }   
 }

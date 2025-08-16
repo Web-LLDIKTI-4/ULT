@@ -1,17 +1,21 @@
 <?php
+use App\Http\Controllers\SettingsController;
+
+use App\Http\Controllers\SuperAdminController;
+use App\Http\Controllers\SekretarisController;
+use App\Http\Controllers\PengusulController;
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ForgotPasswordController;
-use App\Http\Controllers\DashboardController;
+
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ChangePasswordController;
-use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\PermissionsController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UsersController;
-use App\Http\Controllers\SekretarisController;
 use App\Http\Controllers\PengajuanAudiensiController;
+
 use App\Http\Controllers\MeetController;
 
 use Illuminate\Support\Facades\Route;
@@ -37,9 +41,6 @@ Route::middleware('guest')->group(function () {
 
 //  Route yang dapat diakses jika user sudah login
 Route::middleware('auth')->group(function () {
-    // Route yang hanya bisa diakses oleh user yang sudah login
-    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard.index');
-
     Route::get('profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('profile/{id}', [ProfileController::class, 'update'])->name('profile.update');
 
@@ -76,6 +77,20 @@ Route::middleware('auth')->group(function () {
         Route::put('users/{id}/update', [UsersController::class, 'update_status'])->name('users.update_status');
         Route::delete('users/{id}/delete', [UsersController::class, 'destroy'])->name('users.destroy');
     });
+    Route::middleware('permission:manage-pengajuan')->group(function () {
+        Route::get('pengajuan', [PengajuanAudiensiController::class, 'index'])->name('pengajuan.index');
+
+        Route::get('pengajuan/{id}/edit', [PengajuanAudiensiController::class, 'edit'])->name('pengajuan.edit');
+        Route::put('pengajuan/{id}/update', [PengajuanAudiensiController::class, 'update'])->name('pengajuan.update');
+
+        Route::get('pengajuan/export', [PengajuanAudiensiController::class, 'export'])->name('pengajuan.export');
+        Route::post('pengajuan/import', [PengajuanAudiensiController::class, 'import'])->name('pengajuan.import');
+    });
+
+    Route::middleware('permission:superadmin')->group(function () {
+        // Route yang hanya bisa diakses oleh user yang sudah login
+        Route::get('superadmin', [SuperAdminController::class, 'index'])->name('superadmin.index');
+    });
 
     Route::middleware('permission:operator')->group(function () {
         Route::get('operator', function () {
@@ -85,24 +100,17 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('permission:sekretaris-pimpinan')->group(function () {
         Route::get('sekretaris', [SekretarisController::class, 'index'])->name('sekretaris.index');
-        Route::get('sekretaris/pengajuan', [SekretarisController::class, 'showAll'])->name('sekretaris.pengajuan.index');
-        Route::get('sekretaris/pengajuan/{id}/detail', [SekretarisController::class, 'show'])->name('sekretaris.pengajuan.detail');
-        Route::get('sekretaris/pengajuan/{id}/edit', [SekretarisController::class, 'edit'])->name('sekretaris.pengajuan.edit');
-        Route::put('sekretaris/pengajuan/{id}/update', [SekretarisController::class, 'update'])->name('sekretaris.pengajuan.update');
-        
-        Route::get('sekretaris/pengajuan/export', [SekretarisController::class, 'export'])->name('sekretaris.pengajuan.export');
-        Route::post('/pengajuan/import', [SekretarisController::class, 'import'])->name('sekretaris.pengajuan.import');
     });
 
     Route::middleware('permission:pengusul')->group(function () {
-        Route::get('pengusul', [PengajuanAudiensiController::class, 'index'])->name('pengusul.index');
-        Route::get('pengusul/pengajuan', [PengajuanAudiensiController::class, 'create'])->name('pengusul.pengajuan.create');
-        Route::post('pengusul/pengajuan/store', [PengajuanAudiensiController::class, 'store'])->name('pengusul.pengajuan.store');
-        Route::get('pengusul/history', [PengajuanAudiensiController::class, 'history'])->name('pengusul.history.index');
+        Route::get('pengusul', [PengusulController::class, 'index'])->name('pengusul.index');
+
+        Route::get('pengusul/pengajuan/create', [PengusulController::class, 'create'])->name('pengusul.pengajuan.create');
+        Route::post('pengusul/pengajuan/store', [PengusulController::class, 'store'])->name('pengusul.pengajuan.store');
+
+        Route::get('pengusul/history', [PengusulController::class, 'history'])->name('pengusul.history.index');
     });
 
-    // Untuk mengizinkan akses jika user memiliki salah satu dari permission 'sekretaris-pimpinan' atau 'pengusul',
-    // pastikan middleware permission mendukung multiple permission (biasanya dari spatie/laravel-permission).
     Route::middleware('multi_permission:sekretaris-pimpinan,pengusul')->group(function () {
         Route::get('/meet/{id}', [MeetController::class, 'show'])->name('meet.index');
     });

@@ -2,11 +2,9 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Settings;
-
 use Illuminate\Http\Request;
 
-class DashboardController extends Controller
+class SuperAdminController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -14,7 +12,7 @@ class DashboardController extends Controller
     public function index()
     {
         $setting = \App\Models\Settings::first();
-        return view('dashboard.index', compact('setting'));
+        return view('superadmin.index', compact('setting'));
     }
 
     /**

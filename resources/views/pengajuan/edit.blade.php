@@ -52,7 +52,7 @@
         {{-- Tampilkan Form hanya ketika status pending --}}
         @if ($pengajuan->status === 'pending')
             <hr />
-            <form action="{{ route('sekretaris.pengajuan.update', $pengajuan->id) }}" method="POST">
+            <form action="{{ route('pengajuan.update', $pengajuan->id) }}" method="POST">
                 @csrf
                 @method('PUT')
                 <div class="d-flex flex-column flex-md-row gap-3 mb-3">

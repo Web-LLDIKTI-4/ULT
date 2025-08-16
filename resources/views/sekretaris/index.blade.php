@@ -44,17 +44,14 @@
             <div id="chart-line-count-every-status-every-months-this-year" class="position-relative"></div>
         </div>
         
-        <div class="card">
+        <div class="card p-3">
+            <h5 class="text-muted text-center">Jumlah Pengajuan Per Status Bulan {{ date('F Y') }}</h5>
             <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
                 <div id="chart-pie-count-every-status-every-months-this-year" class="position-relative"></div>
             </div>
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
-    <script
-        src="https://cdn.jsdelivr.net/npm/@tabler/core@1.4.0/dist/js/tabler.min.js">
-    </script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             // Line chart: jumlah pengajuan setiap status per bulan di tahun sekarang
@@ -93,9 +90,9 @@
             });
             window.ApexCharts && (new ApexCharts(document.getElementById('chart-line-count-every-status-every-months-this-year'), {
                 chart: {
-                    type: "line",
+                    type: "area",
                     fontFamily: 'inherit',
-                    height: 240,
+                    height: 350,
                     parentHeightOffset: 0,
                     toolbar: {
                         show: false,
@@ -153,14 +150,19 @@
                     },
                 },
             })).render();
-        // Pie chart: jumlah pengajuan per status bulan sekarang
+            
+        // Pie chart: jumlah pengajuan per status bulan ini
+        const currentMonth = (now.getMonth() + 1).toString().padStart(2, '0');
         const pieLabels = statusArr;
-        const pieData = statusArr.map(status => pengajuan.filter(item => item.status === status).length);
+        const pieData = statusArr.map(status => pengajuan.filter(item => {
+            const tgl = item.created_at.split('-');
+            return item.status === status && tgl[0] == year && tgl[1] == currentMonth;
+        }).length);
         window.ApexCharts && (new ApexCharts(document.getElementById('chart-pie-count-every-status-every-months-this-year'), {
             chart: {
                 type: "donut",
                 fontFamily: 'inherit',
-                height: 240,
+                height: 350,
                 sparkline: {
                     enabled: true
                 },
@@ -195,6 +197,7 @@
                 fillSeriesColor: false
             },
         })).render();
+
         // Line chart: total seluruh pengajuan tiap bulan di tahun sekarang
         const totalPerMonth = monthLabels.map((label, m) => {
             const monthStr = (m+1).toString().padStart(2, '0');
@@ -205,9 +208,9 @@
         });
         window.ApexCharts && (new ApexCharts(document.getElementById('chart-line-total-every-month-this-year'), {
             chart: {
-                type: "line",
+                type: "area",
                 fontFamily: 'inherit',
-                height: 240,
+                height: 350,
                 parentHeightOffset: 0,
                 toolbar: {
                     show: false,

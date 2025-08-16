@@ -9,13 +9,40 @@
     <div class="sidebar-wrapper scrollbar scrollbar-inner">
         <div class="sidebar-content">
             <ul class="nav nav-primary">
-                @if (auth()->user()->roles && auth()->user()->roles->id === 1)
+                @if (auth()->user()->roles && auth()->user()->hasPermission('superadmin'))
                     <li class="nav-item">
-                        <x-sidebar-link href="{{ route('dashboard.index') }}" :active="request()->routeIs('dashboard.index')">
+                        <x-sidebar-link href="{{ route('superadmin.index') }}" :active="request()->routeIs('superadmin.index')">
                             <i class="ti ti-layout-dashboard"></i>
                             <p>Dashboard</p>
                         </x-sidebar-link>
                     </li>
+                @endif
+                
+                @if (auth()->user()->roles && auth()->user()->hasPermission('sekretaris-pimpinan'))
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('sekretaris.index') }}" :active="request()->routeIs('sekretaris.index')">
+                            <i class="ti ti-layout-dashboard"></i>
+                            <p>Dashboard</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-pengajuan'))
+                    <li class="nav-section">
+                        <span class="sidebar-mini-icon">
+                            <i class="ti ti-dots fs-5"></i>
+                        </span>
+                        <h4 class="text-section">Manajemen Pengajuan</h4>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('pengajuan.index') }}" :active="request()->routeIs('pengajuan.*')">
+                            <i class="ti ti-calendar-time"></i>
+                            <p>Data Pengajuan</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+
+                @if (auth()->user()->roles && auth()->user()->roles->id === 1)
                     <li class="nav-section">
                         <span class="sidebar-mini-icon">
                             <i class="ti ti-dots fs-5"></i>
@@ -88,20 +115,7 @@
                         </x-sidebar-link>
                     </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('sekretaris-pimpinan'))
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('sekretaris.index') }}" :active="request()->routeIs('sekretaris.index')">
-                            <i class="ti ti-layout-dashboard"></i>
-                            <p>Dashboard</p>
-                        </x-sidebar-link>
-                    </li>
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('sekretaris.pengajuan.index') }}" :active="request()->routeIs('sekretaris.pengajuan.*')">
-                            <i class="ti ti-calendar-time"></i>
-                            <p>Data Pengajuan</p>
-                        </x-sidebar-link>
-                    </li>
-                @endif
+                
                 @if (auth()->user()->roles && auth()->user()->hasPermission('pengusul'))
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('pengusul.index') }}" :active="request()->routeIs('pengusul.index')">
@@ -116,7 +130,7 @@
                         <h4 class="text-section">Pengajuan</h4>
                     </li>
                     <li class="nav-item">
-                        <x-sidebar-link href="{{ route('pengusul.pengajuan.create') }}" :active="request()->routeIs('pengusul.pengajuan.*')">
+                        <x-sidebar-link href="{{ route('pengusul.pengajuan.create') }}" :active="request()->routeIs('pengusul.pengajuan.create')">
                             <i class="ti ti-calendar-time"></i>
                             <p>Ajukan Pertemuan</p>
                         </x-sidebar-link>

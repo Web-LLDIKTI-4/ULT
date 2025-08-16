@@ -153,6 +153,7 @@
     {{-- Select2 JS --}}
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     {{-- Tabler UI --}}
+    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
 
     {{-- Template JS --}}
     <script src="{{ asset('js/template/kaiadmin.min.js') }}"></script>
