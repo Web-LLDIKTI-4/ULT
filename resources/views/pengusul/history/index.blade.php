@@ -20,7 +20,7 @@
         </div>
         <!-- Desktop Table -->
         <div class="d-none d-md-block border rounded overflow-hidden">
-            <table class="table table-sm">
+            <table class="table table-sm mb-0">
                 <thead>
                     <tr>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
@@ -69,5 +69,6 @@
                 </tbody>
             </table>
         </div>
+        <x-paginate-button :data="$pengaduan" theme_color="{{ $setting->theme_color }}" />
     </div>
 </x-app>

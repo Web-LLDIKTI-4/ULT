@@ -90,9 +90,9 @@ class PengajuanAudiensiController extends Controller
         ]);
 
         // Proses import file
-        Excel::import(new \App\Imports\PengajuanImport, $request->file('file'));
+        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\PengajuanImport, $request->file('file'));
 
-        return back()->with('success', 'Data pengajuan berhasil diimpor.');
+        return back()->with('success', 'File berhasil diimpor.');
     }
 
     /**

@@ -6,20 +6,21 @@
         <div class="d-flex gap-2 ms-auto mb-5">
             <x-button
                 type="button"
-                class="btn-custom"
-                theme_color="{{ $setting->theme_color }}"
+                class="btn-primary"
                 onclick="window.location.href='{{ route('roles.create') }}'">
                 <i class="ti ti-plus me-1"></i>
                 Tambah Jabatan
             </x-button>
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('roles.index') }}" method="GET" class="d-flex flex-column flex-md-row gap-2">
-                <select name="limit" class="form-select col autosize-select" onchange="this.form.submit()">
+            <form action="{{ route('roles.index') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
+                <label for="limit">Tampilkan</label>
+                <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
                     @foreach([5, 10, 25, 50, 100] as $limit)
                         <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
                     @endforeach
                 </select>
+                <span>data per halaman</span>
             </form>
             <form action="{{ route('roles.index') }}" method="GET" class="d-flex gap-2">
                 <input type="text" name="query" class="form-control" placeholder="Search role...">
@@ -28,7 +29,7 @@
         </div>
         <!-- Desktop Table -->
         <div class="d-none d-md-block border rounded overflow-hidden">
-            <table class="table table-sm">
+            <table class="table table-sm mb-0">
                 <thead>
                     <tr>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 50px;">No.</th>
@@ -47,24 +48,34 @@
                             </td>
                             <td class="whitespace-nowrap">
                                 <div class="d-flex gap-2">
-                                    <x-button
-                                        type="button"
-                                        onclick="window.location.href='{{ route('roles.edit', $role->id) }}'"
-                                        class="btn-custom btn-info col"
-                                    >
-                                        <i class="ti ti-pencil"></i>
-                                    </x-button>
-                                    <x-button 
-                                        type="button"
-                                        class="btn-custom btn-danger col"
-                                        component_type="modal_delete"
-                                        id="{{ $role->id }}"
-                                        url_route="{{ route('roles.destroy', $role->id) }}"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#{{ $role->id }}ModalConfirmDelete"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
+                                    @if ($role->id <= 4)
+                                        <x-button
+                                            type="button"
+                                            onclick="window.location.href='{{ route('roles.edit', $role->id) }}'"
+                                            class="btn-info col"
+                                        >
+                                            <i class="ti ti-pencil"></i>
+                                        </x-button>
+                                    @else
+                                        <x-button
+                                            type="button"
+                                            onclick="window.location.href='{{ route('roles.edit', $role->id) }}'"
+                                            class="btn-info col"
+                                        >
+                                            <i class="ti ti-pencil"></i>
+                                        </x-button>
+                                        <x-button 
+                                            type="button"
+                                            class="btn-danger col"
+                                            component_type="modal_delete"
+                                            id="{{ $role->id }}"
+                                            url_route="{{ route('roles.destroy', $role->id) }}"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#{{ $role->id }}ModalConfirmDelete"
+                                        >
+                                            <i class="ti ti-trash"></i>
+                                        </x-button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -77,8 +88,6 @@
             </table>
         </div>
 
-        <div class="mt-4">
-            {{ $roles->onEachSide(1)->links() }}
-        </div>
+        <x-paginate-button :data="$roles" theme_color="{{ $setting->theme_color }}" />
     </div>
 </x-app>

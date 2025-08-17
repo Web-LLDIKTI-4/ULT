@@ -49,6 +49,9 @@ class DatabaseSeeder extends Seeder
         $permPengajuan = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Pengajuan', 'group_name' => 'manage-pengajuan'], []
         );
+        $permPengaduan = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Pengaduan', 'group_name' => 'manage-pengaduan'], []
+        );
         $permHalamanSuperadmin = Permissions::firstOrCreate(
             ['permission_name' => 'Halaman Superadmin', 'group_name' => 'superadmin'], []
         );
@@ -62,14 +65,22 @@ class DatabaseSeeder extends Seeder
             ['permission_name' => 'Halaman Pengusul', 'group_name' => 'pengusul'], []
         );
 
+        // Role dibawah adalah important
+        // ID 1
         $roleSuperadmin = Role::firstOrCreate(['jenis_role' => 'SUPERADMIN'], []);
         $roleSuperadmin->permissions()->syncWithoutDetaching([
             $permHalamanSuperadmin->id, $permSettings->id, $permUsers->id, $permPermissions->id, $permRoles->id
         ]);
 
+        // ID 2
         $roleSekretaris = Role::firstOrCreate(['jenis_role' => 'SEKRETARIS'], []);
         $roleSekretaris->permissions()->syncWithoutDetaching([$permHalamanSekretaris->id, $permPengajuan->id]);
 
+        // ID 3
+        $roleOperator = Role::firstOrCreate(['jenis_role' => 'OPERATOR PENGADUAN'], []);
+        $roleOperator->permissions()->syncWithoutDetaching([$permHalamanOperator->id, $permPengaduan->id]);
+
+        // ID 4
         $rolePengusul = Role::firstOrCreate(['jenis_role' => 'PENGUSUL'], []);
         $rolePengusul->permissions()->syncWithoutDetaching([$permHalamanPengusul->id]);
 

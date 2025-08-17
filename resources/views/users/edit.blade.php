@@ -71,10 +71,10 @@
                     <input type="password" class="form-control bg-light" id="confirmPassword" name="password_confirmation" placeholder="Konfirmasi Password Baru (Opsional)">
                 </div>
             </div>
-            <div class="d-flex justify-content-end">
+            <div class="d-flex justify-content-end gap-3">
                 <x-button
                     type="submit"
-                    class="btn-custom"
+                    class="btn-primary"
                     theme_color="{{ $setting->theme_color }}"
                     id="updateButton"
                     component_type="loading"
@@ -83,8 +83,8 @@
                 </x-button>
                 <x-button
                     type="button"
-                    class="btn-outline-secondary ms-2"
-                    onclick="window.location.href='{{ route('dashboard.users.index') }}'"
+                    class="btn-danger"
+                    onclick="window.location.href='{{ route('users.index') }}'"
                     id="cancelButton"
                 >
                     BATAL

@@ -47,8 +47,7 @@
             <x-button
                 type="submit"
                 id="submitPengajuanButton"
-                class="btn-custom ms-auto d-block"
-                theme_color="{{ $setting->theme_color }}"
+                class="btn-primary ms-auto d-block"
                 component_type="loading"
             >
                 Ajukan

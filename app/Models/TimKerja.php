@@ -13,6 +13,7 @@ class TimKerja extends Model
     use HasFactory;
     protected $table = 'tim_kerja';
     protected $fillable = [
+        'id',
         'nama_tim',
     ];
 

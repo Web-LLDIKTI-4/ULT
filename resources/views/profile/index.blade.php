@@ -40,8 +40,7 @@
             
             <x-button
                 type="submit"
-                class="btn-custom ms-auto d-block"
-                theme_color="{{ $setting->theme_color }}"
+                class="btn-primary ms-auto d-block"
                 id="updateProfileButton"
                 loading_button="true"
             >

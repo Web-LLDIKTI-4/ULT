@@ -13,6 +13,7 @@ class StatusLayanan extends Model
     use HasFactory;
     protected $table = 'status_layanan';
     protected $fillable = [
+        'id',
         'nama_status'
     ];
 

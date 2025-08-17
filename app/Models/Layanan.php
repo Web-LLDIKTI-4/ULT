@@ -11,13 +11,13 @@ class Layanan extends Model
     use HasFactory;
     protected $table = 'layanan';
     protected $fillable = [
+        'id',
         'userid',
         'kategoripelaporid',
         'klasifikasilayananid',
         'statuslayananid',
         'timkerjaid',
         'tanggal_masuk',
-        'jenis_layanan',
         'nama_pelapor',
         'deskripsi_pengaduan',
         'bukti_tindak_lanjut',

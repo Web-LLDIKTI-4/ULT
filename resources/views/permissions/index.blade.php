@@ -3,12 +3,14 @@
 
     <div class="card p-3 rounded">
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('permissions.index') }}" method="GET" class="d-flex flex-column flex-md-row gap-2">
-                <select name="limit" class="form-select col autosize-select" onchange="this.form.submit()">
+            <form action="{{ route('permissions.index') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
+                <label for="limit">Tampilkan</label>
+                <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
                     @foreach([5, 10, 25, 50, 100] as $limit)
                         <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
                     @endforeach
                 </select>
+                <span>data per halaman</span>
             </form>
             <form action="{{ route('permissions.index') }}" method="GET" class="d-flex gap-2">
                 <input type="text" name="query" class="form-control" placeholder="Search permission...">
@@ -17,7 +19,7 @@
         </div>
         <!-- Desktop Table -->
         <div class="d-none d-md-block border rounded overflow-hidden">
-            <table class="table table-sm">
+            <table class="table table-sm mb-0">
                 <thead>
                     <tr>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 50px;">No.</th>
@@ -43,8 +45,6 @@
             </table>
         </div>
 
-        <div class="mt-4">
-            {{ $permissions->onEachSide(1)->links() }}
-        </div>
+        <x-paginate-button :data="$permissions" theme_color="{{ $setting->theme_color }}" />
     </div>
 </x-app>

@@ -6,25 +6,35 @@
     @endif
 
     <x-alert />
+    @error('file')
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+        <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
+        <div>
+            <strong>Gagal!</strong> {{ $message }}
+        </div>
+        <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
+    </div>
+    @enderror
     <div class="card p-3">
         @if (auth()->user()->roles->jenis_role === 'SEKRETARIS' || auth()->user()->roles->jenis_role === 'SUPERADMIN')
             <div class="d-flex justify-content-end gap-3 mb-5">
-                <form action="{{ route('pengajuan.import') }}" method="POST" enctype="multipart/form-data" class="d-inline">
-                    @csrf
-                    <input type="file" name="file" accept=".xlsx,.xls,.csv" id="importFileInput" hidden>
-                    <x-button 
-                        type="button"
-                        class="btn btn-primary"
-                        onclick="document.getElementById('importFileInput').click();"
-                    >
-                        <i class="ti ti-file-import"></i> Import
-                    </x-button>
-                </form>
-                <script>
-                    document.getElementById('importFileInput').addEventListener('change', function() {
-                        this.form.submit();
-                    });
-                </script>
+                <x-button 
+                    type="button"
+                    class="btn-primary text-white" 
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalFileImport"
+                >
+                    <i class="ti ti-file-import"></i> Import
+                </x-button>
+                <x-modal-file-import 
+                        action="{{ route('pengajuan.import') }}" 
+                        id="modalFileImport" 
+                        title="Import Data Pengajuan" 
+                        note="NOTE : Jika proses error maka pengguna dari pengusul tidak tersedia!"
+                        accept=".xlsx,.xls,.csv" 
+                        label="Pilih file Excel/CSV"
+                        template_link="{{ asset('templates/template_pengajuan.xlsx') }}"
+                    />
                 <x-button 
                     type="button"
                     onclick="window.location.href='{{ route('pengajuan.export') }}'"
@@ -51,7 +61,7 @@
         </div>
         <!-- Desktop Table -->
         <div class="d-none d-md-block border rounded overflow-hidden">
-            <table class="table table-sm">
+            <table class="table table-sm mb-3">
                 <thead>
                     <tr>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
@@ -99,9 +109,7 @@
                     @endforelse
                 </tbody>
             </table>
-            <div class="mt-4">
-                {{ $pengajuan->onEachSide(1)->links() }}
-            </div>
         </div>
+        <x-paginate-button :data="$pengajuan" theme_color="{{ $setting->theme_color }}" />
     </div>
 </x-app>

@@ -53,18 +53,21 @@ class AuthController extends Controller
             if ($user->roles && $user->roles->id) {
                 switch ($user->roles->id) {
                     case 1: // SUPERADMIN
-                        return redirect()->intended(route('dashboard.index'));
+                        return redirect()->intended(route('superadmin.index'));
                     case 2: // Sekretaris
                         return redirect()->intended(route('sekretaris.index'));
-                    case 3: // Pengusul
-                        return redirect()->intended(route('pengusul.index'));
+                    case 3: // Operator
+                        return redirect()->intended(route('operator.index'));
                     default:
-                        return redirect()->intended(route('dashboard.index'));
+                        return redirect()->intended(route('pengusul.index'));
                 }
             }
 
             // Jika user tidak memiliki role
-            return redirect()->intended(route('dashboard.index'));
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+            return back()->with('error', 'Anda tidak memiliki akses ke dashboard.');
         }
 
         // jika login gagal

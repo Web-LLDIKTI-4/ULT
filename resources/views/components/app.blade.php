@@ -109,13 +109,13 @@
             </div>
 
             {{-- Footer --}}
-            <footer class="footer">
+            <footer class="footer border-0">
                 <div class="container-fluid">
                     {{-- link --}}
 
                     {{-- copyright --}}
                     <div class="copyright ms-auto">
-                        &copy; {{ date('Y') }} - <a href="#" class="fw-semibold" style="color: {{ $attributes['theme_color'] }};">{{ $attributes['app_name'] }}</a>.
+                        Copyrights &copy; {{ date('Y') }} - <a href="#" class="fw-semibold" style="color: {{ $attributes['theme_color'] }};">{{ $attributes['app_name'] }}</a>.
                     </div>
                 </div>
             </footer>

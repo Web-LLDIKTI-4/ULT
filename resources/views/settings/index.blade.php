@@ -2,9 +2,8 @@
     <x-slot:title>Setting</x-slot:title>
 
     <x-alert />
-    <div class="row g-3">
-        <!-- Card 1: App Name -->
-        <div class="col-12 col-md-6 col-lg-4">
+    <div class="parent">
+        <div class="div1">
             <div class="card p-3">
                 <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST">
                     @csrf
@@ -20,13 +19,12 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-                    <x-button type="submit" class="btn-custom ms-auto d-block" theme_color="{{ $setting->theme_color }}">Simpan</x-button>
+                    <x-button type="submit" class="btn-primary ms-auto d-block" theme_color="{{ $setting->theme_color }}">Simpan</x-button>
                 </form>
             </div>
         </div>
-        <!-- Card 2: Appearance -->
-        <div class="col-12 col-md-6 col-lg-4">
-            <div class="card p-3 position-relative align-self-start">
+        <div class="div2">
+            <div class="card p-3 position-relative">
                 <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST">
                     @csrf
                     @method('PUT')
@@ -35,7 +33,7 @@
                         <label class="form-label fw-semibold mb-3">Pilih Warna Tema</label>
                         <div class="d-flex gap-3 mt-2" id="colorRadioGroup">
                             @php
-                                $colors = ['#14438b', '#ffc108', '#0d6dfc', '#6711f2'];
+                                $colors = ['#14438b', '#ffc108', '#1572e8', '#6711f2'];
                             @endphp
                             @foreach ($colors as $color)
                                 <label class="btn btn-light border rounded-circle p-0 d-flex align-items-center justify-content-center color-radio" style="width: 40px; height: 40px; transition: border-color .2s;">
@@ -83,13 +81,12 @@
                             });
                         </script>
                     </div>
-                    <x-button type="submit" class="btn-custom ms-auto d-block" theme_color="{{ $setting->theme_color }}">Simpan</x-button>
+                    <x-button type="submit" class="btn-primary ms-auto d-block mt-3" theme_color="{{ $setting->theme_color }}">Simpan</x-button>
                 </form>
             </div>
         </div>
-        <!-- Card 3: Images -->
-        <div class="col-12 col-lg-4">
-            <div class="card p-3 align-self-start">
+        <div class="div3">
+            <div class="card p-3">
                 <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST" enctype="multipart/form-data">
                     @csrf
                     @method('PUT')
@@ -117,9 +114,41 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-                    <x-button type="submit" class="btn-custom ms-auto d-block mt-3" theme_color="{{ $setting->theme_color }}">Simpan</x-button>
+                    <x-button type="submit" class="btn-primary ms-auto d-block mt-3" theme_color="{{ $setting->theme_color }}">Simpan</x-button>
                 </form>
             </div>
         </div>
     </div>
+    <style>
+        .parent {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-template-rows: repeat(5, 1fr);
+            grid-column-gap: 30px;
+            grid-row-gap: 0px;
+        }
+        .div1 { grid-area: 1 / 1 / 4 / 3; }
+        .div2 { grid-area: 3 / 1 / 6 / 3; }
+        .div3 { grid-area: 1 / 3 / 6 / 6; }
+
+        @media (max-width: 992px) {
+            .parent {
+                grid-template-columns: 1fr 1fr;
+                grid-template-rows: auto;
+                grid-column-gap: 20px;
+            }
+            .div1 { grid-area: 1 / 1 / 2 / 3; }
+            .div2 { grid-area: 2 / 1 / 3 / 3; }
+            .div3 { grid-area: 3 / 1 / 4 / 3; }
+        }
+        @media (max-width: 576px) {
+            .parent {
+                display: block;
+            }
+            .div1, .div2, .div3 {
+                grid-area: unset;
+                margin-bottom: 20px;
+            }
+        }
+    </style>
 </x-app>

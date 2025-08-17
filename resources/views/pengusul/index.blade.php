@@ -60,8 +60,7 @@
             @if ($pengajuan->status === 'approved' && $pengajuan->tempat_pertemuan === 'daring')
                 <x-button 
                     onclick="window.location.href='{{ route('meet.index', $pengajuan->id) }}'" 
-                    class="btn-custom ms-auto d-block" 
-                    theme_color="{{ $setting->theme_color }}"
+                    class="btn-primary ms-auto d-block"
                 >
                     <i class="bi bi-camera-video me-2"></i>Mulai Pertemuan
                 </x-button>

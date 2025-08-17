@@ -17,12 +17,45 @@
                         </x-sidebar-link>
                     </li>
                 @endif
+
+                @if (auth()->user()->roles && auth()->user()->hasPermission('operator'))
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('operator.index') }}" :active="request()->routeIs('operator.*')">
+                            <i class="ti ti-layout-dashboard"></i>
+                            <p>Dashboard</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
                 
                 @if (auth()->user()->roles && auth()->user()->hasPermission('sekretaris-pimpinan'))
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('sekretaris.index') }}" :active="request()->routeIs('sekretaris.index')">
                             <i class="ti ti-layout-dashboard"></i>
                             <p>Dashboard</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-pengaduan'))
+                    <li class="nav-section">
+                        <span class="sidebar-mini-icon">
+                            <i class="ti ti-dots fs-5"></i>
+                        </span>
+                        <h4 class="text-section">Manajemen Pengaduan</h4>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('pengaduan.index') }}" :active="request()->routeIs('pengaduan.index')">
+                            <i class="ti ti-database"></i>
+                            <p>Data Pengaduan</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+
+                @if (auth()->user()->roles && auth()->user()->hasPermission('operator'))
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('pengaduan.create') }}" :active="request()->routeIs('pengaduan.create')">
+                            <i class="ti ti-database-plus"></i>
+                            <p>Tambah Pengaduan</p>
                         </x-sidebar-link>
                     </li>
                 @endif
@@ -68,7 +101,7 @@
                 @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-kategori-pelapor'))
                     <li class="nav-item">
-                        <x-sidebar-link href="#" :active="request()->routeIs('kategori-pelapor.*')">
+                        <x-sidebar-link href="{{ route('kategori-pelapor.index') }}" :active="request()->routeIs('kategori-pelapor.*')">
                             <i class="ti ti-category"></i>
                             <p>Kategori Pelapor</p>
                         </x-sidebar-link>
@@ -76,23 +109,23 @@
                 @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-klasifikasi-layanan'))
                     <li class="nav-item">
-                        <x-sidebar-link href="#" :active="request()->routeIs('klasifikasi-layanan.*')">
+                        <x-sidebar-link href="{{ route('klasifikasi-layanan.index') }}" :active="request()->routeIs('klasifikasi-layanan.*')">
                             <i class="ti ti-category-2"></i>
                             <p>Klasifikasi Layanan</p>
                         </x-sidebar-link>
                     </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-kategori-pelapor'))
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-status-layanan'))
                     <li class="nav-item">
-                        <x-sidebar-link href="#" :active="request()->routeIs('status-layanan.*')">
+                        <x-sidebar-link href="{{ route('status-layanan.index') }}" :active="request()->routeIs('status-layanan.*')">
                             <i class="ti ti-server"></i>
                             <p>Status Layanan</p>
                         </x-sidebar-link>
                     </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-kategori-pelapor'))
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-tim-kerja'))
                     <li class="nav-item">
-                        <x-sidebar-link href="#" :active="request()->routeIs('tim-kerja.*')">
+                        <x-sidebar-link href="{{ route('tim-kerja.index') }}" :active="request()->routeIs('tim-kerja.*')">
                             <i class="ti ti-users-group"></i>
                             <p>Tim Kerja</p>
                         </x-sidebar-link>

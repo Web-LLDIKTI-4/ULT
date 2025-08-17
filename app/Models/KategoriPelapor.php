@@ -13,6 +13,7 @@ class KategoriPelapor extends Model
     use HasFactory;
     protected $table = 'kategori_pelapor';
     protected $fillable = [
+        'id',
         'nama_kategori',
     ];
 

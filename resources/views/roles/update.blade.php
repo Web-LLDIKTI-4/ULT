@@ -9,7 +9,7 @@
             @method('PUT')
             <div class="mb-3">
                 <label for="jenis_role" class="form-label">Jenis Role</label>
-                <input type="text" name="jenis_role" id="jenis_role" class="form-control @if($errors->has('jenis_role')) is-invalid @endif" placeholder="Masukkan Nama Role" value="{{ old('jenis_role', $role->jenis_role) }}">
+                <input type="text" name="jenis_role" id="jenis_role" class="form-control bg-light @if($errors->has('jenis_role')) is-invalid @endif" placeholder="Masukkan Nama Role" value="{{ old('jenis_role', $role->jenis_role) }}" @if($role->id <= 4) readonly @endif>
                 @error('jenis_role')
                     <div class="invalid-feedback">{{ $message }} </div>
                 @enderror
@@ -26,7 +26,7 @@
                                 </label>
                             </div>
                         </div>
-                        @if(($index + 1) % 5 == 0)
+                        @if(($index + 1) % 3 == 0)
                             </div><div class="row">
                         @endif
                     @endforeach
@@ -39,13 +39,12 @@
                 <x-button
                     type="submit"
                     id="submitRoleButton"
-                    class="btn-custom"
-                    theme_color="{{ $setting->theme_color }}"
+                    class="btn-primary"
                     component_type="loading"
                 >
                     Simpan
                 </x-button>
-                <x-button type="button" class="btn-custom btn-danger" onclick="window.location.href='{{ route('roles.index') }}'">Batal</x-button>
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('roles.index') }}'">Batal</x-button>
             </div>
         </form>
     </div>

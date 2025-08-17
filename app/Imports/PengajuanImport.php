@@ -9,20 +9,16 @@ class PengajuanImport implements ToModel, WithHeadingRow
 {
     public function model(array $row)
     {
-        return PengajuanAudiensi::updateOrCreate(
-            ['id' => $row['id']], // cari berdasarkan id
-            [
-                'userid' => $row['userid'],
-                'perihal' => $row['perihal'],
-                'status' => $row['status'],
-                'tempat_pertemuan' => $row['tempat_pertemuan'],
+        $users = \App\Models\User::where('name', $row['userid'])->first();
+        return new PengajuanAudiensi([
+                'userid' => $users?->id,
                 'tanggal_pertemuan' => $row['tanggal_pertemuan'],
                 'waktu_pertemuan_start' => $row['waktu_pertemuan_start'],
                 'waktu_pertemuan_end' => $row['waktu_pertemuan_end'],
+                'perihal' => $row['perihal'],
                 'deskripsi' => $row['deskripsi'],
-                'keterangan' => $row['keterangan'],
-                // field lain sesuai kebutuhan
-            ]
-        );
+                'status' => $row['status'],
+                'tempat_pertemuan' => $row['tempat_pertemuan']
+            ]);
     }
 }

@@ -15,7 +15,7 @@
                     }
                 @endphp
                 {{-- User Profile --}}
-                <a class="dropdown-toggle profile-pic" data-bs-toggle="dropdown" href="#" aria-expanded="false">
+                <a class="profile-pic" data-bs-toggle="dropdown" href="#" aria-expanded="false">
                     <div class="avatar-sm">
                         <img src="{{ safe_image_url($userFoto, 'foto_profiles', 'images/default/avatar.png') }}" alt="image profile" class="avatar-img rounded-circle">
                     </div>
@@ -40,25 +40,28 @@
                             </div>
                         </li>
                         <li>
-                            <div class="dropdown-divider"></div>
 
-                            <a href="{{ route('profile.index') }}" class="dropdown-item py-2">
-                                <i class="ti ti-user fs-5 me-2"></i> Edit Profil
-                            </a>
+                            <div class="px-3">
+                                <a href="{{ route('profile.index') }}" class="dropdown-item py-2">
+                                    <i class="ti ti-user fs-5 me-2"></i> Edit Profil
+                                </a>
+                            </div>
 
-                            <a href="{{ route('change-password.index') }}" class="dropdown-item py-2">
-                                <i class="ti ti-lock fs-5 me-2"></i> Ubah Password
-                            </a>
+                            <div class="px-3">
+                                <a href="{{ route('change-password.index') }}" class="dropdown-item py-2">
+                                    <i class="ti ti-lock fs-5 me-2"></i> Ubah Password
+                                </a>
+                            </div>
 
                             @if ($currentUser->roles->jenis_role && $currentUser->roles->jenis_role === 'SUPERADMIN')
-                                <a href="{{ route('settings.index') }}" class="dropdown-item py-2">
-                                    <i class="ti ti-settings fs-5 me-2"></i> Settings
-                                </a>
+                                <div class="px-3">
+                                    <a href="{{ route('settings.index') }}" class="dropdown-item py-2">
+                                        <i class="ti ti-settings fs-5 me-2"></i> Pengaturan Aplikasi
+                                    </a>
+                                </div>
                             @endif
-
-                            <div class="dropdown-divider mb-1"></div>
                             
-                            <div class="dropdown-item py-3">
+                            <div class="py-3 px-3">
                                 {{-- button logout --}}
                                 <x-button type="button" class="w-100" theme_color="{{ $attributes['theme_color'] }}" data-bs-toggle="modal" data-bs-target="#modalLogout">
                                     <i class="ti ti-logout"></i> Logout

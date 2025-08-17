@@ -25,7 +25,7 @@
                                 </label>
                             </div>
                         </div>
-                        @if(($index + 1) % 5 == 0)
+                        @if(($index + 1) % 3 == 0)
                             </div><div class="row">
                         @endif
                     @endforeach
@@ -38,13 +38,12 @@
                 <x-button
                     type="submit"
                     id="submitRoleButton"
-                    class="btn-custom"
-                    theme_color="{{ $setting->theme_color }}"
+                    class="btn-primary"
                     component_type="loading"
                 >
                     Simpan
                 </x-button>
-                <x-button type="button" class="btn-custom btn-danger" onclick="window.location.href='{{ route('roles.index') }}'">Batal</x-button>
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('roles.index') }}'">Batal</x-button>
             </div>
         </form>
     </div>

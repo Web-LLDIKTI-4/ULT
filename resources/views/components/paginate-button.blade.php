@@ -1,51 +1,96 @@
-@props(['paginator', 'theme_color' => '#14438b'])
+@props([
+    'data' => [], 
+])
 
-@php
-    use Illuminate\Pagination\Paginator as BasePaginator;
-    use Illuminate\Pagination\LengthAwarePaginator;
-    $isPaginator = $paginator instanceof BasePaginator || $paginator instanceof LengthAwarePaginator;
-@endphp
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-center mt-3 mb-3 @if(!$data->hasPages()) d-none @endif">
+    <div class="d-none d-md-block">
+        <span>Menampilkan {{ $data->firstItem() }} hingga {{ $data->lastItem() }} dari {{ $data->total() }} entri</span>
+    </div>
+    <div class="custom-pagination d-flex gap-2">
+        @if ($data->onFirstPage())
+            <div class="custom-item disabled">
+                <span class="custom-link">Sebelumnya</span>
+            </div>
+        @else
+            <div class="custom-item">
+                <a class="custom-link" href="{{ $data->previousPageUrl() }}">Sebelumnya</a>
+            </div>
+        @endif
+        @php
+            $currentPage = $data->currentPage();
+            $lastPage = $data->lastPage();
+            $start = max(1, $currentPage - 2);
+            $end = min($lastPage, $currentPage + 2);
+        @endphp
 
-@if ($isPaginator)
-    @if ($paginator->hasPages())
-    <nav aria-label="Pagination">
-        <ul class="pagination justify-content-center my-2 flex-wrap">
-            {{-- Previous Page Link --}}
-            <li class="page-item {{ $paginator->onFirstPage() ? 'disabled' : '' }}">
-                <a class="page-link" href="{{ $paginator->onFirstPage() ? '#' : $paginator->previousPageUrl() }}" tabindex="{{ $paginator->onFirstPage() ? '-1' : '0' }}" aria-disabled="{{ $paginator->onFirstPage() ? 'true' : 'false' }}" style="color:{{ $theme_color }}">Sebelumnya</a>
-            </li>
+        {{-- First page --}}
+        @if ($start > 1)
+            <div class="custom-item">
+            <a class="custom-link" href="{{ $data->url(1) }}">1</a>
+            </div>
+            @if ($start > 2)
+            <div class="custom-item disabled">
+                <span class="custom-link">...</span>
+            </div>
+            @endif
+        @endif
 
-            {{-- Pagination Elements --}}
-            @foreach ($paginator->elements() as $element)
-                @if (is_string($element))
-                    <li class="page-item disabled"><span class="page-link">{{ $element }}</span></li>
-                @endif
-                @if (is_array($element))
-                    @foreach ($element as $page => $url)
-                        <li class="page-item {{ $page == $paginator->currentPage() ? 'active' : '' }}">
-                            @if ($page == $paginator->currentPage())
-                                <span class="page-link" style="background:{{ $theme_color }}; border-color:{{ $theme_color }}; color:#fff;">{{ $page }}</span>
-                            @else
-                                <a class="page-link" href="{{ $url }}" style="color:{{ $theme_color }}">{{ $page }}</a>
-                            @endif
-                        </li>
-                    @endforeach
-                @endif
-            @endforeach
+        {{-- Page range --}}
+        @for ($page = $start; $page <= $end; $page++)
+            @if ($page == $currentPage)
+            <div class="custom-item active">
+                <span class="custom-link">{{ $page }}</span>
+            </div>
+            @else
+            <div class="custom-item">
+                <a class="custom-link" href="{{ $data->url($page) }}">{{ $page }}</a>
+            </div>
+            @endif
+        @endfor
 
-            {{-- Next Page Link --}}
-            <li class="page-item {{ $paginator->hasMorePages() ? '' : 'disabled' }}">
-                <a class="page-link" href="{{ $paginator->hasMorePages() ? $paginator->nextPageUrl() : '#' }}" tabindex="{{ $paginator->hasMorePages() ? '0' : '-1' }}" aria-disabled="{{ $paginator->hasMorePages() ? 'false' : 'true' }}" style="color:{{ $theme_color }}">Berikutnya</a>
-            </li>
-        </ul>
-    </nav>
-    @else
-    <nav aria-label="Pagination">
-        <ul class="pagination justify-content-center my-2 flex-wrap">
-            <li class="page-item disabled"><span class="page-link">Sebelumnya</span></li>
-            <li class="page-item active"><span class="page-link" style="background:{{ $theme_color }}; border-color:{{ $theme_color }}; color:#fff;">1</span></li>
-            <li class="page-item disabled"><span class="page-link">Berikutnya</span></li>
-        </ul>
-    </nav>
-    @endif
-@endif
+        {{-- Last page --}}
+        @if ($end < $lastPage)
+            @if ($end < $lastPage - 1)
+            <div class="custom-item disabled">
+                <span class="custom-link">...</span>
+            </div>
+            @endif
+            <div class="custom-item">
+            <a class="custom-link" href="{{ $data->url($lastPage) }}">{{ $lastPage }}</a>
+            </div>
+        @endif
+        @if ($data->hasMorePages())
+            <div class="custom-item">
+                <a class="custom-link" href="{{ $data->nextPageUrl() }}">Berikutnya</a>
+            </div>
+        @else
+            <div class="custom-item disabled">
+                <span class="custom-link">Berikutnya</span>
+            </div>
+        @endif
+    </div>
+</div>
+<style>
+    .custom-pagination .custom-link {
+        border: 1px solid #ddd;
+        background: #f8f9fa;
+        color: #333;
+        padding: 8px 16px;
+        margin: 0 2px;
+        border-radius: 8px;
+        transition: background 0.2s, color 0.2s;
+        text-decoration: none;
+        font-weight: 500;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .custom-pagination .custom-item.active .custom-link,
+    .custom-pagination .custom-link:hover {
+        background: {{ $attributes['theme_color'] }};
+        color: #fff;
+    }
+    .custom-pagination .custom-item.disabled .custom-link {
+        background: #e9ecef;
+        color: #adb5bd;
+        cursor: not-allowed;
+    }
+</style>

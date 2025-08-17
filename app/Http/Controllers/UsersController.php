@@ -111,7 +111,9 @@ class UsersController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $setting = \App\Models\Settings::first();
+        $user = \App\Models\User::with('roles')->findOrFail($id);
+        return view('users.detail', compact('setting', 'user'));
     }
 
     /**
@@ -123,7 +125,7 @@ class UsersController extends Controller
         $user = \App\Models\User::with('roles')->findOrFail($id);
         $roles = \App\Models\Role::get();
 
-        return view('users.update', compact('setting', 'user', 'roles'));
+        return view('users.edit', compact('setting', 'user', 'roles'));
     }
 
     /**
@@ -181,7 +183,7 @@ class UsersController extends Controller
             'status_account' => $request->status
         ]);
 
-        return redirect()->route('users.index')->with('success', 'User berhasil diperbarui.');
+        return back()->with('success', 'User berhasil diperbarui.');
     }
 
     /**
@@ -192,7 +194,7 @@ class UsersController extends Controller
         $user = \App\Models\User::findOrFail($id);
         $user->status_account = $request->status;
         $user->save();
-        return redirect()->route('users.index')->with('success', 'Status akun berhasil diperbarui.');
+        return back()->with('success', 'Status akun berhasil diperbarui.');
     }
 
     /**
@@ -205,6 +207,6 @@ class UsersController extends Controller
         }
 
         $user->delete();
-        return redirect()->route('users.index')->with('success', 'User berhasil dihapus.');
+        return back()->with('success', 'User berhasil dihapus.');
     }
 }

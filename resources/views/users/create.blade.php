@@ -16,14 +16,14 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
-                    <input type="email" class="form-control @if($errors->has('email')) is-invalid @endif bg-light" id="email" name="email" placeholder="Masukkan Nama Lengkap" value="{{ old('email') }}">
+                    <input type="email" class="form-control @if($errors->has('email')) is-invalid @endif bg-light" id="email" name="email" placeholder="Masukkan Email" value="{{ old('email') }}">
                     @error('email')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="mb-3 col" >
                     <label for="phone" class="form-label">Nomor Telepon <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control @if($errors->has('phone')) is-invalid @endif bg-light" id="phone" name="phone" placeholder="Masukkan Nama Lengkap" value="{{ old('phone') }}">
+                    <input type="text" class="form-control @if($errors->has('phone')) is-invalid @endif bg-light" id="phone" name="phone" placeholder="Masukkan Nomor Telepon +62" value="{{ old('phone') }}">
                     @error('phone')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -32,7 +32,7 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="role" class="form-label">Role <span class="text-danger">*</span></label>
-                    <select class="form-select @if($errors->has('role')) is-invalid @endif bg-light" id="role" name="role" placeholder="Masukkan Nama Lengkap" value="{{ old('role') }}">
+                    <select class="form-select @if($errors->has('role')) is-invalid @endif bg-light" id="role" name="role" placeholder="Masukkan Jenis Role" value="{{ old('role') }}">
                         <option value="">Pilih Role</option>
                         @foreach($roles as $role)
                             <option value="{{ $role->id }}" @if(old('role') == $role->id) selected @endif>{{ $role->jenis_role }}</option>
@@ -81,8 +81,7 @@
             
             <x-button
                 type="submit"
-                class="btn-custom ms-auto d-block"
-                theme_color="{{ $setting->theme_color }}"
+                class="btn-primary ms-auto d-block"
                 id="createUserButton"
                 component_type="loading"
             >
