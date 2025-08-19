@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Permissions;
+use App\Models\JadwalKegiatan;
 use App\Models\Role;
 use App\Models\RolePermissions;
 use App\Models\User;
@@ -27,6 +28,9 @@ class DatabaseSeeder extends Seeder
         );
         $permUsers = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Users', 'group_name' => 'manage-users'], []
+        );
+        $permJadwalKegiatan = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Jadwal Kegiatan', 'group_name' => 'manage-jadwal-kegiatan'], []
         );
         $permPermissions = Permissions::firstOrCreate(
             ['permission_name' => 'Lihat Permissions', 'group_name' => 'view-permissions'], []
@@ -69,12 +73,12 @@ class DatabaseSeeder extends Seeder
         // ID 1
         $roleSuperadmin = Role::firstOrCreate(['jenis_role' => 'SUPERADMIN'], []);
         $roleSuperadmin->permissions()->syncWithoutDetaching([
-            $permHalamanSuperadmin->id, $permSettings->id, $permUsers->id, $permPermissions->id, $permRoles->id
+            $permHalamanSuperadmin->id, $permSettings->id, $permUsers->id, $permPermissions->id, $permRoles->id, $permJadwalKegiatan->id
         ]);
 
         // ID 2
         $roleSekretaris = Role::firstOrCreate(['jenis_role' => 'SEKRETARIS'], []);
-        $roleSekretaris->permissions()->syncWithoutDetaching([$permHalamanSekretaris->id, $permPengajuan->id]);
+        $roleSekretaris->permissions()->syncWithoutDetaching([$permHalamanSekretaris->id, $permPengajuan->id, $permPengaduan->id]);
 
         // ID 3
         $roleOperator = Role::firstOrCreate(['jenis_role' => 'OPERATOR PENGADUAN'], []);
@@ -100,6 +104,26 @@ class DatabaseSeeder extends Seeder
             [
                 'app_name' => 'Sistem Penerima Layanan Tamu',
                 'theme_color' => '#007bff'
+            ]
+        );
+
+        JadwalKegiatan::create(
+            [
+                'userid' => $user->id,
+                'mulai_waktu_kegiatan' => now(),
+                'selesai_waktu_kegiatan' => now()->addHours(1),
+                'nama_kegiatan' => 'Kegiatan Pertama',
+                'bersangkutan' => 'Jhon Doe'
+            ]
+        );
+
+        JadwalKegiatan::create(
+            [
+                'userid' => $user->id,
+                'mulai_waktu_kegiatan' => now(),
+                'selesai_waktu_kegiatan' => now()->addHours(5),
+                'nama_kegiatan' => 'Kegiatan Kedua',
+                'bersangkutan' => 'All Staf'
             ]
         );
 

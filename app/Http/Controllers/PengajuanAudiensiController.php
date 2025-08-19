@@ -12,19 +12,23 @@ class PengajuanAudiensiController extends Controller
     public function index() {
         $setting = \App\Models\Settings::first();
 
-        $search = request('query');
-        $limit = request('limit', 5);
-
         $query = \App\Models\PengajuanAudiensi::with('user');
-
-        if ($search) {
-            $query->where(function($q) use ($search) {
-            $q->where('perihal', 'like', "%{$search}%")
-              ->orWhere('deskripsi', 'like', "%{$search}%");
+        if (request('query')) {
+            $query->where(function($q) {
+                $q->where('perihal', 'like', "%{request('query')}%")
+                  ->orWhere('deskripsi', 'like', "%{request('query')}%");
             });
         }
 
-        $pengajuan = $query->orderByDesc('created_at')->paginate($limit);
+        if (request('status')) {
+            $query->where('status', request('status'));
+        }
+
+        if (request('sort')) {
+            $query->orderBy('created_at', request('sort') === 'newer' ? 'desc' : 'asc');
+        }
+
+        $pengajuan = $query->paginate(request('limit', 5));
 
         return view('pengajuan.index', compact('setting', 'pengajuan'));
     }

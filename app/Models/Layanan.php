@@ -43,4 +43,8 @@ class Layanan extends Model
     public function tim_kerja() {
         return $this->belongsTo(TimKerja::class, 'timkerjaid');
     }
+
+    public function log_pengaduan() {
+        return $this->hasMany(LogPengaduan::class, 'layananid');
+    }
 }

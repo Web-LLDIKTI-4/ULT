@@ -132,14 +132,14 @@
             function toggleTindakLanjut() {
                 const selectedOption = statusSelect.options[statusSelect.selectedIndex];
                 if (selectedOption.text.trim().toLowerCase() === 'sudah tindaklanjut') {
-                    tindakLanjutDiv.style.display = 'block';
+                    tindakLanjutDiv.classList.remove('d-none');
+                    tanggalTindakLanjutDiv.classList.remove('d-none');
                     tindakLanjutTextarea.value = '{{ $pengaduan->bukti_tindak_lanjut }}';
-                    tanggalTindakLanjutDiv.style.display = 'block';
-                    tanggalTindakLanjutInput.value = '{{ $pengaduan->tanggal_tindak_lanjut }}';
+                    tanggalTindakLanjutInput.value = '{{ $pengaduan->tanggal_tindak_lanjut }}'; // Set to today's date
                 } else {
-                    tindakLanjutDiv.style.display = 'none';
+                    tindakLanjutDiv.classList.add('d-none');
+                    tanggalTindakLanjutDiv.classList.add('d-none');
                     tindakLanjutTextarea.value = '';
-                    tanggalTindakLanjutDiv.style.display = 'none';
                     tanggalTindakLanjutInput.value = null;
                 }
             }

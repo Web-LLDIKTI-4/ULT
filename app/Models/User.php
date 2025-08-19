@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\JadwalKegiatan;
 use App\Models\Role; // Tambahkan ini jika belum ada
 use App\Models\Layanan;
 use App\Models\PengajuanAudiensi;
@@ -50,6 +51,10 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
         ];
+    }
+
+    public function jadwal_kegiatan() {
+        return $this->hasMany(JadwalKegiatan::class, 'userid');
     }
 
     public function roles(){

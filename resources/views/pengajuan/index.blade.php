@@ -53,6 +53,17 @@
                     @endforeach
                 </select>
                 <span>data per halaman</span>
+                <select id="status" name="status" class="form-select w-auto mx-2" onchange="this.form.submit()">
+                    <option value="">- Pilih Status -</option>
+                    <option value="pending">Menunggu Disetujui</option>
+                    <option value="approved">Disetujui</option>
+                    <option value="declined">Ditolak</option>
+                </select>
+                <select id="sort" name="sort" class="form-select w-auto mx-2" onchange="this.form.submit()">
+                    <option value="">- Sortir Data -</option>
+                    <option value="newer">Terbaru</option>
+                    <option value="older">Terlama</option>
+                </select>
             </form>
             <form action="{{ route('pengajuan.index') }}" method="GET" class="d-flex gap-2">
                 <input type="text" name="query" class="form-control" placeholder="Search data...">

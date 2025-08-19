@@ -69,6 +69,6 @@
                 </tbody>
             </table>
         </div>
-        <x-paginate-button :data="$pengaduan" theme_color="{{ $setting->theme_color }}" />
+        <x-paginate-button :data="$pengajuan" theme_color="{{ $setting->theme_color }}" />
     </div>
 </x-app>

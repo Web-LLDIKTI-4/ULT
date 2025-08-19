@@ -64,7 +64,7 @@
                     @endforeach
                 </select>
             </form>
-            <form action="{{ route('pengaduan.index') }}" method="GET" class="d-flex gap-2">
+            <form action="{{ route('pengaduan.index') }}" method="GET" class="d-flex gap-2 col">
                 <input type="text" name="query" class="form-control" placeholder="Search data...">
                 <button type="submit" class="btn btn-primary">Cari</button>
             </form>
@@ -96,9 +96,9 @@
                                 {{ $item->klasifikasi_layanan->nama_klasifikasi }}
                             </td>
                             <td class="whitespace-nowrap">
-                                @if ($item->status_layanan->id === 1)
+                                @if ($item->status_layanan->id === 2)
                                     <span class="badge bg-warning border-0">{{ $item->status_layanan->nama_status }}</span>
-                                @elseif ($item->status_layanan->id === 2)
+                                @elseif ($item->status_layanan->id === 1)
                                     <span class="badge bg-success border-0">{{ $item->status_layanan->nama_status }}</span>
                                 @endif
                             </td>

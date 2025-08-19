@@ -2,7 +2,7 @@
     <x-slot:title>Dashboard</x-slot:title>
 
     <div class="card p-3 col">
-        <h5 class="text-muted text-center mb-3">Jumlah Layanan Per Bulan Tahun {{ date('Y') }}</h5>
+        <h5 class="text-muted text-center mb-3">Jumlah Pengaduan Per Bulan Tahun {{ date('Y') }}</h5>
         <div id="chart-line-total-layanan-per-bulan"></div>
     </div>
     <div class="d-flex flex-column flex-md-row gap-3">

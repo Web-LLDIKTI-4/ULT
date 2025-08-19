@@ -66,7 +66,7 @@ class PengusulController extends Controller
             'deskripsi.required' => 'Deskripsi masih kosong.',
         ]);
 
-        \App\Models\PengajuanAudiensi::create([
+        $pengajuan = \App\Models\PengajuanAudiensi::create([
             'userid' => $request->userid,
             'tanggal_pertemuan' => $request->tanggal_pertemuan,
             'waktu_pertemuan_start' => $request->waktu_pertemuan_start,

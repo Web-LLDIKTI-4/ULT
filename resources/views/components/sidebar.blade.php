@@ -36,6 +36,33 @@
                     </li>
                 @endif
 
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-jadwal-kegiatan'))
+                    <li class="nav-section">
+                        <span class="sidebar-mini-icon">
+                            <i class="ti ti-dots fs-5"></i>
+                        </span>
+                        <h4 class="text-section">Manajemen Jadwal Kegiatan</h4>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('jadwal-kegiatan.index') }}" :active="request()->routeIs('jadwal-kegiatan.index')">
+                            <i class="ti ti-calendar-event"></i>
+                            <p>Jadwal Kegiatan</p>
+                        </x-sidebar-link>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('jadwal-kegiatan.data') }}" :active="request()->routeIs('jadwal-kegiatan.data')">
+                            <i class="ti ti-calendar"></i>
+                            <p>Data Jadwal Kegiatan</p>
+                        </x-sidebar-link>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('jadwal-kegiatan.create') }}" :active="request()->routeIs('jadwal-kegiatan.create')">
+                            <i class="ti ti-calendar-plus"></i>
+                            <p>Tambah Jadwal Kegiatan</p>
+                        </x-sidebar-link>
+                    </li> 
+                @endif
+
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-pengaduan'))
                     <li class="nav-section">
                         <span class="sidebar-mini-icon">

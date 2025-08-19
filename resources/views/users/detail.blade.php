@@ -36,7 +36,7 @@
             </div>
             <div class="col-6 mb-2">
                 <strong>Status Akun:</strong><br>
-                <span class="badge border-0 bg-{{ $user->status_account ? 'success' : 'danger' }}">{{ $user->status_account ? 'Aktif' : 'Nonaktif' }}</span>
+                <span class="badge border-0 bg-{{ $user->status_account === 'active' ? 'success' : 'danger' }}">{{ $user->status_account === 'active' ? 'Aktif' : 'Nonaktif' }}</span>
             </div>
         </div>
         <hr>

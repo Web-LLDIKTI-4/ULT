@@ -27,4 +27,8 @@ class PengajuanAudiensi extends Model
     public function user() {
         return $this->belongsTo(User::class, 'userid');
     }
+
+    public function log_pengajuan() {
+        return $this->hasMany(LogPengajuan::class, 'pengajuanid');
+    }
 }

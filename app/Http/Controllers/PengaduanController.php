@@ -11,6 +11,7 @@ class PengaduanController extends Controller
      */
     public function index()
     {
+        $userid = auth()->user()->id;
         $setting = \App\Models\Settings::first();
         $status_layanan = \App\Models\StatusLayanan::all();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
@@ -35,7 +36,7 @@ class PengaduanController extends Controller
                 'klasifikasi_layanan',
                 'status_layanan',
                 'tim_kerja'
-            ])->where('userid', $user->id);
+            ])->where('userid', $userid);
         }
 
         if (!empty($search)) {
@@ -103,20 +104,9 @@ class PengaduanController extends Controller
             'deskripsi_pengaduan.max' => 'Deskripsi pengaduan maksimal 1000 karakter.',
         ];
 
-        // Misal id status tindak lanjut adalah 2, sesuaikan dengan id di database Anda
-        $idTindakLanjut = 2;
-        if ($request->input('statuslayananid') == $idTindakLanjut) {
-            $rules['bukti_tindak_lanjut'] = 'required|max:1000';
-            $rules['tanggal_tindak_lanjut'] = 'required|date';
-            $messages['bukti_tindak_lanjut.required'] = 'Deskripsi tindak lanjut harus diisi.';
-            $messages['bukti_tindak_lanjut.max'] = 'Deskripsi tindak lanjut maksimal 1000 karakter.';
-            $messages['tanggal_tindak_lanjut.required'] = 'Tanggal tindak lanjut harus diisi.';
-            $messages['tanggal_tindak_lanjut.date'] = 'Tanggal tindak lanjut tidak valid.';
-        }
-
         $request->validate($rules, $messages);
 
-        \App\Models\Layanan::create([
+        $layanan = \App\Models\Layanan::create([
             'userid' => auth()->id(),
             'tanggal_masuk' => $request->tanggal_masuk,
             'nama_pelapor' => $request->nama_pelapor,
@@ -127,6 +117,12 @@ class PengaduanController extends Controller
             'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
             'bukti_tindak_lanjut' => $request->input('bukti_tindak_lanjut', null),
             'tanggal_tindak_lanjut' => $request->input('tanggal_tindak_lanjut', null),
+        ]);
+
+        \App\Models\LogPengaduan::create([
+            'layananid' => $layanan->id,
+            'activity' => 'created',
+            'description' => 'Pengaduan dibuat oleh ' . auth()->user()->name . '.'
         ]);
 
         return back()->with('success', 'Pengaduan berhasil dibuat.');
@@ -145,8 +141,9 @@ class PengaduanController extends Controller
             'status_layanan',
             'tim_kerja'
         ])->findOrFail($id);
+        $logs = \App\Models\LogPengaduan::where('layananid', $id)->orderByDesc('created_at')->get();
 
-        return view('pengaduan.detail', compact('setting', 'pengaduan'));
+        return view('pengaduan.detail', compact('setting', 'pengaduan', 'logs'));
     }
 
     /**
@@ -180,19 +177,20 @@ class PengaduanController extends Controller
         ];
 
         $messages = [
-            // Pesan validasi yang sama seperti pada metode store
+            'tanggal_masuk.required' => 'Tanggal masuk harus diisi.',
+            'tanggal_masuk.date' => 'Tanggal masuk tidak valid.',
+            'nama_pelapor.required' => 'Nama pelapor harus diisi.',
+            'kategoripelaporid.required' => 'Kategori pelapor harus dipilih.',
+            'kategoripelaporid.exists' => 'Kategori pelapor tidak valid.',
+            'klasifikasilayananid.required' => 'Klasifikasi layanan harus dipilih.',
+            'klasifikasilayananid.exists' => 'Klasifikasi layanan tidak valid.',
+            'statuslayananid.required' => 'Status layanan harus dipilih.',
+            'statuslayananid.exists' => 'Status layanan tidak valid.',
+            'timkerjaid.required' => 'Tim kerja harus dipilih.',
+            'timkerjaid.exists' => 'Tim kerja tidak valid.',
+            'deskripsi_pengaduan.required' => 'Deskripsi pengaduan harus diisi.',
+            'deskripsi_pengaduan.max' => 'Deskripsi pengaduan maksimal 1000 karakter.',
         ];
-
-        // Misal id status tindak lanjut adalah 2, sesuaikan dengan id di database Anda
-        $idTindakLanjut = 2;
-        if ($request->input('statuslayananid') == $idTindakLanjut) {
-            $rules['deskripsi_tindaklanjut'] = 'required|max:1000';
-            $rules['tanggal_tindak_lanjut'] = 'required|date';
-            $messages['deskripsi_tindaklanjut.required'] = 'Deskripsi tindak lanjut harus diisi.';
-            $messages['deskripsi_tindaklanjut.max'] = 'Deskripsi tindak lanjut maksimal 1000 karakter.';
-            $messages['tanggal_tindak_lanjut.required'] = 'Tanggal tindak lanjut harus diisi.';
-            $messages['tanggal_tindak_lanjut.date'] = 'Tanggal tindak lanjut tidak valid.';
-        }
 
         $request->validate($rules, $messages);
 
@@ -207,6 +205,12 @@ class PengaduanController extends Controller
             'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
             'bukti_tindak_lanjut' => $request->input('deskripsi_tindaklanjut', null),
             'tanggal_tindak_lanjut' => $request->input('tanggal_tindak_lanjut', null),
+        ]);
+
+        \App\Models\LogPengaduan::create([
+            'layananid' => $id,
+            'activity' => 'updated',
+            'description' => 'Pengaduan diperbarui oleh ' . auth()->user()->name . '.'
         ]);
 
         return back()->with('success', 'Pengaduan berhasil diperbarui.');
@@ -234,6 +238,13 @@ class PengaduanController extends Controller
 
         // Proses import file
         \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\PengaduanImport, $request->file('file'));
+
+        // Log activity
+        \App\Models\LogPengaduan::create([
+            'layananid' => $id,
+            'activity' => 'imported',
+            'description' => 'Pengaduan berhasil diimpor oleh ' . auth()->user()->name . '.'
+        ]);
 
         return back()->with('success', 'File berhasil diimpor.');
     }

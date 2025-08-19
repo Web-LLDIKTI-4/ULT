@@ -58,7 +58,7 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
-                <div class="mb-3 col" id="tanggal_tindak_lanjut">
+                <div class="mb-3 col d-none" id="tanggal_tindak_lanjut_div">
                     <label for="tanggal_tindak_lanjut" class="form-label">Tanggal Tindak Lanjut</label>
                     <input type="date" class="form-control bg-light @error('tanggal_tindak_lanjut') is-invalid @enderror" id="tanggal_tindak_lanjut_form" name="tanggal_tindak_lanjut" value="{{ old('tanggal_tindak_lanjut') }}">
                     @error('tanggal_tindak_lanjut')
@@ -79,7 +79,7 @@
                 </div>
             </div>
             <div class="d-flex flex-column flex-md-row gap-3">
-                <div class="mb-3 col" id="deskripsi_tindaklanjut">
+                <div class="mb-3 col d-none" id="deskripsi_tindaklanjut">
                     <label for="bukti_tindak_lanjut" class="form-label">Deskripsi Tindak Lanjut</label>
                     <textarea class="form-control bg-light @error('bukti_tindak_lanjut') is-invalid @enderror" id="bukti_tindak_lanjut_form" name="bukti_tindak_lanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('bukti_tindak_lanjut') }}</textarea>
                     @error('bukti_tindak_lanjut')
@@ -118,23 +118,17 @@
     <script>
         document.addEventListener('DOMContentLoaded', function () {
             const statusSelect = document.getElementById('statuslayananid');
-            const tanggalTindakLanjutDiv = document.getElementById('tanggal_tindak_lanjut');
-            const tanggalTindakLanjutInput = document.getElementById('tanggal_tindak_lanjut_form');
+            const tanggalTindakLanjutDiv = document.getElementById('tanggal_tindak_lanjut_div');
             const tindakLanjutDiv = document.getElementById('deskripsi_tindaklanjut');
-            const tindakLanjutTextarea = document.getElementById('deskripsi_tindaklanjut_form');
 
             function toggleTindakLanjut() {
                 const selectedOption = statusSelect.options[statusSelect.selectedIndex];
                 if (selectedOption.text.trim().toLowerCase() === 'sudah tindaklanjut') {
-                    tindakLanjutDiv.style.display = '';
-                    tindakLanjutTextarea.value = '';
-                    tanggalTindakLanjutDiv.style.display = '';
-                    tanggalTindakLanjutInput.value = new Date().toISOString().split('T')[0]; // Set to today's date
+                    tindakLanjutDiv.classList.remove('d-none');
+                    tanggalTindakLanjutDiv.classList.remove('d-none');
                 } else {
-                    tindakLanjutDiv.style.display = 'none';
-                    tindakLanjutTextarea.value = '-';
-                    tanggalTindakLanjutDiv.style.display = 'none';
-                    tanggalTindakLanjutInput.value = null;
+                    tindakLanjutDiv.classList.add('d-none');
+                    tanggalTindakLanjutDiv.classList.add('d-none');
                 }
             }
 

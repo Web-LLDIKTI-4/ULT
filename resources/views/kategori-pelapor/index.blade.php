@@ -12,7 +12,7 @@
     </div>
     @enderror
     <div class="card p-3">
-        <div class="d-flex justify-content-between gap-3 mb-5">
+        <div class="d-flex justify-content-end gap-3 mb-5">
             <x-button 
                 type="button" 
                 class="btn-primary text-white" 
@@ -20,31 +20,6 @@
             >
                 <i class="ti ti-plus"></i> Tambah Kategori Pelapor
             </x-button>
-            <div class="d-flex gap-2">
-                <form action="{{ route('kategori-pelapor.import') }}" method="POST" enctype="multipart/form-data" class="d-inline">
-                    @csrf
-                    <input type="file" name="file" accept=".xlsx,.xls,.csv" id="importFileInput" hidden>
-                    <x-button 
-                        type="button"
-                        class="btn btn-primary"
-                        onclick="document.getElementById('importFileInput').click();"
-                    >
-                        <i class="ti ti-file-import"></i> Import
-                    </x-button>
-                </form>
-                <script>
-                    document.getElementById('importFileInput').addEventListener('change', function() {
-                        this.form.submit();
-                    });
-                </script>
-                <x-button 
-                    type="button"
-                    onclick="window.location.href='{{ route('kategori-pelapor.export') }}'"
-                    class="btn-success text-white" 
-                >
-                    <i class="ti ti-file-export"></i> Export
-                </x-button>
-            </div>
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
             <form action="{{ route('kategori-pelapor.index') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">

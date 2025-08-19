@@ -18,7 +18,7 @@
                 <h4 class="mb-0">{{ $pengaduan->nama_pelapor }}</h4>
                 <small class="text-muted">{{ $pengaduan->user->email ?? '-' }}</small>
             </div>
-            <span class="badge bg-{{ $pengaduan->status == 'pending' ? 'warning' : ($pengaduan->status_layanan->id == 2 ? 'success' : 'danger') }} ms-3">
+            <span class="badge bg-{{ $pengaduan->status == 'pending' ? 'warning' : ($pengaduan->status_layanan->id == 1 ? 'success' : 'warning') }} ms-3">
                 {{ ucfirst($pengaduan->status_layanan->nama_status) }}
             </span>
         </div>
@@ -70,5 +70,25 @@
                 <i class="ti ti-edit"></i> Edit
             </a>
         </div>
+    </div>
+    <div class="card p-3" style="max-width: 700px; margin:auto;">
+        <h5 class="mb-3">Log Aktivitas Pengaduan</h5>
+        @if($logs->isEmpty())
+            <p class="text-muted">Tidak ada log aktivitas untuk pengaduan ini.</p>
+        @else
+            <ul class="list-group">
+                @foreach($logs as $log)
+                    <li class="list-group-item d-flex justify-content-between align-items-start">
+                        <div class="ms-2 me-auto">
+                            <div class="fw-bold">{{ $log->activity }}</div>
+                            {{ $log->description }}
+                        </div>
+                        <span class="text-muted">
+                            <i>{{ $log->created_at->diffForHumans() }}</i>
+                        </span>
+                    </li>
+                @endforeach
+            </ul>
+        @endif
     </div>
 </x-app>

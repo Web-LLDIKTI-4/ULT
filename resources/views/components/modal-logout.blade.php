@@ -1,8 +1,8 @@
 <div class="modal fade" id="modalLogout" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalLogoutLabel" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h1 class="modal-title" id="exampleModalLabel">
+                <h1 class="modal-title fs-5" id="exampleModalLabel">
                     <i class="ti ti-logout me-1"></i> Logout
                 </h1>
             </div>

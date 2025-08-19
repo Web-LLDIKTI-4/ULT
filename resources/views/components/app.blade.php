@@ -32,7 +32,7 @@
     {{-- Custom Style CSS --}}
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
-        {{-- Date Range Picker --}}
+    {{-- Date Range Picker --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
     {{-- jQuery Core --}}
@@ -154,6 +154,8 @@
     <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
     {{-- Tabler UI --}}
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+    {{-- FullCalendar --}}
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js"></script>
 
     {{-- Template JS --}}
     <script src="{{ asset('js/template/kaiadmin.min.js') }}"></script>

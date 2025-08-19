@@ -13,6 +13,7 @@ use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ChangePasswordController;
 use App\Http\Controllers\PermissionsController;
+use App\Http\Controllers\JadwalKegiatanController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\KategoriPelaporController;
@@ -87,6 +88,20 @@ Route::middleware('auth')->group(function () {
         Route::get('users/{id}/show', [UsersController::class, 'show'])->name('users.detail');
         Route::delete('users/{id}/delete', [UsersController::class, 'destroy'])->name('users.destroy');
     });
+
+    Route::middleware('permission:manage-jadwal-kegiatan')->group(function () {
+        Route::get('jadwal-kegiatan', [JadwalKegiatanController::class, 'index'])->name('jadwal-kegiatan.index');
+        Route::get('jadwal-kegiatan/data', [JadwalKegiatanController::class, 'showAll'])->name('jadwal-kegiatan.data');
+
+        Route::get('jadwal-kegiatan/create', [JadwalKegiatanController::class, 'create'])->name('jadwal-kegiatan.create');
+        Route::post('jadwal-kegiatan/store', [JadwalKegiatanController::class, 'store'])->name('jadwal-kegiatan.store');
+
+        Route::get('jadwal-kegiatan/{id}/edit', [JadwalKegiatanController::class, 'edit'])->name('jadwal-kegiatan.edit');
+        Route::put('jadwal-kegiatan/{id}/update', [JadwalKegiatanController::class, 'update'])->name('jadwal-kegiatan.update');
+
+        Route::delete('jadwal-kegiatan/{id}/delete', [JadwalKegiatanController::class, 'destroy'])->name('jadwal-kegiatan.destroy');
+    });
+
     Route::middleware('permission:manage-pengajuan')->group(function () {
         Route::get('pengajuan', [PengajuanAudiensiController::class, 'index'])->name('pengajuan.index');
 
