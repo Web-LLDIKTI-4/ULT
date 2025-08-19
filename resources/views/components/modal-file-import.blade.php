@@ -19,7 +19,10 @@
                 <div class="modal-body">
                     <div class="d-flex flex-column gap-3 mb-3">
                         <label for="fileImportInput" class="form-label">Masukkan file {{ $accept }}<span class="text-danger">*</span></label>
-                        <input type="file" name="file" id="fileImportInput" class="form-control" accept="{{ $accept }}">
+                        <input type="file" name="file" id="fileImportInput" class="form-control @error('file') is-invalid @enderror" accept="{{ $accept }}">
+                        @error('file')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                         <div class="progress" id="progress" style="display: none;">
                             <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%">0%</div>
                         </div>

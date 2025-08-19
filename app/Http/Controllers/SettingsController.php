@@ -57,14 +57,18 @@ class SettingsController extends Controller
     {
         if ($request->form_type === "app_name") {
             $request->validate([
-                'app_name' => 'required|max:100'
+                'app_name' => 'required|max:100',
+                'instansi' => 'required|max:100',
             ], [
                 'app_name.required' => 'Form tidak boleh kosong!',
-                'app_name.max' => 'Maksimal 100 karakter!'
+                'app_name.max' => 'Maksimal 100 karakter!',
+                'instansi.required' => 'Form tidak boleh kosong!',
+                'instansi.max' => 'Maksimal 100 karakter!'
             ]);
 
             $updated = Settings::where('settingsid', $id)->update([
-                'app_name' => $request->app_name
+                'app_name' => $request->app_name,
+                'instansi' => $request->instansi
             ]);
 
             if ($updated) {
@@ -97,36 +101,28 @@ class SettingsController extends Controller
 
         if ($request->form_type === "image") {
             $request->validate([
-                'logo_small' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-                'logo_large' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
-                'background_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048'
+                'logo' => 'mimes:jpeg,png,jpg,gif|max:2048',
+                'background_image' => 'mimes:jpeg,png,jpg,gif|max:2048'
+            ], [
+                'logo.mimes' => 'Gambar harus berformat jpeg, png, jpg, atau gif.',
+                'logo.max' => 'Ukuran gambar maksimal 2MB.',
+                'background_image.mimes' => 'Gambar harus berformat jpeg, png, jpg, atau gif.',
+                'background_image.max' => 'Ukuran gambar maksimal 2MB.'
             ]);
 
             $data = [];
             $setting = Settings::where('settingsid', $id)->first();
 
-            // Proses upload logo_small
-            if ($request->hasFile('logo_small')) {
+            // Proses upload logo
+            if ($request->hasFile('logo')) {
                 // Hapus file lama jika ada
-                if ($setting && !empty($setting->logo_small) && file_exists(public_path('images/' . $setting->logo_small))) {
-                    @unlink(public_path('images/' . $setting->logo_small));
+                if ($setting && !empty($setting->logo) && file_exists(public_path('images/' . $setting->logo))) {
+                    @unlink(public_path('images/' . $setting->logo));
                 }
-                $logoSmall = $request->file('logo_small');
-                $logoSmallName = 'logo_small_' . time() . '.' . $logoSmall->getClientOriginalExtension();
-                $logoSmall->move(public_path('images'), $logoSmallName);
-                $data['logo_small'] = $logoSmallName;
-            }
-
-            // Proses upload logo_large
-            if ($request->hasFile('logo_large')) {
-                // Hapus file lama jika ada
-                if ($setting && !empty($setting->logo_large) && file_exists(public_path('images/' . $setting->logo_large))) {
-                    @unlink(public_path('images/' . $setting->logo_large));
-                }
-                $logoLarge = $request->file('logo_large');
-                $logoLargeName = 'logo_large_' . time() . '.' . $logoLarge->getClientOriginalExtension();
-                $logoLarge->move(public_path('images'), $logoLargeName);
-                $data['logo_large'] = $logoLargeName;
+                $logo = $request->file('logo');
+                $logoName = 'logo_' . time() . '.' . $logo->getClientOriginalExtension();
+                $logo->move(public_path('images'), $logoName);
+                $data['logo'] = $logoName;
             }
 
             // Proses upload background_image

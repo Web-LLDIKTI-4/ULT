@@ -29,6 +29,9 @@ class DatabaseSeeder extends Seeder
         $permUsers = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Users', 'group_name' => 'manage-users'], []
         );
+        $permPanduan = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Panduan', 'group_name' => 'manage-panduan'], []
+        );
         $permJadwalKegiatan = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Jadwal Kegiatan', 'group_name' => 'manage-jadwal-kegiatan'], []
         );
@@ -78,7 +81,7 @@ class DatabaseSeeder extends Seeder
 
         // ID 2
         $roleSekretaris = Role::firstOrCreate(['jenis_role' => 'SEKRETARIS'], []);
-        $roleSekretaris->permissions()->syncWithoutDetaching([$permHalamanSekretaris->id, $permPengajuan->id, $permPengaduan->id]);
+        $roleSekretaris->permissions()->syncWithoutDetaching([$permHalamanSekretaris->id, $permPengajuan->id]);
 
         // ID 3
         $roleOperator = Role::firstOrCreate(['jenis_role' => 'OPERATOR PENGADUAN'], []);
@@ -103,6 +106,7 @@ class DatabaseSeeder extends Seeder
             ['settingsid' => 1],
             [
                 'app_name' => 'Sistem Penerima Layanan Tamu',
+                'instansi' => 'Dinas Komunikasi dan Informatika',
                 'theme_color' => '#007bff'
             ]
         );

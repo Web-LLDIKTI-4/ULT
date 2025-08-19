@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo_instansi="{{ $setting->logo_small }}" logo_icon="{{ $setting->logo_small }}">
+<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
     <x-slot:title>Jadwal Kegiatan</x-slot:title>
     <x-slot:breadcrumb>Tambah Kegiatan</x-slot:breadcrumb>
 

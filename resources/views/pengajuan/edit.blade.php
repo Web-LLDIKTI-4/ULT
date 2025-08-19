@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo_instansi="{{ $setting->logo_landscape }}" logo_icon="{{ $setting->logo_small }}">
+<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
     <x-slot:title>Sekretaris Dashboard</x-slot:title>
     <x-slot:breadcrumb>Detail Pengajuan</x-slot:breadcrumb>
 
@@ -30,12 +30,14 @@
              - 
             {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_end)->locale('id')->isoFormat('HH:mm')}} WIB
         </div>
-        <div class="mb-2">
-            <span class="fw-semibold">Deskripsi:</span> {{ $pengajuan->deskripsi ?? '-' }}
+        <span class="fw-semibold">Deskripsi:</span> 
+        <div class="mb-2 bg-light p-3 rounded-3">
+            {!! format_text($pengajuan->deskripsi) ?? '-' !!}
         </div>
         @if ($pengajuan->status === 'declined')
-            <div class="mb-2">
-                <span class="fw-semibold">Catatan Penolakkan:</span> {{ $pengajuan->keterangan ?? '-' }}
+            <span class="fw-semibold">Catatan Penolakkan:</span> 
+            <div class="mb-2 bg-light p-3 rounded-3">
+                {!! format_text($pengajuan->catatan) ?? '-' !!}
             </div>
         @endif
         @if ($pengajuan->status === 'approved' && $pengajuan->tempat_pertemuan === 'daring')

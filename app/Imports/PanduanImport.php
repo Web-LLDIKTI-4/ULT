@@ -2,11 +2,11 @@
 
 namespace App\Imports;
 
-use App\Models\StatusLayanan;
+use App\Models\Panduan;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
-class StatusLayananImport implements ToModel, WithHeadingRow
+class PanduanImport implements ToModel, WithHeadingRow
 {
     /**
     * @param array $row
@@ -15,10 +15,9 @@ class StatusLayananImport implements ToModel, WithHeadingRow
     */
     public function model(array $row)
     {
-        return StatusLayanan::updateOrCreate([
-            'id' => $row['id']
-        ], [
-            'nama_status' => $row['nama_status']
+        return new Panduan([
+            'judul' => $row['judul'],
+            'deskripsi' => $row['deskripsi'],
         ]);
     }
 }

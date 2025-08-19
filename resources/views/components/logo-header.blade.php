@@ -1,7 +1,7 @@
 <div class="logo-header" data-background-color="white">
     {{-- Logo --}}
     <a href="{{ route('superadmin.index') }}" class="logo d-flex align-items-center">
-        <img src="{{ safe_image_url($attributes['logo_instansi'], 'images', 'images/default/logo.png') }}" 
+        <img src="{{ safe_image_url($attributes['logo'], 'images', 'images/default/logo.png') }}" 
              alt="Logo Instansi" 
              class="navbar-brand me-2" 
              style="height: 50px; width: auto; max-width: 120px; object-fit: contain;">

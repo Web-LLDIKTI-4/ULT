@@ -2,7 +2,7 @@
     {{-- Sidebar Logo --}}
     <div class="sidebar-logo">
         {{-- Logo Header --}}
-        <x-logo-header logo_instansi="{{ $attributes['logo_instansi'] }}" />
+        <x-logo-header logo="{{ $attributes['logo'] }}" />
     </div>
 
     {{-- Sidebar Menu --}}
@@ -32,6 +32,21 @@
                         <x-sidebar-link href="{{ route('sekretaris.index') }}" :active="request()->routeIs('sekretaris.index')">
                             <i class="ti ti-layout-dashboard"></i>
                             <p>Dashboard</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-panduan'))
+                    <li class="nav-section">
+                        <span class="sidebar-mini-icon">
+                            <i class="ti ti-dots fs-5"></i>
+                        </span>
+                        <h4 class="text-section">Manajemen Panduan</h4>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('panduan.index') }}" :active="request()->routeIs('panduan.*')">
+                            <i class="ti ti-book"></i>
+                            <p>Panduan</p>
                         </x-sidebar-link>
                     </li>
                 @endif

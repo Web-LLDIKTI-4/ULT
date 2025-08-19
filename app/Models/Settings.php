@@ -11,9 +11,9 @@ class Settings extends Model
     protected $table = 'settings';
     protected $fillable = [
         'app_name',
+        'instansi',
         'theme_color',
-        'logo_small',
-        'logo_large',
+        'logo',
         'background_image',
     ];
 }

@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" logo_instansi="{{ $setting->logo_large }}" logo_icon="{{ $setting->logo_small }}" theme_color="{{ $setting->theme_color }}">
+<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
     <x-slot:title>Setting</x-slot:title>
 
     <x-alert />
@@ -13,18 +13,36 @@
                         <input type="text" name="app_name" class="form-control @error('app_name') is-invalid @enderror" placeholder="Nama Aplikasi / Instansi" value="{{ $setting->app_name }}">
                         <label>
                             <i class="ti ti-buildings"></i> 
-                            <span class="ps-2">Nama Aplikasi / Instansi <span class="text-danger">*</span></span>
+                            <span class="ps-2">Nama Aplikasi<span class="text-danger">*</span></span>
                         </label>
                         @error('app_name')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
-                    <x-button type="submit" class="btn-primary ms-auto d-block" theme_color="{{ $setting->theme_color }}">Simpan</x-button>
+                    <div class="form-floating mb-3">
+                        <input type="text" name="instansi" class="form-control @error('instansi') is-invalid @enderror" placeholder="Nama Aplikasi / Instansi" value="{{ $setting->instansi }}">
+                        <label>
+                            <i class="ti ti-buildings"></i> 
+                            <span class="ps-2">Nama Instansi <span class="text-danger">*</span></span>
+                        </label>
+                        @error('instansi')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <x-button 
+                        type="submit" 
+                        id="saveIdentityButton"
+                        class="btn-primary ms-auto d-block mt-3" 
+                        theme_color="{{ $setting->theme_color }}"
+                        component_type="loading"
+                    >
+                        Simpan
+                    </x-button>
                 </form>
             </div>
         </div>
         <div class="div2">
-            <div class="card p-3 position-relative">
+            <div class="card p-3">
                 <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST">
                     @csrf
                     @method('PUT')
@@ -81,7 +99,15 @@
                             });
                         </script>
                     </div>
-                    <x-button type="submit" class="btn-primary ms-auto d-block mt-3" theme_color="{{ $setting->theme_color }}">Simpan</x-button>
+                    <x-button 
+                        type="submit" 
+                        id="saveThemeButton"
+                        class="btn-primary ms-auto d-block mt-3" 
+                        theme_color="{{ $setting->theme_color }}"
+                        component_type="loading"
+                    >
+                        Simpan
+                    </x-button>
                 </form>
             </div>
         </div>
@@ -93,28 +119,30 @@
                     <input type="hidden" name="form_type" value="image" />
                     <div class="d-flex flex-column gap-3">
                         <div class="col-12 col-md">
-                            <label for="logo_small" class="form-label">Logo Icon</label>
-                            <input name="logo_small" class="form-control" type="file" id="logo_small">
+                            <label for="logo" class="form-label">Logo Instansi</label>
+                            <input name="logo" class="form-control @error('logo') is-invalid @enderror" type="file" id="logo">
+                            @error('logo')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
-                        @error('logo_small')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                        <div class="col-12 col-md">
-                            <label for="logo_large" class="form-label">Logo Besar / Landscape</label>
-                            <input name="logo_large" class="form-control" type="file" id="logo_large">
-                        </div>
-                        @error('logo_large')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        
                         <div class="col-12 col-md">
                             <label for="background_image" class="form-label">Background Login Image</label>
-                            <input name="background_image" class="form-control" type="file" id="background_image">
+                            <input name="background_image" class="form-control @error('background_image') is-invalid @enderror" type="file" id="background_image">
+                            @error('background_image')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
                         </div>
-                        @error('background_image')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
                     </div>
-                    <x-button type="submit" class="btn-primary ms-auto d-block mt-3" theme_color="{{ $setting->theme_color }}">Simpan</x-button>
+                    <x-button 
+                        type="submit" 
+                        id="saveImageButton"
+                        class="btn-primary ms-auto d-block mt-3" 
+                        theme_color="{{ $setting->theme_color }}"
+                        component_type="loading"
+                    >
+                        Simpan
+                    </x-button>
                 </form>
             </div>
         </div>
@@ -125,7 +153,7 @@
             grid-template-columns: repeat(5, 1fr);
             grid-template-rows: repeat(5, 1fr);
             grid-column-gap: 30px;
-            grid-row-gap: 0px;
+            grid-row-gap: 100px;
         }
         .div1 { grid-area: 1 / 1 / 4 / 3; }
         .div2 { grid-area: 3 / 1 / 6 / 3; }

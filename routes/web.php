@@ -1,6 +1,8 @@
 <?php
 use App\Http\Controllers\SettingsController;
 
+use App\Http\Controllers\LandingPageController;
+
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\OperatorController;
 use App\Http\Controllers\SekretarisController;
@@ -10,6 +12,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\RegisterController;
 use App\Http\Controllers\ForgotPasswordController;
 
+use App\Http\Controllers\PanduanController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ChangePasswordController;
 use App\Http\Controllers\PermissionsController;
@@ -29,9 +32,8 @@ use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 
 //  Route yang dapat diakses jika user belum login
-Route::get('/', function () {
-    return view('welcome');
-})->name('index');
+Route::get('/', [LandingPageController::class, 'index'])->name('index');
+Route::get('panduan/{id}/detail', [LandingPageController::class, 'show'])->name('panduan.detail');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'login'])->name('login');
@@ -87,6 +89,21 @@ Route::middleware('auth')->group(function () {
 
         Route::get('users/{id}/show', [UsersController::class, 'show'])->name('users.detail');
         Route::delete('users/{id}/delete', [UsersController::class, 'destroy'])->name('users.destroy');
+    });
+
+    Route::middleware('permission:manage-panduan')->group(function () {
+        Route::get('panduan', [PanduanController::class, 'index'])->name('panduan.index');
+
+        Route::get('panduan/create', [PanduanController::class, 'create'])->name('panduan.create');
+        Route::post('panduan/store', [PanduanController::class, 'store'])->name('panduan.store');
+
+        Route::get('panduan/{id}/edit', [PanduanController::class, 'edit'])->name('panduan.edit');
+        Route::put('panduan/{id}/update', [PanduanController::class, 'update'])->name('panduan.update');
+
+        Route::delete('panduan/{id}/delete', [PanduanController::class, 'destroy'])->name('panduan.destroy');
+
+        Route::post('panduan/import', [PanduanController::class, 'import'])->name('panduan.import');
+        Route::get('panduan/export', [PanduanController::class, 'export'])->name('panduan.export');
     });
 
     Route::middleware('permission:manage-jadwal-kegiatan')->group(function () {

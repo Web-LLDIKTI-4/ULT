@@ -14,9 +14,9 @@ return new class extends Migration
         Schema::create('settings', function (Blueprint $table) {
             $table->string('settingsid', 12)->primary();
             $table->string('app_name', 50);
+            $table->string('instansi', 100);
             $table->string('theme_color', 50);
-            $table->string('logo_small', 50)->nullable();
-            $table->string('logo_large', 50)->nullable();
+            $table->string('logo', 50)->nullable();
             $table->string('background_image', 50)->nullable();
             $table->timestamps();
         });

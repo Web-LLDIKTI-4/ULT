@@ -24,3 +24,22 @@ if (!function_exists('safe_image_url')) {
         return asset($defaultImage);
     }
 }
+
+if (!function_exists('format_text')) {
+    function format_text($text)
+    {
+        // Escape supaya aman dari XSS
+        $text = e($text);
+
+        // Deteksi URL http / https
+        $text = preg_replace(
+            '#\bhttps?://[^\s<]+#i',
+            '<a href="$0" target="_blank" class="text-blue-600 underline">$0</a>',
+            $text
+        );
+
+        // Ubah new line ke <br>
+        return nl2br($text);
+    }
+}
+

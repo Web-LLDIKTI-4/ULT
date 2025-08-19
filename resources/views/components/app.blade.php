@@ -12,7 +12,7 @@
     <title>{{ $title }} - {{ $attributes['app_name'] }}</title>
 
     {{-- Favicon icon --}}
-    <link rel="shortcut icon" href="{{ safe_image_url($attributes['logo_icon'], 'images', 'images/default/logo.png') }}" type="image/x-icon">
+    <link rel="shortcut icon" href="{{ safe_image_url($attributes['logo'], 'images', 'images/default/logo.png') }}" type="image/x-icon">
 
     {{-- Bootstrap CSS --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
@@ -42,7 +42,7 @@
 <body>
     <div class="wrapper">
         {{-- Sidebar --}}
-        <x-sidebar theme_color="{{ $attributes['theme_color'] }}" logo_instansi="{{ $attributes['logo_instansi'] }}" />
+        <x-sidebar theme_color="{{ $attributes['theme_color'] }}" logo="{{ $attributes['logo'] }}" />
 
         {{-- Main --}}
         <div class="main-panel">
@@ -51,7 +51,7 @@
                 {{-- Main Hedaer Logo --}}
                 <div class="main-header-logo">
                     {{-- Logo Header --}}
-                    <x-logo-header logo_instansi="{{ $attributes['logo_instansi'] }}" />
+                    <x-logo-header logo="{{ $attributes['logo'] }}" />
                 </div>
 
                 {{-- Navbar Header --}}
@@ -115,7 +115,7 @@
 
                     {{-- copyright --}}
                     <div class="copyright ms-auto">
-                        Copyrights &copy; {{ date('Y') }} - <a href="#" class="fw-semibold" style="color: {{ $attributes['theme_color'] }};">{{ $attributes['app_name'] }}</a>.
+                        Copyrights &copy; {{ date('Y') }} - <a href="#" class="fw-semibold" style="color: {{ $attributes['theme_color'] }};">{{ $attributes['app_name'] }} - {{ $attributes['instansi'] }}</a>.
                     </div>
                 </div>
             </footer>
@@ -156,7 +156,6 @@
     <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
     {{-- FullCalendar --}}
     <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js"></script>
-
     {{-- Template JS --}}
     <script src="{{ asset('js/template/kaiadmin.min.js') }}"></script>
     

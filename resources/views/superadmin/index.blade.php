@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" logo_instansi="{{ $setting->logo_large }}" logo_icon="{{ $setting->logo_small }}" theme_color="{{ $setting->theme_color }}">
+<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
     <x-slot:title>Dashboard</x-slot:title>
 
     <div class="card p-3 col">

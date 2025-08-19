@@ -88,9 +88,7 @@ class JadwalKegiatanController extends Controller
      */
     public function show(string $id)
     {
-        $setting = \App\Models\Settings::first();
-        $jadwal_kegiatan = \App\Models\JadwalKegiatan::with('user')->findOrFail($id);
-        return view('jadwal-kegiatan.show', compact('setting', 'jadwal_kegiatan'));
+        
     }
 
     /**
