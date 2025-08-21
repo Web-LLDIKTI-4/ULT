@@ -14,14 +14,15 @@ return new class extends Migration
         Schema::create('pengajuan_audiensi', function (Blueprint $table) {
             $table->id();
             $table->foreignId('userid')->constrained('users')->onDelete('cascade');
-            $table->date('tanggal_pertemuan');
-            $table->time('waktu_pertemuan_start');
-            $table->time('waktu_pertemuan_end');
+            $table->datetime('waktu_pertemuan_mulai');
+            $table->datetime('waktu_pertemuan_selesai');
             $table->string('perihal', 100);
             $table->text('deskripsi');
             $table->text('catatan')->nullable();
             $table->string('status', 20)->default('pending'); // Added status field
+            $table->string('pelaksanaan', 100); // Default value for pelaksanaan
             $table->string('tempat_pertemuan', 100);
+            $table->string('link_meeting')->nullable(); // Optional field for supporting documents
             $table->timestamps();
         });
     }

@@ -49,23 +49,34 @@ class PengajuanAudiensiController extends Controller
     public function update(Request $request, string $id)
     {
         $rules = [
-            'tempat_pertemuan' => 'string|max:100',
+            'waktu_pertemuan_mulai' => 'required|date',
+            'waktu_pertemuan_selesai' => 'required|date',
             'status' => 'required',
             'catatan' => 'string|max:255',
+            'tempat_pertemuan' => 'string|max:100',
+            'link_meeting' => 
+                $request->input('pelaksanaan') === 'daring' && $request->input('status') === 'approved' ? 
+                    'required|url' 
+                    : 
+                    'nullable|url',
         ];
 
         $messages = [
-            'tempat_pertemuan.string' => 'Tempat pertemuan harus berupa teks.',
-            'tempat_pertemuan.max' => 'Tempat pertemuan tidak boleh lebih dari 100 karakter.',
+            'waktu_pertemuan_mulai.required' => 'Waktu mulai pertemuan harus diisi.',
+            'waktu_pertemuan_selesai.required' => 'Waktu selesai pertemuan harus diisi.',
             'status.required' => 'Status pengajuan harus dipilih.',
             'status.in' => 'Status pengajuan tidak valid.',
             'catatan.string' => 'Catatan harus berupa teks.',
             'catatan.max' => 'Catatan tidak boleh lebih dari 255 karakter.',
+            'tempat_pertemuan.string' => 'Tempat pertemuan harus berupa teks.',
+            'tempat_pertemuan.max' => 'Tempat pertemuan tidak boleh lebih dari 100 karakter.',
+            'link_meeting.required' => 'Link meeting harus diisi jika tempat pertemuan daring dipilih.',
+            'link_meeting.url' => 'Link meeting harus berupa URL yang valid.',
         ];
 
         $request->validate($rules, $messages);
         $pengajuan = \App\Models\PengajuanAudiensi::findOrFail($id);
-        $pengajuan->update($request->only('tempat_pertemuan', 'status', 'catatan'));
+        $pengajuan->update($request->only('waktu_pertemuan_mulai', 'waktu_pertemuan_selesai', 'tempat_pertemuan', 'status', 'catatan', 'link_meeting'));
 
         return back()->with('success', 'Pengajuan berhasil diperbarui.');
     }

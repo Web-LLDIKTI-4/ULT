@@ -53,7 +53,7 @@
                                 </a>
                             </div>
 
-                            @if ($currentUser->roles->jenis_role && $currentUser->roles->jenis_role === 'SUPERADMIN')
+                            @if ($currentUser->roles->jenis_role && $currentUser->roles->id === 1)
                                 <div class="px-3">
                                     <a href="{{ route('settings.index') }}" class="dropdown-item py-2">
                                         <i class="ti ti-settings fs-5 me-2"></i> Pengaturan Aplikasi

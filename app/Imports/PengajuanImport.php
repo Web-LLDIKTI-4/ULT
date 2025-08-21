@@ -12,13 +12,14 @@ class PengajuanImport implements ToModel, WithHeadingRow
         $users = \App\Models\User::where('name', $row['userid'])->first();
         return new PengajuanAudiensi([
                 'userid' => $users?->id,
-                'tanggal_pertemuan' => $row['tanggal_pertemuan'],
-                'waktu_pertemuan_start' => $row['waktu_pertemuan_start'],
-                'waktu_pertemuan_end' => $row['waktu_pertemuan_end'],
+                'waktu_pertemuan_mulai' => $row['waktu_pertemuan_mulai'],
+                'waktu_pertemuan_selesai' => $row['waktu_pertemuan_selesai'],
                 'perihal' => $row['perihal'],
                 'deskripsi' => $row['deskripsi'],
                 'status' => $row['status'],
-                'tempat_pertemuan' => $row['tempat_pertemuan']
+                'catatan' => $row['catatan'] ?? null,
+                'tempat_pertemuan' => $row['tempat_pertemuan'],
+                'created_at' => $row['created_at']
             ]);
     }
 }

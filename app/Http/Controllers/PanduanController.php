@@ -105,6 +105,7 @@ class PanduanController extends Controller
      */
     public function destroy(string $id)
     {
+        $panduan = Panduan::findOrFail($id);
         $panduan->delete();
         return back()->with('success', 'Panduan berhasil dihapus.');
     }

@@ -41,12 +41,12 @@
                                 {{ $item->created_at->format('d F Y, H:i') }} WIB
                             </td>
                             <td class="whitespace-nowrap text-center">
-                                {{ \Carbon\Carbon::parse($item->tanggal_pertemuan)->format('d F Y') }}
+                                {{ \Carbon\Carbon::parse($item->waktu_pertemuan_mulai)->format('d F Y') }}
                             </td>
                             <td class="whitespace-nowrap text-center">
-                                {{ \Carbon\Carbon::parse($item->waktu_pertemuan_start)->locale('id')->isoFormat('HH:mm') }} 
+                                {{ \Carbon\Carbon::parse($item->waktu_pertemuan_mulai)->locale('id')->isoFormat('HH:mm') }} 
                                 - 
-                                {{ \Carbon\Carbon::parse($item->waktu_pertemuan_end)->locale('id')->isoFormat('HH:mm') }} WIB
+                                {{ \Carbon\Carbon::parse($item->waktu_pertemuan_selesai)->locale('id')->isoFormat('HH:mm') }} WIB
                             </td>
                             <td class="whitespace-nowrap text-center">
                                 {{ $item->perihal }}

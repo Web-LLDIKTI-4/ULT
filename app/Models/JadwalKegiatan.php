@@ -15,7 +15,8 @@ class JadwalKegiatan extends Model
         'mulai_waktu_kegiatan',
         'selesai_waktu_kegiatan',
         'nama_kegiatan',
-        'bersangkutan'
+        'bersangkutan',
+        'keterangan'
     ];
 
     public function user(){

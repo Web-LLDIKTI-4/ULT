@@ -30,6 +30,5 @@ class AppServiceProvider extends ServiceProvider
 
         // Registrasi alias middleware permission agar bisa dipakai di route
         \Illuminate\Support\Facades\Route::aliasMiddleware('permission', \App\Http\Middleware\PermissionsMiddleware::class);
-        \Illuminate\Support\Facades\Route::aliasMiddleware('multi_permission', \App\Http\Middleware\MultiPermission::class);
     }
 }

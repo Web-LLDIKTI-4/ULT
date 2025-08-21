@@ -11,7 +11,7 @@ class PengusulController extends Controller
      */
     public function index() {
         $setting = \App\Models\Settings::first();
-        $pengajuan = \App\Models\PengajuanAudiensi::where('userid', auth()->id())->first();
+        $pengajuan = \App\Models\PengajuanAudiensi::where('userid', auth()->id())->orderBy('created_at', 'desc')->first();
         return view('pengusul.index', compact('setting', 'pengajuan'));
     }
 
@@ -52,28 +52,31 @@ class PengusulController extends Controller
     {
         $request->validate([
             'userid' => 'required|exists:users,id',
-            'tanggal_pertemuan' => 'required|date',
-            'waktu_pertemuan_start' => 'required|date_format:H:i',
-            'waktu_pertemuan_end' => 'required|date_format:H:i',
+            'waktu_pertemuan_mulai' => 'required|date',
+            'waktu_pertemuan_selesai' => 'required|date',
             'perihal' => 'required|string|max:255',
             'deskripsi' => 'required|string',
+            'pelaksanaan' => 'required|string|in:daring,luring',
+            'tempat_pertemuan' => $request->input('pelaksanaan') === 'daring' ? 'required|max:100' : 'nullable',
         ], [
             'userid.required' => 'User ID masih kosong.',
-            'tanggal_pertemuan.required' => 'Tanggal pertemuan masih kosong.',
-            'waktu_pertemuan_start.required' => 'Waktu mulai pertemuan masih kosong.',
-            'waktu_pertemuan_end.required' => 'Waktu selesai pertemuan masih kosong.',
+            'waktu_pertemuan_mulai.required' => 'Waktu mulai pertemuan masih kosong.',
+            'waktu_pertemuan_selesai.required' => 'Waktu selesai pertemuan masih kosong.',
             'perihal.required' => 'Perihal masih kosong.',
             'deskripsi.required' => 'Deskripsi masih kosong.',
+            'pelaksanaan.required' => 'Pelaksanaan harus dipilih.',
+            'tempat_pertemuan.required' => 'Tempat pertemuan masih kosong.',
+            'tempat_pertemuan.max' => 'Tempat pertemuan maksimal 100 karakter.'
         ]);
 
         $pengajuan = \App\Models\PengajuanAudiensi::create([
             'userid' => $request->userid,
-            'tanggal_pertemuan' => $request->tanggal_pertemuan,
-            'waktu_pertemuan_start' => $request->waktu_pertemuan_start,
-            'waktu_pertemuan_end' => $request->waktu_pertemuan_end,
+            'waktu_pertemuan_mulai' => $request->waktu_pertemuan_mulai,
+            'waktu_pertemuan_selesai' => $request->waktu_pertemuan_selesai,
             'perihal' => $request->perihal,
             'deskripsi' => $request->deskripsi,
-            'tempat_pertemuan' => '-',
+            'pelaksanaan' => $request->pelaksanaan,
+            'tempat_pertemuan' => $request->tempat_pertemuan ?? '-',
         ]);
 
         return back()->with('success', 'Pengajuan berhasil dikirim.');

@@ -108,12 +108,13 @@ class PengaduanController extends Controller
 
         $layanan = \App\Models\Layanan::create([
             'userid' => auth()->id(),
-            'tanggal_masuk' => $request->tanggal_masuk,
-            'nama_pelapor' => $request->nama_pelapor,
+            'jenispelayananid' => $request->jenispelayananid,  
             'kategoripelaporid' => $request->kategoripelaporid,
             'klasifikasilayananid' => $request->klasifikasilayananid,
             'statuslayananid' => $request->statuslayananid,
             'timkerjaid' => $request->timkerjaid,
+            'tanggal_masuk' => $request->tanggal_masuk,
+            'nama_pelapor' => $request->nama_pelapor,
             'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
             'bukti_tindak_lanjut' => $request->input('bukti_tindak_lanjut', null),
             'tanggal_tindak_lanjut' => $request->input('tanggal_tindak_lanjut', null),

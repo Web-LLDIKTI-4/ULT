@@ -9,15 +9,27 @@ use Illuminate\Support\Facades\Auth;
 
 class PermissionsMiddleware
 {
-    public function handle(Request $request, Closure $next, $permission): Response
+    public function handle(Request $request, Closure $next, $permissions): Response
     {
-        $user = Auth::user();
-        if (!$user) {
+        if (!Auth::check()) {
             return redirect()->route('login');
         }
-        if (!$user->hasPermission($permission)) {
-            abort(403, 'Anda tidak punya akses.');
+        
+        $user = Auth::user();
+        // Convert permissions string to array if necessary
+        $permissionsArray = is_array($permissions) ? $permissions : explode('|', $permissions);
+
+        foreach ($permissionsArray as $permission) {
+            if ($user->hasPermission($permission)) {
+                return $next($request);
+            }
         }
-        return $next($request);
+
+        abort(403, 'Anda tidak punya akses.');
+        // // You can add additional role-based checks here if needed
+        // if (!$user->hasPermission($permission)) {
+        //     abort(403, 'Anda tidak punya akses.');
+        // }
+        // return $next($request);
     }
 }

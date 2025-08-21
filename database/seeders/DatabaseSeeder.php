@@ -3,9 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Permissions;
-use App\Models\JadwalKegiatan;
 use App\Models\Role;
-use App\Models\RolePermissions;
 use App\Models\User;
 use App\Models\Settings;
 
@@ -59,11 +57,17 @@ class DatabaseSeeder extends Seeder
         $permPengaduan = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Pengaduan', 'group_name' => 'manage-pengaduan'], []
         );
+        $permULT = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen ULT', 'group_name' => 'manage-ult'], []
+        );
         $permHalamanSuperadmin = Permissions::firstOrCreate(
             ['permission_name' => 'Halaman Superadmin', 'group_name' => 'superadmin'], []
         );
         $permHalamanOperator = Permissions::firstOrCreate(
             ['permission_name' => 'Halaman Operator', 'group_name' => 'operator'], []
+        );
+        $permHalamanOperatorULT = Permissions::firstOrCreate(
+            ['permission_name' => 'Halaman Operator ULT', 'group_name' => 'operator-ult'], []
         );
         $permHalamanSekretaris = Permissions::firstOrCreate(
             ['permission_name' => 'Halaman Sekretaris', 'group_name' => 'sekretaris-pimpinan'], []
@@ -76,18 +80,37 @@ class DatabaseSeeder extends Seeder
         // ID 1
         $roleSuperadmin = Role::firstOrCreate(['jenis_role' => 'SUPERADMIN'], []);
         $roleSuperadmin->permissions()->syncWithoutDetaching([
-            $permHalamanSuperadmin->id, $permSettings->id, $permUsers->id, $permPermissions->id, $permRoles->id, $permJadwalKegiatan->id
+            $permHalamanSuperadmin->id, 
+            $permSettings->id, 
+            $permUsers->id, 
+            $permPermissions->id, 
+            $permRoles->id, 
+            $permKlasifikasiLayanan->id,
+            $permKategoriPelapor->id, 
+            $permStatusLayanan->id, 
+            $permTimKerja->id,
+            $permPanduan->id
         ]);
 
         // ID 2
         $roleSekretaris = Role::firstOrCreate(['jenis_role' => 'SEKRETARIS'], []);
-        $roleSekretaris->permissions()->syncWithoutDetaching([$permHalamanSekretaris->id, $permPengajuan->id]);
+        $roleSekretaris->permissions()->syncWithoutDetaching([
+            $permHalamanSekretaris->id, $permPengajuan->id, $permJadwalKegiatan->id
+        ]);
 
         // ID 3
         $roleOperator = Role::firstOrCreate(['jenis_role' => 'OPERATOR PENGADUAN'], []);
-        $roleOperator->permissions()->syncWithoutDetaching([$permHalamanOperator->id, $permPengaduan->id]);
+        $roleOperator->permissions()->syncWithoutDetaching([
+            $permHalamanOperator->id, $permPengaduan->id
+        ]);
 
         // ID 4
+        $roleOperator = Role::firstOrCreate(['jenis_role' => 'OPERATOR ULT'], []);
+        $roleOperator->permissions()->syncWithoutDetaching([
+            $permHalamanOperatorULT->id, $permULT->id
+        ]);
+
+        // ID 5
         $rolePengusul = Role::firstOrCreate(['jenis_role' => 'PENGUSUL'], []);
         $rolePengusul->permissions()->syncWithoutDetaching([$permHalamanPengusul->id]);
 
@@ -106,30 +129,43 @@ class DatabaseSeeder extends Seeder
             ['settingsid' => 1],
             [
                 'app_name' => 'Sistem Penerima Layanan Tamu',
-                'instansi' => 'Dinas Komunikasi dan Informatika',
-                'theme_color' => '#007bff'
+                'instansi' => 'Nama Instansi',
+                'theme_color' => '#1570e8'
             ]
         );
 
-        JadwalKegiatan::create(
-            [
-                'userid' => $user->id,
-                'mulai_waktu_kegiatan' => now(),
-                'selesai_waktu_kegiatan' => now()->addHours(1),
-                'nama_kegiatan' => 'Kegiatan Pertama',
-                'bersangkutan' => 'Jhon Doe'
-            ]
-        );
+        // Jenis Pelayanan
+        // Jenis Pelayanan
+        \App\Models\JenisPelayanan::firstOrCreate(['nama_jenis_pelayanan' => 'Instagram']);
+        \App\Models\JenisPelayanan::firstOrCreate(['nama_jenis_pelayanan' => 'Whatsapp']);
+        \App\Models\JenisPelayanan::firstOrCreate(['nama_jenis_pelayanan' => 'Email']);
+        \App\Models\JenisPelayanan::firstOrCreate(['nama_jenis_pelayanan' => 'Lapor']);
 
-        JadwalKegiatan::create(
-            [
-                'userid' => $user->id,
-                'mulai_waktu_kegiatan' => now(),
-                'selesai_waktu_kegiatan' => now()->addHours(5),
-                'nama_kegiatan' => 'Kegiatan Kedua',
-                'bersangkutan' => 'All Staf'
-            ]
-        );
+        // Kategori Pelapor
+        \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Umum']);
+        \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Mahasiswa']);
+        \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Dosen']);
+        \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Yayasan']);
+        \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Lembaga']);
+
+        // Klasifikasi Layanan
+        \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Konsultasi']);
+        \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Konflik Jabatan']);
+        \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Perundungan']);
+        \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Pengaduan Pelayanan Publik']);
+        \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Gratifikasi']);
+
+        // Status Layanan
+        \App\Models\StatusLayanan::firstOrCreate(['nama_status' => 'Sudah Ditindaklanjut']);
+        \App\Models\StatusLayanan::firstOrCreate(['nama_status' => 'Belum Ditindaklanjut']);
+        \App\Models\StatusLayanan::firstOrCreate(['nama_status' => '-']);
+
+        // Tim Kerja
+        \App\Models\TimKerja::firstOrCreate(['nama_tim' => 'PPM']);
+        \App\Models\TimKerja::firstOrCreate(['nama_tim' => 'DIPP']);
+        \App\Models\TimKerja::firstOrCreate(['nama_tim' => 'HKT']);
+        \App\Models\TimKerja::firstOrCreate(['nama_tim' => 'KLSP']);
+        \App\Models\TimKerja::firstOrCreate(['nama_tim' => '-']);
 
         echo "Seeding Data Berhasil...! \n";
     }

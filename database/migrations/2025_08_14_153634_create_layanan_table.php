@@ -14,6 +14,7 @@ return new class extends Migration
         Schema::create('layanan', function (Blueprint $table) {
             $table->id();
             $table->foreignId('userid')->constrained('users')->onDelete('cascade');
+            $table->foreignId('jenispelayananid')->constrained('jenis_pelayanan')->onDelete('cascade');
             $table->foreignId('kategoripelaporid')->constrained('kategori_pelapor')->onDelete('cascade');
             $table->foreignId('klasifikasilayananid')->constrained('klasifikasi_layanan')->onDelete('cascade');
             $table->foreignId('statuslayananid')->constrained('status_layanan')->onDelete('cascade');

@@ -6,8 +6,7 @@
         <div class="d-flex flex-column flex-md-row justify-content-end mb-5 gap-3">
             <x-button
                 type="button"
-                class="btn-custom"
-                theme_color="{{ $setting->theme_color }}"
+                class="btn-primary"
                 onclick="window.location.href='{{ route('users.create') }}'">
                 <i class="ti ti-plus me-1"></i>
                 Tambah Pengguna

@@ -6,7 +6,7 @@
         <div class="d-flex justify-content-end gap-3 mb-5">
             <x-button 
                 type="button" 
-                class="btn-custom btn-primary text-white" 
+                class="btn-primary text-white" 
                 onclick="window.location.href='{{ route('status-layanan.create') }}'"
             >
                 <i class="ti ti-plus"></i> Tambah Status Layanan
@@ -46,13 +46,13 @@
                             <td class="whitespace-nowrap">{{ $item->nama_status }}</td>
                             <td class="whitespace-nowrap">
                                 <div class="d-flex flex-column flex-md-row gap-3">
-                                    <x-button type="button" class="btn-custom btn-info col" onclick="window.location.href='{{ route('status-layanan.edit', $item->id) }}'">
+                                    <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('status-layanan.edit', $item->id) }}'">
                                         <i class="ti ti-pencil"></i>
                                     </x-button>
                                     <x-button 
                                         type="button" 
                                         id="{{ $item->id }}"
-                                        class="btn-custom btn-danger col" 
+                                        class="btn-danger col" 
                                         url_route="{{ route('status-layanan.destroy', $item->id) }}"
                                         component_type="modal_delete" 
                                         data-bs-toggle="modal" 

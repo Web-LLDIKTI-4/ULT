@@ -26,13 +26,14 @@ use App\Http\Controllers\TimKerjaController;
 use App\Http\Controllers\PengajuanAudiensiController;
 use App\Http\Controllers\PengaduanController;
 
-use App\Http\Controllers\MeetController;
-
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 
 //  Route yang dapat diakses jika user belum login
-Route::get('/', [LandingPageController::class, 'index'])->name('index');
+Route::get('/', function () {
+    return redirect()->route('login');
+})->name('index');
+
 Route::get('panduan/{id}/detail', [LandingPageController::class, 'show'])->name('panduan.detail');
 
 Route::middleware('guest')->group(function () {
@@ -56,7 +57,10 @@ Route::middleware('auth')->group(function () {
     Route::get('change-password', [ChangePasswordController::class, 'index'])->name('change-password.index');
     Route::put('change-password/{id}', [ChangePasswordController::class, 'update'])->name('change-password.update');
 
+    Route::get('panduan', [PanduanController::class, 'index'])->name('panduan.index');
+    
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+
 
     // Gunakan middleware permission untuk group
     Route::middleware('permission:manage-settings')->group(function () {
@@ -92,8 +96,6 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:manage-panduan')->group(function () {
-        Route::get('panduan', [PanduanController::class, 'index'])->name('panduan.index');
-
         Route::get('panduan/create', [PanduanController::class, 'create'])->name('panduan.create');
         Route::post('panduan/store', [PanduanController::class, 'store'])->name('panduan.store');
 
@@ -224,9 +226,5 @@ Route::middleware('auth')->group(function () {
         Route::post('pengusul/pengajuan/store', [PengusulController::class, 'store'])->name('pengusul.pengajuan.store');
 
         Route::get('pengusul/history', [PengusulController::class, 'history'])->name('pengusul.history.index');
-    });
-
-    Route::middleware('multi_permission:sekretaris-pimpinan,pengusul')->group(function () {
-        Route::get('/meet/{id}', [MeetController::class, 'show'])->name('meet.index');
     });
 });

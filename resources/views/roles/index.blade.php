@@ -48,7 +48,7 @@
                             </td>
                             <td class="whitespace-nowrap">
                                 <div class="d-flex gap-2">
-                                    @if ($role->id <= 4)
+                                    @if ($role->id <= 5)
                                         <x-button
                                             type="button"
                                             onclick="window.location.href='{{ route('roles.edit', $role->id) }}'"

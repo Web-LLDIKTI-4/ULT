@@ -12,8 +12,9 @@
     </div>
     @enderror
     <div class="card p-3">
+        {{-- OPERATOR PENGADUAN dan SUPERADMIN --}}
         @if (auth()->user()->roles->id === 3 || auth()->user()->roles->id === 1)
-            <div class="d-flex justify-content-end gap-3 mb-5">
+                <div class="d-flex justify-content-end gap-3 mb-5">
                     <x-button 
                         type="button"
                         class="btn btn-primary"
@@ -96,10 +97,12 @@
                                 {{ $item->klasifikasi_layanan->nama_klasifikasi }}
                             </td>
                             <td class="whitespace-nowrap">
-                                @if ($item->status_layanan->id === 2)
-                                    <span class="badge bg-warning border-0">{{ $item->status_layanan->nama_status }}</span>
-                                @elseif ($item->status_layanan->id === 1)
+                                @if ($item->status_layanan->id === 1)
                                     <span class="badge bg-success border-0">{{ $item->status_layanan->nama_status }}</span>
+                                @elseif ($item->status_layanan->id === 2)
+                                    <span class="badge bg-warning border-0">{{ $item->status_layanan->nama_status }}</span>
+                                @else
+                                    <span class="badge bg-secondary border-0">{{ $item->status_layanan->nama_status }}</span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap">

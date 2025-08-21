@@ -13,6 +13,7 @@ class Layanan extends Model
     protected $fillable = [
         'id',
         'userid',
+        'jenispelayananid',
         'kategoripelaporid',
         'klasifikasilayananid',
         'statuslayananid',
@@ -26,6 +27,10 @@ class Layanan extends Model
 
     public function user() {
         return $this->belongsTo(User::class, 'userid');
+    }
+
+    public function jenis_pelayanan() {
+        return $this->belongsTo(JenisPelayanan::class, 'jenispelayananid');
     }
 
     public function kategori_pelapor() {

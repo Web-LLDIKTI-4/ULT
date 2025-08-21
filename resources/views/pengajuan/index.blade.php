@@ -16,7 +16,7 @@
     </div>
     @enderror
     <div class="card p-3">
-        @if (auth()->user()->roles->jenis_role === 'SEKRETARIS' || auth()->user()->roles->jenis_role === 'SUPERADMIN')
+        @if (auth()->user()->roles->id === 2 || auth()->user()->roles->id === 1)
             <div class="d-flex justify-content-end gap-3 mb-5">
                 <x-button 
                     type="button"

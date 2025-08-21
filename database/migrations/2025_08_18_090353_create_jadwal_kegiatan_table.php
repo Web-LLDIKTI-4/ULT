@@ -18,6 +18,7 @@ return new class extends Migration
             $table->datetime('selesai_waktu_kegiatan');
             $table->string('nama_kegiatan', 100);
             $table->string('bersangkutan', 100);
+            $table->text('keterangan');
             $table->timestamps();
         });
     }

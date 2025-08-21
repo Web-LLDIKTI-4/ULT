@@ -40,9 +40,9 @@
             
             <x-button
                 type="submit"
-                class="btn-primary ms-auto d-block"
                 id="updateProfileButton"
-                loading_button="true"
+                class="btn-primary ms-auto d-block"
+                component_type="loading"
             >
                 Simpan
             </x-button>

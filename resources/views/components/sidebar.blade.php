@@ -36,21 +36,6 @@
                     </li>
                 @endif
 
-                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-panduan'))
-                    <li class="nav-section">
-                        <span class="sidebar-mini-icon">
-                            <i class="ti ti-dots fs-5"></i>
-                        </span>
-                        <h4 class="text-section">Manajemen Panduan</h4>
-                    </li>
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('panduan.index') }}" :active="request()->routeIs('panduan.*')">
-                            <i class="ti ti-book"></i>
-                            <p>Panduan</p>
-                        </x-sidebar-link>
-                    </li>
-                @endif
-
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-jadwal-kegiatan'))
                     <li class="nav-section">
                         <span class="sidebar-mini-icon">
@@ -217,6 +202,12 @@
                         </x-sidebar-link>
                     </li>
                 @endif
+                <li class="nav-item">
+                    <x-sidebar-link href="{{ route('panduan.index') }}" :active="request()->routeIs('panduan.index')">
+                        <i class="ti ti-book"></i>
+                        <p>Panduan</p>
+                    </x-sidebar-link>
+                </li>
             </ul>
         </div>
     </div>

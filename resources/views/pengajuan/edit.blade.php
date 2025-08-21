@@ -3,6 +3,20 @@
     <x-slot:breadcrumb>Detail Pengajuan</x-slot:breadcrumb>
 
     <x-alert />
+    @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+            <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
+            <div>
+                <strong>Gagal!</strong>
+                <ul class="mb-0 ps-3 numbered-list">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
+        </div>
+    @endif
     <div class="card p-3">
         <div class="d-flex justify-content-between align-items-center mb-5">
             <h5 class="mb-0 fw-bold" style="color:{{ $setting->theme_color }};">
@@ -12,24 +26,34 @@
                     <i>{{ \Carbon\Carbon::parse($pengajuan->created_at)->format('d M Y H:i') }}</i>
                 </small>
             </h5>
-            <span class="badge
+            <span class="badge text-white border-0 rounded-pill px-3 py-2
                 @if($pengajuan->status === 'pending') bg-warning text-dark
                 @elseif($pengajuan->status === 'approved') bg-success
                 @else bg-danger
                 @endif
-            ">{{ ucfirst($pengajuan->status) }}</span>
+            ">{{ $pengajuan->status === 'pending' ? 'Menunggu Disetujui' : ($pengajuan->status === 'approved' ? 'Disetujui' : 'Ditolak') }}</span>
         </div>
         <div class="mb-2">
             <span class="fw-semibold">Pengusul:</span> {{ $pengajuan->user->name ?? '-' }}
         </div>
         <div class="mb-2">
             <span class="fw-semibold">Waktu dan Tempat:</span> 
-            {{ $pengajuan->tempat_pertemuan ?? '-' }}, 
-            {{ \Carbon\Carbon::parse($pengajuan->tanggal_pertemuan)->format('d F Y') }}, 
-            {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_start)->locale('id')->isoFormat('HH:mm')}}
+            {{ $pengajuan->pelaksanaan === 'daring' ? 'Meeting Online' : $pengajuan->tempat_pertemuan }}, 
+            {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_mulai)->format('d F Y') }}, 
+            {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_mulai)->locale('id')->isoFormat('HH:mm')}}
              - 
-            {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_end)->locale('id')->isoFormat('HH:mm')}} WIB
+            {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_selesai)->locale('id')->isoFormat('HH:mm')}} WIB
         </div>
+        <div class="mb-2">
+            <span class="fw-semibold">Pelaksanaan :</span> 
+            {{ $pengajuan->pelaksanaan === 'daring' ? 'Meeting Online' : 'Secara Tatap Muka' }}
+        </div>
+        @if ($pengajuan->pelaksanaan === 'luring')
+            <span class="fw-semibold">Tempat Pertemuan:</span> 
+            <div class="mb-2 bg-light p-3 rounded-3">
+                {!! format_text($pengajuan->tempat_pertemuan) ?? '-' !!}
+            </div>
+        @endif
         <span class="fw-semibold">Deskripsi:</span> 
         <div class="mb-2 bg-light p-3 rounded-3">
             {!! format_text($pengajuan->deskripsi) ?? '-' !!}
@@ -71,12 +95,38 @@
                     </div>
                     <div class="mb-3 col d-none" id="tempatPertemuanSelectDiv">
                         <label class="form-label fw-semibold">Dilaksanakan Secara</label>
-                        <select name="tempat_pertemuan_select" class="form-select bg-light" id="tempat_pertemuan_select">
+                        <select name="pelaksanaan" class="form-select bg-light" id="pelaksanaan">
                             <option value="">- Pilih Pelaksanaan -</option>
-                            <option value="daring">Secara Daring</option>
-                            <option value="luring">Secara Luring</option>
+                            <option value="daring" {{ old('pelaksanaan', $pengajuan->pelaksanaan) === 'daring' ? 'selected' : '' }}>Secara Daring</option>
+                            <option value="luring" {{ old('pelaksanaan', $pengajuan->pelaksanaan) === 'luring' ? 'selected' : '' }}>Secara Luring</option>
                         </select>
+                        @error('pelaksanaan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
+                </div>
+                <div class="d-flex flex-column flex-md-row gap-3 mb-3">
+                    <div class="col d-none" id="waktumulai">
+                        <label for="waktu_pertemuan_mulai" class="form-label">Mulai Tanggal</label>
+                        <input type="datetime-local" name="waktu_pertemuan_mulai" class="form-control bg-light @if($errors->has('waktu_pertemuan_mulai')) is-invalid @endif" id="waktu_pertemuan_mulai" placeholder="Masukkan waktu pertemuan" value="{{ old('waktu_pertemuan_mulai', $pengajuan->waktu_pertemuan_mulai) }}">
+                        @error('waktu_pertemuan_mulai')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col d-none" id="waktuselesai">
+                        <label for="waktu_pertemuan_selesai" class="form-label">Sampai Tanggal</label>
+                        <input type="datetime-local" name="waktu_pertemuan_selesai" class="form-control bg-light @if($errors->has('waktu_pertemuan_selesai')) is-invalid @endif" id="waktu_pertemuan_selesai" placeholder="Masukkan waktu pertemuan" value="{{ old('waktu_pertemuan_selesai', $pengajuan->waktu_pertemuan_selesai) }}">
+                        @error('waktu_pertemuan_selesai')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+                <div class="mb-3 d-none" id="linkMeeting">
+                    <label class="form-label fw-semibold">Link Meeting</label>
+                    <input type="text" id="linkMeetingForm" name="link_meeting" class="form-control bg-light @error('link_meeting') is-invalid @enderror" value="{{ old('link_meeting', $pengajuan->link_meeting) }}">
+                    @error('link_meeting')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror   
                 </div>
                 <div class="mb-3 d-none" id="tempatPertemuan">
                     <label class="form-label fw-semibold">Tempat Pertemuan</label>
@@ -112,9 +162,12 @@
             const statusSelect = document.getElementById('status');
             const catatanDiv = document.getElementById('catatan');
             const tempatPertemuanSelectDiv = document.getElementById('tempatPertemuanSelectDiv');
-            const tempatPertemuanSelect = document.getElementById('tempat_pertemuan_select');
+            const tempatPertemuanSelect = document.getElementById('pelaksanaan');
             const tempatPertemuanDiv = document.getElementById('tempatPertemuan');
             const tempatPertemuanForm = document.getElementById('tempatPertemuanForm');
+            const waktuMulai = document.getElementById('waktumulai');
+            const waktuSelesai = document.getElementById('waktuselesai');
+            const linkMeeting = document.getElementById('linkMeeting');
 
             statusSelect.addEventListener('change', function() {
                 if (statusSelect.value === 'declined') {
@@ -122,22 +175,46 @@
                     tempatPertemuanSelectDiv.classList.add('d-none');
                     tempatPertemuanDiv.classList.add('d-none');
                     tempatPertemuanForm.value = '-';
+                    waktuMulai.classList.add('d-none');
+                    waktuSelesai.classList.add('d-none');
                 } else if (statusSelect.value === 'approved') {
                     catatanDiv.classList.add('d-none');
+                    waktuMulai.classList.remove('d-none');
+                    waktuSelesai.classList.remove('d-none');
                     tempatPertemuanSelectDiv.classList.remove('d-none');
                 } else if (statusSelect.value === "") {
                     catatanDiv.classList.add('d-none');
+                    waktuMulai.classList.add('d-none');
+                    waktuSelesai.classList.add('d-none');
                     tempatPertemuanSelectDiv.classList.add('d-none');
                 }
+                
+                if (statusSelect.value === 'approved' && tempatPertemuanSelect.value === 'luring') {
+                    tempatPertemuanDiv.classList.remove('d-none');
+                    tempatPertemuanForm.value = '{{ $pengajuan->tempat_pertemuan }}';
+                    linkMeeting.classList.add('d-none');
+                    linkMeeting.value = '';
+                }
+
+                if (statusSelect.value === 'approved' && tempatPertemuanSelect.value === 'daring') {
+                    tempatPertemuanDiv.classList.add('d-none');
+                    tempatPertemuanForm.value = '-';
+                    linkMeeting.classList.remove('d-none');
+                    linkMeeting.value = '';
+                }
             });
+
 
             tempatPertemuanSelect.addEventListener('change', function() {
                 if (tempatPertemuanSelect.value === 'luring') {
                     tempatPertemuanDiv.classList.remove('d-none');
-                    tempatPertemuanForm.value = '-';
+                    tempatPertemuanForm.value = '{{ $pengajuan->tempat_pertemuan }}';
+                    linkMeeting.classList.add('d-none');
                 } else {
                     tempatPertemuanDiv.classList.add('d-none');
-                    tempatPertemuanForm.value = 'daring';
+                    tempatPertemuanForm.value = '-';
+                    linkMeeting.value = '';
+                    linkMeeting.classList.remove('d-none');
                 }
             });
 

@@ -95,13 +95,13 @@
             const roleSelect = document.getElementById('role');
             const statusSelect = document.getElementById('status');
             function updateStatusField() {
-                const selectedRole = roleSelect.options[roleSelect.selectedIndex].text.trim().toUpperCase();
-                if (selectedRole === 'SUPERADMIN') {
-                    statusSelect.style.display = 'none';
-                    statusSelect.value = null;
+                const selectedRole = roleSelect.value;
+                if (selectedRole === '1') {
+                    statusSelect.classList.add('d-none');
+                    statusSelect.value = '';
                     statusSelect.setAttribute('readonly', 'readonly');
                 } else {
-                    statusSelect.style.display = '';
+                    statusSelect.classList.remove('d-none');
                     statusSelect.value = 'inactive';
                     statusSelect.removeAttribute('readonly');
                 }

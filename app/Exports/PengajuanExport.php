@@ -18,13 +18,13 @@ class PengajuanExport implements FromCollection, WithHeadings, ShouldAutoSize
         return PengajuanAudiensi::all()->map(function($item) {
             return [
                 'userid' => $item->user->name ?? '-',
-                'tanggal_pertemuan' => $item->tanggal_pertemuan,
-                'waktu_pertemuan_start' => $item->waktu_pertemuan_start,
-                'waktu_pertemuan_end' => $item->waktu_pertemuan_end,
+                'waktu_pertemuan_mulai' => $item->waktu_pertemuan_mulai,
+                'waktu_pertemuan_selesai' => $item->waktu_pertemuan_selesai,
                 'perihal' => $item->perihal,
                 'deskripsi' => $item->deskripsi,
                 'status' => $item->status,
                 'tempat_pertemuan' => $item->tempat_pertemuan,
+                'catatan' => $item->catatan ?? null,
                 'created_at' => $item->created_at,
             ];
         });
@@ -34,13 +34,13 @@ class PengajuanExport implements FromCollection, WithHeadings, ShouldAutoSize
     {
         return [
             'Pengusul',
-            'Tanggal Pertemuan',
             'Waktu Pertemuan Mulai',
             'Waktu Pertemuan Selesai',
             'Perihal',
             'Deskripsi',
             'Status',
             'Tempat Pertemuan',
+            'Catatan',
             'Tanggal Diajukan'
         ];
     }

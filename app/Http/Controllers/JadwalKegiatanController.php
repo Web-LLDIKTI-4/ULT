@@ -37,7 +37,8 @@ class JadwalKegiatanController extends Controller
             ->where('userid', auth()->id())
             ->when($query, function($q) use ($query) {
             $q->where('nama_kegiatan', 'like', '%' . $query . '%')
-              ->orWhere('bersangkutan', 'like', '%' . $query . '%');
+              ->orWhere('bersangkutan', 'like', '%' . $query . '%')
+              ->orWhere('keterangan', 'like', '%' . $query . '%');
             })
             ->orderByDesc('created_at')
             ->paginate($limit);
@@ -62,11 +63,13 @@ class JadwalKegiatanController extends Controller
         $request->validate([
             'nama_kegiatan' => 'required|max:100',
             'bersangkutan' => 'required|max:100',
+            'keterangan' => 'required',
             'jadwal_mulai' => 'required|date',
             'jadwal_selesai' => 'required|date|after_or_equal:jadwal_mulai',
         ], [
             'nama_kegiatan.required' => 'Nama kegiatan tidak boleh kosong.',
             'bersangkutan.required' => 'Bersangkutan tidak boleh kosong.',
+            'keterangan.required' => 'Keterangan tidak boleh kosong.',
             'jadwal_mulai.required' => 'Jadwal mulai tidak boleh kosong.',
             'jadwal_selesai.required' => 'Jadwal selesai tidak boleh kosong.',
             'jadwal_selesai.after_or_equal' => 'Jadwal selesai harus setelah atau sama dengan jadwal mulai.'
@@ -78,6 +81,7 @@ class JadwalKegiatanController extends Controller
             'selesai_waktu_kegiatan' => $request->jadwal_selesai,
             'nama_kegiatan' => $request->nama_kegiatan,
             'bersangkutan' => $request->bersangkutan,
+            'keterangan' => $request->keterangan
         ]);
 
         return back()->with('success', 'Jadwal kegiatan berhasil dibuat.');
@@ -110,11 +114,13 @@ class JadwalKegiatanController extends Controller
         $request->validate([
             'nama_kegiatan' => 'required|max:100',
             'bersangkutan' => 'required|max:100',
+            'keterangan' => 'required',
             'jadwal_mulai' => 'required|date',
             'jadwal_selesai' => 'required|date|after_or_equal:jadwal_mulai'
         ], [
             'nama_kegiatan.required' => 'Nama kegiatan tidak boleh kosong.',
             'bersangkutan.required' => 'Bersangkutan tidak boleh kosong.',
+            'keterangan.required' => 'Keterangan tidak boleh kosong.',
             'jadwal_mulai.required' => 'Jadwal mulai tidak boleh kosong.',
             'jadwal_selesai.required' => 'Jadwal selesai tidak boleh kosong.',
             'jadwal_selesai.after_or_equal' => 'Jadwal selesai harus setelah atau sama dengan jadwal mulai.'
@@ -125,7 +131,8 @@ class JadwalKegiatanController extends Controller
             'mulai_waktu_kegiatan' => $request->jadwal_mulai,
             'selesai_waktu_kegiatan' => $request->jadwal_selesai,
             'nama_kegiatan' => $request->nama_kegiatan,
-            'bersangkutan' => $request->bersangkutan
+            'bersangkutan' => $request->bersangkutan,
+            'keterangan' => $request->keterangan
         ]);
 
         return back()->with('success', 'Jadwal kegiatan berhasil diperbarui.');

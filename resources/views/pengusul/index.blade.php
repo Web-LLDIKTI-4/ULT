@@ -2,12 +2,7 @@
     <x-slot:title>Pengusul Dashboard</x-slot:title>
 
     @if ($pengajuan)
-        <div class="mb-4 p-4 border-1 rounded-3 shadow-lg" style="background: linear-gradient(120deg, #f8f9fa 60%, 
-            @if ($pengajuan->status === 'pending') #ffc108 100% 
-            @elseif($pengajuan->status === 'approved') #31ce36 100% 
-            @else #dc3545 100% 
-            @endif
-        );">
+        <div class="mb-4 p-4 border-1 rounded-3 shadow-lg">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="mb-0 fw-bold" style="color:{{ $setting->theme_color }};">
                     <i class="bi bi-file-earmark-text me-2"></i>{{ $pengajuan->perihal }}
@@ -40,10 +35,10 @@
                 <li class="mb-2">
                     <span class="fw-semibold text-secondary"><i class="bi bi-calendar-event me-2"></i>Tanggal Pertemuan Yang Diajukan:</span>
                     <i class="ms-1">
-                        {{ \Carbon\Carbon::parse($pengajuan->tanggal_pertemuan)->format('d F Y') }},
-                        {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_start)->locale('id')->isoFormat('HH:mm') }}
+                        {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_mulai)->format('d F Y') }},
+                        {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_mulai)->locale('id')->isoFormat('HH:mm') }}
                          - 
-                        {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_end)->locale('id')->isoFormat('HH:mm') }} WIB
+                        {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_selesai)->locale('id')->isoFormat('HH:mm') }} WIB
                     </i>
                 </li>
                 <li class="mb-2">

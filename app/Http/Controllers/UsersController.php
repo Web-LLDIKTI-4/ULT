@@ -202,7 +202,7 @@ class UsersController extends Controller
      */
     public function destroy(string $id) {
         $user = \App\Models\User::findOrFail($id);
-        if ($user->roles->jenis_role === 'SUPERADMIN') {
+        if ($user->roles->id === 1) {
             return redirect()->back()->withErrors(['error' => 'Tidak dapat menghapus Superadmin.']);
         }
 
