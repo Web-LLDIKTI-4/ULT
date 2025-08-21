@@ -53,13 +53,15 @@ class AuthController extends Controller
             if ($user->roles && $user->roles->id) {
                 switch ($user->roles->id) {
                     case 1: // SUPERADMIN
-                        return redirect()->intended(route('superadmin.index'));
+                        return redirect()->route('superadmin.index');
                     case 2: // Sekretaris
-                        return redirect()->intended(route('sekretaris.index'));
-                    case 3: // Operator
-                        return redirect()->intended(route('operator.index'));
+                        return redirect()->route('sekretaris.index');
+                    case 3: // Operator Pengaduan
+                        return redirect()->route('operator.index');
+                    case 4: // Operator ULT
+                        return redirect()->route('operator-ult.index');
                     default:
-                        return redirect()->intended(route('pengusul.index'));
+                        return redirect()->route('pengusul.index');
                 }
             }
 

@@ -33,7 +33,7 @@ use Maatwebsite\Excel\Facades\Excel;
 Route::get('/', function () {
     return redirect()->route('login');
 })->name('index');
-
+Route::get('jadwal-kegiatan-tampil', [JadwalKegiatanController::class, 'tampil'])->name('jadwal-kegiatan.tampil');
 Route::get('panduan/{id}/detail', [LandingPageController::class, 'show'])->name('panduan.detail');
 
 Route::middleware('guest')->group(function () {

@@ -12,10 +12,11 @@ class JadwalKegiatan extends Model
     protected $table = 'jadwal_kegiatan';
     protected $fillable = [
         'userid',
-        'mulai_waktu_kegiatan',
-        'selesai_waktu_kegiatan',
+        'tanggal_kegiatan_mulai',
+        'tanggal_kegiatan_selesai',
         'nama_kegiatan',
         'bersangkutan',
+        'lokasi',
         'keterangan'
     ];
 

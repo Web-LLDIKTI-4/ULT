@@ -24,10 +24,11 @@
                 <thead>
                     <tr>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 20px;">No.</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Kegiatan</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Kegiatan</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Bersangkutan</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Mulai Waktu</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Sampai Waktu</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lokasi</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 20px;">Aksi</th>
                     </tr>
                 </thead>
@@ -37,13 +38,16 @@
                             <td class="whitespace-nowrap text-center">
                                 {{ $loop->iteration + ($jadwal_kegiatan->currentPage() - 1) * $jadwal_kegiatan->perPage() }}
                             </td>
+                            <td class="whitespace-nowrap">
+                                {{ \Carbon\Carbon::parse($item->mulai_waktu_kegiatan)->format('d M Y') }}
+                            </td>
                             <td class="whitespace-nowrap">{{ $item->nama_kegiatan }}</td>
                             <td class="whitespace-nowrap">{{ $item->bersangkutan }}</td>
                             <td class="whitespace-nowrap">
-                                {{ \Carbon\Carbon::parse($item->mulai_waktu_kegiatan)->format('d M Y, H:i') }} WIB
+                                {{ $item->lokasi }}
                             </td>
                             <td class="whitespace-nowrap">
-                                {{ \Carbon\Carbon::parse($item->selesai_waktu_kegiatan)->format('d M Y, H:i') }} WIB
+                                {{ $item->keterangan }}
                             </td>
                             <td class="whitespace-nowrap">
                                 <div class="d-flex flex-column flex-md-row gap-3">
