@@ -12,15 +12,12 @@ class SekretarisController extends Controller
      */
     public function index()
     {
-        $setting = \App\Models\Settings::first();
         $pengajuan = \App\Models\PengajuanAudiensi::all();
-        return view('sekretaris.index', compact('setting', 'pengajuan'));
+        return view('sekretaris.index', compact('pengajuan'));
     }
 
     public function showAll()
     {
-        $setting = \App\Models\Settings::first();
-
         $query = request()->query('query');
         $limit = request()->query('limit', 10);
 
@@ -34,7 +31,7 @@ class SekretarisController extends Controller
             ->orderByRaw("FIELD(status, 'pending', 'approved', 'declined')")
             ->orderBy('created_at', 'desc')
             ->paginate($limit);
-        return view('sekretaris.data-pengajuan.index', compact('setting', 'pengajuan'));
+        return view('sekretaris.data-pengajuan.index', compact('pengajuan'));
     }
 
     /**

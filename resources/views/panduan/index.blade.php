@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Panduan</x-slot:title>
 
     <x-alert />
@@ -72,6 +72,10 @@
                             <td class="whitespace-nowrap">{{ $item->judul }}</td>
                             <td class="whitespace-nowrap">
                                 <div class="d-flex flex-column flex-md-row gap-3">
+                                    <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('panduan.detail', $item->id) }}'">
+                                        Lihat
+                                    </x-button>
+
                                     @if (auth()->user()->roles->id === 1)
                                         <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('panduan.edit', $item->id) }}'">
                                             <i class="ti ti-pencil"></i>
@@ -87,10 +91,6 @@
                                         >
                                             <i class="ti ti-trash"></i>
                                         </x-button>
-                                    @else
-                                        <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('panduan.detail', $item->id) }}'">
-                                            Lihat Panduan
-                                        </x-button>
                                     @endif
                                 </div>
                             </>
@@ -103,6 +103,6 @@
                 </tbody>
             </table>
         </div>
-        <x-paginate-button :data="$panduan" theme_color="{{ $setting->theme_color }}" />
+        <x-paginate-button :data="$panduan" />
     </div>
 </x-app>

@@ -13,9 +13,8 @@ class SettingsController extends Controller
      */
     public function index()
     {
-        return view('settings.index', [
-            'setting' => \App\Models\Settings::first()
-        ]);
+        $setting = Settings::first();
+        return view('settings.index', compact('setting'));
     }
 
     /**

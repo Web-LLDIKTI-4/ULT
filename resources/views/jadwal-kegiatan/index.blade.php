@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Jadwal Kegiatan</x-slot:title>
 
     <div class="card p-3">

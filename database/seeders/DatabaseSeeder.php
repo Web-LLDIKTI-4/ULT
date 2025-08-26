@@ -54,8 +54,8 @@ class DatabaseSeeder extends Seeder
         $permPengajuan = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Pengajuan', 'group_name' => 'manage-pengajuan'], []
         );
-        $permPengaduan = Permissions::firstOrCreate(
-            ['permission_name' => 'Manajemen Pengaduan', 'group_name' => 'manage-pengaduan'], []
+        $permLayanan = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Layanan', 'group_name' => 'manage-layanan'], []
         );
         $permULT = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen ULT', 'group_name' => 'manage-ult'], []
@@ -64,7 +64,7 @@ class DatabaseSeeder extends Seeder
             ['permission_name' => 'Halaman Superadmin', 'group_name' => 'superadmin'], []
         );
         $permHalamanOperator = Permissions::firstOrCreate(
-            ['permission_name' => 'Halaman Operator', 'group_name' => 'operator'], []
+            ['permission_name' => 'Halaman Operator Layanan', 'group_name' => 'operator-layanan'], []
         );
         $permHalamanOperatorULT = Permissions::firstOrCreate(
             ['permission_name' => 'Halaman Operator ULT', 'group_name' => 'operator-ult'], []
@@ -99,9 +99,9 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // ID 3
-        $roleOperator = Role::firstOrCreate(['jenis_role' => 'OPERATOR PENGADUAN'], []);
+        $roleOperator = Role::firstOrCreate(['jenis_role' => 'OPERATOR LAYANAN'], []);
         $roleOperator->permissions()->syncWithoutDetaching([
-            $permHalamanOperator->id, $permPengaduan->id
+            $permHalamanOperator->id, $permLayanan->id
         ]);
 
         // ID 4

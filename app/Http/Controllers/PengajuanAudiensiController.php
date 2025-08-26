@@ -10,8 +10,6 @@ class PengajuanAudiensiController extends Controller
      * Display a listing of the resource.
      */
     public function index() {
-        $setting = \App\Models\Settings::first();
-
         $query = \App\Models\PengajuanAudiensi::with('user');
         if (request('query')) {
             $query->where(function($q) {
@@ -30,7 +28,7 @@ class PengajuanAudiensiController extends Controller
 
         $pengajuan = $query->paginate(request('limit', 5));
 
-        return view('pengajuan.index', compact('setting', 'pengajuan'));
+        return view('pengajuan.index', compact('pengajuan'));
     }
 
     /**
@@ -38,9 +36,8 @@ class PengajuanAudiensiController extends Controller
      */
     public function edit(string $id)
     {
-        $setting = \App\Models\Settings::first();
         $pengajuan = \App\Models\PengajuanAudiensi::with('user')->findOrFail($id);
-        return view('pengajuan.edit', compact('setting', 'pengajuan'));
+        return view('pengajuan.edit', compact('pengajuan'));
     }
 
     /**
@@ -76,7 +73,7 @@ class PengajuanAudiensiController extends Controller
 
         $request->validate($rules, $messages);
         $pengajuan = \App\Models\PengajuanAudiensi::findOrFail($id);
-        $pengajuan->update($request->only('waktu_pertemuan_mulai', 'waktu_pertemuan_selesai', 'tempat_pertemuan', 'status', 'catatan', 'link_meeting'));
+        $pengajuan->update($request->only('waktu_pertemuan_mulai', 'waktu_pertemuan_selesai', 'pelaksanaan', 'tempat_pertemuan', 'status', 'catatan', 'link_meeting'));
 
         return back()->with('success', 'Pengajuan berhasil diperbarui.');
     }

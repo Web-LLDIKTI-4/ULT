@@ -11,8 +11,6 @@ class RoleController extends Controller
      */
     public function index(Request $request)
     {
-        $setting = \App\Models\Settings::first();
-
         $query = $request->query('query');
         $limit = $request->query('limit', 5);
         
@@ -23,7 +21,7 @@ class RoleController extends Controller
             ->orderByDesc('created_at')
             ->paginate($limit);
 
-        return view('roles.index', compact('roles', 'setting'));
+        return view('roles.index', compact('roles'));
     }
 
     /**
@@ -31,9 +29,8 @@ class RoleController extends Controller
      */
     public function create()
     {
-        $setting = \App\Models\Settings::first();
         $permissions = \App\Models\Permissions::get();
-        return view('roles.create', compact('permissions', 'setting'));
+        return view('roles.create', compact('permissions'));
     }
 
     /**
@@ -70,12 +67,11 @@ class RoleController extends Controller
      */
     public function edit(string $id)
     {
-        $setting = \App\Models\Settings::first();
         $role = \App\Models\Role::findOrFail($id);
         $permissions = \App\Models\Permissions::get();
         $selectedPermissions = $role->permissions->pluck('id')->toArray();
 
-        return view('roles.update', compact('role', 'permissions', 'selectedPermissions', 'setting'));
+        return view('roles.update', compact('role', 'permissions', 'selectedPermissions'));
     }
 
     /**

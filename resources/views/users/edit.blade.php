@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Manajemen Pengguna</x-slot:title>
     <x-slot:breadcrumb>Update Pengguna</x-slot:breadcrumb>
     
@@ -75,11 +75,10 @@
                 <x-button
                     type="submit"
                     class="btn-primary"
-                    theme_color="{{ $setting->theme_color }}"
                     id="updateButton"
                     component_type="loading"
                 >
-                    UPDATE
+                    Simpan
                 </x-button>
                 <x-button
                     type="button"
@@ -87,7 +86,7 @@
                     onclick="window.location.href='{{ route('users.index') }}'"
                     id="cancelButton"
                 >
-                    BATAL
+                    Kembali
                 </x-button>
             </div>
         </form>

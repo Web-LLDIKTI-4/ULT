@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Manajemen Pengguna</x-slot:title>
     <x-slot:breadcrumb>Tambah Pengguna</x-slot:breadcrumb>
     
@@ -85,7 +85,7 @@
                 id="createUserButton"
                 component_type="loading"
             >
-                SIMPAN
+                Simpan
             </x-button>
         </form>
     </div>

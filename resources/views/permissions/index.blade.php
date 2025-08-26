@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Akses Route Tersedia</x-slot:title>
 
     <div class="card p-3 rounded">
@@ -45,6 +45,6 @@
             </table>
         </div>
 
-        <x-paginate-button :data="$permissions" theme_color="{{ $setting->theme_color }}" />
+        <x-paginate-button :data="$permissions" />
     </div>
 </x-app>

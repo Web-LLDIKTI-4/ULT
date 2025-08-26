@@ -11,8 +11,6 @@ class StatusLayananController extends Controller
      */
     public function index()
     {
-        $setting = \App\Models\Settings::first();
-
         $limit = request()->query('limit', 5);
         $query = request()->query('query');
 
@@ -21,7 +19,7 @@ class StatusLayananController extends Controller
             ->orderByDesc('created_at')
             ->paginate($limit);
             
-        return view('status-layanan.index', compact('setting', 'status_layanan'));
+        return view('status-layanan.index', compact('status_layanan'));
     }
 
     /**
@@ -29,8 +27,7 @@ class StatusLayananController extends Controller
      */
     public function create()
     {
-        $setting = \App\Models\Settings::first();
-        return view('status-layanan.create', compact('setting'));
+        return view('status-layanan.create');
     }
 
     /**
@@ -63,9 +60,8 @@ class StatusLayananController extends Controller
      */
     public function edit(string $id)
     {
-        $setting = \App\Models\Settings::first();
         $status_layanan = \App\Models\StatusLayanan::findOrFail($id);
-        return view('status-layanan.edit', compact('setting', 'status_layanan'));
+        return view('status-layanan.edit', compact('status_layanan'));
     }
 
     /**

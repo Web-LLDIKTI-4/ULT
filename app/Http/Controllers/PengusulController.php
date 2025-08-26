@@ -10,9 +10,8 @@ class PengusulController extends Controller
      * Display a listing of the resource.
      */
     public function index() {
-        $setting = \App\Models\Settings::first();
         $pengajuan = \App\Models\PengajuanAudiensi::where('userid', auth()->id())->orderBy('created_at', 'desc')->first();
-        return view('pengusul.index', compact('setting', 'pengajuan'));
+        return view('pengusul.index', compact('pengajuan'));
     }
 
     /**
@@ -20,7 +19,6 @@ class PengusulController extends Controller
      */
     public function history()
     {
-        $setting = \App\Models\Settings::first();
         $query = \App\Models\PengajuanAudiensi::where('userid', auth()->id());
 
         if ($search = request('query')) {
@@ -33,7 +31,7 @@ class PengusulController extends Controller
         $limit = request('limit', 5);
         $pengajuan = $query->paginate($limit);
 
-        return view('pengusul.history.index', compact('setting', 'pengajuan'));
+        return view('pengusul.history.index', compact('pengajuan'));
     }
 
     /**
@@ -41,8 +39,7 @@ class PengusulController extends Controller
      */
     public function create()
     {
-        $setting = \App\Models\Settings::first();
-        return view('pengusul.create', compact('setting'));
+        return view('pengusul.create');
     }
 
     /**

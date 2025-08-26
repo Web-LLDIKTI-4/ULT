@@ -1,3 +1,7 @@
+@php
+$setting = \App\Models\Setting::first();
+@endphp
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -11,6 +15,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
     {{-- FullCalendar CSS --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css">
+    {{-- tabler icons CSS --}}
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
     
     {{-- Custom CSS --}}
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
@@ -23,6 +29,10 @@
 </style>
 <body>
     <div class="card p-3 d-flex flex-column flex-md-row justify-content-between gap-5" style="min-height: 100vh; max-height: 100vh;">
+        <button id="fullscreenBtn" class="btn position-absolute top-0 end-0 text-muted fs-4">
+            <i class="ti ti-maximize" id="fullscreenIcon"></i>
+        </button>
+
         <div class="col" id="calendar"></div>
 
         <div class="col" style="max-height: 100vh;">
@@ -45,7 +55,7 @@
                         </div>
                     </li>
                 @empty
-                    <li class="text-center text-muted py-5">Tidak ada kegiatan hari ini.</li>
+                    <li class="text-muted py-5">Tidak ada kegiatan hari ini.</li>
                 @endforelse
             </ul>
         </div>
@@ -68,6 +78,35 @@
                 events: @json($events)
             });
             calendar.render();
+        });
+    </script>
+
+    <script>
+        document.getElementById('fullscreenBtn').addEventListener('click', function() {
+            var card = document.querySelector('.card');
+            var fullscreenIcon = document.getElementById('fullscreenIcon');
+            if (document.fullscreenElement) {
+                document.exitFullscreen();
+            } else {
+                if (card.requestFullscreen) {
+                    card.requestFullscreen();
+                } else if (card.webkitRequestFullscreen) {
+                    card.webkitRequestFullscreen();
+                } else if (card.msRequestFullscreen) {
+                    card.msRequestFullscreen();
+                }
+            }
+        });
+
+        document.addEventListener('fullscreenchange', function() {
+            var fullscreenIcon = document.getElementById('fullscreenIcon');
+            if (document.fullscreenElement) {
+                fullscreenIcon.classList.remove('ti-maximize');
+                fullscreenIcon.classList.add('ti-minimize');
+            } else {
+                fullscreenIcon.classList.remove('ti-minimize');
+                fullscreenIcon.classList.add('ti-maximize');
+            }
         });
     </script>
 </html>

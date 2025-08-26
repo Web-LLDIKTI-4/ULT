@@ -11,8 +11,6 @@ class PermissionsController extends Controller
      */
     public function index(Request $request)
     {
-        $setting = \App\Models\Settings::first();
-
         $query = $request->query('query');
         $limit = $request->query('limit', 5);
         
@@ -23,7 +21,7 @@ class PermissionsController extends Controller
             ->orderByDesc('created_at')
             ->paginate($limit);
 
-        return view('permissions.index', compact('permissions', 'setting'));
+        return view('permissions.index', compact('permissions'));
     }
 
     /**

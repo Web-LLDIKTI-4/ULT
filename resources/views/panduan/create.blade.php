@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Pengaduan</x-slot:title>
     <x-slot:breadcrumb>Tambah Panduan</x-slot:breadcrumb>
 
@@ -23,19 +23,18 @@
             <div class="d-flex gap-3">
                 <x-button 
                     type="submit" 
-                    id="submitPengaduanButton"
-                    class="btn-custom ms-auto d-block" 
-                    theme_color="{{ $setting->theme_color }}"
+                    id="submitPanduanButton"
+                    class="btn-primary ms-auto d-block"
                     component_type="loading"
                 >
                     Simpan
                 </x-button>
                 <x-button 
                     type="button" 
-                    class="btn-custom btn-danger" 
+                    class="btn-danger" 
                     onclick="window.location.href='{{ route('panduan.index') }}'"
                 >
-                    Batal
+                    Kembali
                 </x-button>
             </div>
         </form>

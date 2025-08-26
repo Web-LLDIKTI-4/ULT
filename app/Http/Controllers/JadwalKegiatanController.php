@@ -11,8 +11,6 @@ class JadwalKegiatanController extends Controller
      */
     public function index()
     {
-        $setting = \App\Models\Settings::first();
-
         $events = [];
         $jadwal_kegiatan = \App\Models\JadwalKegiatan::all();
         foreach ($jadwal_kegiatan as $appointment) {
@@ -23,13 +21,11 @@ class JadwalKegiatanController extends Controller
             ];
         }
 
-        return view('jadwal-kegiatan.index', compact('setting', 'events'));
+        return view('jadwal-kegiatan.index', compact('events'));
     }
 
     public function showAll()
     {
-        $setting = \App\Models\Settings::first();
-
         $limit = request('limit', 5);
         $query = request('query');
 
@@ -44,13 +40,11 @@ class JadwalKegiatanController extends Controller
             ->orderByDesc('created_at')
             ->paginate($limit);
 
-        return view('jadwal-kegiatan.data-jadwal-kegiatan.index', compact('setting', 'jadwal_kegiatan'));
+        return view('jadwal-kegiatan.data-jadwal-kegiatan.index', compact('jadwal_kegiatan'));
     }
 
     public function tampil()
     {
-        $setting = \App\Models\Settings::first();
-
         $limit = request('limit', 5);
         $query = request('query');
 
@@ -64,16 +58,15 @@ class JadwalKegiatanController extends Controller
                 'end' => $appointment->tanggal_kegiatan_selesai,
             ];
         }
-        return view('jadwal-kegiatan-tampil.index', compact('setting', 'events', 'jadwal_kegiatan', 'jadwal_kegiatan_today'));
+        return view('jadwal-kegiatan-tampil.index', compact('events', 'jadwal_kegiatan', 'jadwal_kegiatan_today'));
     }
 
     /**
      * Show the form for creating a new resource.
      */
     public function create() {
-        $setting = \App\Models\Settings::first();
         $users = \App\Models\User::all();
-        return view('jadwal-kegiatan.create', compact('setting', 'users'));
+        return view('jadwal-kegiatan.create', compact('users'));
     }
 
     /**
@@ -124,10 +117,9 @@ class JadwalKegiatanController extends Controller
      */
     public function edit(string $id)
     {
-        $setting = \App\Models\Settings::first();
         $jadwal_kegiatan = \App\Models\JadwalKegiatan::with('user')->findOrFail($id);
         $users = \App\Models\User::all();
-        return view('jadwal-kegiatan.edit', compact('setting', 'jadwal_kegiatan', 'users'));
+        return view('jadwal-kegiatan.edit', compact('jadwal_kegiatan', 'users'));
     }
 
     /**

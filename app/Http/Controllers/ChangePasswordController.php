@@ -12,8 +12,7 @@ class ChangePasswordController extends Controller
      */
     public function index()
     {
-        $setting = \App\Models\Settings::first();
-        return view('auth.change-password', compact('setting'));
+        return view('auth.change-password');
     }
 
     /**
@@ -58,21 +57,25 @@ class ChangePasswordController extends Controller
             'new_password' => [
                 'required',
                 'min:8',
-                'confirmed',
-                'regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/'
+                'confirmed:password_confirmation',
+                'regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
+                'different:current_password'
             ],
+            'password_confirmation' => 'required'
         ], [
             'current_password.required' => 'Kata sandi saat ini tidak boleh kosong.',
             'new_password.required' => 'Kata sandi baru tidak boleh kosong.',
             'new_password.min' => 'Kata sandi baru harus memiliki minimal 8 karakter.',
             'new_password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
-            'new_password.regex' => 'Kata sandi baru harus mengandung setidaknya satu huruf besar, satu huruf kecil, dan satu angka.'
+            'new_password.regex' => 'Kata sandi baru harus mengandung setidaknya satu huruf besar, satu huruf kecil, dan satu angka.',
+            'new_password.different' => 'Kata sandi baru harus berbeda dari kata sandi saat ini.',
+            'password_confirmation.required' => 'Konfirmasi kata sandi tidak boleh kosong.'
         ]);
 
         $user = auth()->user();
 
         if (!password_verify($request->current_password, $user->password)) {
-            return back()->withErrors(['current_password' => 'Kata sandi saat ini salah.']);
+            return back()->with('error', 'Kata sandi saat ini salah.');
         }
 
         $user->password = Hash::make($request->new_password);

@@ -1,3 +1,7 @@
+@php
+$setting = \App\Models\Settings::first();
+@endphp
+
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
@@ -5,8 +9,8 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="{{ $setting->app_name ?? config('app.name') }}">
-    <meta name="author" content="{{ $setting->app_name ?? config('app.name') }}">
+    <meta name="description" content="{{ $setting->app_name }}">
+    <meta name="author" content="{{ $setting->app_name }}">
 
     {{-- Title --}}
     <title>Lupa Password</title>
@@ -25,6 +29,14 @@
     <link rel="stylesheet" href="{{ asset('css/page-auth.css') }}">
 
     <style>
+        body {
+            font-family: Nunito, sans-serif;
+            font-size: 15px;
+            background-color: '{{ $setting->theme_color ?? "#1572e8" }}';
+            color: #29343d;
+            padding: 10px 0px 10px 0px;
+        }
+
         .toggle-password-btn {
             display: none;
         }
@@ -86,8 +98,7 @@
                     <!-- Tombol -->
                     <x-button
                         type="submit"
-                        class="btn-custom w-100"
-                        theme_color="{{ $setting->theme_color }}"
+                        class="btn-primary w-100"
                         id="forgotPasswordButton"
                         component_type="loading"
                     >

@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Manajemen Pengguna</x-slot:title>
     <x-slot:breadcrumb>Tambah Pengguna</x-slot:breadcrumb>
     
@@ -50,7 +50,7 @@
                         Nonaktifkan
                     </x-button>
                 </form>
-            @else
+            @elseif ($user->status_account === 'inactive')
                 <form action="{{ route('users.update_status', $user->id) }}" method="POST" class="">
                     @csrf
                     @method('PUT')

@@ -16,8 +16,7 @@ class RegisterController extends Controller
      */
     public function index()
     {
-        $setting = Settings::first();
-        return view('auth.register', compact('setting'));
+        return view('auth.register');
     }
 
     public function store(Request $request)

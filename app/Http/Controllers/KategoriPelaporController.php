@@ -11,15 +11,13 @@ class KategoriPelaporController extends Controller
      */
     public function index()
     {
-        $setting = \App\Models\Settings::first();
-
         $limit = request()->query('limit', 5);
         $query = request()->query('query');
 
         $kategori_pelapor = \App\Models\KategoriPelapor::where('nama_kategori', 'like', "%$query%")
             ->orderByDesc('created_at')
             ->paginate($limit);
-        return view('kategori-pelapor.index', compact('setting', 'kategori_pelapor'));
+        return view('kategori-pelapor.index', compact('kategori_pelapor'));
     }
 
     /**
@@ -27,8 +25,7 @@ class KategoriPelaporController extends Controller
      */
     public function create()
     {
-        $setting = \App\Models\Settings::first();
-        return view('kategori-pelapor.create', compact('setting'));
+        return view('kategori-pelapor.create');
     }
 
     /**
@@ -62,9 +59,8 @@ class KategoriPelaporController extends Controller
      */
     public function edit(string $id)
     {
-        $setting = \App\Models\Settings::first();
         $kategori_pelapor = \App\Models\KategoriPelapor::findOrFail($id);
-        return view('kategori-pelapor.edit', compact('setting', 'kategori_pelapor'));
+        return view('kategori-pelapor.edit', compact('kategori_pelapor'));
     }
 
     /**

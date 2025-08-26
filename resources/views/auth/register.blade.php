@@ -1,3 +1,7 @@
+@php
+$setting = \App\Models\Settings::first();
+@endphp
+
 <!doctype html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
@@ -5,11 +9,11 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="description" content="{{ $setting->app_name ?? config('app.name') }}">
-    <meta name="author" content="{{ $setting->app_name ?? config('app.name') }}">
+    <meta name="description" content="{{ $setting->app_name }}">
+    <meta name="author" content="{{ $setting->app_name }}">
 
     {{-- Title --}}
-    <title>Register - {{ $setting->app_name ?? config('app.name') }}</title>
+    <title>Register - {{ $setting->app_name }}</title>
 
     {{-- Favicon icon --}}
     <link rel="shortcut icon" href="{{ safe_image_url($setting->logo, 'images', 'images/default/logo.png') }}" type="image/x-icon">
@@ -160,8 +164,7 @@
                             <!-- Tombol -->
                             <x-button
                                 type="submit"
-                                class="btn-custom w-100"
-                                theme_color="{{ $setting->theme_color }}"
+                                class="btn-primary w-100"
                                 id="registerButton"
                                 component_type="loading"
                             >

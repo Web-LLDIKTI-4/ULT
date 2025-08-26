@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Setting</x-slot:title>
 
     <x-alert />
@@ -32,8 +32,7 @@
                     <x-button 
                         type="submit" 
                         id="saveIdentityButton"
-                        class="btn-primary ms-auto d-block mt-3" 
-                        theme_color="{{ $setting->theme_color }}"
+                        class="btn-primary ms-auto d-block mt-3"
                         component_type="loading"
                     >
                         Simpan
@@ -102,8 +101,7 @@
                     <x-button 
                         type="submit" 
                         id="saveThemeButton"
-                        class="btn-primary ms-auto d-block mt-3" 
-                        theme_color="{{ $setting->theme_color }}"
+                        class="btn-primary ms-auto d-block mt-3"
                         component_type="loading"
                     >
                         Simpan
@@ -137,8 +135,7 @@
                     <x-button 
                         type="submit" 
                         id="saveImageButton"
-                        class="btn-primary ms-auto d-block mt-3" 
-                        theme_color="{{ $setting->theme_color }}"
+                        class="btn-primary ms-auto d-block mt-3"
                         component_type="loading"
                     >
                         Simpan

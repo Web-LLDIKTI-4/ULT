@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Kategori Pelapor</x-slot:title>
 
     <x-alert />
@@ -76,6 +76,6 @@
                 </tbody>
             </table>
         </div>
-        <x-paginate-button :data="$jadwal_kegiatan" theme_color="{{ $setting->theme_color }}" />
+        <x-paginate-button :data="$jadwal_kegiatan" />
     </div>
 </x-app>

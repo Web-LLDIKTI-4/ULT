@@ -1,8 +1,8 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Pengusul Dashboard</x-slot:title>
 
     @if ($pengajuan)
-        <div class="mb-4 p-4 border-1 rounded-3 shadow-lg">
+        <div class="card mb-4 p-4 border-1 rounded-3 shadow-lg">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <h5 class="mb-0 fw-bold" style="color:{{ $setting->theme_color }};">
                     <i class="bi bi-file-earmark-text me-2"></i>{{ $pengajuan->perihal }}
@@ -52,7 +52,7 @@
                     </li>
                 @endif
             </ul>
-            @if ($pengajuan->status === 'approved' && $pengajuan->tempat_pertemuan === 'daring')
+            @if ($pengajuan->status === 'approved' && $pengajuan->pelaksanaan === 'daring')
                 <x-button 
                     onclick="window.location.href='{{ route('meet.index', $pengajuan->id) }}'" 
                     class="btn-primary ms-auto d-block"

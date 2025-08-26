@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Kategori Pelapor</x-slot:title>
     <x-slot:breadcrumb>Tambah Kategori Pelapor</x-slot:breadcrumb>
 
@@ -19,8 +19,7 @@
                 <x-button 
                     type="submit" 
                     id="submitKategoriPelaporButton"
-                    class="btn-custom ms-auto d-block" 
-                    theme_color="{{ $setting->theme_color }}"
+                    class="btn-custom ms-auto d-block"
                     component_type="loading"
                 >
                     Simpan
@@ -30,7 +29,7 @@
                     class="btn-custom btn-danger" 
                     onclick="window.location.href='{{ route('kategori-pelapor.index') }}'"
                 >
-                    Batal
+                    Kembali
                 </x-button>
             </div>
         </form>

@@ -14,8 +14,7 @@ class ForgotPasswordController extends Controller
      */
     public function index()
     {
-        $setting = Settings::first();
-        return view('auth.forgot-password', compact('setting'));
+        return view('auth.forgot-password');
     }
 
     /**
@@ -55,10 +54,9 @@ class ForgotPasswordController extends Controller
      * Display the specified resource.
      */
     public function show(string $id) {
-        $setting = Settings::first();
         $token = $id;
         $email = request('email');
-        return view('auth.reset-password', compact('setting', 'token', 'email'));
+        return view('auth.reset-password', compact('token', 'email'));
     }
 
     /**
@@ -79,7 +77,7 @@ class ForgotPasswordController extends Controller
                 'required',
                 'min:8',
                 'regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
-                'confirmed'
+                'confirmed:password_confirmation'
             ],
             'token' => 'required'
         ]);

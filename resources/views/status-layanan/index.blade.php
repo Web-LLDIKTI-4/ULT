@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Status Layanan</x-slot:title>
 
     <x-alert />
@@ -49,17 +49,20 @@
                                     <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('status-layanan.edit', $item->id) }}'">
                                         <i class="ti ti-pencil"></i>
                                     </x-button>
-                                    <x-button 
-                                        type="button" 
-                                        id="{{ $item->id }}"
-                                        class="btn-danger col" 
-                                        url_route="{{ route('status-layanan.destroy', $item->id) }}"
-                                        component_type="modal_delete" 
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#{{ $item->id }}ModalConfirmDelete"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
+
+                                    @if ($item->id > 5)
+                                        <x-button
+                                            type="button"
+                                            id="{{ $item->id }}"
+                                            class="btn-danger col" 
+                                            url_route="{{ route('status-layanan.destroy', $item->id) }}"
+                                            component_type="modal_delete" 
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#{{ $item->id }}ModalConfirmDelete"
+                                        >
+                                            <i class="ti ti-trash"></i>
+                                        </x-button>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
@@ -71,6 +74,6 @@
                 </tbody>
             </table>
         </div>
-        <x-paginate-button :data="$status_layanan" theme_color="{{ $setting->theme_color }}" />
+        <x-paginate-button :data="$status_layanan" />
     </div>
 </x-app>

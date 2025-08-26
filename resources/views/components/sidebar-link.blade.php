@@ -6,7 +6,7 @@ $classes = ($active ?? false)
             : '';
 @endphp
 
-<a {{ $attributes->merge(['class' => $classes]) }} style="background: {{ $attributes['background']}};">
+<a {{ $attributes->merge(['class' => $classes]) }} style="background: {{ $attributes['background'] }};">
     {{-- Icon --}}
     {{ $slot }}
 </a>

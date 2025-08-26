@@ -5,6 +5,7 @@ use App\Http\Controllers\LandingPageController;
 
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\OperatorController;
+use App\Http\Controllers\OperatorULTController;
 use App\Http\Controllers\SekretarisController;
 use App\Http\Controllers\PengusulController;
 
@@ -24,7 +25,8 @@ use App\Http\Controllers\KlasifikasiLayananController;
 use App\Http\Controllers\StatusLayananController;
 use App\Http\Controllers\TimKerjaController;
 use App\Http\Controllers\PengajuanAudiensiController;
-use App\Http\Controllers\PengaduanController;
+use App\Http\Controllers\LayananController;
+use App\Http\Controllers\LayananULTController;
 
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
@@ -58,6 +60,7 @@ Route::middleware('auth')->group(function () {
     Route::put('change-password/{id}', [ChangePasswordController::class, 'update'])->name('change-password.update');
 
     Route::get('panduan', [PanduanController::class, 'index'])->name('panduan.index');
+    Route::get('panduan/{id}/show', [PanduanController::class, 'show'])->name('panduan.detail');
     
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -191,28 +194,47 @@ Route::middleware('auth')->group(function () {
         Route::get('tim-kerja/export', [TimKerjaController::class, 'export'])->name('tim-kerja.export');
     });
 
-    Route::middleware('permission:manage-pengaduan')->group(function () {
-        Route::get('pengaduan', [PengaduanController::class, 'index'])->name('pengaduan.index');
-        
-        Route::get('pengaduan/create', [PengaduanController::class, 'create'])->name('pengaduan.create');
-        Route::post('pengaduan/store', [PengaduanController::class, 'store'])->name('pengaduan.store');
+    Route::middleware('permission:manage-layanan')->group(function () {
+        Route::get('layanan', [LayananController::class, 'index'])->name('layanan.index');
 
-        Route::get('pengaduan/{id}/edit', [PengaduanController::class, 'edit'])->name('pengaduan.edit');
-        Route::put('pengaduan/{id}/update', [PengaduanController::class, 'update'])->name('pengaduan.update');
+        Route::get('layanan/create', [LayananController::class, 'create'])->name('layanan.create');
+        Route::post('layanan/store', [LayananController::class, 'store'])->name('layanan.store');
 
-        Route::get('pengaduan/{id}/show', [PengaduanController::class, 'show'])->name('pengaduan.detail');
-        Route::delete('pengaduan/{id}/delete', [PengaduanController::class, 'destroy'])->name('pengaduan.destroy');
+        Route::get('layanan/{id}/edit', [LayananController::class, 'edit'])->name('layanan.edit');
+        Route::put('layanan/{id}/update', [LayananController::class, 'update'])->name('layanan.update');
 
-        Route::get('pengaduan/export', [PengaduanController::class, 'export'])->name('pengaduan.export');
-        Route::post('pengaduan/import', [PengaduanController::class, 'import'])->name('pengaduan.import');
+        Route::get('layanan/{id}/show', [LayananController::class, 'show'])->name('layanan.detail');
+        Route::delete('layanan/{id}/delete', [LayananController::class, 'destroy'])->name('layanan.destroy');
+
+        Route::get('layanan/export', [LayananController::class, 'export'])->name('layanan.export');
+        Route::post('layanan/import', [LayananController::class, 'import'])->name('layanan.import');
+    });
+
+    Route::middleware('permission:manage-ult')->group(function () {
+        Route::get('ult', [LayananULTController::class, 'index'])->name('ult.index');
+
+        Route::get('ult/create', [LayananULTController::class, 'create'])->name('ult.create');
+        Route::post('ult/store', [LayananULTController::class, 'store'])->name('ult.store');
+
+        Route::get('ult/{id}/edit', [LayananULTController::class, 'edit'])->name('ult.edit');
+        Route::put('ult/{id}/update', [LayananULTController::class, 'update'])->name('ult.update');
+
+        Route::get('ult/{id}/show', [LayananULTController::class, 'show'])->name('ult.detail');
+        Route::delete('ult/{id}/delete', [LayananULTController::class, 'destroy'])->name('ult.destroy');
+
+        Route::get('ult/export', [LayananULTController::class, 'export'])->name('ult.export');
+        Route::post('ult/import', [LayananULTController::class, 'import'])->name('ult.import');
     });
 
     Route::middleware('permission:superadmin')->group(function () {
         Route::get('superadmin', [SuperAdminController::class, 'index'])->name('superadmin.index');
     });
 
-    Route::middleware('permission:operator')->group(function () {
-        Route::get('operator', [OperatorController::class, 'index'])->name('operator.index');
+    Route::middleware('permission:operator-layanan')->group(function () {
+        Route::get('operator-layanan', [OperatorController::class, 'index'])->name('operator-layanan.index');
+    });
+    Route::middleware('permission:operator-ult')->group(function () {
+        Route::get('operator-ult', [OperatorULTController::class, 'index'])->name('operator-ult.index');
     });
 
     Route::middleware('permission:sekretaris-pimpinan')->group(function () {

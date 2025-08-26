@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Tim Kerja</x-slot:title>
     <x-slot:breadcrumb>Edit Tim Kerja</x-slot:breadcrumb>
 
@@ -30,7 +30,7 @@
                     class="btn-danger" 
                     onclick="window.location.href='{{ route('tim-kerja.index') }}'"
                 >
-                    Batal
+                    Kembali
                 </x-button>
             </div>
         </form>

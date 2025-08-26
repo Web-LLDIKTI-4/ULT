@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Sekretaris Dashboard</x-slot:title>
     <x-slot:breadcrumb>Detail Pengajuan</x-slot:breadcrumb>
 
@@ -142,17 +142,14 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
-                <div class="d-flex justify-content-end gap-3">
-                    <x-button 
-                        type="submit" 
-                        id="saveButton"
-                        class="btn-custom" 
-                        theme_color="{{ $setting->theme_color }}"
-                        component_type="loading"
-                    >
-                        Kirim Perubahan
-                    </x-button>
-                </div>
+                <x-button 
+                    type="submit" 
+                    id="saveButton"
+                    class="btn-primary ms-auto d-block"
+                    component_type="loading"
+                >
+                    Kirim Perubahan
+                </x-button>
             </form>
         @endif
     </div>

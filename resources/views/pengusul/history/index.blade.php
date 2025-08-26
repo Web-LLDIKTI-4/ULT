@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Pengusul Dashboard</x-slot:title>
     <x-slot:breadcrumb>History Pengajuan</x-slot:breadcrumb>
 
@@ -69,6 +69,6 @@
                 </tbody>
             </table>
         </div>
-        <x-paginate-button :data="$pengajuan" theme_color="{{ $setting->theme_color }}" />
+        <x-paginate-button :data="$pengajuan" />
     </div>
 </x-app>

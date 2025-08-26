@@ -12,7 +12,6 @@ class UsersController extends Controller
      */
     public function index(Request $request)
     {
-        $setting = \App\Models\Settings::first();
         $query = $request->query('query');
         $limit = $request->query('limit', 5);
         $role = $request->query('role');
@@ -36,7 +35,7 @@ class UsersController extends Controller
             ->orderByDesc('created_at')
             ->paginate($limit);
 
-        return view('users.index', compact('setting', 'users'));
+        return view('users.index', compact('users'));
     }
 
     /**
@@ -44,9 +43,8 @@ class UsersController extends Controller
      */
     public function create()
     {
-        $setting = \App\Models\Settings::first();
         $roles = \App\Models\Role::get();
-        return view('users.create', compact('setting', 'roles'));
+        return view('users.create', compact('roles'));
     }
 
     /**
@@ -111,9 +109,15 @@ class UsersController extends Controller
      */
     public function show(string $id)
     {
-        $setting = \App\Models\Settings::first();
         $user = \App\Models\User::with('roles')->findOrFail($id);
-        return view('users.detail', compact('setting', 'user'));
+
+        if (!$user) {
+            return redirect()->route('users.index')->with('error', 'User tidak ditemukan.');
+        } elseif ($user->roles->id === 1) {
+            return redirect()->route('users.index')->with('error', 'Tidak dapat melihat detail Superadmin.');
+        } else {
+            return view('users.detail', compact('user'));
+        }
     }
 
     /**
@@ -121,11 +125,16 @@ class UsersController extends Controller
      */
     public function edit(string $id)
     {
-        $setting = \App\Models\Settings::first();
         $user = \App\Models\User::with('roles')->findOrFail($id);
         $roles = \App\Models\Role::get();
 
-        return view('users.edit', compact('setting', 'user', 'roles'));
+        if (!$user) {
+            return redirect()->route('users.index')->with('error', 'User tidak ditemukan.');
+        } elseif ($user->roles->id === 1) {
+            return redirect()->route('users.index')->with('error', 'Tidak dapat mengedit Superadmin.');
+        } else {
+            return view('users.edit', compact('user', 'roles'));
+        }
     }
 
     /**

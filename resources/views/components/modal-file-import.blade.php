@@ -28,6 +28,8 @@
                         </div>
                         <span>
                             Untuk mengimpor data, pastikan file yang diunggah sesuai dengan format yang telah ditentukan.
+                            <br />
+                            <span class="text-danger">Jika ada kesalahan selama upload, ada ketidakcocokan dengan datanya.</span>
                             @if ($note)
                                 <br>
                                 <span class="text-danger">{{ $note }}</span>
@@ -93,6 +95,7 @@
                     if (xhr.status === 200) {
                         window.location.reload();
                     } else {
+                        console.error('Upload error:', xhr.responseText);
                         alert('Upload gagal!');
                         progressBarContainer.style.display = 'none';
                     }

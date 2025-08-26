@@ -1,29 +1,30 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Dashboard</x-slot:title>
 
-    <div class="card p-3 col">
-        <h5 class="text-muted text-center mb-3">Jumlah Pengaduan Per Bulan Tahun {{ date('Y') }}</h5>
-        <div id="chart-line-total-layanan-per-bulan"></div>
+    <div class="card p-3">
+        <h5 class="text-muted text-center mb-3">Total Data Layanan Per Bulan {{ date('M') }} Tahun {{ date('Y') }}</h5>
+        <div id="chart-line-total-layanan"></div>
     </div>
+    <div class="card p-3">
+        <h5 class="text-muted text-center mb-3">Total Data Layanan Per Jenis Pelayanan Bulan {{ date('M') }} Tahun {{ date('Y') }}</h5>
+        <div id="chart-line-total-layanan-per-jenis-pelayanan"></div>
+    </div>
+
     <div class="d-flex flex-column flex-md-row gap-3">
-        <div class="card p-3 col">
-            <h5 class="text-muted text-center mb-3">5 Kategori Pengaduan Tertinggi</h5>
-            <div id="chart-bar-top-kategori-pelapor"></div>
+        <div class="card p-3 fill-flex">
+            <h5 class="text-muted text-center mb-3">Total Status Layanan</h5>
+            <div id="chart-pie-status-layanan"></div>
         </div>
         <div class="card p-3 col">
-            <h5 class="text-muted text-center mb-3">Total Per Status Layanan</h5>
-            <div id="chart-pie-status-layanan" style="height:350px;"></div>
+            <h5 class="text-muted text-center mb-3">5 Kategori Pelapor Terbanyak</h5>
+            <div id="chart-bar-top-kategori-pelapor"></div>
         </div>
     </div>
 
     <style>
-        :root {
-            --tblr-yellow: #ffda6b;
-            --tblr-green: #32cf37;
-            --tblr-primary: #0d6dfc;
-            --tblr-red: #dc3545;
-        }
-
+        #chart-line-total-layanan,
+        #chart-line-total-layanan-per-jenis-pelayanan,
+        #chart-pie-status-pengaduan,
         #chart-bar-top-kategori-pelapor {
             /* max-height: 350px; */
             border-radius: 12px;
@@ -36,19 +37,29 @@
         }
     </style>
 
-    <script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
     <script>
-        // Line Chart Total Pengajuan Tiap Bulan Tahun Ini
         document.addEventListener("DOMContentLoaded", function () {
-            // Data layanan bulanan dari controller
-            const layananBulanan = @json($layanan_bulanan);
-            const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-            window.ApexCharts && (new ApexCharts(document.getElementById('chart-line-total-layanan-per-bulan'), {
+            // Line chart jumlah layanan bulanan
+            const layananBulanan = @json($layanan_bulanan ?? []);
+            const monthLabels = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            window.ApexCharts && (new ApexCharts(document.getElementById('chart-line-total-layanan'), {
                 chart: {
                     type: "area",
                     height: 350,
                     fontFamily: 'inherit',
                     toolbar: { show: false },
+                },
+                plotOptions: {
+                    area: {
+                        borderRadius: 6,
+                        fillTo: 'origin',
+                        gradient: {
+                            shadeIntensity: 0.4,
+                            opacityFrom: 0.7,
+                            opacityTo: 0.1,
+                            stops: [0, 100, 100, 100]
+                        }
+                    }
                 },
                 stroke: {
                     width: 3,
@@ -66,13 +77,59 @@
                 tooltip: { theme: 'dark' },
                 legend: { show: false }
             })).render();
-        });
 
-        // Bar Chart Top 5 Kategori Pelapor
-        document.addEventListener("DOMContentLoaded", function () {
+            // Line chart jumlah layanan bulanan per jenis pelayanan
+            const layananPerJenis = @json($layanan_per_jenis_bulanan ?: []);
+            const monthLabelsJenis = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+            // Format series untuk ApexCharts
+            const seriesJenis = (Array.isArray(layananPerJenis) && layananPerJenis.length > 0)
+                ? layananPerJenis.map(item => ({
+                    name: item && item.jenis ? item.jenis : 'Tidak Ada Nama',
+                    data: Array.isArray(item?.data) ? item.data.map(val => Number(val) || 0) : Array(12).fill(0)
+                }))
+                : [];
+            const chartJenisEl = document.getElementById('chart-line-total-layanan-per-jenis-pelayanan');
+            if (window.ApexCharts && chartJenisEl) {
+                new ApexCharts(chartJenisEl, {
+                    chart: {
+                        type: "area",
+                        height: 350,
+                        fontFamily: 'inherit',
+                        toolbar: { show: false },
+                    },
+                    plotOptions: {
+                        area: {
+                            borderRadius: 6,
+                            fillTo: 'origin',
+                            gradient: {
+                                shadeIntensity: 0.4,
+                                opacityFrom: 0.7,
+                                opacityTo: 0.1,
+                                stops: [0, 100, 100, 100]
+                            }
+                        }
+                    },
+                    stroke: {
+                        width: 3,
+                        curve: "straight",
+                    },
+                    series: seriesJenis,
+                    xaxis: {
+                        categories: monthLabelsJenis,
+                        labels: { style: { fontSize: '1rem' } }
+                    },
+                    colors: ["#0d6dfc", "#32cf37", "#ffda6b", "#dc3545", "#6c757d"],
+                    tooltip: { theme: 'dark' },
+                    legend: { show: true, position: 'bottom' },
+                    dataLabels: { enabled: true } // Tampilkan angka di chart
+                }).render();
+            }
+
             // Data kategori pelapor 5 terbanyak, contoh dari controller:
             // $topKategori = [['nama_kategori'=>'Instansi','jumlah'=>12], ...]
-            const topKategori = @json($kategori);
+            const topKategori = @json($kategori_pelapor);
+
             const kategoriLabels = topKategori.map(item => item.nama_kategori);
             const kategoriData = topKategori.map(item => item.jumlah);
 
@@ -80,6 +137,7 @@
                 chart: {
                     type: "bar",
                     height: 350,
+                    width: '90%',
                     toolbar: { show: false },
                     fontFamily: 'inherit',
                     parentHeightOffset: 0,
@@ -106,10 +164,8 @@
                 tooltip: { theme: 'dark' },
                 legend: { show: false }
             })).render();
-        });
 
-        // Pie Chart Status Layanan
-        document.addEventListener("DOMContentLoaded", function () {
+            // Pie chart jumlah status layanan
             const statusData = @json($status_layanan_data ?? []);
             const statusLabels = statusData.map(item => item.status);
             const statusCounts = statusData.map(item => item.jumlah);

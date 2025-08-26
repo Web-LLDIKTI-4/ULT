@@ -1,3 +1,7 @@
+@php
+$setting = \App\Models\Settings::first();
+@endphp
+
 @props([
     'data' => [], 
 ])
@@ -85,7 +89,7 @@
     }
     .custom-pagination .custom-item.active .custom-link,
     .custom-pagination .custom-link:hover {
-        background: {{ $attributes['theme_color'] }};
+        background: {{ $setting->theme_color }};
         color: #fff;
     }
     .custom-pagination .custom-item.disabled .custom-link {

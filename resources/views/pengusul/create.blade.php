@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Pengusul Dashboard</x-slot:title>
     <x-slot:breadcrumb>Ajukan Audiensi</x-slot:breadcrumb>
 
@@ -78,7 +78,7 @@
                     tempatPertemuanForm.value = '-';
                 } else {
                     tempatPertemuanDiv.classList.add('d-none');
-                    tempatPertemuanForm.value = 'daring';
+                    tempatPertemuanForm.value = '-';
                 }
             });
 

@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Manajemen Jabatan Pengguna</x-slot:title>
     <x-slot:breadcrumb>Ubah Jabatan</x-slot:breadcrumb>
 
@@ -44,7 +44,7 @@
                 >
                     Simpan
                 </x-button>
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('roles.index') }}'">Batal</x-button>
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('roles.index') }}'">Kembali</x-button>
             </div>
         </form>
     </div>

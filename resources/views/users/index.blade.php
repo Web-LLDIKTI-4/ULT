@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Manajemen Pengguna</x-slot:title>
 
     <x-alert />
@@ -82,7 +82,7 @@
                                 @endif
                             </td>
                             <td class="whitespace-nowrap">
-                                @if ($user->roles->jenis_role === 1)
+                                @if ($user->roles->id === 1)
                                     <span class="badge bg-danger border-0 w-100 text-white">Not Applicable</span>
                                 @else
                                     <div class="d-flex flex-column flex-md-row gap-3">
@@ -113,6 +113,6 @@
             </table>
         </div>
 
-        <x-paginate-button :data="$users" theme_color="{{ $setting->theme_color }}" />
+        <x-paginate-button :data="$users" />
     </div>
 </x-app>

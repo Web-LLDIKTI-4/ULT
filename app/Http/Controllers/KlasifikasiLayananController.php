@@ -11,8 +11,6 @@ class KlasifikasiLayananController extends Controller
      */
     public function index()
     {
-        $setting = \App\Models\Settings::first();
-
         $query = request()->query('query');
         $limit = request()->query('limit', 5);
 
@@ -20,7 +18,7 @@ class KlasifikasiLayananController extends Controller
             ->orderByDesc('created_at')
             ->paginate($limit);
 
-        return view('klasifikasi-layanan.index', compact('setting', 'klasifikasi_layanan'));
+        return view('klasifikasi-layanan.index', compact('klasifikasi_layanan'));
     }
 
     /**
@@ -28,8 +26,7 @@ class KlasifikasiLayananController extends Controller
      */
     public function create()
     {
-        $setting = \App\Models\Settings::first();
-        return view('klasifikasi-layanan.create', compact('setting'));
+        return view('klasifikasi-layanan.create');
     }
 
     /**
@@ -62,10 +59,9 @@ class KlasifikasiLayananController extends Controller
      */
     public function edit(string $id)
     {
-        $setting = \App\Models\Settings::first();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::findOrFail($id);
 
-        return view('klasifikasi-layanan.edit', compact('setting', 'klasifikasi_layanan'));
+        return view('klasifikasi-layanan.edit', compact('klasifikasi_layanan'));
     }
 
     /**

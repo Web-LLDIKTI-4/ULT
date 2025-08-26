@@ -11,8 +11,6 @@ class TimKerjaController extends Controller
      */
     public function index()
     {
-        $setting = \App\Models\Settings::first();
-
         $limit = request()->query('limit', 5);
         $query = request()->query('query');
 
@@ -20,7 +18,7 @@ class TimKerjaController extends Controller
             ->orderByDesc('created_at')
             ->paginate($limit);
 
-        return view('tim-kerja.index', compact('setting', 'tim_kerja'));
+        return view('tim-kerja.index', compact('tim_kerja'));
     }
 
     /**
@@ -28,8 +26,7 @@ class TimKerjaController extends Controller
      */
     public function create()
     {
-        $setting = \App\Models\Settings::first();
-        return view('tim-kerja.create', compact('setting'));
+       return view('tim-kerja.create');
     }
 
     /**
@@ -62,9 +59,8 @@ class TimKerjaController extends Controller
      */
     public function edit(string $id)
     {
-        $setting = \App\Models\Settings::first();
         $tim_kerja = \App\Models\TimKerja::findOrFail($id);
-        return view('tim-kerja.edit', compact('setting', 'tim_kerja'));
+        return view('tim-kerja.edit', compact('tim_kerja'));
     }
 
     /**

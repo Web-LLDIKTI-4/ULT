@@ -11,8 +11,7 @@ class ProfileController extends Controller
      */
     public function index()
     {
-        $setting = \App\Models\Settings::first();
-        return view('profile.index', compact('setting'));
+        return view('profile.index');
     }
 
     /**

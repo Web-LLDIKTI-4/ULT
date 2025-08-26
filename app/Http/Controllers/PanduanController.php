@@ -12,8 +12,6 @@ class PanduanController extends Controller
      */
     public function index()
     {
-        $setting = \App\Models\Settings::first();
-
         $limit = request()->query('limit', 5);
         $query = request()->query('query');
 
@@ -25,7 +23,7 @@ class PanduanController extends Controller
             ->orderByDesc('created_at')
             ->paginate($limit);
 
-        return view('panduan.index', compact('panduan', 'setting'));
+        return view('panduan.index', compact('panduan'));
     }
 
     /**
@@ -33,8 +31,7 @@ class PanduanController extends Controller
      */
     public function create()
     {
-        $setting = \App\Models\Settings::first();
-        return view('panduan.create', compact('setting'));
+        return view('panduan.create');
     }
 
     /**
@@ -64,7 +61,8 @@ class PanduanController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $panduan = Panduan::findOrFail($id);
+        return view('panduan.detail', compact('panduan'));
     }
 
     /**
@@ -72,9 +70,8 @@ class PanduanController extends Controller
      */
     public function edit(string $id)
     {
-        $setting = \App\Models\Settings::first();
         $panduan = Panduan::findOrFail($id);
-        return view('panduan.edit', compact('panduan', 'setting'));
+        return view('panduan.edit', compact('panduan'));
     }
 
     /**

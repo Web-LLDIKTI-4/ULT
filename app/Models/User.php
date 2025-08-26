@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Models\JadwalKegiatan;
 use App\Models\Role; // Tambahkan ini jika belum ada
 use App\Models\Layanan;
+use App\Models\LayananULT;
 use App\Models\PengajuanAudiensi;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -68,6 +69,10 @@ class User extends Authenticatable
 
     public function layanan() {
         return $this->hasMany(Layanan::class, 'userid');
+    }
+
+    public function layananULT() {
+        return $this->hasMany(LayananULT::class, 'userid');
     }
 
     public function pengajuan_audiensi () {

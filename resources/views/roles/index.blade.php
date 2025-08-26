@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     <x-slot:title>Manajemen Jabatan Pengguna</x-slot:title>
 
     <x-alert />
@@ -48,22 +48,14 @@
                             </td>
                             <td class="whitespace-nowrap">
                                 <div class="d-flex gap-2">
-                                    @if ($role->id <= 5)
-                                        <x-button
-                                            type="button"
-                                            onclick="window.location.href='{{ route('roles.edit', $role->id) }}'"
-                                            class="btn-info col"
-                                        >
-                                            <i class="ti ti-pencil"></i>
-                                        </x-button>
-                                    @else
-                                        <x-button
-                                            type="button"
-                                            onclick="window.location.href='{{ route('roles.edit', $role->id) }}'"
-                                            class="btn-info col"
-                                        >
-                                            <i class="ti ti-pencil"></i>
-                                        </x-button>
+                                    <x-button
+                                        type="button"
+                                        onclick="window.location.href='{{ route('roles.edit', $role->id) }}'"
+                                        class="btn-info col"
+                                    >
+                                        <i class="ti ti-pencil"></i>
+                                    </x-button>
+                                    @if ($role->id > 5)
                                         <x-button 
                                             type="button"
                                             class="btn-danger col"
@@ -88,6 +80,6 @@
             </table>
         </div>
 
-        <x-paginate-button :data="$roles" theme_color="{{ $setting->theme_color }}" />
+        <x-paginate-button :data="$roles" />
     </div>
 </x-app>

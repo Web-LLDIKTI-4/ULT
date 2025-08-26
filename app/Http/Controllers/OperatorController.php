@@ -12,14 +12,12 @@ class OperatorController extends Controller
     public function index()
     {
         $userId = auth()->id();
-        $setting = \App\Models\Settings::first();
 
         // Ambil jumlah layanan yang dibuat oleh user yang login
-        $layananCount = \App\Models\Layanan::where('userid', $userId)->count();
+        $layananCount = \App\Models\Layanan::count();
 
         // Ambil 5 kategori pelapor terbanyak dari layanan milik user yang login
-        $kategori_pelapor = \App\Models\Layanan::where('userid', $userId)
-            ->selectRaw('kategoripelaporid, COUNT(*) as jumlah')
+        $kategori_pelapor = \App\Models\Layanan::selectRaw('kategoripelaporid, COUNT(*) as jumlah')
             ->groupBy('kategoripelaporid')
             ->orderByDesc('jumlah')
             ->take(5)
@@ -41,6 +39,25 @@ class OperatorController extends Controller
             $layanan_bulanan[] = $count;
         }
 
+        // Ambil data layanan per jenis untuk grafik
+        $layanan_per_jenis_bulanan = \App\Models\Layanan::selectRaw('jenispelayananid, MONTH(created_at) as bulan, COUNT(*) as jumlah')
+            ->whereYear('created_at', $year)
+            ->groupBy('jenispelayananid', 'bulan')
+            ->get()
+            ->groupBy('jenispelayananid')
+            ->map(function($items, $jenispelayananid) {
+            $data = array_fill(1, 12, 0);
+            foreach ($items as $item) {
+                $data[(int)$item->bulan] = $item->jumlah;
+            }
+            $jenis = optional(\App\Models\JenisPelayanan::find($jenispelayananid))->nama_jenis_pelayanan ?? '-';
+            return [
+                'jenis' => $jenis,
+                'data' => array_values($data)
+            ];
+            })
+            ->values();
+
         // Ambil jumlah status layanan untuk pie chart
         $status_layanan_data = \App\Models\Layanan::selectRaw('statuslayananid, COUNT(*) as jumlah')
             ->groupBy('statuslayananid')
@@ -53,7 +70,7 @@ class OperatorController extends Controller
                 ];
             });
 
-        return view('operator.index', compact('setting', 'layananCount', 'layanan_bulanan', 'kategori_pelapor', 'status_layanan_data'));
+        return view('operator-layanan.index', compact('layananCount', 'layanan_bulanan', 'layanan_per_jenis_bulanan', 'kategori_pelapor', 'status_layanan_data'));
     }
 
     /**

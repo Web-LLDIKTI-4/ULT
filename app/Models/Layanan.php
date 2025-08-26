@@ -18,11 +18,11 @@ class Layanan extends Model
         'klasifikasilayananid',
         'statuslayananid',
         'timkerjaid',
-        'tanggal_masuk',
-        'nama_pelapor',
-        'deskripsi_pengaduan',
-        'bukti_tindak_lanjut',
-        'tanggal_tindak_lanjut'
+        'tanggal',
+        'nama',
+        'deskripsi',
+        'bukti_tindaklanjut',
+        'tanggal_tindaklanjut'
     ];
 
     public function user() {
@@ -49,7 +49,7 @@ class Layanan extends Model
         return $this->belongsTo(TimKerja::class, 'timkerjaid');
     }
 
-    public function log_pengaduan() {
-        return $this->hasMany(LogPengaduan::class, 'layananid');
+    public function log_layanan() {
+        return $this->hasMany(LogLayanan::class, 'layananid');
     }
 }

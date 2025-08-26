@@ -13,10 +13,8 @@ class AuthController extends Controller
      * Login form.
      */
     public function login(): View
-{
-        // tampilkan form login
-        $setting = \App\Models\Settings::first();
-        return view('auth.login', compact('setting'));
+    {
+        return view('auth.login');
     }
 
     /**
@@ -56,8 +54,8 @@ class AuthController extends Controller
                         return redirect()->route('superadmin.index');
                     case 2: // Sekretaris
                         return redirect()->route('sekretaris.index');
-                    case 3: // Operator Pengaduan
-                        return redirect()->route('operator.index');
+                    case 3: // Operator Layanan
+                        return redirect()->route('operator-layanan.index');
                     case 4: // Operator ULT
                         return redirect()->route('operator-ult.index');
                     default:

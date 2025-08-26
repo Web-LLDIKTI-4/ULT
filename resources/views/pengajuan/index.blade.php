@@ -1,4 +1,4 @@
-<x-app app_name="{{ $setting->app_name }}" theme_color="{{ $setting->theme_color }}" logo="{{ $setting->logo }}">
+<x-app>
     @if (auth()->user()->roles && auth()->user()->hasPermission('superadmin'))
         <x-slot:title>Data Pengajuan Audiensi</x-slot:title>
     @else
@@ -107,7 +107,7 @@
                             </td>
                             <td class="whitespace-nowrap">
                                 <div class="d-flex flex-column flex-md-row gap-3">
-                                    <x-button type="button" class="btn btn-info col" onclick="window.location.href='{{ route('pengajuan.edit', $item->id) }}'">
+                                    <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('pengajuan.edit', $item->id) }}'">
                                         <i class="ti ti-eye"></i>
                                     </x-button>
                                 </div>
@@ -121,6 +121,6 @@
                 </tbody>
             </table>
         </div>
-        <x-paginate-button :data="$pengajuan" theme_color="{{ $setting->theme_color }}" />
+        <x-paginate-button :data="$pengajuan" />
     </div>
 </x-app>
