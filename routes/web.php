@@ -46,9 +46,9 @@ Route::middleware('guest')->group(function () {
     Route::post('register', [RegisterController::class, 'store'])->name('register.store');
 
     Route::get('forgot-password', [ForgotPasswordController::class, 'index'])->name('forgot-password.index');
-    Route::post('forgot-password', [ForgotPasswordController::class, 'store'])->name('password.email');
-    Route::get('forgot-password/reset/{token}', [ForgotPasswordController::class, 'show'])->name('password.reset');
-    Route::put('forgot-password/reset', [ForgotPasswordController::class, 'update'])->name('password.update');
+    Route::post('forgot-password', [ForgotPasswordController::class, 'store'])->name('forgot-password.email');
+    Route::get('forgot-password/reset/{token}', [ForgotPasswordController::class, 'show'])->name('forgot-password.reset');
+    Route::put('forgot-password/reset', [ForgotPasswordController::class, 'update'])->name('forgot-password.update');
 });
 
 //  Route yang dapat diakses jika user sudah login

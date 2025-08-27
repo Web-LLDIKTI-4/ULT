@@ -82,7 +82,7 @@ $setting = \App\Models\Settings::first();
                 <x-alert />
 
                 <!-- Form -->
-                <form action="{{ route('password.email') }}" method="POST">
+                <form action="{{ route('forgot-password.email') }}" method="POST">
                     {{-- CSRF Token --}}
                     @csrf
 

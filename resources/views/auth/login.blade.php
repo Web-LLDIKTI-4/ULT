@@ -74,7 +74,7 @@ $setting = \App\Models\Settings::first();
                     Selamat Datang di
                     <span style="color: {{$setting->theme_color}};">{{ $setting ? $setting->app_name : 'SPLT NamaPT-Pelayanan' }}</span>
                 </h4>
-                <p class="text-muted fs-6">{{ $setting->app_name }} {{ $setting->instansi }}</p>
+                <p class="text-muted fs-6">{{ $setting->app_name }} - {{ $setting->instansi }}</p>
             </div>
 
 

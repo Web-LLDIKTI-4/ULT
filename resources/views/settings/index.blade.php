@@ -10,7 +10,7 @@
                     @method('PUT')
                     <input type="hidden" name="form_type" value="app_name" />
                     <div class="form-floating mb-3">
-                        <input type="text" name="app_name" class="form-control @error('app_name') is-invalid @enderror" placeholder="Nama Aplikasi / Instansi" value="{{ $setting->app_name }}">
+                        <input type="text" name="app_name" class="form-control @error('app_name') is-invalid @enderror" placeholder="Nama Aplikasi" value="{{ $setting->app_name }}">
                         <label>
                             <i class="ti ti-buildings"></i> 
                             <span class="ps-2">Nama Aplikasi<span class="text-danger">*</span></span>
@@ -20,7 +20,7 @@
                         @enderror
                     </div>
                     <div class="form-floating mb-3">
-                        <input type="text" name="instansi" class="form-control @error('instansi') is-invalid @enderror" placeholder="Nama Aplikasi / Instansi" value="{{ $setting->instansi }}">
+                        <input type="text" name="instansi" class="form-control @error('instansi') is-invalid @enderror" placeholder="Nama Instansi" value="{{ $setting->instansi }}">
                         <label>
                             <i class="ti ti-buildings"></i> 
                             <span class="ps-2">Nama Instansi <span class="text-danger">*</span></span>

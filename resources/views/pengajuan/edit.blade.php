@@ -69,7 +69,7 @@
             <x-button 
                 type="button"
                 onclick="window.location.href='{{ route('meet.index', $pengajuan->id) }}'" 
-                class="btn-custom bg-success text-white ms-auto d-block"
+                class="btn-success text-white ms-auto d-block"
             >
                 <i class="bi bi-camera-video me-2"></i>Mulai Pertemuan
             </x-button>

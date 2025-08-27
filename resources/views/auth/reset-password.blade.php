@@ -84,7 +84,7 @@ $setting = \App\Models\Settings::first();
                 @endif
                 
                 <!-- Form -->
-                <form action="{{ route('password.update') }}" method="POST">
+                <form action="{{ route('forgot-password.update') }}" method="POST">
                     @csrf
                     @method('PUT')
                     <input type="hidden" name="token" value="{{ $token ?? '' }}">

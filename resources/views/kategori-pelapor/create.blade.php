@@ -19,14 +19,14 @@
                 <x-button 
                     type="submit" 
                     id="submitKategoriPelaporButton"
-                    class="btn-custom ms-auto d-block"
+                    class="btn-primary ms-auto d-block"
                     component_type="loading"
                 >
                     Simpan
                 </x-button>
                 <x-button 
                     type="button" 
-                    class="btn-custom btn-danger" 
+                    class="btn-danger" 
                     onclick="window.location.href='{{ route('kategori-pelapor.index') }}'"
                 >
                     Kembali
