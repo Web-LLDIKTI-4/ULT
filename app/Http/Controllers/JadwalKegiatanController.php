@@ -15,9 +15,9 @@ class JadwalKegiatanController extends Controller
         $jadwal_kegiatan = \App\Models\JadwalKegiatan::all();
         foreach ($jadwal_kegiatan as $appointment) {
             $events[] = [
-                'title' => $appointment->nama_kegiatan . ' ('.$appointment->bersangkutan.')',
-                'start' => $appointment->tanggal_kegiatan_mulai,
-                'end' => $appointment->tanggal_kegiatan_selesai,
+                'title' => $appointment->nama_kegiatan . ' ('.$appointment->pj_kegiatan->nama_pj.')',
+                'start' => $appointment->tanggal,
+                'end' => $appointment->tanggal,
             ];
         }
 
@@ -29,11 +29,11 @@ class JadwalKegiatanController extends Controller
         $limit = request('limit', 5);
         $query = request('query');
 
-        $jadwal_kegiatan = \App\Models\JadwalKegiatan::with('user')
+        $jadwal_kegiatan = \App\Models\JadwalKegiatan::with(['user', 'pj_kegiatan'])
             ->where('userid', auth()->id())
             ->when($query, function($q) use ($query) {
             $q->where('nama_kegiatan', 'like', '%' . $query . '%')
-              ->orWhere('bersangkutan', 'like', '%' . $query . '%')
+              ->orWhere('pj_kegiatan.nama_pj', 'like', '%' . $query . '%')
               ->orWhere('lokasi', 'like', '%' . $query . '%')
               ->orWhere('keterangan', 'like', '%' . $query . '%');
             })
@@ -49,13 +49,13 @@ class JadwalKegiatanController extends Controller
         $query = request('query');
 
         $events = [];
-        $jadwal_kegiatan_today = \App\Models\JadwalKegiatan::whereDate('tanggal_kegiatan_mulai', today())->get();
+        $jadwal_kegiatan_today = \App\Models\JadwalKegiatan::with('pj_kegiatan')->whereDate('tanggal', today())->orderByDesc('tanggal')->get();
         $jadwal_kegiatan = \App\Models\JadwalKegiatan::all();
         foreach ($jadwal_kegiatan as $appointment) {
             $events[] = [
-                'title' => $appointment->nama_kegiatan . ' ('.$appointment->bersangkutan.')',
-                'start' => $appointment->tanggal_kegiatan_mulai,
-                'end' => $appointment->tanggal_kegiatan_selesai,
+                'title' => $appointment->nama_kegiatan . ' ('.$appointment->pj_kegiatan->nama_pj.')',
+                'start' => $appointment->tanggal,
+                'end' => $appointment->tanggal,
             ];
         }
         return view('jadwal-kegiatan-tampil.index', compact('events', 'jadwal_kegiatan', 'jadwal_kegiatan_today'));
@@ -66,7 +66,8 @@ class JadwalKegiatanController extends Controller
      */
     public function create() {
         $users = \App\Models\User::all();
-        return view('jadwal-kegiatan.create', compact('users'));
+        $pj_kegiatan = \App\Models\PJKegiatan::all();
+        return view('jadwal-kegiatan.create', compact('users', 'pj_kegiatan'));
     }
 
     /**
@@ -75,28 +76,24 @@ class JadwalKegiatanController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'jadwal_mulai' => 'required|date',
-            'jadwal_selesai' => 'required|date|after_or_equal:jadwal_mulai',
+            'tanggal' => 'required|date',
             'nama_kegiatan' => 'required|max:100',
-            'bersangkutan' => 'required|max:100',
+            'pj_kegiatan' => 'required|exists:pj_kegiatan,id',
             'lokasi' => 'required',
             'keterangan' => 'required',
         ], [
-            'jadwal_mulai.required' => 'Jadwal mulai tidak boleh kosong.',
-            'jadwal_selesai.required' => 'Jadwal selesai tidak boleh kosong.',
-            'jadwal_selesai.after_or_equal' => 'Jadwal selesai harus setelah atau sama dengan jadwal mulai.',
+            'tanggal.required' => 'Tanggal tidak boleh kosong.',
             'nama_kegiatan.required' => 'Nama kegiatan tidak boleh kosong.',
-            'bersangkutan.required' => 'Bersangkutan tidak boleh kosong.',
+            'pj_kegiatan.required' => 'PJ Kegiatan tidak boleh kosong.',
             'lokasi.required' => 'Lokasi tidak boleh kosong.',
             'keterangan.required' => 'Keterangan tidak boleh kosong.',
         ]);
 
         \App\Models\JadwalKegiatan::create([
             'userid' => auth()->id(),
-            'tanggal_kegiatan_mulai' => $request->jadwal_mulai,
-            'tanggal_kegiatan_selesai' => $request->jadwal_selesai,
+            'pjkegiatanid' => $request->pj_kegiatan,
+            'tanggal' => $request->tanggal,
             'nama_kegiatan' => $request->nama_kegiatan,
-            'bersangkutan' => $request->bersangkutan,
             'lokasi' => $request->lokasi,
             'keterangan' => $request->keterangan
         ]);
@@ -117,9 +114,9 @@ class JadwalKegiatanController extends Controller
      */
     public function edit(string $id)
     {
-        $jadwal_kegiatan = \App\Models\JadwalKegiatan::with('user')->findOrFail($id);
-        $users = \App\Models\User::all();
-        return view('jadwal-kegiatan.edit', compact('jadwal_kegiatan', 'users'));
+        $jadwal_kegiatan = \App\Models\JadwalKegiatan::with('pj_kegiatan')->findOrFail($id);
+        $pj_kegiatan = \App\Models\PJKegiatan::all();
+        return view('jadwal-kegiatan.edit', compact('jadwal_kegiatan', 'pj_kegiatan'));
     }
 
     /**
@@ -128,28 +125,25 @@ class JadwalKegiatanController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'jadwal_mulai' => 'required|date',
-            'jadwal_selesai' => 'required|date|after_or_equal:jadwal_mulai',
+            'tanggal' => 'required|date',
             'nama_kegiatan' => 'required|max:100',
-            'bersangkutan' => 'required|max:100',
+            'pj_kegiatan' => 'required|exists:pj_kegiatan,id',
             'lokasi' => 'required',
             'keterangan' => 'required',
         ], [
-            'jadwal_mulai.required' => 'Jadwal mulai tidak boleh kosong.',
-            'jadwal_selesai.required' => 'Jadwal selesai tidak boleh kosong.',
-            'jadwal_selesai.after_or_equal' => 'Jadwal selesai harus setelah atau sama dengan jadwal mulai.',
+            'tanggal.required' => 'Jadwal mulai tidak boleh kosong.',
             'nama_kegiatan.required' => 'Nama kegiatan tidak boleh kosong.',
-            'bersangkutan.required' => 'Bersangkutan tidak boleh kosong.',
+            'pj_kegiatan.required' => 'PJ Kegiatan tidak boleh kosong.',
+            'pj_kegiatan.exists' => 'PJ Kegiatan tidak valid.',
             'lokasi.required' => 'Lokasi tidak boleh kosong.',
             'keterangan.required' => 'Keterangan tidak boleh kosong.',
         ]);
 
         $jadwal_kegiatan = \App\Models\JadwalKegiatan::findOrFail($id);
         $jadwal_kegiatan->update([
-            'tanggal_kegiatan_mulai' => $request->jadwal_mulai,
-            'tanggal_kegiatan_selesai' => $request->jadwal_selesai,
+            'tanggal' => $request->tanggal,
             'nama_kegiatan' => $request->nama_kegiatan,
-            'bersangkutan' => $request->bersangkutan,
+            'pj_kegiatan' => $request->pj_kegiatan,
             'lokasi' => $request->lokasi,
             'keterangan' => $request->keterangan
         ]);

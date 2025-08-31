@@ -18,6 +18,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ChangePasswordController;
 use App\Http\Controllers\PermissionsController;
 use App\Http\Controllers\JadwalKegiatanController;
+use App\Http\Controllers\PJKegiatanController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UsersController;
 use App\Http\Controllers\KategoriPelaporController;
@@ -27,14 +28,35 @@ use App\Http\Controllers\TimKerjaController;
 use App\Http\Controllers\PengajuanAudiensiController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\LayananULTController;
+use App\Http\Controllers\TandaTerimaController;
 
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
 
 //  Route yang dapat diakses jika user belum login
 Route::get('/', function () {
-    return redirect()->route('login');
+    $user = auth()->user();
+    // Jika user memiliki role
+    if (!$user) {
+        return redirect()->route('login');
+    }
+
+    if ($user->roles && $user->roles->id) {
+        switch ($user->roles->id) {
+            case 1: // SUPERADMIN
+                return redirect()->route('superadmin.index');
+            case 2: // Sekretaris
+                return redirect()->route('sekretaris.index');
+            case 3: // Operator Layanan
+                return redirect()->route('operator-layanan.index');
+            case 4: // Operator ULT
+                return redirect()->route('operator-ult.index');
+            default:
+                return redirect()->route('pengusul.index');
+        }
+    }
 })->name('index');
+
 Route::get('jadwal-kegiatan-tampil', [JadwalKegiatanController::class, 'tampil'])->name('jadwal-kegiatan.tampil');
 Route::get('panduan/{id}/detail', [LandingPageController::class, 'show'])->name('panduan.detail');
 
@@ -61,6 +83,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('panduan', [PanduanController::class, 'index'])->name('panduan.index');
     Route::get('panduan/{id}/show', [PanduanController::class, 'show'])->name('panduan.detail');
+
+    Route::get('tanda-terima/{id}/download', [TandaTerimaController::class, 'show'])->name('tanda-terima.download');
     
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
@@ -124,8 +148,21 @@ Route::middleware('auth')->group(function () {
         Route::delete('jadwal-kegiatan/{id}/delete', [JadwalKegiatanController::class, 'destroy'])->name('jadwal-kegiatan.destroy');
     });
 
+    Route::middleware('permission:manage-penanggung-jawab-kegiatan')->group(function () {
+        Route::get('penanggung-jawab-kegiatan', [\App\Http\Controllers\PJKegiatanController::class, 'index'])->name('penanggung-jawab-kegiatan.index');
+
+        Route::get('penanggung-jawab-kegiatan/create', [\App\Http\Controllers\PJKegiatanController::class, 'create'])->name('penanggung-jawab-kegiatan.create');
+        Route::post('penanggung-jawab-kegiatan/store', [\App\Http\Controllers\PJKegiatanController::class, 'store'])->name('penanggung-jawab-kegiatan.store');
+
+        Route::get('penanggung-jawab-kegiatan/{id}/edit', [\App\Http\Controllers\PJKegiatanController::class, 'edit'])->name('penanggung-jawab-kegiatan.edit');
+        Route::put('penanggung-jawab-kegiatan/{id}/update', [\App\Http\Controllers\PJKegiatanController::class, 'update'])->name('penanggung-jawab-kegiatan.update');
+
+        Route::delete('penanggung-jawab-kegiatan/{id}/delete', [\App\Http\Controllers\PJKegiatanController::class, 'destroy'])->name('penanggung-jawab-kegiatan.destroy');
+    });
+
     Route::middleware('permission:manage-pengajuan')->group(function () {
         Route::get('pengajuan', [PengajuanAudiensiController::class, 'index'])->name('pengajuan.index');
+        Route::get('pengajuan/rekapitulasi', [PengajuanAudiensiController::class, 'rekapPengajuan'])->name('pengajuan.rekapitulasi');
 
         Route::get('pengajuan/{id}/edit', [PengajuanAudiensiController::class, 'edit'])->name('pengajuan.edit');
         Route::put('pengajuan/{id}/update', [PengajuanAudiensiController::class, 'update'])->name('pengajuan.update');

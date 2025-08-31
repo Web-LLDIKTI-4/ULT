@@ -40,23 +40,28 @@
                             </div>
                         </li>
                         <li>
-
+                            <div class="dropdown-divider"></div>
+                        </li>
+                        <li>
                             <div class="px-3">
-                                <a href="{{ route('profile.index') }}" class="dropdown-item py-2">
-                                    <i class="ti ti-user fs-5 me-2"></i> Edit Profil
+                                <a href="{{ route('profile.index') }}" class="dropdown-item d-flex align-items-center py-2">
+                                    <i class="ti ti-user fs-5 me-2"></i>
+                                    <span>Edit Profil</span>
                                 </a>
                             </div>
 
                             <div class="px-3">
-                                <a href="{{ route('change-password.index') }}" class="dropdown-item py-2">
-                                    <i class="ti ti-lock fs-5 me-2"></i> Ubah Password
+                                <a href="{{ route('change-password.index') }}" class="dropdown-item d-flex align-items-center py-2">
+                                    <i class="ti ti-lock fs-5 me-2"></i>
+                                    <span>Ubah Password</span>
                                 </a>
                             </div>
 
                             @if ($currentUser->roles->jenis_role && $currentUser->roles->id === 1)
                                 <div class="px-3">
-                                    <a href="{{ route('settings.index') }}" class="dropdown-item py-2">
-                                        <i class="ti ti-settings fs-5 me-2"></i> Pengaturan Aplikasi
+                                    <a href="{{ route('settings.index') }}" class="dropdown-item d-flex align-items-center py-2">
+                                        <i class="ti ti-settings fs-5 me-2"></i>
+                                        <span>Pengaturan Aplikasi</span>
                                     </a>
                                 </div>
                             @endif

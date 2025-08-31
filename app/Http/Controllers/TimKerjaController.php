@@ -90,29 +90,5 @@ class TimKerjaController extends Controller
         $tim_kerja->delete();
 
         return back()->with('success', 'Tim kerja berhasil dihapus.');
-    }
-
-    public function import(Request $request)
-    {
-        $request->validate([
-            'file' => 'required|mimes:xlsx,xls,csv'
-        ], [
-            'file.required' => 'File tidak boleh kosong.',
-            'file.mimes' => 'File harus berupa file Excel atau CSV.'
-        ]);
-
-        // Import the file using the appropriate import class
-        $file = $request->file('file');
-        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\TimKerjaImport, $file);
-
-        return back()->with('success', 'File berhasil diimpor.');
-    }
-
-    /**
-     * Export the tim kerja data to an Excel file.
-     */
-    public function export()
-    {
-        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\TimKerjaExport, 'tim-kerja.xlsx');
-    }   
+    }  
 }

@@ -14,10 +14,9 @@ return new class extends Migration
         Schema::create('jadwal_kegiatan', function (Blueprint $table) {
             $table->id();
             $table->foreignId('userid')->constrained('users')->onDelete('cascade');
-            $table->datetime('tanggal_kegiatan_mulai');
-            $table->datetime('tanggal_kegiatan_selesai');
+            $table->foreignId('pjkegiatanid')->constrained('pj_kegiatan')->onDelete('cascade');
+            $table->datetime('tanggal');
             $table->string('nama_kegiatan', 100);
-            $table->string('bersangkutan', 100);
             $table->string('lokasi');
             $table->text('keterangan');
             $table->timestamps();

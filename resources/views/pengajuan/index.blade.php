@@ -8,42 +8,14 @@
     <x-alert />
     @error('file')
         <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
-        <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
-        <div>
-            <strong>Gagal!</strong> {{ $message }}
+            <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
+            <div>
+                <strong>Gagal!</strong> {{ $message }}
+            </div>
+            <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
         </div>
-        <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
-    </div>
     @enderror
     <div class="card p-3">
-        @if (auth()->user()->roles->id === 2 || auth()->user()->roles->id === 1)
-            <div class="d-flex justify-content-end gap-3 mb-5">
-                <x-button 
-                    type="button"
-                    class="btn-primary text-white" 
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalFileImport"
-                >
-                    <i class="ti ti-file-import"></i> Import
-                </x-button>
-                <x-modal-file-import 
-                        action="{{ route('pengajuan.import') }}" 
-                        id="modalFileImport" 
-                        title="Import Data Pengajuan" 
-                        note="NOTE : Jika proses error maka pengguna dari pengusul tidak tersedia!"
-                        accept=".xlsx,.xls,.csv" 
-                        label="Pilih file Excel/CSV"
-                        template_link="{{ asset('templates/template_pengajuan.xlsx') }}"
-                    />
-                <x-button 
-                    type="button"
-                    onclick="window.location.href='{{ route('pengajuan.export') }}'"
-                    class="btn-success text-white" 
-                >
-                    <i class="ti ti-file-export"></i> Export
-                </x-button>
-            </div>
-        @endif
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
             <form action="{{ route('pengajuan.index') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
                 <label for="limit">Tampilkan</label>
@@ -91,7 +63,7 @@
                             </td>
                             <td class="whitespace-nowrap">{{ $item->user->name }}</td>
                             <td class="whitespace-nowrap">
-                                {{ $item->created_at->format('d F Y H:i') }}
+                                {{ \Carbon\Carbon::parse($item->tanggal)->format('d F Y, H:i') }} WIB
                             </td>
                             <td class="whitespace-nowrap">
                                 {{ $item->perihal }}

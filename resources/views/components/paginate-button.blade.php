@@ -1,7 +1,3 @@
-@php
-$setting = \App\Models\Settings::first();
-@endphp
-
 @props([
     'data' => [], 
 ])

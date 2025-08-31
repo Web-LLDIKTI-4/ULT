@@ -20,6 +20,7 @@ class layananULTImport implements ToModel, WithHeadingRow
             'timkerjaid' => $tim_kerja->id,
             'tanggal' => $row['tanggal'],
             'nama' => $row['nama'],
+            'asal' => $row['asal'],
             'tujuan' => $row['tujuan'],
             'deskripsi' => $row['deskripsi'],
             'bukti_tindaklanjut' => $row['bukti_tindaklanjut']

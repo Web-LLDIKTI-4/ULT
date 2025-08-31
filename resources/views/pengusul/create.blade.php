@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Pengusul Dashboard</x-slot:title>
+    <x-slot:title>Pengusul</x-slot:title>
     <x-slot:breadcrumb>Ajukan Audiensi</x-slot:breadcrumb>
 
     <x-alert />
@@ -16,16 +16,9 @@
                     @enderror
                 </div>
                 <div class="col">
-                    <label for="waktu_pertemuan_mulai" class="form-label">Mulai Tanggal</label>
-                    <input type="datetime-local" name="waktu_pertemuan_mulai" class="form-control bg-light @if($errors->has('waktu_pertemuan_mulai')) is-invalid @endif" id="waktu_pertemuan_mulai" placeholder="Masukkan waktu pertemuan" value="{{ old('waktu_pertemuan_mulai', now()->setTimezone('Asia/Jakarta')->format('H:i')) }}">
-                    @error('waktu_pertemuan_mulai')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="col">
-                    <label for="waktu_pertemuan_selesai" class="form-label">Sampai Tanggal</label>
-                    <input type="datetime-local" name="waktu_pertemuan_selesai" class="form-control bg-light @if($errors->has('waktu_pertemuan_selesai')) is-invalid @endif" id="waktu_pertemuan_selesai" placeholder="Masukkan waktu pertemuan" value="{{ old('waktu_pertemuan_selesai', now()->setTimezone('Asia/Jakarta')->format('H:i')) }}">
-                    @error('waktu_pertemuan_selesai')
+                    <label for="tanggal" class="form-label">Tanggal</label>
+                    <input type="datetime-local" name="tanggal" class="form-control bg-light @if($errors->has('tanggal')) is-invalid @endif" id="tanggal" placeholder="Masukkan tanggal" value="{{ old('tanggal') }}">
+                    @error('tanggal')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>

@@ -13,16 +13,16 @@
             @method('PUT')
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
-                    <label for="nama" class="form-label">Nama Pelapor</label>
+                    <label for="nama" class="form-label">Nama</label>
                     <input type="text" class="form-control bg-light @error('nama') is-invalid @enderror" id="nama" name="nama" placeholder="Masukkan nama pelapor" value="{{ old('nama', $layananULT->nama) }}">
                     @error('nama')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="mb-3 col">
-                    <label for="tujuan" class="form-label">Tujuan</label>
-                    <input type="text" class="form-control bg-light @error('tujuan') is-invalid @enderror" id="tujuan" name="tujuan" placeholder="Masukkan tujuan layanan" value="{{ old('tujuan', $layananULT->tujuan) }}">
-                    @error('tujuan')
+                    <label for="perihal" class="form-label">Perihal</label>
+                    <input type="text" class="form-control bg-light @error('perihal') is-invalid @enderror" id="perihal" name="perihal" placeholder="Masukkan perihal" value="{{ old('perihal', $layananULT->perihal) }}">
+                    @error('perihal')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
@@ -49,7 +49,7 @@
                     @enderror
                 </div>
                 <div class="mb-3 col">
-                    <label for="timkerjaid" class="form-label">Tim Kerja</label>
+                    <label for="timkerjaid" class="form-label">PIC Tim Kerja</label>
                     <select class="form-select bg-light @error('timkerjaid') is-invalid @enderror" id="timkerjaid" name="timkerjaid">
                         <option value="">Pilih Tim Kerja</option>
                         @foreach ($tim_kerja as $tim)
@@ -59,6 +59,54 @@
                     @error('timkerjaid')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
+                </div>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" name="dokumen" type="checkbox" value="YA" id="berkas" {{ old('dokumen', $layananULT->dokumen) == 'YA' ? 'checked' : '' }}>
+                <label class="form-check-label" for="berkas">
+                    Mengajukan Berkas
+                </label>
+            </div>
+            <div class="d-none" id="berkasFields">
+                <div class="d-flex flex-column flex-md-row gap-3">
+                    <div class="col">
+                        <label for="nama_berkas" class="form-label">Nama Berkas <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control bg-light @error('nama_berkas') is-invalid @enderror" id="nama_berkas" name="nama_berkas" value="{{ old('nama_berkas', $layananULT->tanda_terima->nama_berkas) }}">
+                        @error('nama_berkas')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col">
+                        <label for="jumlah_berkas" class="form-label">Jumlah Berkas <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control bg-light @error('jumlah_berkas') is-invalid @enderror" id="jumlah_berkas" name="jumlah_berkas" value="{{ old('jumlah_berkas', $layananULT->tanda_terima->jumlah_berkas) }}">
+                        @error('jumlah_berkas')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+                <div class="d-flex flex-column mt-3">
+                    <label class="form-label">Kelengkapan <span class="text-danger">*</span></label>
+                    <div class="d-flex">
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="kelengkapan" id="kelengkapan" value="{{ old('kelengkapan', 'Lengkap') }}" {{ old('kelengkapan', $layananULT->tanda_terima->kelengkapan) == 'Lengkap' ? 'checked' : '' }}>
+                            <label class="form-check-label" for="kelengkapan">
+                                Lengkap
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="radio" name="kelengkapan" id="tidak_lengkap" value="Tidak Lengkap" {{ old('kelengkapan', $layananULT->tanda_terima->kelengkapan) == 'Tidak Lengkap' ? 'checked' : '' }}>
+                            <label class="form-check-label" for="tidak_lengkap">
+                                Tidak Lengkap
+                            </label>
+                        </div>
+                        @error('kelengkapan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+                <div class="col" id="kekurangan_berkas">
+                    <label for="kekurangan" class="form-label">Kekurangan</label>
+                    <textarea class="form-control bg-light" id="kekurangan" name="kekurangan" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('kekurangan', $layananULT->tanda_terima->kekurangan) }}</textarea>
                 </div>
             </div>
             <div class="d-flex flex-column flex-md-row gap-3">
@@ -96,4 +144,79 @@
             </div>
         </form>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const berkasCheckbox = document.getElementById('berkas');
+            const berkasFields = document.getElementById('berkasFields');
+            const kelengkapanRadios = document.getElementsByName('kelengkapan');
+            const kekuranganBerkas = document.getElementById('kekurangan_berkas');
+    
+            // Fungsi untuk menampilkan atau menyembunyikan bidang berkas
+            function toggleBerkasFields() {
+                if (berkasCheckbox.checked) {
+                    berkasFields.classList.remove('d-none');
+                    document.getElementById('nama_berkas').value = "{{ old('nama_berkas', optional($layananULT->tanda_terima)->nama_berkas) }}";
+                    document.getElementById('jumlah_berkas').value = "{{ old('jumlah_berkas', optional($layananULT->tanda_terima)->jumlah_berkas) }}";
+                    // Set radio kelengkapan sesuai database
+                    let kelengkapanValue = "{{ old('kelengkapan', optional($layananULT->tanda_terima)->kelengkapan) }}";
+                    kelengkapanRadios.forEach(radio => {
+                        radio.checked = (radio.value === kelengkapanValue);
+                    });
+                    // Tampilkan kekurangan jika kelengkapan 'Tidak Lengkap'
+                    if (kelengkapanValue === 'Tidak Lengkap') {
+                        kekuranganBerkas.classList.remove('d-none');
+                        document.getElementById('kekurangan').value = `{{ old('kekurangan', optional($layananULT->tanda_terima)->kekurangan) }}`;
+                    } else {
+                        kekuranganBerkas.classList.add('d-none');
+                        document.getElementById('kekurangan').value = '';
+                    }
+                } else {
+                    berkasFields.classList.add('d-none');
+                    document.getElementById('nama_berkas').value = '';
+                    document.getElementById('jumlah_berkas').value = '';
+                    kelengkapanRadios.forEach(radio => radio.checked = false);
+                    kekuranganBerkas.classList.add('d-none');
+                    document.getElementById('kekurangan').value = '';
+                }
+            }
+    
+            // Fungsi untuk menampilkan atau menyembunyikan bidang kekurangan berkas
+            function toggleKekuranganBerkas() {
+                const selectedValue = Array.from(kelengkapanRadios).find(radio => radio.checked)?.value;
+                if (selectedValue === 'Tidak Lengkap') {
+                    kekuranganBerkas.classList.remove('d-none');
+                    document.getElementById('kekurangan').value = `{{ old('kekurangan', optional($layananULT->tanda_terima)->kekurangan) }}`;
+                } else {
+                    kekuranganBerkas.classList.add('d-none');
+                    document.getElementById('kekurangan').value = '';
+                }
+            }
+    
+            // Event listener untuk checkbox berkas
+            berkasCheckbox.addEventListener('change', toggleBerkasFields);
+            kelengkapanRadios.forEach(radio => radio.addEventListener('change', toggleKekuranganBerkas));
+    
+            // Tampilkan langsung jika dokumen di database YA atau old input
+            let dokumenOld = "{{ old('dokumen', $layananULT->dokumen) }}";
+            let kelengkapanOld = "{{ old('kelengkapan', optional($layananULT->tanda_terima)->kelengkapan) }}";
+    
+            if (dokumenOld === 'YA') {
+                berkasCheckbox.checked = true;
+                berkasFields.classList.remove('d-none');
+            } else {
+                berkasCheckbox.checked = false;
+                berkasFields.classList.add('d-none');
+            }
+    
+            if (kelengkapanOld === 'Tidak Lengkap') {
+                kelengkapanRadios.forEach(radio => {
+                    if (radio.value === 'Tidak Lengkap') radio.checked = true;
+                });
+                kekuranganBerkas.classList.remove('d-none');
+            } else {
+                kekuranganBerkas.classList.add('d-none');
+            }
+        });
+    </script>
 </x-app>

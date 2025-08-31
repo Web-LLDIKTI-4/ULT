@@ -146,9 +146,7 @@ class UsersController extends Controller
             'name' => 'required|max:100',
             'email' => 'required|email|unique:users,email,' . $id,
             'phone' => 'required|max:15|regex:/^62[0-9\s]+$/',
-            'role' => 'required|exists:role,id',
-            'password' => 'required|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
-            'password_confirmation' => 'required',
+            'role' => 'required|exists:role,id'
         ], [
             'name.required' => 'Nama tidak boleh kosong.',
             'email.required' => 'Email tidak boleh kosong.',
@@ -157,12 +155,7 @@ class UsersController extends Controller
             'phone.required' => 'Nomor telepon tidak boleh kosong.',
             'phone.max' => 'Nomor telepon maksimal 15 karakter.',
             'phone.regex' => 'Nomor telepon harus diawali dengan 62 dan hanya berisi angka.',
-            'role.required' => 'Role harus dipilih.',
-            'password.required' => 'Password tidak boleh kosong.',
-            'password.min' => 'Password minimal 8 karakter.',
-            'password.confirmed' => 'Konfirmasi password tidak cocok.',
-            'password.regex' => 'Password harus mengandung setidaknya satu huruf besar, satu angka, dan satu karakter khusus.',
-            'password_confirmation.required' => 'Konfirmasi password tidak boleh kosong.'
+            'role.required' => 'Role harus dipilih.'
         ]);
 
         // Cek apakah email atau phone sudah digunakan oleh user lain
@@ -184,6 +177,29 @@ class UsersController extends Controller
         }
 
         $user = \App\Models\User::findOrFail($id);
+
+        if ($request->has('change_password') && $request->change_password) {
+            $request->validate([
+                'password' => 'required|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
+                'password_confirmation' => 'required'
+            ], [
+                'password.required' => 'Password tidak boleh kosong.',
+                'password.min' => 'Password minimal 8 karakter.',
+                'password.confirmed' => 'Konfirmasi password tidak cocok.',
+                'password.regex' => 'Password harus mengandung setidaknya satu huruf besar, satu angka, dan satu karakter khusus.',
+                'password_confirmation.required' => 'Konfirmasi password tidak boleh kosong.'
+            ]);
+
+            $user->update([
+                'name' => $request->name,
+                'email' => $request->email,
+                'phone' => $request->phone,
+                'roleid' => $request->role,
+                'status_account' => $request->status,
+                'password' => Hash::make($request->password)
+            ]);
+        }
+
         $user->update([
             'name' => $request->name,
             'email' => $request->email,

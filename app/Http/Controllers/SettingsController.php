@@ -112,9 +112,15 @@ class SettingsController extends Controller
             $data = [];
             $setting = Settings::where('settingsid', $id)->first();
 
-            // Proses upload logo
-            if ($request->hasFile('logo')) {
+            // Jika checkbox default_logo dicentang, set logo ke null
+            if ($request->has('default_logo') && $request->default_logo == 'true') {
                 // Hapus file lama jika ada
+                if ($setting && !empty($setting->logo) && file_exists(public_path('images/' . $setting->logo))) {
+                    @unlink(public_path('images/' . $setting->logo));
+                }
+                $data['logo'] = null;
+            } else if ($request->hasFile('logo')) {
+                // Proses upload logo
                 if ($setting && !empty($setting->logo) && file_exists(public_path('images/' . $setting->logo))) {
                     @unlink(public_path('images/' . $setting->logo));
                 }
@@ -124,9 +130,15 @@ class SettingsController extends Controller
                 $data['logo'] = $logoName;
             }
 
-            // Proses upload background_image
-            if ($request->hasFile('background_image')) {
+            // Jika checkbox default_background dicentang, set background_image ke null
+            if ($request->has('default_background') && $request->default_background == 'true') {
                 // Hapus file lama jika ada
+                if ($setting && !empty($setting->background_image) && file_exists(public_path('images/' . $setting->background_image))) {
+                    @unlink(public_path('images/' . $setting->background_image));
+                }
+                $data['background_image'] = null;
+            } else if ($request->hasFile('background_image')) {
+                // Proses upload background_image
                 if ($setting && !empty($setting->background_image) && file_exists(public_path('images/' . $setting->background_image))) {
                     @unlink(public_path('images/' . $setting->background_image));
                 }

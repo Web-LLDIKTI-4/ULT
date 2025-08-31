@@ -30,7 +30,7 @@ class LayananULTController extends Controller
         if ($search) {
             $layananULT->where(function($q) use ($search) {
                 $q->where('nama', 'like', '%' . $search . '%')
-                  ->orWhere('tujuan', 'like', '%' . $search . '%')
+                  ->orWhere('perihal', 'like', '%' . $search . '%')
                   ->orWhere('deskripsi', 'like', '%' . $search . '%');
             });
         }
@@ -61,7 +61,8 @@ class LayananULTController extends Controller
             'timkerjaid' => 'required|exists:tim_kerja,id',
             'tanggal' => 'required|date',
             'nama' => 'required|max:100',
-            'tujuan' => 'required|max:255',
+            'asal' => 'required|max:100',
+            'perihal' => 'required|max:255',
             'deskripsi' => 'required'
         ], [
             'klasifikasilayananid.required' => 'Klasifikasi layanan harus dipilih.',
@@ -69,7 +70,9 @@ class LayananULTController extends Controller
             'tanggal.required' => 'Tanggal harus diisi.',
             'nama.required' => 'Nama pelapor harus diisi.',
             'nama.max' => 'Nama pelapor tidak boleh lebih dari 100 karakter.',
-            'tujuan.required' => 'Tujuan layanan harus diisi.',
+            'asal.required' => 'Asal layanan harus diisi.',
+            'asal.max' => 'Asal layanan tidak boleh lebih dari 100 karakter.',
+            'perihal.required' => 'Perihal layanan harus diisi.',
             'deskripsi.required' => 'Deskripsi layanan harus diisi.'
         ]);
 
@@ -79,9 +82,11 @@ class LayananULTController extends Controller
             'timkerjaid' => $request->timkerjaid,
             'tanggal' => $request->tanggal,
             'nama' => $request->nama,
-            'tujuan' => $request->tujuan,
+            'asal' => $request->asal,
+            'perihal' => $request->perihal,
             'deskripsi' => $request->deskripsi,
-            'bukti_tindaklanjut' => $request->bukti_tindaklanjut
+            'bukti_tindaklanjut' => $request->bukti_tindaklanjut,
+            'dokumen' => $request->has('dokumen') ? 'YA' : 'TIDAK'
         ]);
         
         \App\Models\LogLayananULT::create([
@@ -91,6 +96,30 @@ class LayananULTController extends Controller
             'description' => 'telah ditambahkan oleh ' . auth()->user()->name . '.'
         ]);
 
+        if ($request->has('dokumen') && $request->dokumen === 'YA') {
+            $request->validate([
+                'nama_berkas' => 'required|max:100',
+                'jumlah_berkas' => 'required|integer|min:1',
+                'kelengkapan' => 'required|in:Lengkap,Tidak Lengkap'
+            ], [
+                'nama_berkas.required' => 'Nama berkas harus diisi.',
+                'nama_berkas.max' => 'Nama berkas tidak boleh lebih dari 100 karakter.',
+                'jumlah_berkas.required' => 'Jumlah berkas harus diisi.',
+                'jumlah_berkas.integer' => 'Jumlah berkas harus berupa angka.',
+                'jumlah_berkas.min' => 'Jumlah berkas minimal 1.',
+                'kelengkapan.required' => 'Kelengkapan berkas harus dipilih.',
+                'kelengkapan.in' => 'Pilihan kelengkapan berkas tidak valid.'
+            ]);
+
+            \App\Models\TandaTerima::create([
+                'layananultid' => $layananULT->id,
+                'nama_berkas' => $request->nama_berkas,
+                'jumlah_berkas' => $request->jumlah_berkas,
+                'kelengkapan' => $request->kelengkapan,
+                'kekurangan' => $request->kekurangan
+            ]);
+        }
+
         return back()->with('success', 'Layanan ULT berhasil ditambahkan.');
     }
 
@@ -99,7 +128,7 @@ class LayananULTController extends Controller
      */
     public function show(string $id)
     {
-        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja'])->findOrFail($id);
+        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja', 'tanda_terima'])->findOrFail($id);
         $logs = \App\Models\LogLayananULT::where('layananultid', $layananULT->id)
             ->orderByDesc('created_at')
             ->get();
@@ -111,7 +140,7 @@ class LayananULTController extends Controller
      */
     public function edit(string $id)
     {
-        $layananULT = \App\Models\LayananULT::findOrFail($id);
+        $layananULT = \App\Models\LayananULT::with('tanda_terima')->findOrFail($id);
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
         $tim_kerja = \App\Models\TimKerja::all();
         return view('layanan-ult.edit', compact('layananULT', 'klasifikasi_layanan', 'tim_kerja'));
@@ -126,7 +155,7 @@ class LayananULTController extends Controller
             'tanggal' => 'required|date',
             'nama' => 'required|max:100',
             'klasifikasilayananid' => 'required|exists:klasifikasi_layanan,id',
-            'tujuan' => 'required|max:255',
+            'perihal' => 'required|max:255',
             'timkerjaid' => 'required|exists:tim_kerja,id',
             'deskripsi' => 'required'
         ], [
@@ -134,7 +163,7 @@ class LayananULTController extends Controller
             'nama.required' => 'Nama layanan harus diisi.',
             'nama.max' => 'Nama layanan tidak boleh lebih dari 100 karakter.',
             'klasifikasilayananid.required' => 'Klasifikasi layanan harus dipilih.',
-            'tujuan.required' => 'Tujuan layanan harus diisi.',
+            'perihal.required' => 'Perihal layanan harus diisi.',
             'timkerjaid.required' => 'Tim kerja harus dipilih.',
             'deskripsi.required' => 'Deskripsi layanan harus diisi.'
         ]);
@@ -145,10 +174,36 @@ class LayananULTController extends Controller
             'timkerjaid' => $request->timkerjaid,
             'tanggal' => $request->tanggal,
             'nama' => $request->nama,
-            'tujuan' => $request->tujuan,
+            'perihal' => $request->perihal,
             'deskripsi' => $request->deskripsi,
-            'bukti_tindaklanjut' => $request->bukti_tindaklanjut
+            'bukti_tindaklanjut' => $request->bukti_tindaklanjut,
+            'dokumen' => $request->has('dokumen') ? 'YA' : 'TIDAK'
         ]);
+
+        if ($request->has('dokumen') && $request->dokumen === 'YA') {
+            $request->validate([
+                'nama_berkas' => 'required|max:100',
+                'jumlah_berkas' => 'required|integer|min:1',
+                'kelengkapan' => 'required|in:Lengkap,Tidak Lengkap'
+            ], [
+                'nama_berkas.required' => 'Nama berkas harus diisi.',
+                'nama_berkas.max' => 'Nama berkas tidak boleh lebih dari 100 karakter.',
+                'jumlah_berkas.required' => 'Jumlah berkas harus diisi.',
+                'jumlah_berkas.integer' => 'Jumlah berkas harus berupa angka.',
+                'jumlah_berkas.min' => 'Jumlah berkas minimal 1.',
+                'kelengkapan.required' => 'Kelengkapan berkas harus dipilih.',
+                'kelengkapan.in' => 'Pilihan kelengkapan berkas tidak valid.'
+            ]);
+
+            \App\Models\TandaTerima::where('layananultid', $id)
+                ->update([
+                    'nama_berkas' => $request->nama_berkas,
+                    'jumlah_berkas' => $request->jumlah_berkas,
+                    'kelengkapan' => $request->kelengkapan,
+                    'kekurangan' => $request->kekurangan
+                ]);
+        }
+
         \App\Models\LogLayananULT::create([
             'layananultid' => $layananULT->id,
             'userid' => auth()->user()->id,

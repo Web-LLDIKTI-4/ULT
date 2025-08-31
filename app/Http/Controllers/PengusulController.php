@@ -49,16 +49,14 @@ class PengusulController extends Controller
     {
         $request->validate([
             'userid' => 'required|exists:users,id',
-            'waktu_pertemuan_mulai' => 'required|date',
-            'waktu_pertemuan_selesai' => 'required|date',
+            'tanggal' => 'required|date',
             'perihal' => 'required|string|max:255',
             'deskripsi' => 'required|string',
             'pelaksanaan' => 'required|string|in:daring,luring',
             'tempat_pertemuan' => $request->input('pelaksanaan') === 'daring' ? 'required|max:100' : 'nullable',
         ], [
             'userid.required' => 'User ID masih kosong.',
-            'waktu_pertemuan_mulai.required' => 'Waktu mulai pertemuan masih kosong.',
-            'waktu_pertemuan_selesai.required' => 'Waktu selesai pertemuan masih kosong.',
+            'tanggal.required' => 'Tanggal masih kosong.',
             'perihal.required' => 'Perihal masih kosong.',
             'deskripsi.required' => 'Deskripsi masih kosong.',
             'pelaksanaan.required' => 'Pelaksanaan harus dipilih.',
@@ -68,8 +66,7 @@ class PengusulController extends Controller
 
         $pengajuan = \App\Models\PengajuanAudiensi::create([
             'userid' => $request->userid,
-            'waktu_pertemuan_mulai' => $request->waktu_pertemuan_mulai,
-            'waktu_pertemuan_selesai' => $request->waktu_pertemuan_selesai,
+            'tanggal' => $request->tanggal,
             'perihal' => $request->perihal,
             'deskripsi' => $request->deskripsi,
             'pelaksanaan' => $request->pelaksanaan,

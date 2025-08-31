@@ -10,38 +10,33 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 
 class PengajuanExport implements FromCollection, WithHeadings, ShouldAutoSize
 {
-    /**
-    * @return \Illuminate\Support\Collection
-    */
+    public function headings(): array
+    {
+        return [
+            'Pengusul',
+            'Tanggal',
+            'Perihal',
+            'Deskripsi',
+            'Pelaksanaan',
+            'Tempat Pertemuan',
+            'Link Meeting',
+            'Catatan',
+        ];
+    }
+
     public function collection()
     {
         return PengajuanAudiensi::all()->map(function($item) {
             return [
                 'userid' => $item->user->name ?? '-',
-                'waktu_pertemuan_mulai' => $item->waktu_pertemuan_mulai,
-                'waktu_pertemuan_selesai' => $item->waktu_pertemuan_selesai,
+                'tanggal' => $item->tanggal,
                 'perihal' => $item->perihal,
                 'deskripsi' => $item->deskripsi,
-                'status' => $item->status,
-                'tempat_pertemuan' => $item->tempat_pertemuan,
-                'catatan' => $item->catatan ?? null,
-                'created_at' => $item->created_at,
+                'pelaksanaan' => $item->pelaksanaan,
+                'tempat_pertemuan' => $item->tempat_pertemuan ?? null,
+                'link_meeting' => $item->link_meeting ?? null,
+                'catatan' => $item->catatan,
             ];
         });
-    }
-
-    public function headings(): array
-    {
-        return [
-            'Pengusul',
-            'Waktu Pertemuan Mulai',
-            'Waktu Pertemuan Selesai',
-            'Perihal',
-            'Deskripsi',
-            'Status',
-            'Tempat Pertemuan',
-            'Catatan',
-            'Tanggal Diajukan'
-        ];
     }
 }

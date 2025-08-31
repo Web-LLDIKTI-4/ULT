@@ -3,6 +3,17 @@
     <x-slot:breadcrumb>Update Pengguna</x-slot:breadcrumb>
     
     <x-alert />
+    {{-- @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+            <i class="ti ti-alert-triangle fs-5 me-2"></i>
+            <div>
+                @foreach ($errors->all() as $error)
+                    <strong>Gagal!</strong> {{ $error }} <br>
+                @endforeach
+            </div>
+            <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
+        </div>
+    @endif --}}
     <div class="card p-3">
         <form action="{{ route('users.update', $user->id) }}" method="POST" class="d-flex flex-column gap-3">
             @csrf
@@ -45,30 +56,48 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
-            </div>
-            <div class="d-flex flex-column flex-md-row gap-3">
-                <div class="col">
-                    <label for="form-password" class="form-label">Password</label>
-                    <input type="password" class="form-control bg-light" id="form-password" name="password" placeholder="Masukkan Password Baru (Opsional)" oninput="validatePassword()">
-                    @error('password')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                    <!-- Password Strength Progress & Validation -->
-                    <div class="mt-2">
-                        <div class="progress" style="height: 6px;">
-                            <div id="passwordStrengthBar" class="progress-bar" role="progressbar" style="width: 0%; background-color: #dc3545;"></div>
-                        </div>
-                        <ul class="list-unstyled mt-2 mb-0" style="font-size: 0.95rem;">
-                            <li id="pw-length" class="text-danger"><i class="ti ti-x"></i> Minimal 8 karakter</li>
-                            <li id="pw-uppercase" class="text-danger"><i class="ti ti-x"></i> Minimal 1 huruf besar</li>
-                            <li id="pw-number" class="text-danger"><i class="ti ti-x"></i> Minimal 1 angka</li>
-                            <li id="pw-symbol" class="text-danger"><i class="ti ti-x"></i> Minimal 1 simbol</li>
-                        </ul>
-                    </div>
+                <div class="mb-3 col">
+                    <label for="status" class="form-label">Status Akun</label>
+                    <select class="form-select bg-light" id="status" name="status" value="{{ old('status') }}">
+                        <option value="inactive" @if(old('status')=='inactive') selected @endif>Tidak Aktif</option>
+                        <option value="active" @if(old('status')=='active') selected @endif>Aktif</option>
+                    </select>
                 </div>
-                <div class="col">
-                    <label for="confirmPassword" class="form-label">Konfirmasi Password</label>
-                    <input type="password" class="form-control bg-light" id="confirmPassword" name="password_confirmation" placeholder="Konfirmasi Password Baru (Opsional)">
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="passwordCheckbox" name="change_password">
+                <label class="form-check-label" for="passwordCheckbox">
+                    Ubah Password
+                </label>
+            </div>
+            <div class="d-none password_fields">
+                <div class="d-flex flex-column flex-md-row gap-3">
+                    <div class="col">
+                        <label for="form-password" class="form-label">Password</label>
+                        <input type="password" class="form-control bg-light @error('password') is-invalid @enderror" id="form-password" name="password" placeholder="Masukkan Password Baru (Opsional)" oninput="validatePassword()">
+                        @error('password')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <!-- Password Strength Progress & Validation -->
+                        <div class="mt-2">
+                            <div class="progress" style="height: 6px;">
+                                <div id="passwordStrengthBar" class="progress-bar" role="progressbar" style="width: 0%; background-color: #dc3545;"></div>
+                            </div>
+                            <ul class="list-unstyled mt-2 mb-0" style="font-size: 0.95rem;">
+                                <li id="pw-length" class="text-danger"><i class="ti ti-x"></i> Minimal 8 karakter</li>
+                                <li id="pw-uppercase" class="text-danger"><i class="ti ti-x"></i> Minimal 1 huruf besar</li>
+                                <li id="pw-number" class="text-danger"><i class="ti ti-x"></i> Minimal 1 angka</li>
+                                <li id="pw-symbol" class="text-danger"><i class="ti ti-x"></i> Minimal 1 simbol</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col">
+                        <label for="confirmPassword" class="form-label">Konfirmasi Password</label>
+                        <input type="password" class="form-control bg-light @error('password_confirmation') is-invalid @enderror" id="confirmPassword" name="password_confirmation" placeholder="Konfirmasi Password Baru (Opsional)">
+                        @error('password_confirmation')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
                 </div>
             </div>
             <div class="d-flex justify-content-end gap-3">
@@ -92,4 +121,13 @@
         </form>
     </div>
     <script src="{{ asset('js/validated-password.js') }}"></script>
+    <script>
+        document.getElementById('passwordCheckbox').addEventListener('change', function() {
+            document.querySelector('.password_fields').classList.toggle('d-none', !this.checked);
+            if (!this.checked) {
+                document.getElementById('form-password').disabled = true;
+                document.getElementById('confirmPassword').disabled = true;
+            }
+        });
+    </script>
 </x-app>

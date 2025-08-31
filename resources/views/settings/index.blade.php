@@ -122,6 +122,12 @@
                             @error('logo')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="default_logo" value="true" id="default_logo">
+                                <label class="form-check-label" for="default_logo">
+                                    Use Default Logo
+                                </label>
+                            </div>
                         </div>
                         
                         <div class="col-12 col-md">
@@ -130,6 +136,12 @@
                             @error('background_image')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" name="default_background" value="true" id="default_background">
+                                <label class="form-check-label" for="default_background">
+                                    Use Default Background
+                                </label>
+                            </div>
                         </div>
                     </div>
                     <x-button 

@@ -78,7 +78,7 @@
                                 @elseif ($user->status_account === 'active')
                                     <span class="badge bg-success border-0">Aktif</span>
                                 @else
-                                    <span class="badge bg-danger border-0">Inaktif</span>
+                                    <span class="badge bg-danger border-0">Nonaktif</span>
                                 @endif
                             </td>
                             <td class="whitespace-nowrap">

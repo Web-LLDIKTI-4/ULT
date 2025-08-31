@@ -15,9 +15,23 @@
                     @enderror
                 </div>
                 <div class="col">
-                    <label for="bersangkutan" class="form-label">Bersangkutan</label>
-                    <input type="text" name="bersangkutan" id="bersangkutan" class="form-control bg-light @error('bersangkutan') is-invalid @enderror" value="{{ old('bersangkutan') }}" placeholder="ex: John Doe, All Staff">
-                    @error('bersangkutan')
+                    <label for="pj_kegiatan" class="form-label">PJ Kegiatan</label>
+                    <select name="pj_kegiatan" id="pj_kegiatan" class="form-select bg-light @error('pj_kegiatan') is-invalid @enderror">
+                        <option value="">-- Pilih PJ Kegiatan --</option>
+                        @foreach ($pj_kegiatan as $pj)
+                            <option value="{{ $pj->id }}" {{ old('pj_kegiatan') == $pj->id ? 'selected' : '' }}>{{ $pj->nama_pj }}</option>
+                        @endforeach
+                    </select>
+                    @error('pj_kegiatan')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+            <div class="d-flex flex-column flex-md-row gap-3">
+                <div class="col">
+                    <label for="tanggal" class="form-label">Jadwal Kegiatan</label>
+                    <input type="datetime-local" name="tanggal" id="tanggal" class="form-control bg-light @error('tanggal') is-invalid @enderror" value="{{ old('tanggal') }}" placeholder="Masukkan Waktu Kegiatan">
+                    @error('tanggal')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
@@ -25,22 +39,6 @@
                     <label for="lokasi" class="form-label">Lokasi</label>
                     <input type="text" name="lokasi" id="lokasi" class="form-control bg-light @error('lokasi') is-invalid @enderror" value="{{ old('lokasi') }}" placeholder="ex: Ruang Rapat 1">
                     @error('lokasi')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-            </div>
-            <div class="d-flex flex-column flex-md-row gap-3">
-                <div class="col">
-                    <label for="jadwal_mulai" class="form-label">Jadwal Mulai Kegiatan</label>
-                    <input type="datetime-local" name="jadwal_mulai" id="jadwal_mulai" class="form-control bg-light @error('jadwal_mulai') is-invalid @enderror" value="{{ old('jadwal_mulai') }}" placeholder="Masukkan Mulai Waktu Kegiatan">
-                    @error('jadwal_mulai')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="col">
-                    <label for="jadwal_selesai" class="form-label">Jadwal Selesai Kegiatan</label>
-                    <input type="datetime-local" name="jadwal_selesai" id="jadwal_selesai" class="form-control bg-light @error('jadwal_selesai') is-invalid @enderror" value="{{ old('jadwal_selesai') }}" placeholder="Masukkan Selesai Waktu Kegiatan">
-                    @error('jadwal_selesai')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>

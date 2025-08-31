@@ -1,7 +1,3 @@
-@php
-$setting = \App\Models\Setting::first();
-@endphp
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -42,10 +38,10 @@ $setting = \App\Models\Setting::first();
                     <li class="mb-3 p-3 border rounded-4 shadow-sm bg-light">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <h5 class="mb-0">{{ $event->nama_kegiatan }}</h5>
-                            <span class="badge bg-primary">{{ \Carbon\Carbon::parse($event->tanggal_kegiatan_mulai)->format('d M Y, H:i') }}</span>
+                            <span class="badge bg-primary">{{ \Carbon\Carbon::parse($event->tanggal)->format('d F Y, HH:mm') }} WIB</span>
                         </div>
                         <div class="mb-1">
-                            <strong>Bersangkutan:</strong> {{ $event->bersangkutan }}
+                            <strong>Penanggung Jawab:</strong> {{ $event->pj_kegiatan->nama_pj }}
                         </div>
                         <div class="mb-1">
                             <strong>Lokasi:</strong> {{ $event->lokasi }}

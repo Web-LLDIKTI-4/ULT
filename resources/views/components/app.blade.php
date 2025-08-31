@@ -1,7 +1,3 @@
-@php
-    $setting = \App\Models\Settings::first();
-@endphp
-
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 

@@ -20,6 +20,7 @@ class layananULTExport implements FromCollection, WithHeadings, ShouldAutoSize
             'Tim Kerja',
             'Tanggal',
             'Nama',
+            'Asal',
             'Tujuan',
             'Deskripsi',
             'Bukti Tindaklanjut'
@@ -39,6 +40,7 @@ class layananULTExport implements FromCollection, WithHeadings, ShouldAutoSize
                     'userid' => $item->user->name,
                     'tanggal' => $item->tanggal,
                     'nama' => $item->nama,
+                    'asal' => $item->asal,
                     'tujuan' => $item->tujuan,
                     'klasifikasi_layanan' => $item->klasifikasi_layanan->nama_klasifikasi,
                     'deskripsi' => $item->deskripsi,
@@ -54,6 +56,7 @@ class layananULTExport implements FromCollection, WithHeadings, ShouldAutoSize
                     'tim_kerja' => $item->tim_kerja->nama_tim,
                     'tanggal' => $item->tanggal,
                     'nama' => $item->nama,
+                    'asal' => $item->asal,
                     'tujuan' => $item->tujuan,
                     'deskripsi' => $item->deskripsi,
                     'bukti_tindaklanjut' => $item->bukti_tindaklanjut

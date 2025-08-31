@@ -14,15 +14,16 @@ class PengajuanAudiensi extends Model
     protected $table = 'pengajuan_audiensi';
     protected $fillable = [
         'userid',
-        'waktu_pertemuan_mulai',
-        'waktu_pertemuan_selesai',
+        'tanggal',
         'perihal',
         'deskripsi',
-        'catatan',
         'status',
         'pelaksanaan', // Added pelaksanaan field
         'tempat_pertemuan',
-        'link_meeting'
+        'link_meeting',
+        'catatan',
+        'created_at',
+        'updated_at',
     ];
 
     public function user() {

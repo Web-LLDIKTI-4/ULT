@@ -26,7 +26,7 @@
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 20px;">No.</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Kegiatan</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Kegiatan</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Bersangkutan</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">PJ Kegiatan</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lokasi</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 20px;">Aksi</th>
@@ -39,10 +39,10 @@
                                 {{ $loop->iteration + ($jadwal_kegiatan->currentPage() - 1) * $jadwal_kegiatan->perPage() }}
                             </td>
                             <td class="whitespace-nowrap">
-                                {{ \Carbon\Carbon::parse($item->mulai_waktu_kegiatan)->format('d M Y') }}
+                                {{ \Carbon\Carbon::parse($item->tanggal)->format('d F Y, HH:mm') }} WIB
                             </td>
                             <td class="whitespace-nowrap">{{ $item->nama_kegiatan }}</td>
-                            <td class="whitespace-nowrap">{{ $item->bersangkutan }}</td>
+                            <td class="whitespace-nowrap">{{ $item->pj_kegiatan->nama_pj }}</td>
                             <td class="whitespace-nowrap">
                                 {{ $item->lokasi }}
                             </td>

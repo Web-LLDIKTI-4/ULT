@@ -33,6 +33,9 @@ class DatabaseSeeder extends Seeder
         $permJadwalKegiatan = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Jadwal Kegiatan', 'group_name' => 'manage-jadwal-kegiatan'], []
         );
+        $permPJKegiatan = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Penanggung Jawab Kegiatan', 'group_name' => 'manage-penanggung-jawab-kegiatan'], []
+        );
         $permPermissions = Permissions::firstOrCreate(
             ['permission_name' => 'Lihat Permissions', 'group_name' => 'view-permissions'], []
         );
@@ -89,6 +92,7 @@ class DatabaseSeeder extends Seeder
             $permKategoriPelapor->id, 
             $permStatusLayanan->id, 
             $permTimKerja->id,
+            $permPJKegiatan->id,
             $permPanduan->id
         ]);
 
@@ -135,7 +139,6 @@ class DatabaseSeeder extends Seeder
         );
 
         // Jenis Pelayanan
-        // Jenis Pelayanan
         \App\Models\JenisPelayanan::firstOrCreate(['nama_jenis_pelayanan' => 'Instagram']);
         \App\Models\JenisPelayanan::firstOrCreate(['nama_jenis_pelayanan' => 'Whatsapp']);
         \App\Models\JenisPelayanan::firstOrCreate(['nama_jenis_pelayanan' => 'Email']);
@@ -166,6 +169,10 @@ class DatabaseSeeder extends Seeder
         \App\Models\TimKerja::firstOrCreate(['nama_tim' => 'HKT']);
         \App\Models\TimKerja::firstOrCreate(['nama_tim' => 'KLSP']);
         \App\Models\TimKerja::firstOrCreate(['nama_tim' => '-']);
+
+        // Penanggung Jawab Kegiatan
+        \App\Models\PJKegiatan::firstOrCreate(['nama_pj' => 'Staff']);
+        \App\Models\PJKegiatan::firstOrCreate(['nama_pj' => 'Operator']);
 
         echo "Seeding Data Berhasil...! \n";
     }

@@ -12,15 +12,18 @@ class JadwalKegiatan extends Model
     protected $table = 'jadwal_kegiatan';
     protected $fillable = [
         'userid',
-        'tanggal_kegiatan_mulai',
-        'tanggal_kegiatan_selesai',
+        'pjkegiatanid',
+        'tanggal',
         'nama_kegiatan',
-        'bersangkutan',
         'lokasi',
         'keterangan'
     ];
 
     public function user(){
         return $this->belongsTo(User::class, 'userid');
+    }
+
+    public function pj_kegiatan(){
+        return $this->belongsTo(PJKegiatan::class, 'pjkegiatanid');
     }
 }

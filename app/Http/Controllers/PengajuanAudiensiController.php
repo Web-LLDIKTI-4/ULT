@@ -10,11 +10,13 @@ class PengajuanAudiensiController extends Controller
      * Display a listing of the resource.
      */
     public function index() {
-        $query = \App\Models\PengajuanAudiensi::with('user');
+        $query = \App\Models\PengajuanAudiensi::with('user')
+            ->where('status', '!=', 'approved'); // tampilkan data selain status approved
+
         if (request('query')) {
             $query->where(function($q) {
-                $q->where('perihal', 'like', "%{request('query')}%")
-                  ->orWhere('deskripsi', 'like', "%{request('query')}%");
+                $q->where('perihal', 'like', '%' . request('query') . '%')
+                  ->orWhere('deskripsi', 'like', '%' . request('query') . '%');
             });
         }
 
@@ -29,6 +31,30 @@ class PengajuanAudiensiController extends Controller
         $pengajuan = $query->paginate(request('limit', 5));
 
         return view('pengajuan.index', compact('pengajuan'));
+    }
+
+    public function rekapPengajuan() {
+        $query = \App\Models\PengajuanAudiensi::with('user')
+            ->where('status', '=', 'approved'); // tampilkan data dengan status approved
+
+        if (request('query')) {
+            $query->where(function($q) {
+                $q->where('perihal', 'like', '%' . request('query') . '%')
+                  ->orWhere('deskripsi', 'like', '%' . request('query') . '%');
+            });
+        }
+
+        if (request('status')) {
+            $query->where('status', request('status'));
+        }
+
+        if (request('sort')) {
+            $query->orderBy('created_at', request('sort') === 'newer' ? 'desc' : 'asc');
+        }
+
+        $pengajuan = $query->paginate(request('limit', 5));
+
+        return view('pengajuan.rekapitulasi.index', compact('pengajuan'));
     }
 
     /**
@@ -46,16 +72,11 @@ class PengajuanAudiensiController extends Controller
     public function update(Request $request, string $id)
     {
         $rules = [
-            'waktu_pertemuan_mulai' => 'required|date',
-            'waktu_pertemuan_selesai' => 'required|date',
+            'tanggal' => 'required|date',
             'status' => 'required',
-            'catatan' => 'string|max:255',
-            'tempat_pertemuan' => 'string|max:100',
-            'link_meeting' => 
-                $request->input('pelaksanaan') === 'daring' && $request->input('status') === 'approved' ? 
-                    'required|url' 
-                    : 
-                    'nullable|url',
+            'catatan' => 'required_if:status,declined',
+            'tempat_pertemuan' => 'required_if:pelaksanaan,luring|max:100',
+            'link_meeting' => 'required_if:pelaksanaan,daring',
         ];
 
         $messages = [
@@ -63,17 +84,34 @@ class PengajuanAudiensiController extends Controller
             'waktu_pertemuan_selesai.required' => 'Waktu selesai pertemuan harus diisi.',
             'status.required' => 'Status pengajuan harus dipilih.',
             'status.in' => 'Status pengajuan tidak valid.',
-            'catatan.string' => 'Catatan harus berupa teks.',
+            'catatan.required_if' => 'Catatan harus diisi jika status ditolak.',
             'catatan.max' => 'Catatan tidak boleh lebih dari 255 karakter.',
-            'tempat_pertemuan.string' => 'Tempat pertemuan harus berupa teks.',
             'tempat_pertemuan.max' => 'Tempat pertemuan tidak boleh lebih dari 100 karakter.',
-            'link_meeting.required' => 'Link meeting harus diisi jika tempat pertemuan daring dipilih.',
+            'tempat_pertemuan.required_if' => 'Tempat pertemuan harus diisi jika pelaksanaan luring.',
             'link_meeting.url' => 'Link meeting harus berupa URL yang valid.',
+            'link_meeting.required_if' => 'Link meeting harus diisi jika pelaksanaan daring.',
         ];
 
         $request->validate($rules, $messages);
         $pengajuan = \App\Models\PengajuanAudiensi::findOrFail($id);
-        $pengajuan->update($request->only('waktu_pertemuan_mulai', 'waktu_pertemuan_selesai', 'pelaksanaan', 'tempat_pertemuan', 'status', 'catatan', 'link_meeting'));
+        
+        if ($request->pelaksanaan === 'luring') {
+            $request->merge(['link_meeting' => null, 'tempat_pertemuan' => $request->tempat_pertemuan]);
+        }
+        
+        if ($request->pelaksanaan === 'daring') {
+            $request->merge(['tempat_pertemuan' => null, 'link_meeting' => $request->link_meeting]);
+        }
+
+        if ($request->status === 'approved') {
+            $request->merge(['catatan' => null]);
+        }
+
+        if ($request->status === 'declined') {
+            $request->merge(['link_meeting' => null, 'tempat_pertemuan' => null]);
+        }
+
+        $pengajuan->update($request->only('tanggal', 'pelaksanaan', 'tempat_pertemuan', 'status', 'catatan', 'link_meeting'));
 
         return back()->with('success', 'Pengajuan berhasil diperbarui.');
     }

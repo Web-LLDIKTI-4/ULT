@@ -1,54 +1,52 @@
 <x-app>
-    <x-slot:title>Pengusul Dashboard</x-slot:title>
+    <x-slot:title>Dashboard</x-slot:title>
 
     @if ($pengajuan)
         <div class="card mb-4 p-4 border-1 rounded-3 shadow-lg">
             <div class="d-flex justify-content-between align-items-center mb-3">
-                <h5 class="mb-0 fw-bold" style="color:{{ $setting->theme_color }};">
-                    <i class="bi bi-file-earmark-text me-2"></i>{{ $pengajuan->perihal }}
-                </h5>
+                <div>
+                    <h5 class="fw-bold" style="color:{{ $setting->theme_color }};">
+                        {{ $pengajuan->perihal }}
+                    </h5>
+                    <i class="text-sm text-muted">{{ $pengajuan->created_at->format('d F Y, H:i') }} WIB</i>
+                </div>
                 @if ($pengajuan->status === 'pending')
                     <span class="badge rounded-pill px-3 py-2 bg-warning text-white">
-                        <i class="bi bi-hourglass-split me-1"></i>Menunggu Verifikasi
+                        <i class="ti ti-clock"></i>
+                        Menunggu Verifikasi
                     </span>
                 @elseif ($pengajuan->status === 'approved')
                     <span class="badge rounded-pill px-3 py-2 bg-success text-white">
-                        <i class="bi bi-check-circle me-1"></i>Disetujui
+                        <i class="ti ti-check"></i>
+                        Disetujui
                     </span>
                 @else
                     <span class="badge rounded-pill px-3 py-2 bg-danger text-white">
-                        <i class="bi bi-x-circle me-1"></i>Ditolak
+                        <i class="ti ti-x"></i>
+                        Ditolak
                     </span>
                 @endif
             </div>
             <ul class="list-unstyled mb-3">
                 <li class="mb-2">
-                    <span class="fw-semibold text-secondary"><i class="bi bi-calendar-event me-2"></i>Tanggal Pengajuan:</span>
-                    <i class="ms-1">
-                        {{ $pengajuan->created_at->format('d F Y, H:i') }} WIB
-                    </i>
+                    <div class="fw-semibold text-secondary"></i>Pengusul:</div>
+                    <div>{{ $pengajuan->user->name }}</div>
                 </li>
                 <li class="mb-2">
-                    <span class="fw-semibold text-secondary"><i class="bi bi-person me-2"></i>Pengusul:</span>
-                    <span class="ms-1">{{ $pengajuan->user->name }}</span>
+                    <div class="fw-semibold text-secondary">Tempat, Tanggal Pertemuan Yang Diajukan:</div>
+                    <div>
+                        {{ $pengajuan->tempat_pertemuan }},
+                        {{ \Carbon\Carbon::parse($pengajuan->tanggal)->format('d F Y, H:i') }} WIB
+                    </div>
                 </li>
                 <li class="mb-2">
-                    <span class="fw-semibold text-secondary"><i class="bi bi-calendar-event me-2"></i>Tanggal Pertemuan Yang Diajukan:</span>
-                    <i class="ms-1">
-                        {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_mulai)->format('d F Y') }},
-                        {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_mulai)->locale('id')->isoFormat('HH:mm') }}
-                         - 
-                        {{ \Carbon\Carbon::parse($pengajuan->waktu_pertemuan_selesai)->locale('id')->isoFormat('HH:mm') }} WIB
-                    </i>
-                </li>
-                <li class="mb-2">
-                    <span class="fw-semibold text-secondary"><i class="bi bi-info-circle me-2"></i>Deskripsi:</span>
-                    <span class="ms-1">{{ $pengajuan->deskripsi }}</span>
+                    <div class="fw-semibold text-secondary"><i class="bi bi-info-circle"></i>Deskripsi:</div>
+                    <div class="bg-light rounded-3 p-3">{!! format_text($pengajuan->deskripsi) !!}</div>
                 </li>
                 @if ($pengajuan->status === 'declined')
                     <li class="mb-2">
-                        <span class="fw-semibold text-secondary"><i class="bi bi-info-circle me-2"></i>Catatan Penolakkan:</span>
-                        <span class="ms-1">{{ $pengajuan->catatan }}</span>
+                        <div class="fw-semibold text-secondary"><i class="bi bi-info-circle me-2"></i>Catatan Penolakkan:</div>
+                        <div class="bg-light rounded-3 p-3">{!! format_text($pengajuan->catatan) !!}</div>
                     </li>
                 @endif
             </ul>

@@ -69,8 +69,10 @@
                 <thead>
                     <tr>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dokumen</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Identitas Pelapor</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asal</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Layanan</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tujuan</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
@@ -82,9 +84,44 @@
                             <td class="whitespace-nowrap text-center">
                                 {{ $loop->iteration + ($layananULT->currentPage() - 1) * $layananULT->perPage() }}
                             </td>
+                            <td class="whitespace-nowrap text-center">
+                                @if ($item->dokumen === 'YA')
+                                    <x-button 
+                                        type="button" 
+                                        class="btn-secondary col" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#modalQRCode{{ $item->id }}"
+                                    >
+                                        <i class="ti ti-qrcode"></i>
+                                    </x-button>
+                                @else
+                                    <span>-</span>
+                                @endif
+                                <!-- Modal QR Code -->
+                                <div class="modal fade" id="modalQRCode{{ $item->id }}" tabindex="-1" aria-labelledby="modalQRCodeLabel{{ $item->id }}" aria-hidden="true">
+                                    <div class="modal-dialog modal-dialog-centered">
+                                        <div class="modal-content">
+                                            <div class="modal-header mb-3">
+                                                <h5 class="modal-title" id="modalQRCodeLabel{{ $item->id }}">QR Code</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body d-flex flex-column justify-content-center align-items-center" style="height: 300px;">
+                                                <!-- Menampilkan QR Code -->
+                                                <div id="qrCodeContainer{{ $item->id }}" class="text-center mb-1">
+                                                    <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $item->id)) }}&size=200x200" alt="QR Code" class="mb-3">
+                                                </div>
+                                                <p class="text-center fs-6">Scan QR code untuk membuka dokumen tanda terima dalam bentuk PDF.</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
                             <td class="whitespace-nowrap">{{ $item->tanggal }}</td>
                             <td class="whitespace-nowrap">
                                 {{ $item->nama }}
+                            </td>
+                            <td class="whitespace-nowrap">
+                                {{ $item->asal }}
                             </td>
                             <td class="whitespace-nowrap">
                                 {{ $item->klasifikasi_layanan->nama_klasifikasi }}
@@ -112,11 +149,11 @@
                                         <i class="ti ti-trash"></i>
                                     </x-button>
                                 </div>
-                            </>
+                            </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="text-center text-muted py-4">Data layanan tidak tersedia.</td>
+                            <td colspan="8" class="text-center text-muted py-4">Data layanan tidak tersedia.</td>
                         </tr>
                     @endforelse
                 </tbody>

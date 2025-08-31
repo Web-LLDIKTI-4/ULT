@@ -74,6 +74,14 @@
                         </x-sidebar-link>
                     </li>
                 @endif
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-penanggung-jawab-kegiatan'))
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('penanggung-jawab-kegiatan.index') }}" :active="request()->routeIs('penanggung-jawab-kegiatan.*')">
+                            <i class="ti ti-users"></i>
+                            <p>PJ Kegiatan</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-users'))
                     <li class="nav-section">
                         <span class="sidebar-mini-icon">
@@ -177,10 +185,18 @@
                     </li>
                 @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-pengajuan'))
+                <li class="nav-item">
+                    <x-sidebar-link href="{{ route('pengajuan.index') }}" :active="request()->routeIs('pengajuan.index')">
+                        <i class="ti ti-calendar-time"></i>
+                        <p>Data Pengajuan</p>
+                    </x-sidebar-link>
+                </li>
+                @endif
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-pengajuan'))
                     <li class="nav-item">
-                        <x-sidebar-link href="{{ route('pengajuan.index') }}" :active="request()->routeIs('pengajuan.*')">
+                        <x-sidebar-link href="{{ route('pengajuan.rekapitulasi') }}" :active="request()->routeIs('pengajuan.rekapitulasi')">
                             <i class="ti ti-calendar-time"></i>
-                            <p>Data Pengajuan</p>
+                            <p>Rekapitulasi Data Pengajuan</p>
                         </x-sidebar-link>
                     </li>
                 @endif

@@ -2,11 +2,11 @@
     <x-slot:title>Dashboard Layanan</x-slot:title>
 
     <div class="card p-3">
-        <h5 class="text-muted text-center mb-3">Total Data Layanan Per Bulan {{ date('M') }} Tahun {{ date('Y') }}</h5>
+        <h5 class="text-muted text-center mb-3">Total Data Layanan Per Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
         <div id="chart-line-total-layanan"></div>
     </div>
     <div class="card p-3">
-        <h5 class="text-muted text-center mb-3">Total Data Layanan Per Jenis Pelayanan Bulan {{ date('M') }} Tahun {{ date('Y') }}</h5>
+        <h5 class="text-muted text-center mb-3">Total Data Layanan Per Jenis Pelayanan Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
         <div id="chart-line-total-layanan-per-jenis-pelayanan"></div>
     </div>
 

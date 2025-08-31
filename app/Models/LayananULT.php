@@ -16,9 +16,11 @@ class LayananULT extends Model
         'timkerjaid',
         'tanggal',
         'nama',
-        'tujuan',
+        'asal',
+        'perihal',
         'deskripsi',
         'bukti_tindaklanjut',
+        'dokumen'
     ];  
 
     public function user()
@@ -39,5 +41,9 @@ class LayananULT extends Model
     public function log_layanan_ult()
     {
         return $this->hasMany(LogLayananULT::class, 'layananultid');
+    }
+
+    public function tanda_terima() {
+        return $this->hasOne(TandaTerima::class, 'layananultid');
     }
 }

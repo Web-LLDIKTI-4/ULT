@@ -1,6 +1,5 @@
 <x-app>
-    <x-slot:title>Pengusul Dashboard</x-slot:title>
-    <x-slot:breadcrumb>History Pengajuan</x-slot:breadcrumb>
+    <x-slot:title>History Pengajuan</x-slot:title>
 
     <div class="card p-3">
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
@@ -24,9 +23,7 @@
                 <thead>
                     <tr>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Pengajuan</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Rencana Pertemuan</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Waktu Rencana Pertemuan</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
                         <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                     </tr>
@@ -37,21 +34,13 @@
                             <td class="whitespace-nowrap text-center">
                                 {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
                             </td>
-                            <td class="whitespace-nowrap">
-                                {{ $item->created_at->format('d F Y, H:i') }} WIB
+                            <td class="whitespace-nowrap ">
+                                {{ \Carbon\Carbon::parse($item->tanggal)->format('d F Y, H:i') }} WIB
                             </td>
-                            <td class="whitespace-nowrap text-center">
-                                {{ \Carbon\Carbon::parse($item->waktu_pertemuan_mulai)->format('d F Y') }}
-                            </td>
-                            <td class="whitespace-nowrap text-center">
-                                {{ \Carbon\Carbon::parse($item->waktu_pertemuan_mulai)->locale('id')->isoFormat('HH:mm') }} 
-                                - 
-                                {{ \Carbon\Carbon::parse($item->waktu_pertemuan_selesai)->locale('id')->isoFormat('HH:mm') }} WIB
-                            </td>
-                            <td class="whitespace-nowrap text-center">
+                            <td class="whitespace-nowrap ">
                                 {{ $item->perihal }}
                             </td>
-                            <td class="whitespace-nowrap text-center">
+                            <td class="whitespace-nowrap ">
                                 @if ($item->status === 'pending')
                                     <span class="badge bg-warning border-0">Menunggu Disetujui</span>
                                 @elseif ($item->status === 'approved')
