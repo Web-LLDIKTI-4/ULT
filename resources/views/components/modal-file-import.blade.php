@@ -17,7 +17,7 @@
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
-                    <div class="d-flex flex-column gap-3 mb-3">
+                    <div class="d-flex flex-column gap-2 mb-3">
                         <label for="fileImportInput" class="form-label">Masukkan file {{ $accept }}<span class="text-danger">*</span></label>
                         <input type="file" name="file" id="fileImportInput" class="form-control @error('file') is-invalid @enderror" accept="{{ $accept }}">
                         @error('file')
@@ -29,7 +29,7 @@
                         <span>
                             Untuk mengimpor data, pastikan file yang diunggah sesuai dengan format yang telah ditentukan.
                             <br />
-                            <span class="text-danger">Jika ada kesalahan selama upload, ada ketidakcocokan dengan datanya.</span>
+                            <span class="text-danger">Jika ada kesalahan selama upload, terdapat ketidakcocokan dengan data.</span>
                             @if ($note)
                                 <br>
                                 <span class="text-danger">{{ $note }}</span>

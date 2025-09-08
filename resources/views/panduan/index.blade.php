@@ -54,55 +54,98 @@
             </form>
         </div>
         <!-- Desktop Table -->
-        <div class="border rounded-3 overflow-hidden">
-            <table class="table table-sm mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 50px;">No.</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul Panduan</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 200px;">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($panduan as $item)
-                        <tr>
-                            <td class="whitespace-nowrap text-center">
-                                {{ $loop->iteration + ($panduan->currentPage() - 1) * $panduan->perPage() }}
-                            </td>
-                            <td class="whitespace-nowrap">{{ $item->judul }}</td>
-                            <td class="whitespace-nowrap">
-                                <div class="d-flex flex-column flex-md-row gap-3">
-                                    <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('panduan.detail', $item->id) }}'">
-                                        Lihat
-                                    </x-button>
+        <x-table :data="$panduan">
+            <thead>
+                {{-- Mobile View --}}
+                <tr class="d-md-none d-table-row">
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul Panduan</th>
+                </tr>
 
-                                    @if (auth()->user()->roles->id === 1)
-                                        <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('panduan.edit', $item->id) }}'">
-                                            <i class="ti ti-pencil"></i>
-                                        </x-button>
-                                        <x-button 
-                                            type="button" 
-                                            id="{{ $item->id }}"
-                                            class="btn-danger col" 
-                                            url_route="{{ route('panduan.destroy', $item->id) }}"
-                                            component_type="modal_delete" 
-                                            data-bs-toggle="modal" 
-                                            data-bs-target="#{{ $item->id }}ModalConfirmDelete"
-                                        >
-                                            <i class="ti ti-trash"></i>
-                                        </x-button>
-                                    @endif
-                                </div>
-                            </>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="text-center text-muted py-4">Data panduan tidak tersedia.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <x-paginate-button :data="$panduan" />
+                {{-- Desktop View --}}
+                <tr class="d-md-table-row d-none">
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul Panduan</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($panduan as $item)
+                    {{-- Mobile View --}}
+                    <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
+                        <td class="whitespace-nowrap text-center">
+                            {{ $loop->iteration + ($panduan->currentPage() - 1) * $panduan->perPage() }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                            {{ $item->judul }}
+                        </td>
+                    </tr>
+                    <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
+                        <td colspan="2" class="bg-light">
+                            <div class="d-flex gap-3 mt-2">
+                                <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('panduan.detail', $item->id) }}'">
+                                    Lihat
+                                </x-button>
+
+                                @if (auth()->user()->roles->id === 1)
+                                    <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('panduan.edit', $item->id) }}'">
+                                        <i class="ti ti-pencil"></i>
+                                    </x-button>
+                                    <x-button 
+                                        type="button" 
+                                        class="btn-danger col"
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#modalDataDelete{{ $item->id }}"
+                                    >
+                                        <i class="ti ti-trash"></i>
+                                    </x-button>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+
+                    {{-- Desktop View --}}
+                    <tr class="d-md-table-row d-none">
+                        <td class="whitespace-nowrap text-center">
+                            {{ $loop->iteration + ($panduan->currentPage() - 1) * $panduan->perPage() }}
+                        </td>
+                        <td class="whitespace-nowrap">{{ $item->judul }}</td>
+                        <td>
+                            <div class="d-flex flex-column flex-md-row gap-3 mt-2">
+                                <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('panduan.detail', $item->id) }}'">
+                                    Lihat
+                                </x-button>
+
+                                @if (auth()->user()->roles->id === 1)
+                                    <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('panduan.edit', $item->id) }}'">
+                                        <i class="ti ti-pencil"></i>
+                                    </x-button>
+                                    <x-button 
+                                        type="button" 
+                                        class="btn-danger col" 
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#modalDelete{{ $item->id }}"
+                                    >
+                                        <i class="ti ti-trash"></i>
+                                    </x-button>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr class="d-md-none d-table-row">
+                        <td colspan="2" class="text-center text-muted py-4">Data panduan tidak tersedia.</td>
+                    </tr>
+                    <tr class="d-md-table-row d-none">
+                        <td colspan="3" class="text-center text-muted py-4">Data panduan tidak tersedia.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </x-table>
     </div>
+
+    {{-- Modal Array --}}
+    @foreach ($panduan as $item)
+        <x-modal-delete id="modalDataDelete{{ $item->id }}" url_route="{{ route('panduan.destroy', $item->id) }}" />
+    @endforeach
 </x-app>

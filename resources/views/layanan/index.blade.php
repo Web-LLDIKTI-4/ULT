@@ -41,7 +41,7 @@
             </div>
         @endif
         <div class="d-flex flex-column flex-md-row mb-3 gap-3">
-            <form action="{{ route('layanan.index') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
+            <form action="{{ route('layanan.index') }}" method="GET" class="d-flex align-items-center gap-2">
                 <label for="limit">Tampilkan</label>
                 <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
                     @foreach([5, 10, 25, 50, 100] as $limit)
@@ -50,16 +50,16 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <form action="{{ route('layanan.index') }}" method="GET" class="d-flex gap-2">
-                <select id="statuslayananid" name="statuslayananid" class="form-select w-auto mx-2" onchange="this.form.submit()">
+            <form action="{{ route('layanan.index') }}" method="GET" class="d-flex gap-2  col">
+                <select id="statuslayananid" name="statuslayananid" class="form-select mx-2" onchange="this.form.submit()">
                     <option value="">- Pilih Status -</option>
                     @foreach($status_layanan as $status)
                         <option value="{{ $status->id }}" {{ request('statuslayananid') == $status->id ? 'selected' : '' }}>{{ $status->nama_status }}</option>
                     @endforeach
                 </select>
             </form>
-            <form action="{{ route('layanan.index') }}" method="GET" class="d-flex gap-2">
-                <select id="klasifikasilayananid" name="klasifikasilayananid" class="form-select w-auto mx-2" onchange="this.form.submit()">
+            <form action="{{ route('layanan.index') }}" method="GET" class="d-flex gap-2 col">
+                <select id="klasifikasilayananid" name="klasifikasilayananid" class="form-select mx-2" onchange="this.form.submit()">
                     <option value="">- Pilih Jenis Layanan -</option>
                     @foreach($klasifikasi_layanan as $klasifikasi)
                         <option value="{{ $klasifikasi->id }}" {{ request('klasifikasilayananid') == $klasifikasi->id ? 'selected' : '' }}>{{ $klasifikasi->nama_klasifikasi }}</option>
@@ -71,71 +71,118 @@
                 <button type="submit" class="btn btn-primary">Cari</button>
             </form>
         </div>
-        <!-- Desktop Table -->
-        <div class="border rounded-3 overflow-hidden">
-            <table class="table table-sm mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Identitas Pelapor</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Layanan</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+
+        <!-- Table -->
+        <x-table :data="$layanan">
+            <thead>
+                {{-- Mobile View --}}
+                <tr class="d-table-row d-md-none">
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Pelayanan</th>
+                </tr>
+                {{-- Desktop View --}}
+                <tr class="d-none d-md-table-row">
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Identitas Pelapor</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Layanan</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @forelse ($layanan as $item)
+                    {{-- Mobile View --}}
+                    <tr class="d-table-row d-md-none" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor:pointer;">
+                        <td class="whitespace-nowrap text-center">
+                            {{ $loop->iteration + ($layanan->currentPage() - 1) * $layanan->perPage() }}
+                        </td>
+                        <td class="whitespace-nowrap w-100">
+                            <span class="fw-semibold">{{ $item->nama }}</span>
+                            <br />
+                            <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</span>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @forelse ($layanan as $item)
-                        <tr>
-                            <td class="whitespace-nowrap text-center">
-                                {{ $loop->iteration + ($layanan->currentPage() - 1) * $layanan->perPage() }}
-                            </td>
-                            <td class="whitespace-nowrap">{{ $item->nama }}</td>
-                            <td class="whitespace-nowrap">
-                                {{ $item->tanggal }}
-                            </td>
-                            <td class="whitespace-nowrap">
-                                {{ $item->klasifikasi_layanan->nama_klasifikasi }}
-                            </td>
-                            <td class="whitespace-nowrap">
-                                @if ($item->status_layanan->id === 1)
-                                    <span class="badge bg-success border-0">{{ $item->status_layanan->nama_status }}</span>
-                                @elseif ($item->status_layanan->id === 2)
-                                    <span class="badge bg-warning border-0">{{ $item->status_layanan->nama_status }}</span>
-                                @else
-                                    <span class="badge bg-secondary border-0">{{ $item->status_layanan->nama_status }}</span>
-                                @endif
-                            </td>
-                            <td class="whitespace-nowrap">
-                                <div class="d-flex flex-column flex-md-row gap-3">
-                                    <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('layanan.detail', $item->id) }}'">
+                    <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
+                        <td colspan="2" class="bg-light">
+                            <div class="p-3 m-0">
+                                <div class="mb-2"><strong>Nama:</strong> {{ $item->nama }}</div>
+                                <div class="mb-2"><strong>Jenis Pelayanan:</strong> {{ $item->jenis_pelayanan->nama_jenis_pelayanan }}</div>
+                                <div class="mb-2"><strong>Klasifikasi Layanan:</strong> {{ $item->klasifikasi_layanan->nama_klasifikasi }}</div>
+                                <div class="mb-2">
+                                    <strong>Status Layanan:</strong> 
+                                    <span class="badge border-0 @if ($item->status_layanan->id === 1) bg-success @elseif($item->status_layanan->id === 2) bg-warning @else bg-secondary @endif">
+                                        {{ $item->status_layanan->nama_status }}
+                                    </span>
+                                </div>
+                                <div class="mb-2 d-flex gap-2">
+                                    <x-button type="button" class="btn-info text-sm" onclick="window.location.href='{{ route('layanan.detail', $item->id) }}'">
                                         <i class="ti ti-eye"></i>
                                     </x-button>
-                                    <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('layanan.edit', $item->id) }}'">
+                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('layanan.edit', $item->id) }}'">
                                         <i class="ti ti-pencil"></i>
                                     </x-button>
                                     <x-button 
-                                        type="button" 
-                                        id="{{ $item->id }}"
-                                        class="btn-danger col" 
-                                        url_route="{{ route('layanan.destroy', $item->id) }}"
-                                        component_type="modal_delete" 
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#{{ $item->id }}ModalConfirmDelete"
+                                        type="button"
+                                        class="btn-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalDeleteData{{ $item->id }}"
                                     >
                                         <i class="ti ti-trash"></i>
                                     </x-button>
                                 </div>
-                            </>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="text-center text-muted py-4">Data pengaduan tidak tersedia.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <x-paginate-button :data="$layanan" />
+                            </div>
+                        </td>
+                    </tr>
+
+                    {{-- Desktop View --}}
+                    <tr class="d-none d-md-table-row">
+                        <td class="whitespace-nowrap text-center">
+                            {{ $loop->iteration + ($layanan->currentPage() - 1) * $layanan->perPage() }}
+                        </td>
+                        <td class="whitespace-nowrap">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
+                        <td class="whitespace-nowrap">{{ $item->nama }}</td>
+                        <td class="whitespace-nowrap">{{ $item->klasifikasi_layanan->nama_klasifikasi }}</td>
+                        <td class="whitespace-nowrap">
+                            <span class="badge border-0 @if ($item->status_layanan->id === 1) bg-success @elseif($item->status_layanan->id === 2) bg-warning @else bg-secondary @endif">
+                                {{ $item->status_layanan->nama_status }}
+                            </span>
+                        </td>
+                        <td class="whitespace-nowrap">
+                            <div class="mb-2 d-flex gap-2">
+                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('layanan.detail', $item->id) }}'">
+                                    <i class="ti ti-eye"></i>
+                                </x-button>
+                                <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('layanan.edit', $item->id) }}'">
+                                    <i class="ti ti-pencil"></i>
+                                </x-button>
+                                <x-button 
+                                    type="button" 
+                                    class="btn-danger"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalDeleteData{{ $item->id }}"
+                                >
+                                    <i class="ti ti-trash"></i>
+                                </x-button>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr class="d-table-row d-md-none">
+                        <td colspan="2" class="text-center text-muted py-4">Data layanan tidak tersedia.</td>
+                    </tr>
+                    <tr class="d-md-table-row d-none">
+                        <td colspan="8" class="text-center text-muted py-4">Data layanan tidak tersedia.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </x-table>
     </div>
+    
+    <!-- Modal Array -->
+    @foreach ($layanan as $item)
+        <!-- Modal Delete Confirmation -->
+        <x-modal-delete id="modalDeleteData{{ $item->id }}" url_route="{{ route('layanan.destroy', $item->id) }}" />
+    @endforeach
 </x-app>

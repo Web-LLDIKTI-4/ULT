@@ -35,47 +35,6 @@
             }
         });
     </script>
-@elseif ($component_type === 'modal_delete')
-    {{-- Tombol biasa tanpa behavior loading --}}
-    <button
-        class="btn {{ $class }}"
-        style="@if($theme_color)background-color: {{ $theme_color }}; color: #fff;@endif"
-        {{ $attributes }}
-    >
-        {{ $slot }}
-    </button>
-
-    <div class="modal fade" id="{{ $attributes['id'] }}ModalConfirmDelete" data-bs-backdrop="static" data-bs-keyboard="false" tabindex="-1" aria-labelledby="modalConfirmDeleteLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h1 class="modal-title fs-5" id="modalConfirmDeleteLabel">
-                        <i class="ti ti-trash me-1"></i> Konfirmasi Hapus
-                    </h1>
-                </div>
-                <div class="modal-body">
-                    <p class="mb-2">
-                        @if ($modal_text)
-                            {{ $modal_text }}
-                            <br />
-                        @endif
-                        Apakah Anda yakin ingin menghapus data ini?
-                    </p>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">Batal</button>
-                    {{-- button konfirmasi hapus --}}
-                    <form action="{{ $url_route ?? '#' }}" method="POST" class="ps-2">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-danger"> Ya, Hapus! </button>
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Modal Konfirmasi Hapus --}}
 @else
     {{-- Tombol biasa tanpa behavior loading --}}
     <button

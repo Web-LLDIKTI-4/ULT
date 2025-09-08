@@ -17,7 +17,7 @@
                 </div>
                 <div class="flex-grow-1 ms-3">
                     <h4 class="mb-0">{{ $layananULT->nama }}</h4>
-                    <small class="text-muted">{{ $layananULT->user->email ?? '-' }}</small>
+                    <small class="text-muted">{{ $layananULT->asal }}</small>
                 </div>
             </div>
             <hr>
@@ -28,7 +28,7 @@
                 </div>
                 <div class="col-6 mb-2">
                     <strong>Tanggal:</strong><br>
-                    {{ \Carbon\Carbon::parse($layananULT->tanggal_masuk)->format('d M Y') }}
+                    {{ \Carbon\Carbon::parse($layananULT->tanggal_masuk)->format('d F Y') }}
                 </div>
                 <div class="col-6 mb-2">
                     <strong>PIC Tim Kerja:</strong><br>
@@ -63,6 +63,12 @@
                         @else
                             <span class="badge border-0 bg-danger">Tidak Ada</span>
                         @endif
+                        <x-button 
+                            onclick="window.location.href='{{ route('tanda-terima.download', $layananULT->id) }}'" 
+                            class="btn-primary d-block"
+                        >
+                            <i class="ti ti-download"></i> Unduh Tanda Terima
+                        </x-button>
                     </div>
                 </div>
                 @if ($layananULT->tanda_terima && $layananULT->tanda_terima->kekurangan != null)
@@ -95,9 +101,12 @@
                 <a href="{{ route('ult.edit', $layananULT->id) }}" class="btn btn-primary">
                     <i class="ti ti-edit"></i> Edit
                 </a>
+                <a href="{{ url()->previous() }}" class="btn btn-danger">
+                    <i class="ti ti-arrow-left"></i> Kembali
+                </a>
             </div>
         </div>
-        <div class="card p-3 col align-self-start" style="max-height: 700px;">
+        <div class="card p-3 align-self-start" style="max-height: 700px; overflow-y: auto;">
             <h5 class="mb-3">Log Aktivitas Layanan ULT</h5>
             @if($logs->isEmpty())
                 <p class="text-muted">Tidak ada log aktivitas untuk layanan ULT ini.</p>

@@ -35,7 +35,11 @@
                 <li class="mb-2">
                     <div class="fw-semibold text-secondary">Tempat, Tanggal Pertemuan Yang Diajukan:</div>
                     <div>
-                        {{ $pengajuan->tempat_pertemuan }},
+                        @if ($pengajuan->pelaksanaan === 'daring') 
+                            Secara Daring
+                        @else
+                            {{ $pengajuan->tempat_pertemuan }}
+                        @endif,
                         {{ \Carbon\Carbon::parse($pengajuan->tanggal)->format('d F Y, H:i') }} WIB
                     </div>
                 </li>
@@ -51,22 +55,18 @@
                 @endif
             </ul>
             @if ($pengajuan->status === 'approved' && $pengajuan->pelaksanaan === 'daring')
-                <x-button 
-                    onclick="window.location.href='{{ route('meet.index', $pengajuan->id) }}'" 
-                    class="btn-primary ms-auto d-block"
+                <a 
+                    target="_blank"
+                    href="{{ $pengajuan->link_meeting }}"
+                    class="btn btn-success col ms-auto d-block"
                 >
-                    <i class="bi bi-camera-video me-2"></i>Mulai Pertemuan
-                </x-button>
-            @endif
-            {{-- <div class="text-end">
-                <a href="#" class="btn btn-outline-primary btn-sm rounded-pill">
-                    <i class="bi bi-eye"></i> Detail
+                    <i class="ti ti-brand-zoom"></i>
                 </a>
-            </div> --}}
+            @endif
         </div>
     @else
         <div class="card p-3">
-            Welcome to the Pengusul Dashboard!.
+            Selamat Datang di Dashboard Pengjuan Audiensi.
         </div>
     @endif
 </x-app>

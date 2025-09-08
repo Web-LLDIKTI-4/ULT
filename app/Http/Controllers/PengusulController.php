@@ -28,6 +28,10 @@ class PengusulController extends Controller
             });
         }
 
+        if (request()->has('status') && in_array(request('status'), ['pending', 'approved', 'declined'])) {
+            $query->where('status', request('status'));
+        }
+
         $limit = request('limit', 5);
         $pengajuan = $query->paginate($limit);
 

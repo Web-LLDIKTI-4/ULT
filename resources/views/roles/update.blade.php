@@ -8,14 +8,17 @@
             @csrf
             @method('PUT')
             <div class="mb-3">
-                <label for="jenis_role" class="form-label">Jenis Role</label>
+                <label for="jenis_role" class="form-label">Jenis Role<span class="text-danger">*</span></label>
                 <input type="text" name="jenis_role" id="jenis_role" class="form-control bg-light @if($errors->has('jenis_role')) is-invalid @endif" placeholder="Masukkan Nama Role" value="{{ old('jenis_role', $role->jenis_role) }}" @if($role->id <= 4) readonly @endif>
                 @error('jenis_role')
                     <div class="invalid-feedback">{{ $message }} </div>
                 @enderror
             </div>
             <div class="">
-                <label for="permissions" class="form-label">Pilih Hak Akses</label>
+                <label for="permissions" class="form-label">Pilih Hak Akses<span class="text-danger">*</span></label>
+                @if($errors->has('permissions'))
+                    <div class="invalid-feedback d-block">{{ $errors->first('permissions') }} </div>
+                @endif
                 <div class="row">
                     @foreach ($permissions as $index => $permission)
                         <div class="col-md-4">
@@ -31,9 +34,6 @@
                         @endif
                     @endforeach
                 </div>
-                @error('permissions')
-                    <div class="invalid-feedback">{{ $message }} </div>
-                @enderror
             </div>
             <div class="d-flex justify-content-end mt-3 gap-3">
                 <x-button

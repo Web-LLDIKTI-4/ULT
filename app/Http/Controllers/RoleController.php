@@ -40,12 +40,10 @@ class RoleController extends Controller
     {
         $request->validate([
             'jenis_role' => 'required|max:100',
-            'permissions' => 'required|array',
-            'permissions.*' => 'exists:permissions,id',
+            'permissions' => 'required|array'
         ], [
             'jenis_role.required' => 'Jenis role harus diisi.',
-            'permissions.required' => 'Pilih minimal satu hak akses.',
-            'permissions.*.exists' => 'Hak akses yang dipilih tidak valid.'
+            'permissions.required' => 'Pilih minimal satu hak akses.'
         ]);
 
         $role = \App\Models\Role::create(['jenis_role' => $request->jenis_role]);
@@ -81,12 +79,10 @@ class RoleController extends Controller
     {
         $request->validate([
             'jenis_role' => 'required|max:100',
-            'permissions' => 'required|array',
-            'permissions.*' => 'exists:permissions,id',
+            'permissions' => 'required|array'
         ], [
             'jenis_role.required' => 'Jenis role harus diisi.',
-            'permissions.required' => 'Pilih minimal satu hak akses.',
-            'permissions.*.exists' => 'Hak akses yang dipilih tidak valid.'
+            'permissions.required' => 'Pilih minimal satu hak akses.'
         ]);
 
         $role = \App\Models\Role::findOrFail($id);

@@ -2,8 +2,8 @@
     <x-slot:title>History Pengajuan</x-slot:title>
 
     <div class="card p-3">
-        <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('pengusul.history.index') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
+        <div class="d-flex flex-column flex-md-row mb-3 gap-3">
+            <form action="{{ route('pengusul.history.index') }}" method="GET" class="d-flex align-items-center gap-2">
                 <label for="limit">Tampilkan</label>
                 <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
                     @foreach([5, 10, 25, 50, 100] as $limit)
@@ -12,52 +12,116 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <form action="{{ route('pengusul.history.index') }}" method="GET" class="d-flex gap-2">
+            <form action="{{ route('pengusul.history.index') }}" method="GET" class="d-flex align-items-center gap-2">
+                <select id="status" name="status" class="form-select w-auto mx-2" onchange="this.form.submit()">
+                    <option value="">Semua Status</option>
+                    @foreach(['pending', 'approved', 'declined'] as $status)
+                        <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
+                            {{ $status == 'pending' ? 'Menunggu Disetujui' : ($status == 'approved' ? 'Disetujui' : 'Ditolak') }}   
+                        </option>
+                    @endforeach
+                </select>
+            </form>
+            <form action="{{ route('pengusul.history.index') }}" method="GET" class="d-flex gap-2 ms-auto">
                 <input type="text" name="query" class="form-control" placeholder="Search data...">
                 <button type="submit" class="btn btn-primary">Cari</button>
             </form>
         </div>
-        <!-- Desktop Table -->
-        <div class="d-none d-md-block border rounded overflow-hidden">
-            <table class="table table-sm mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+        <!-- Data Table -->
+        <x-table :data="$pengajuan">
+            <thead>
+                {{-- Mobile View --}}
+                <tr class="d-md-none d-table-row">
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Pengajuan</th>
+                </tr>
+
+                {{-- Desktop View --}}
+                <tr class="d-md-table-row d-none">
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Pengusul</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($pengajuan as $item)
+                    {{-- Mobile View --}}
+                    <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
+                        <td class="whitespace-nowrap text-center">
+                            {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                            {{ $item->perihal }}
+                            <br />
+                            <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</span>
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @forelse ($pengajuan as $item)
-                        <tr>
-                            <td class="whitespace-nowrap text-center">
-                                {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
-                            </td>
-                            <td class="whitespace-nowrap ">
-                                {{ \Carbon\Carbon::parse($item->tanggal)->format('d F Y, H:i') }} WIB
-                            </td>
-                            <td class="whitespace-nowrap ">
-                                {{ $item->perihal }}
-                            </td>
-                            <td class="whitespace-nowrap ">
-                                @if ($item->status === 'pending')
-                                    <span class="badge bg-warning border-0">Menunggu Disetujui</span>
-                                @elseif ($item->status === 'approved')
-                                    <span class="badge bg-success border-0">Disetujui</span>
-                                @else
-                                    <span class="badge bg-danger border-0">Ditolak</span>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="text-center text-muted py-4">Data pengajuan tidak ditemukan.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-        <x-paginate-button :data="$pengajuan" />
+                    <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
+                        <td colspan="2" class="whitespace-nowrap bg-light">
+                            <strong>Tanggal Pengajuan : </strong> {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB
+                            <br />
+                            <strong>Perihal : </strong> {{ $item->perihal }}
+                            <br />
+                            <strong>Pelaksanaan : </strong> {{ $item->pelaksanaan }}
+                            <br />
+                            <strong>Status : </strong>
+                            @if ($item->status === 'pending')
+                                <span class="badge rounded-pill px-3 py-2 bg-warning text-white">
+                                    <i class="ti ti-clock"></i>
+                                    Menunggu Verifikasi
+                                </span>
+                            @elseif ($item->status === 'approved')
+                                <span class="badge rounded-pill px-3 py-2 bg-success text-white">
+                                    <i class="ti ti-check"></i>
+                                    Disetujui
+                                </span>
+                            @else 
+                                <span class="badge rounded-pill px-3 py-2 bg-danger text-white">
+                                    <i class="ti ti-x"></i>
+                                    Ditolak
+                                </span>
+                            @endif
+                        </td>
+                    </tr>
+
+                    {{-- Desktop View --}}
+                    <tr class="d-md-table-row d-none">
+                        <td class="whitespace-nowrap text-center">
+                            {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
+                        </td>
+                        <td class="whitespace-nowrap">{{ $item->user->name }}</td>
+                        <td class="whitespace-nowrap">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
+                        <td class="whitespace-nowrap">{{ $item->perihal }}</td>
+                        <td class="whitespace-nowrap">
+                            @if ($item->status === 'pending')
+                                <span class="badge rounded-pill px-3 py-2 bg-warning text-white">
+                                    <i class="ti ti-clock"></i>
+                                    Menunggu Verifikasi
+                                </span>
+                            @elseif ($item->status === 'approved')
+                                <span class="badge rounded-pill px-3 py-2 bg-success text-white">
+                                    <i class="ti ti-check"></i>
+                                    Disetujui
+                                </span>
+                            @else 
+                                <span class="badge rounded-pill px-3 py-2 bg-danger text-white">
+                                    <i class="ti ti-x"></i>
+                                    Ditolak
+                                </span>
+                            @endif
+                        </td>
+                    </tr>
+                @empty
+                    <tr class="d-md-none d-table-row">
+                        <td colspan="2" class="text-center text-muted py-4">Data pengajuan tidak tersedia.</td>
+                    </tr>
+                    <tr class="d-md-table-row d-none">
+                        <td colspan="7" class="text-center text-muted py-4">Data pengajuan tidak tersedia.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </x-table>
     </div>
 </x-app>

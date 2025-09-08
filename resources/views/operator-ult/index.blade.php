@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Dashboard Pengaduan</x-slot:title>
+    <x-slot:title>Dashboard Pelayanan ULT</x-slot:title>
 
     <div class="card p-3">
         <h5 class="text-muted text-center mb-3">Jumlah Total Layanan Per Bulan Tahun {{ date('Y') }}</h5>
@@ -12,7 +12,7 @@
             <div id="chart-bar-top-jenis-layanan"></div>
         </div>
         <div class="card p-3 col">
-            <h5 class="text-muted text-center mb-3">Total Layanan Per Tim Kerja</h5>
+            <h5 class="text-muted text-center mb-3">Total Layanan Berdasarkan Tim Kerja</h5>
             <div id="chart-bar-timkerja"></div>
         </div>
     </div>

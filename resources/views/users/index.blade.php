@@ -48,71 +48,123 @@
                 <button type="submit" class="btn btn-primary">Cari</button>
             </form>
         </div>
-        <!-- Desktop Table -->
-        <div class="d-none d-md-block border rounded overflow-hidden">
-            <table class="table table-sm mb-0">
-                <thead>
-                    <tr>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Name</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nomor Telepon</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Actions</th>
+        <!-- Data Table -->
+        <x-table :data="$users">
+            <thead>
+                {{-- Mobile View --}}
+                <tr class="d-md-none d-table-row">
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                </tr>
+
+                {{-- Desktop View --}}
+                <tr class="d-md-table-row d-none">
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($users as $item)
+                    {{-- Mobile View --}}
+                    <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
+                        <td class="whitespace-nowrap text-center">
+                            {{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}
+                        </td>
+                        <td class="whitespace-nowrap">
+                            {{ $item->name }}
+                            <br>
+                            @if ($item->status_account === 'active')
+                                <span class="badge border-0 bg-success">Aktif</span>
+                            @elseif ($item->status_account === 'inactive')
+                                <span class="badge border-0 bg-danger">Nonaktif</span>
+                            @else
+                                <span class="badge border-0 bg-secondary">-</span>
+                            @endif
+                        </td>
                     </tr>
-                </thead>
-                <tbody>
-                    @forelse ($users as $user)
-                        <tr>
-                            <td class="whitespace-nowrap text-center">
-                                {{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}
-                            </td>
-                            <td class="whitespace-nowrap">{{ $user->name }}</td>
-                            <td class="whitespace-nowrap">{{ $user->email }}</td>
-                            <td class="whitespace-nowrap">+{{ $user->phone }}</td>
-                            <td class="whitespace-nowrap">{{ $user->roles->jenis_role ?? '-' }}</td>
-                            <td class="whitespace-nowrap text-center">
-                                @if ($user->status_account === null)
-                                    -
-                                @elseif ($user->status_account === 'active')
-                                    <span class="badge bg-success border-0">Aktif</span>
-                                @else
-                                    <span class="badge bg-danger border-0">Nonaktif</span>
-                                @endif
-                            </td>
-                            <td class="whitespace-nowrap">
-                                @if ($user->roles->id === 1)
-                                    <span class="badge bg-danger border-0 w-100 text-white">Not Applicable</span>
-                                @else
-                                    <div class="d-flex flex-column flex-md-row gap-3">
-                                        <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('users.detail', $user->id) }}'">
+                    <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
+                        <td colspan="2" class="whitespace-nowrap bg-light">
+                            <div class="mt-2">
+                                <div class="d-flex justify-content-center gap-3">
+                                    @if ($item->roles->jenis_role !== "SUPERADMIN")
+                                        <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('users.detail', $item->id) }}'">
                                             <i class="ti ti-eye"></i>
                                         </x-button>
+                                        <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('users.edit', $item->id) }}'">
+                                            <i class="ti ti-pencil"></i>
+                                        </x-button>
                                         <x-button 
-                                            type="button"
-                                            class="btn-danger col"
-                                            component_type="modal_delete"
-                                            id="{{ $user->id }}"
-                                            modal_text="Semua data yang berhubungan dengan pengguna ini akan dihapus."
-                                            url_route="{{ route('users.destroy', $user->id) }}"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#{{ $user->id }}ModalConfirmDelete">
+                                            type="button" 
+                                            class="btn-danger col"  
+                                            data-bs-toggle="modal" 
+                                            data-bs-target="#modalDataDelete{{ $item->id }}"
+                                        >
                                             <i class="ti ti-trash"></i>
                                         </x-button>
-                                    </div>
-                                @endif
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="7" class="text-center text-muted py-4">Data pengguna tidak ditemukan.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
+                                    @endif
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
 
-        <x-paginate-button :data="$users" />
+                    {{-- Desktop View --}}
+                    <tr class="d-md-table-row d-none">
+                        <td class="whitespace-nowrap text-center">
+                            {{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}
+                        </td>
+                        <td class="whitespace-nowrap">{{ $item->name }}</td>
+                        <td class="whitespace-nowrap">{{ $item->email }}</td>
+                        <td class="whitespace-nowrap">{{ $item->roles->jenis_role }}</td>
+                        <td class="whitespace-nowrap text-center">
+                            @if ($item->status_account === 'active')
+                                <span class="badge border-0 bg-success">Aktif</span>
+                            @elseif ($item->status_account === 'inactive')
+                                <span class="badge border-0 bg-danger">Nonaktif</span>
+                            @else
+                                <span class="badge border-0 bg-secondary">-</span>
+                            @endif
+                        </td>
+                        <td colspan="2" class="whitespace-nowrap">
+                            <div class="d-flex justify-content-center gap-3">
+                                @if ($item->roles->jenis_role !== "SUPERADMIN")
+                                    <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('users.detail', $item->id) }}'">
+                                        <i class="ti ti-eye"></i>
+                                    </x-button>
+                                    <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('users.edit', $item->id) }}'">
+                                        <i class="ti ti-pencil"></i>
+                                    </x-button>
+                                    <x-button 
+                                        type="button" 
+                                        class="btn-danger col"  
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#modalDataDelete{{ $item->id }}"
+                                    >
+                                        <i class="ti ti-trash"></i>
+                                    </x-button>
+                                @else 
+                                    <span class="badge bg-secondary w-100">Not Applicable</span>
+                                @endif
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr class="d-md-none d-table-row">
+                        <td colspan="2" class="text-center text-muted py-4">Data pengguna tidak tersedia.</td>
+                    </tr>
+                    <tr class="d-md-table-row d-none">
+                        <td colspan="3" class="text-center text-muted py-4">Data pengguna tidak tersedia.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </x-table>
     </div>
+
+    {{-- Modal Array --}}
+    @foreach ($users as $item)
+        <x-modal-delete id="modalDataDelete{{ $item->id }}" url_route="{{ route('users.destroy', $item->id) }}" />
+    @endforeach
 </x-app>
