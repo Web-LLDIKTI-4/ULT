@@ -165,6 +165,3 @@
     <script src="{{ asset('js/validated-password.js') }}"></script>
 </body>
 </html>
-</body>
-
-</html>

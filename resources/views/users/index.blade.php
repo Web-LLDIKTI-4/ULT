@@ -48,6 +48,7 @@
                 <button type="submit" class="btn btn-primary">Cari</button>
             </form>
         </div>
+        
         <!-- Data Table -->
         <x-table :data="$users">
             <thead>

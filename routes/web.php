@@ -29,6 +29,9 @@ use App\Http\Controllers\PengajuanAudiensiController;
 use App\Http\Controllers\LayananController;
 use App\Http\Controllers\LayananULTController;
 use App\Http\Controllers\TandaTerimaController;
+use App\Http\Controllers\AntrianController;
+use App\Http\Controllers\LoketController;
+use App\Http\Controllers\ServicesController;
 
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
@@ -263,6 +266,38 @@ Route::middleware('auth')->group(function () {
         Route::post('ult/import', [LayananULTController::class, 'import'])->name('ult.import');
     });
 
+    Route::middleware('permission:manage-antrian')->group(function () {
+        // Antrian
+        Route::get('antrian', [AntrianController::class, 'index'])->name('antrian.index');
+        Route::delete('antrian/{id}/delete', [AntrianController::class, 'destroy'])->name('antrian.destroy');
+
+        // Ruang Tunggu
+        Route::get('antrian/ruang-tunggu', [\App\Http\Controllers\RuangTungguController::class, 'index'])->name('antrian.ruang-tunggu.index');
+
+        // Print Antrian
+        Route::get('antrian/print', [\App\Http\Controllers\PrintAntrianController::class, 'index'])->name('antrian.print.index');
+        Route::post('antrian/print/struk', [\App\Http\Controllers\PrintAntrianController::class, 'printStruk'])->name('antrian.print.struk');
+
+        // Loket
+        Route::get('antrian/loket', [LoketController::class, 'index'])->name('antrian.loket.index');
+        Route::get('antrian/loket/create', [LoketController::class, 'create'])->name('antrian.loket.create');
+        Route::post('antrian/loket/store', [LoketController::class, 'store'])->name('antrian.loket.store');
+        Route::get('antrian/loket/{id}/edit', [LoketController::class, 'edit'])->name('antrian.loket.edit');
+        Route::put('antrian/loket/{id}/update', [LoketController::class, 'update'])->name('antrian.loket.update');
+        Route::get('antrian/loket/called/{id}', [LoketController::class, 'called'])->name('antrian.loket.called');
+        Route::get('antrian/loket/served/{id}', [LoketController::class, 'served'])->name('antrian.loket.served');
+        Route::get('antrian/loket/finished/{id}', [LoketController::class, 'finish'])->name('antrian.loket.finished');
+        Route::delete('antrian/loket/{id}/delete', [LoketController::class, 'destroy'])->name('antrian.loket.destroy');
+
+        // Services
+        Route::get('antrian/services', [ServicesController::class, 'index'])->name('antrian.services.index');
+        Route::get('antrian/services/create', [ServicesController::class, 'create'])->name('antrian.services.create');
+        Route::post('antrian/services/store', [ServicesController::class, 'store'])->name('antrian.services.store');
+        Route::get('antrian/services/{id}/edit', [ServicesController::class, 'edit'])->name('antrian.services.edit');
+        Route::put('antrian/services/{id}/update', [ServicesController::class, 'update'])->name('antrian.services.update');
+        Route::delete('antrian/services/{id}/delete', [ServicesController::class, 'destroy'])->name('antrian.services.destroy');
+    });
+
     Route::middleware('permission:superadmin')->group(function () {
         Route::get('superadmin', [SuperAdminController::class, 'index'])->name('superadmin.index');
     });
@@ -285,5 +320,6 @@ Route::middleware('auth')->group(function () {
         Route::post('pengusul/pengajuan/store', [PengusulController::class, 'store'])->name('pengusul.pengajuan.store');
 
         Route::get('pengusul/history', [PengusulController::class, 'history'])->name('pengusul.history.index');
+        Route::get('pengusul/history/{id}', [PengusulController::class, 'show'])->name('pengusul.history.show');
     });
 });

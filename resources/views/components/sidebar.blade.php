@@ -142,6 +142,44 @@
                         </x-sidebar-link>
                     </li>
                 @endif
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-antrian'))
+                    <li class="nav-section">
+                        <span class="sidebar-mini-icon">
+                            <i class="ti ti-dots fs-5"></i>
+                        </span>
+                        <h4 class="text-section">Antrian</h4>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('antrian.index') }}" :active="request()->routeIs('antrian.index')">
+                            <i class="ti ti-users-group"></i>
+                            <p>Antrian</p>
+                        </x-sidebar-link>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('antrian.ruang-tunggu.index') }}" :active="request()->routeIs('antrian.ruang-tunggu.index')">
+                            <i class="ti ti-clock"></i>
+                            <p>Ruang Tunggu</p>
+                        </x-sidebar-link>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('antrian.print.index') }}" :active="request()->routeIs('antrian.print.index')">
+                            <i class="ti ti-printer"></i>
+                            <p>Cetak Antrian</p>
+                        </x-sidebar-link>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('antrian.loket.index') }}" :active="request()->routeIs('antrian.loket.index')">
+                            <i class="ti ti-columns"></i>
+                            <p>Loket</p>
+                        </x-sidebar-link>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('antrian.services.index') }}" :active="request()->routeIs('antrian.services.*')">
+                            <i class="ti ti-settings"></i>
+                            <p>Layanan Antrian</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-ult'))
                     <li class="nav-section">
                         <span class="sidebar-mini-icon">

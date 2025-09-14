@@ -1,0 +1,115 @@
+<x-app>
+    <x-slot:title>Loket</x-slot:title>
+
+    <x-alert />
+    <div class="card p-3">
+        <div class="d-flex flex-column flex-md-row justify-content-end mb-5 gap-3">
+            <x-button
+                type="button"
+                class="btn-primary"
+                onclick="window.location.href='{{ route('antrian.loket.create') }}'">
+                <i class="ti ti-plus me-1"></i>
+                Tambah Loket
+            </x-button>
+        </div>
+        <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
+            <form action="{{ route('antrian.loket.index') }}" method="GET" class="d-flex align-items-center gap-2">
+                <label for="limit">Tampilkan</label>
+                <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
+                    @foreach([5, 10, 25, 50, 100] as $limit)
+                        <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
+                    @endforeach
+                </select>
+                <span>data per halaman</span>
+            </form>
+            <form action="{{ route('antrian.loket.index') }}" method="GET" class="d-flex gap-2">
+                <input type="text" name="query" class="form-control" placeholder="Cari loket...">
+                <button type="submit" class="btn btn-primary">Cari</button>
+            </form>
+        </div>
+
+        {{-- Datables --}}
+        <x-table :data="$lokets">
+            <thead>
+                <tr>
+                    <th class="text-center">No</th>
+                    <th class="text-center">Loket</th>
+                    <th class="text-center">Layanan</th>
+                    <th class="text-center">Nomor Antrian Saat Ini</th>
+                    <th class="text-center">Status Loket</th>
+                    <th class="text-center">Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse ($lokets as $item)
+                    <tr>
+                        <td class="text-center">{{ $loop->iteration }}</td>
+                        <td class="text-center">{{ $item->name }}</td>
+                        <td class="text-center">{{ $item->services->name }}</td>
+                        <td class="text-center">
+                            {{ $item->servingQueue->number ?? 'Tidak Ada Antrian' }}
+                        </td>
+                        <td class="text-center">
+                            @if ($item->is_active)
+                                @if ($item->servingQueue)
+                                    <span class="badge bg-success">Sedang Melayani</span>
+                                @else
+                                    <span class="badge bg-danger">Tidak Melayani</span>
+                                @endif
+                            @else
+                                <span class="badge bg-secondary">Tidak Aktif</span>
+                            @endif
+                        </td>
+                        <td class="d-flex gap-2 justify-content-center">
+                            @if ($item->is_active && $item->services->is_active)
+                                {{-- Loket atau Layanan aktif --}}
+                                @if (!$item->servingQueue)
+                                    {{-- Loket tidak sedang melayani, tampilkan tombol "called" --}}
+                                    <x-button 
+                                        type="button" 
+                                        class="btn-success col text-white"
+                                        onclick="window.location.href='{{ route('antrian.loket.called', $item->id) }}'">
+                                        <i class="ti ti-volume-2"></i>
+                                    </x-button>
+                                @else
+                                    <x-button 
+                                        type="button" 
+                                        class="btn-success col text-white"
+                                        onclick="window.location.href='{{ route('antrian.loket.finished', $item->id) }}'">
+                                        <i class="ti ti-check"></i>
+                                    </x-button>
+                                @endif
+                            @endif
+                            <x-button 
+                                type="button" 
+                                class="btn-primary col text-white"
+                                onclick="window.location.href='{{ route('antrian.loket.edit', $item->id) }}'">
+                                <i class="ti ti-pencil"></i>
+                            </x-button>
+                            <x-button 
+                                type="button" 
+                                class="btn-danger col text-white"  
+                                data-bs-toggle="modal" 
+                                data-bs-target="#modalDataDelete{{ $item->id }}"
+                            >
+                                <i class="ti ti-trash"></i>
+                            </x-button>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="6" class="text-center">Tidak ada loket antrian.</td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </x-table>
+    </div>
+
+    {{-- Modal Array --}}
+    @foreach ($lokets as $item)
+        <x-modal-delete 
+            id="modalDataDelete{{ $item->id }}" 
+            url_route="{{ route('antrian.loket.destroy', $item->id) }}" 
+        />
+    @endforeach
+</x-app>

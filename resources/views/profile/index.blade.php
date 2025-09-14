@@ -9,14 +9,14 @@
             @method('PUT')
             <div class="mb-3">
                 <label for="foto" class="form-label">Foto Profil</label>
-                <input type="file" name="foto" id="foto" class="form-control @error('foto') is-invalid @enderror">
+                <input type="file" name="foto" id="foto" class="form-control bg-light @error('foto') is-invalid @enderror">
                 @error('foto')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
             <div class="mb-3">
                 <label for="name" class="form-label">Nama</label>
-                <input type="text" name="name" id="name" class="form-control @error('name') is-invalid @enderror" value="{{ old('name', auth()->user()->name) }}">
+                <input type="text" name="name" id="name" class="form-control bg-light @error('name') is-invalid @enderror" value="{{ old('name', auth()->user()->name) }}">
                 @error('name')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -24,14 +24,14 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="email" class="form-label">Email</label>
-                    <input type="email" name="email" id="email" class="form-control @error('email') is-invalid @enderror" value="{{ old('email', auth()->user()->email) }}">
+                    <input type="email" name="email" id="email" class="form-control bg-light @error('email') is-invalid @enderror" value="{{ old('email', auth()->user()->email) }}">
                     @error('email')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="mb-3 col">
                     <label for="phone" class="form-label">Nomor Telepon</label>
-                    <input type="text" name="phone" id="phone" class="form-control @error('phone') is-invalid @enderror" value="{{ old('phone', auth()->user()->phone) }}">
+                    <input type="text" name="phone" id="phone" class="form-control bg-light @error('phone') is-invalid @enderror" value="{{ old('phone', auth()->user()->phone) }}">
                     @error('phone')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror

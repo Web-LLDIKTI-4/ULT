@@ -72,6 +72,9 @@ class DatabaseSeeder extends Seeder
         $permHalamanOperatorULT = Permissions::firstOrCreate(
             ['permission_name' => 'Halaman Operator ULT', 'group_name' => 'operator-ult'], []
         );
+        $permAntrian = Permissions::firstOrCreate(
+            ['permission_name' => 'Halaman Antrian', 'group_name' => 'manage-antrian'], []
+        );
         $permHalamanSekretaris = Permissions::firstOrCreate(
             ['permission_name' => 'Halaman Sekretaris', 'group_name' => 'sekretaris-pimpinan'], []
         );
@@ -111,7 +114,7 @@ class DatabaseSeeder extends Seeder
         // ID 4
         $roleOperator = Role::firstOrCreate(['jenis_role' => 'OPERATOR ULT'], []);
         $roleOperator->permissions()->syncWithoutDetaching([
-            $permHalamanOperatorULT->id, $permULT->id
+            $permHalamanOperatorULT->id, $permULT->id, $permAntrian->id
         ]);
 
         // ID 5
@@ -119,7 +122,7 @@ class DatabaseSeeder extends Seeder
         $rolePengusul->permissions()->syncWithoutDetaching([$permHalamanPengusul->id]);
 
         $user = User::firstOrCreate(
-            ['email' => 'superadmin@gmail.com'],
+            ['email' => 'superadmin@mail.com'],
             [
                 'roleid' => $roleSuperadmin->id,
                 'name' => 'Super Admin',

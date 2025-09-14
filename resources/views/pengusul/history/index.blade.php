@@ -43,6 +43,7 @@
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Status</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -111,6 +112,14 @@
                                     Ditolak
                                 </span>
                             @endif
+                        </td>
+                        <td class="whitespace-nowrap">
+                            <x-button 
+                                type="button" 
+                                class="btn-primary col text-white"
+                                onclick="window.location.href='{{ route('pengusul.history.show', $item->id) }}'">
+                                <i class="ti ti-eye"></i>
+                            </x-button>
                         </td>
                     </tr>
                 @empty

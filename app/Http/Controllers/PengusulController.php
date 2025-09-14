@@ -85,7 +85,8 @@ class PengusulController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $pengajuan = \App\Models\PengajuanAudiensi::findOrFail($id);
+        return view('pengusul.history.detail', compact('pengajuan'));
     }
 
     /**

@@ -1,0 +1,23 @@
+<x-app>
+    <x-slot:title>Cetak Antrian</x-slot:title>
+
+    <x-alert />
+    <div class="card p-3 w-50 mx-auto d-flex flex-column gap-3">
+        <h5 class="card-title text-center">Cetak Antrian</h5>
+        <form action="{{ route('antrian.print.struk') }}" method="POST" class="d-flex flex-column flex-md-row gap-3 align-items-center">
+            @csrf
+            <div class="col">
+                <select name="serviceid" id="serviceid" class="form-select @error('serviceid') is-invalid @enderror">
+                    <option value="" disabled selected>-- Pilih Layanan --</option>
+                    @foreach ($services as $item)
+                        <option value="{{ $item->id }}" {{ old('serviceid') == $item->id ? 'selected' : '' }}>{{ $item->name }}</option>
+                    @endforeach
+                </select>
+                @error('serviceid')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+            <x-button type="submit" class="btn btn-primary col">Cetak</x-button>
+        </form>
+    </div>
+</x-app>
