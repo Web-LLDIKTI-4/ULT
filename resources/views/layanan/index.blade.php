@@ -31,14 +31,14 @@
                         label="Pilih file Excel/CSV"
                         template_link="{{ asset('templates/template_layanan.xlsx') }}"
                     />
-                <x-button 
-                    type="button"
-                    onclick="window.location.href='{{ route('layanan.export') }}'"
-                    class="btn-success text-white" 
-                >
-                    <i class="ti ti-file-export"></i> Export
-                </x-button>
-            </div>
+                    <x-button 
+                        type="button"
+                        onclick="window.location.href='{{ route('layanan.export') }}'"
+                        class="btn-success text-white" 
+                    >
+                        <i class="ti ti-file-export"></i> Export
+                    </x-button>
+                </div>
         @endif
         <div class="d-flex flex-column flex-md-row mb-3 gap-3">
             <form action="{{ route('layanan.index') }}" method="GET" class="d-flex align-items-center gap-2">
@@ -55,6 +55,14 @@
                     <option value="">- Pilih Status -</option>
                     @foreach($status_layanan as $status)
                         <option value="{{ $status->id }}" {{ request('statuslayananid') == $status->id ? 'selected' : '' }}>{{ $status->nama_status }}</option>
+                    @endforeach
+                </select>
+            </form>
+            <form action="{{ route('layanan.index') }}" method="GET" class="d-flex gap-2 col">
+                <select id="jenispelayananid" name="jenispelayananid" class="form-select mx-2" onchange="this.form.submit()">
+                    <option value="">- Pilih Jenis Pelayanan -</option>
+                    @foreach($jenis_pelayanan as $item)
+                        <option value="{{ $item->id }}" {{ request('jenispelayananid') == $item->id ? 'selected' : '' }}>{{ $item->nama_jenis_pelayanan }}</option>
                     @endforeach
                 </select>
             </form>
@@ -85,6 +93,7 @@
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Identitas Pelapor</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Pelayanan</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Layanan</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
@@ -120,17 +129,19 @@
                                     <x-button type="button" class="btn-info text-sm" onclick="window.location.href='{{ route('layanan.detail', $item->id) }}'">
                                         <i class="ti ti-eye"></i>
                                     </x-button>
-                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('layanan.edit', $item->id) }}'">
-                                        <i class="ti ti-pencil"></i>
-                                    </x-button>
-                                    <x-button 
-                                        type="button"
-                                        class="btn-danger"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalDeleteData{{ $item->id }}"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
+                                    @if (auth()->user()->roles->id === 3)
+                                        <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('layanan.edit', $item->id) }}'">
+                                            <i class="ti ti-pencil"></i>
+                                        </x-button>
+                                        <x-button 
+                                            type="button"
+                                            class="btn-danger"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalDeleteData{{ $item->id }}"
+                                        >
+                                            <i class="ti ti-trash"></i>
+                                        </x-button>
+                                    @endif
                                 </div>
                             </div>
                         </td>
@@ -143,6 +154,7 @@
                         </td>
                         <td class="whitespace-nowrap">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
                         <td class="whitespace-nowrap">{{ $item->nama }}</td>
+                        <td class="whitespace-nowrap">{{ $item->jenis_pelayanan->nama_jenis_pelayanan }}</td>
                         <td class="whitespace-nowrap">{{ $item->klasifikasi_layanan->nama_klasifikasi }}</td>
                         <td class="whitespace-nowrap">
                             <span class="badge border-0 @if ($item->status_layanan->id === 1) bg-success @elseif($item->status_layanan->id === 2) bg-warning @else bg-secondary @endif">
@@ -154,17 +166,19 @@
                                 <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('layanan.detail', $item->id) }}'">
                                     <i class="ti ti-eye"></i>
                                 </x-button>
-                                <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('layanan.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
-                                </x-button>
-                                <x-button 
-                                    type="button" 
-                                    class="btn-danger"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modalDeleteData{{ $item->id }}"
-                                >
-                                    <i class="ti ti-trash"></i>
-                                </x-button>
+                                @if (auth()->user()->roles->id === 3)
+                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('layanan.edit', $item->id) }}'">
+                                        <i class="ti ti-pencil"></i>
+                                    </x-button>
+                                    <x-button 
+                                        type="button"
+                                        class="btn-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalDeleteData{{ $item->id }}"
+                                    >
+                                        <i class="ti ti-trash"></i>
+                                    </x-button>
+                                @endif
                             </div>
                         </td>
                     </tr>

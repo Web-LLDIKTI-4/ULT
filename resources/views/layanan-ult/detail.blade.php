@@ -1,6 +1,6 @@
 <x-app>
-    @if (auth()->user()->roles->id === 1)
-        <x-slot:title>Layanan</x-slot:title>
+    @if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 5)
+        <x-slot:title>Layanan ULT</x-slot:title>
     @else
         <x-slot:title>Operator ULT</x-slot:title>
     @endif
@@ -98,9 +98,11 @@
                 </div>
             @endif
             <div class="text-end">
-                <a href="{{ route('ult.edit', $layananULT->id) }}" class="btn btn-primary">
-                    <i class="ti ti-edit"></i> Edit
-                </a>
+                @if (auth()->user()->roles->id === 4)
+                    <a href="{{ route('ult.edit', $layananULT->id) }}" class="btn btn-primary">
+                        <i class="ti ti-pencil"></i> Edit
+                    </a>
+                @endif
                 <a href="{{ url()->previous() }}" class="btn btn-danger">
                     <i class="ti ti-arrow-left"></i> Kembali
                 </a>

@@ -27,8 +27,8 @@ class AntrianController extends Controller
             $query->whereIn('status', ['waiting', 'served', 'finished']);
         }
 
-        // Always order by created_at ascending
-        $query->orderBy('created_at', 'asc');
+        // Always order by created_at ascending, then by status
+        $query->orderBy('created_at', 'asc')->orderByRaw("FIELD(status, 'waiting')");
 
         $queues = $query->paginate($limit);
 

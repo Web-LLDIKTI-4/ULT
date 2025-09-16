@@ -14,7 +14,7 @@ class RuangTungguController extends Controller
             // Queue waiting berikutnya
             $loket->waitingQueue = $loket->queues->where('status', 'waiting')->first();
             // Queue yang sedang dilayani
-            $loket->servingQueue = $loket->queues->where('status', 'serving')->first();
+            $loket->servingQueue = $loket->queues->where('status', 'served')->first();
         }
         
         return view('antrian.ruang-tunggu.index', compact('lokets'));

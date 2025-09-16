@@ -99,6 +99,16 @@
                     </li>
                 @endif
 
+                {{-- KABAG --}}
+                @if (auth()->user()->roles && auth()->user()->hasPermission('kabag'))
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('kabag.index') }}" :active="request()->routeIs('kabag.index')">
+                            <i class="ti ti-layout-dashboard"></i>
+                            <p>Dashboard</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+
                 {{-- OPERATOR LAYANAN --}}
                 @if (auth()->user()->roles && auth()->user()->hasPermission('operator-layanan'))
                     <li class="nav-item">

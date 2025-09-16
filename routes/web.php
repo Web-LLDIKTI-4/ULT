@@ -6,6 +6,7 @@ use App\Http\Controllers\LandingPageController;
 use App\Http\Controllers\SuperAdminController;
 use App\Http\Controllers\OperatorController;
 use App\Http\Controllers\OperatorULTController;
+use App\Http\Controllers\KabagController;
 use App\Http\Controllers\SekretarisController;
 use App\Http\Controllers\PengusulController;
 
@@ -72,7 +73,7 @@ Route::middleware('guest')->group(function () {
 
     Route::get('forgot-password', [ForgotPasswordController::class, 'index'])->name('forgot-password.index');
     Route::post('forgot-password', [ForgotPasswordController::class, 'store'])->name('forgot-password.email');
-    Route::get('forgot-password/reset/{token}', [ForgotPasswordController::class, 'show'])->name('forgot-password.reset');
+    Route::get('forgot-password/reset/{token}', [ForgotPasswordController::class, 'show'])->name('password.reset');
     Route::put('forgot-password/reset', [ForgotPasswordController::class, 'update'])->name('forgot-password.update');
 });
 
@@ -307,6 +308,9 @@ Route::middleware('auth')->group(function () {
     });
     Route::middleware('permission:operator-ult')->group(function () {
         Route::get('operator-ult', [OperatorULTController::class, 'index'])->name('operator-ult.index');
+    });
+    Route::middleware('permission:kabag')->group(function () {
+        Route::get('kabag', [KabagController::class, 'index'])->name('kabag.index');
     });
 
     Route::middleware('permission:sekretaris-pimpinan')->group(function () {

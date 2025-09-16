@@ -13,7 +13,7 @@
                 <span>data per halaman</span>
             </form>
             <form action="{{ route('pengusul.history.index') }}" method="GET" class="d-flex align-items-center gap-2">
-                <select id="status" name="status" class="form-select w-auto mx-2" onchange="this.form.submit()">
+                <select id="status" name="status" class="form-select w-full md:w-auto mx-2" onchange="this.form.submit()">
                     <option value="">Semua Status</option>
                     @foreach(['pending', 'approved', 'declined'] as $status)
                         <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>

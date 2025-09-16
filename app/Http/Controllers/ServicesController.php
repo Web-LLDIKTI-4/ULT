@@ -26,14 +26,12 @@ class ServicesController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'prefix' => 'required|string|max:10',
-            'padding' => 'required|integer|min:1|max:10',
             'is_active' => 'required|boolean',
         ]);
 
         \App\Models\Services::create([
             'name' => $request->name,
             'prefix' => strtoupper($request->prefix),
-            'padding' => $request->padding,
             'is_active' => $request->is_active,
         ]);
 
@@ -51,7 +49,6 @@ class ServicesController extends Controller
         $request->validate([
             'name' => 'required|string|max:255',
             'prefix' => 'required|string|max:10',
-            'padding' => 'required|integer|min:1|max:10',
             'is_active' => 'required|boolean',
         ]);
 
@@ -59,7 +56,6 @@ class ServicesController extends Controller
         $service->update([
             'name' => $request->name,
             'prefix' => strtoupper($request->prefix),
-            'padding' => $request->padding,
             'is_active' => $request->is_active,
         ]);
 

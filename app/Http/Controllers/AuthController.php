@@ -58,6 +58,8 @@ class AuthController extends Controller
                         return redirect()->route('operator-layanan.index');
                     case 4: // Operator ULT
                         return redirect()->route('operator-ult.index');
+                    case 5: // Kabag
+                        return redirect()->route('kabag.index');
                     default:
                         return redirect()->route('pengusul.index');
                 }

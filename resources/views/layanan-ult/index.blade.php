@@ -116,17 +116,19 @@
                                     <x-button type="button" class="btn-info text-sm" onclick="window.location.href='{{ route('ult.detail', $item->id) }}'">
                                         <i class="ti ti-eye"></i>
                                     </x-button>
-                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('ult.edit', $item->id) }}'">
-                                        <i class="ti ti-pencil"></i>
-                                    </x-button>
-                                    <x-button 
-                                        type="button"
-                                        class="btn-danger"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalDeleteData{{ $item->id }}"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
+                                    @if (auth()->user()->roles->id === 3)
+                                        <x-button type="button" class="btn-primary text-sm" onclick="window.location.href='{{ route('ult.edit', $item->id) }}'">
+                                            <i class="ti ti-pencil"></i>
+                                        </x-button>
+                                        <x-button 
+                                            type="button" 
+                                            class="btn-danger text-sm"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#modalDeleteData{{ $item->id }}"
+                                        >
+                                            <i class="ti ti-trash"></i>
+                                        </x-button>
+                                    @endif
                                 </div>
                             </div>
                         </td>
@@ -156,17 +158,19 @@
                                 <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('ult.detail', $item->id) }}'">
                                     <i class="ti ti-eye"></i>
                                 </x-button>
-                                <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('ult.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
-                                </x-button>
-                                <x-button 
-                                    type="button" 
-                                    class="btn-danger"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modalDeleteData{{ $item->id }}"
-                                >
-                                    <i class="ti ti-trash"></i>
-                                </x-button>
+                                @if (auth()->user()->roles->id === 4)
+                                    <x-button type="button" class="btn-primary text-sm" onclick="window.location.href='{{ route('ult.edit', $item->id) }}'">
+                                        <i class="ti ti-pencil"></i>
+                                    </x-button>
+                                    <x-button 
+                                        type="button" 
+                                        class="btn-danger text-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalDeleteData{{ $item->id }}"
+                                    >
+                                        <i class="ti ti-trash"></i>
+                                    </x-button>
+                                @endif
                             </div>
                         </td>
                     </tr>

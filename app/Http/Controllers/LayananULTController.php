@@ -16,7 +16,7 @@ class LayananULTController extends Controller
         $limit = request('limit', 5);
         $search = request('query');
 
-        if (auth()->user()->roles->id === 1) {
+        if (auth()->user()->roles->id === 1  || auth()->user()->roles->id === 5) {
             $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja']);
         } else {
             $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja'])

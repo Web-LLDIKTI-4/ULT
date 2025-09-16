@@ -13,12 +13,13 @@ class LayananController extends Controller
     {
         $userid = auth()->user()->id;
         $status_layanan = \App\Models\StatusLayanan::all();
+        $jenis_pelayanan = \App\Models\JenisPelayanan::all();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
 
         $search = request('query');
         $limit = request('limit', 5);
 
-        if (auth()->user()->roles->id === 1) {
+        if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 5) {
             $query = \App\Models\Layanan::with([
                 'user',
                 'kategori_pelapor',
@@ -47,13 +48,17 @@ class LayananController extends Controller
             $query->where('statuslayananid', request('statuslayananid'));
         }
 
+        if (!empty(request('jenispelayananid'))) {
+            $query->where('jenispelayananid', request('jenispelayananid'));
+        }
+
         if (!empty(request('klasifikasilayananid'))) {
             $query->where('klasifikasilayananid', request('klasifikasilayananid'));
         }
 
         $layanan = $query->orderByDesc('created_at')->paginate($limit);
 
-        return view('layanan.index', compact('klasifikasi_layanan', 'status_layanan', 'layanan'));
+        return view('layanan.index', compact('jenis_pelayanan', 'klasifikasi_layanan', 'status_layanan', 'layanan'));
     }
 
     /**

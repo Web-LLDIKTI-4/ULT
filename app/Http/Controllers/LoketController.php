@@ -26,7 +26,7 @@ class LoketController extends Controller
             // Queue waiting berikutnya
             $loket->waitingQueue = $loket->queues->where('status', 'waiting')->first();
             // Queue yang sedang dilayani
-            $loket->servingQueue = $loket->queues->where('status', 'serving')->first();
+            $loket->servingQueue = $loket->queues->where('status', 'served')->first();
         }
 
         return view('antrian.loket.index', compact('lokets'));
@@ -117,7 +117,7 @@ class LoketController extends Controller
         if ($antrian) {
             $antrian->update([
                 'counterid' => $loket->id,
-                'status' => 'serving',
+                'status' => 'served',
                 'called_at' => now(),
             ]);
             return back()->with('success', 'Antrian berhasil dipanggil.');
@@ -132,7 +132,7 @@ class LoketController extends Controller
 
         // Ambil antrian yang sedang dilayani di loket ini
         $antrian = \App\Models\Queue::where('counterid', $loket->id)
-            ->where('status', 'serving')
+            ->where('status', 'served')
             ->whereDate('created_at', now()->toDateString())
             ->first();
 
@@ -141,7 +141,7 @@ class LoketController extends Controller
                 'status' => 'finished',
                 'finished_at' => now(),
             ]);
-            return back()->with('success', 'Antrian berhasil diselesaikan.');
+            return back()->with('success', 'Antrian telah diselesaikan.');
         }
 
         return back()->with('error', 'Tidak ada antrian yang sedang dilayani.');

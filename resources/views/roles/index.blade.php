@@ -60,7 +60,7 @@
                                         <i class="ti ti-pencil"></i>
                                     </x-button>
                                     
-                                    @if ($item->id > 5)
+                                    @if ($item->id > 6)
                                         <x-button 
                                             type="button" 
                                             class="btn-danger col"  
@@ -87,7 +87,7 @@
                                     <i class="ti ti-pencil"></i>
                                 </x-button>
                                 
-                                @if ($item->id > 5)
+                                @if ($item->id > 6)
                                     <x-button 
                                         type="button" 
                                         class="btn-danger col"  

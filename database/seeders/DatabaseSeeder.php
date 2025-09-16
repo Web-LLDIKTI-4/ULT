@@ -66,6 +66,9 @@ class DatabaseSeeder extends Seeder
         $permHalamanSuperadmin = Permissions::firstOrCreate(
             ['permission_name' => 'Halaman Superadmin', 'group_name' => 'superadmin'], []
         );
+        $permHalamanKabag = Permissions::firstOrCreate(
+            ['permission_name' => 'Halaman Kabag', 'group_name' => 'kabag'], []
+        );
         $permHalamanOperator = Permissions::firstOrCreate(
             ['permission_name' => 'Halaman Operator Layanan', 'group_name' => 'operator-layanan'], []
         );
@@ -118,6 +121,12 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // ID 5
+        $roleKabag = Role::firstOrCreate(['jenis_role' => 'KEPALA BAGIAN'], []);
+        $roleKabag->permissions()->syncWithoutDetaching([
+            $permHalamanKabag->id, $permULT->id, $permLayanan->id
+        ]);
+
+        // ID 6
         $rolePengusul = Role::firstOrCreate(['jenis_role' => 'PENGUSUL'], []);
         $rolePengusul->permissions()->syncWithoutDetaching([$permHalamanPengusul->id]);
 

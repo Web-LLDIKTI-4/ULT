@@ -66,7 +66,7 @@
         </div>
     @else
         <div class="card p-3">
-            Selamat Datang di Dashboard Pengjuan Audiensi.
+            Selamat Datang di Dashboard Pengajuan Audiensi.
         </div>
     @endif
 </x-app>

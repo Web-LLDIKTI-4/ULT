@@ -31,17 +31,60 @@
         {{-- Datables --}}
         <x-table :data="$services">
             <thead>
-                <tr>
-                    <th class="text-center">No</th>
-                    <th class="text-center">Nama Layanan</th>
-                    <th class="text-center">Prefix</th>
-                    <th class="text-center">Status</th>
-                    <th class="text-center">Aksi</th>
+                {{-- Mobile View --}}
+                <tr class="d-md-none d-table-row">
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Layanan</th>
+                </tr>
+
+                {{-- Dekstop View --}}
+                <tr class="d-md-table-row d-none">
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto text-center">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Nama Layanan</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Prefix</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Status</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto text-center">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($services as $item)
-                    <tr>
+                    {{-- Mobile View --}}
+                    <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
+                        <td class="whitespace-nowrap">{{ $loop->iteration }}</td>
+                        <td class="whitespace-nowrap">
+                            {{ $item->name }}
+                            <br />
+                            Prefix: {{ $item->prefix }}
+                            <br />
+                            Status: 
+                            @if ($item->is_active)
+                                <span class="badge bg-success">Aktif</span>
+                            @else
+                                <span class="badge bg-danger">Tidak Aktif</span>
+                            @endif
+                        </td>
+                    </tr>
+                    <tr class="collapse d-md-none" id="collapse-{{ $item->id }}">
+                        <td class="text-center bg-light" colspan="2" class="p-0">
+                            <x-button 
+                                type="button" 
+                                class="btn-primary col text-white"
+                                onclick="window.location.href='{{ route('antrian.services.edit', $item->id) }}'">
+                                <i class="ti ti-pencil"></i>
+                            </x-button>
+                            <x-button 
+                                type="button" 
+                                class="btn-danger col text-white"  
+                                data-bs-toggle="modal" 
+                                data-bs-target="#modalDataDelete{{ $item->id }}"
+                            >
+                                <i class="ti ti-trash"></i>
+                            </x-button>
+                        </td>
+                    </tr>
+
+                    {{-- Dekstop View --}}
+                    <tr class="d-md-table-row d-none">
                         <td class="text-center">{{ $loop->iteration }}</td>
                         <td class="text-center">{{ $item->name }}</td>
                         <td class="text-center">{{ $item->prefix }}</td>
@@ -71,7 +114,8 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="6" class="text-center">Tidak ada layanan antrian.</td>
+                        <td colspan="2" class="text-center d-md-none d-table-cell">Tidak ada pelayanan.</td>
+                        <td colspan="5" class="text-center d-none d-md-table-cell">Tidak ada pelayanan.</td>
                     </tr>
                 @endforelse
             </tbody>

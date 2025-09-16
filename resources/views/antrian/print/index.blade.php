@@ -2,7 +2,7 @@
     <x-slot:title>Cetak Antrian</x-slot:title>
 
     <x-alert />
-    <div class="card p-3 w-50 mx-auto d-flex flex-column gap-3">
+    <div class="card p-3 w-full md:w-50 d-flex flex-column gap-3">
         <h5 class="card-title text-center">Cetak Antrian</h5>
         <form action="{{ route('antrian.print.struk') }}" method="POST" class="d-flex flex-column flex-md-row gap-3 align-items-center">
             @csrf
@@ -17,7 +17,7 @@
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
-            <x-button type="submit" class="btn btn-primary col">Cetak</x-button>
+            <x-button type="submit" id="cetakButton" class="btn btn-primary col" component_type="loading">Cetak</x-button>
         </form>
     </div>
 </x-app>
