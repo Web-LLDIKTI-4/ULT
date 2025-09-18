@@ -39,10 +39,22 @@
                     <option value="older">Terlama</option>
                 </select>
             </form>
-            <form action="{{ route('pengajuan.index') }}" method="GET" class="d-flex gap-2 ms-auto">
-                <input type="text" name="query" class="form-control" placeholder="Search data...">
-                <button type="submit" class="btn btn-primary">Cari</button>
+            <form action="{{ route('pengajuan.index') }}" method="GET" class="d-flex gap-2 ms-auto" id="searchForm" autocomplete="off">
+                <input type="text" name="query" class="form-control" placeholder="Cari pengajuan..." id="searchInput" value="{{ request('query') }}">
             </form>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    let timer;
+                    const input = document.getElementById('searchInput');
+                    const form = document.getElementById('searchForm');
+                    input.addEventListener('input', function () {
+                        clearTimeout(timer);
+                        timer = setTimeout(() => {
+                            form.submit();
+                        }, 400); // debounce 400ms
+                    });
+                });
+            </script>
         </div>
         <!-- Data Table -->
         <x-table :data="$pengajuan">
@@ -60,14 +72,16 @@
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Aksi</th>
+                    @if (auth()->user()->roles->id != 1)
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Aksi</th>
+                    @endif
                 </tr>
             </thead>
             <tbody>
                 @forelse ($pengajuan as $item)
                     {{-- Mobile View --}}
                     <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                        <td class="whitespace-nowrap text-center">
+                        <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">
@@ -103,17 +117,20 @@
                                     Ditolak
                                 </span>
                             @endif
-                            <div class="d-flex justify-content-center gap-3 mt-3">
-                                <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('pengajuan.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
-                                </x-button>
-                            </div>
+                            
+                            @if (auth()->user()->roles->id != 1)
+                                <div class="d-flex justify-content-center gap-3 mt-3">
+                                    <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('pengajuan.edit', $item->id) }}'">
+                                        <i class="ti ti-eye"></i>
+                                    </x-button>
+                                </div>
+                            @endif
                         </td>
                     </tr>
 
                     {{-- Desktop View --}}
                     <tr class="d-md-table-row d-none">
-                        <td class="whitespace-nowrap text-center">
+                        <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">{{ $item->user->name }}</td>
@@ -137,13 +154,16 @@
                                 </span>
                             @endif
                         </td>
-                        <td colspan="2" class="whitespace-nowrap">
-                            <div class="d-flex justify-content-center gap-3 mt-3">
-                                <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('pengajuan.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
-                                </x-button>
-                            </div>
-                        </td>
+                        
+                        @if (auth()->user()->roles->id != 1)
+                            <td colspan="2" class="whitespace-nowrap">
+                                <div class="d-flex justify-content-center gap-3 mt-3">
+                                    <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('pengajuan.edit', $item->id) }}'">
+                                        <i class="ti ti-eye"></i>
+                                    </x-button>
+                                </div>
+                            </td>
+                        @endif
                     </tr>
                 @empty
                     <tr class="d-md-none d-table-row">

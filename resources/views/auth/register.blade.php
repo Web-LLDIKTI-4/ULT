@@ -69,10 +69,8 @@
                     <img src="{{ safe_image_url($setting->logo, 'images', 'images/default/logo.png') }}" alt="Logo Instansi" class="img-fluid" style="width: 100%; height: auto;">
                 </div>
                 <h4 class="fw-bold mb-2">
-                    Selamat Datang di
-                    <span style="color: {{$setting->theme_color}};">{{ $setting ? $setting->app_name : 'SPLT NamaPT-Pelayanan' }}</span>
+                    Selamat Datang
                 </h4>
-                <p class="text-muted fs-6">Sistem Penerima Layanan Tamu Nama PT- Pelayanan</p>
             </div>
 
 
@@ -81,7 +79,7 @@
                 <div class="card shadow w-100 border-0" style="max-width: 400px; border-radius: 1rem;">
                     <div class="card-body px-4 py-4">
                         <!-- Judul -->
-                        <h5 class="text-center mb-1 fw-semibold" style="color: {{$setting->theme_color}};">{{ $setting ? $setting->app_name : 'SPLT NamaPT-Pelayanan' }}</h5>
+                        <img src="{{ safe_image_url($setting->logo, 'images', 'images/default/logo.png') }}" alt="Logo Instansi" class="img-fluid mx-auto d-block mb-3" style="width: 20%;">
                         <p class="text-center text-muted mb-4">Silahkan Register Akun Anda</p>
 
                         <!-- Alert -->
@@ -97,6 +95,15 @@
                                 <input type="text" name="name" class="form-control @error('name') is-invalid @enderror" placeholder="Masukkan Nama Lengkap" value="{{ old('name') }}">
                                 <label><i class="ti ti-user"></i> <span class="ps-2">Nama Lengkap</span></label>
                                 @error('name')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <!-- Username -->
+                            <div class="form-floating">
+                                <input type="text" name="username" class="form-control @error('username') is-invalid @enderror" placeholder="Username" value="{{ old('username') }}">
+                                <label><i class="ti ti-users"></i> <span class="ps-2">Username</span></label>
+                                @error('username')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>

@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('log_layanan', function (Blueprint $table) {
-            $table->foreignId('layananid')->constrained('layanan')->onDelete('cascade');
+        Schema::create('log_pengaduan', function (Blueprint $table) {
+            $table->foreignId('pengaduanid')->constrained('pengaduan')->onDelete('cascade');
             $table->string('activity');
             $table->string('description');
             $table->timestamps();

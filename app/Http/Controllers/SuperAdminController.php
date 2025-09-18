@@ -11,65 +11,63 @@ class SuperAdminController extends Controller
      */
     public function index()
     {
-        $userId = auth()->id();
+        // Contoh data, sesuaikan dengan query Anda
+        $pengaduan_bulanan = \App\Models\Pengaduan::selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
+            ->whereYear('created_at', date('Y'))
+            ->groupBy('bulan')
+            ->orderBy('bulan')
+            ->pluck('jumlah', 'bulan')
+            ->toArray();
 
-        // Ambil jumlah layanan yang dibuat oleh user yang login
-        $layananCount = \App\Models\Layanan::count();
-
-        // Ambil 5 kategori pelapor terbanyak dari layanan milik user yang login
-        $kategori_pelapor = \App\Models\Layanan::selectRaw('kategoripelaporid, COUNT(*) as jumlah')
-            ->groupBy('kategoripelaporid')
-            ->orderByDesc('jumlah')
-            ->take(5)
-            ->get()
-            ->map(function($item) {
-            return [
-                'nama_kategori' => optional(\App\Models\KategoriPelapor::find($item->kategoripelaporid))->nama_kategori ?? '-',
-                'jumlah' => $item->jumlah
-            ];
-            });
-
-        $year = date('Y');
-        $layanan_bulanan = [];
-        for ($m = 1; $m <= 12; $m++) {
-            $monthStr = str_pad($m, 2, '0', STR_PAD_LEFT);
-            $count = \App\Models\Layanan::whereYear('created_at', $year)
-                ->whereMonth('created_at', $monthStr)
-                ->count();
-            $layanan_bulanan[] = $count;
+        // Pastikan array 12 bulan
+        $layananBulanan = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $layananBulanan[] = $pengaduan_bulanan[$i] ?? 0;
         }
 
-        // Ambil data layanan per jenis untuk grafik
-        $layanan_per_jenis_bulanan = \App\Models\Layanan::selectRaw('jenispelayananid, MONTH(created_at) as bulan, COUNT(*) as jumlah')
-            ->whereYear('created_at', $year)
-            ->groupBy('jenispelayananid', 'bulan')
-            ->get()
-            ->groupBy('jenispelayananid')
-            ->map(function($items, $jenispelayananid) {
-            $data = array_fill(1, 12, 0);
-            foreach ($items as $item) {
-                $data[(int)$item->bulan] = $item->jumlah;
-            }
-            $jenis = optional(\App\Models\JenisPelayanan::find($jenispelayananid))->nama_jenis_pelayanan ?? '-';
-            return [
-                'jenis' => $jenis,
-                'data' => array_values($data)
+        // Contoh: Data per jenis pelayanan per bulan
+        $jenisList = \App\Models\PlatformPengaduan::all();
+        $pengaduan_per_jenis_bulanan = [];
+        foreach ($jenisList as $jenis) {
+            $data = \App\Models\Pengaduan::where('platformid', $jenis->id)
+                ->whereYear('created_at', date('Y'))
+                ->selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
+                ->groupBy('bulan')
+                ->pluck('jumlah', 'bulan')
+                ->toArray();
+
+            $pengaduan_per_jenis_bulanan[] = [
+                'jenis' => $jenis->nama,
+                'data' => array_map(fn($i) => $data[$i] ?? 0, range(1, 12))
             ];
-            })
-            ->values();
+        }
 
-        // Ambil jumlah status layanan untuk pie chart
-        $status_layanan_data = \App\Models\Layanan::selectRaw('statuslayananid, COUNT(*) as jumlah')
-            ->groupBy('statuslayananid')
+        // Top 5 kategori pelapor
+        $kategori_pelapor = \App\Models\KategoriPelapor::select('nama_kategori')
+            ->withCount('pengaduan')
+            ->orderByDesc('pengaduan_count')
+            ->limit(5)
             ->get()
-            ->map(function($item) {
-                $status = optional(\App\Models\StatusLayanan::find($item->statuslayananid))->nama_status ?? '-';
-                return [
-                    'status' => $status,
-                    'jumlah' => $item->jumlah
-                ];
-            });
+            ->map(fn($item) => [
+                'nama_kategori' => $item->nama_kategori,
+                'jumlah' => $item->pengaduan_count
+            ])
+            ->toArray();
 
-        return view('superadmin.index', compact('layananCount', 'layanan_bulanan', 'layanan_per_jenis_bulanan', 'kategori_pelapor', 'status_layanan_data'));
+        // Status tindak lanjut (pie chart)
+        $status_tindaklanjut_data = \App\Models\StatusTindakLanjut::withCount('pengaduan')
+            ->get()
+            ->map(fn($item) => [
+                'status' => $item->nama_status,
+                'jumlah' => $item->pengaduan_count
+            ])
+            ->toArray();
+
+        return view('superadmin.index', [
+            'pengaduan_bulanan' => $layananBulanan,
+            'pengaduan_per_jenis_bulanan' => $pengaduan_per_jenis_bulanan,
+            'kategori_pelapor' => $kategori_pelapor,
+            'status_tindaklanjut_data' => $status_tindaklanjut_data,
+        ]);
     }
 }

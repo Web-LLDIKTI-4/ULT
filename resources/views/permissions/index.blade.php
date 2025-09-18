@@ -12,10 +12,23 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <form action="{{ route('permissions.index') }}" method="GET" class="d-flex gap-2">
-                <input type="text" name="query" class="form-control" placeholder="Search permission...">
-                <button type="submit" class="btn btn-primary">Cari</button>
+
+            <form action="{{ route('permissions.index') }}" method="GET" class="d-flex gap-2" id="searchForm" autocomplete="off">
+                <input type="text" name="query" class="form-control" placeholder="Cari hak akses..." id="searchInput" value="{{ request('query') }}">
             </form>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    let timer;
+                    const input = document.getElementById('searchInput');
+                    const form = document.getElementById('searchForm');
+                    input.addEventListener('input', function () {
+                        clearTimeout(timer);
+                        timer = setTimeout(() => {
+                            form.submit();
+                        }, 400); // debounce 400ms
+                    });
+                });
+            </script>
         </div>
         <!-- Desktop Table -->
         <div class="d-none d-md-block border rounded overflow-hidden">
@@ -29,7 +42,7 @@
                 <tbody>
                     @forelse ($permissions as $permission)
                         <tr>
-                            <td class="whitespace-nowrap text-center">
+                            <td class="whitespace-nowrap ">
                                 {{ $loop->iteration + ($permissions->currentPage() - 1) * $permissions->perPage() }}
                             </td>
                             <td class="whitespace-nowrap">

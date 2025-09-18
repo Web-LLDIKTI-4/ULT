@@ -13,7 +13,6 @@ return new class extends Migration
     {
         Schema::create('queues', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('serviceid')->constrained('services')->onDelete('cascade');
             $table->foreignId('counterid')->nullable()->constrained('counters')->onDelete('set null');
             $table->string('number');
             $table->string('status')->default('waiting');

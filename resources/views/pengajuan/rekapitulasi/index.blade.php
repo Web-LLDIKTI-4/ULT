@@ -60,35 +60,47 @@
                     <option value="older">Terlama</option>
                 </select>
             </form>
-            <form action="{{ route('pengajuan.rekapitulasi') }}" method="GET" class="d-flex gap-2 ms-auto">
-                <input type="text" name="query" class="form-control" placeholder="Search data...">
-                <button type="submit" class="btn btn-primary">Cari</button>
+            <form action="{{ route('pengajuan.index') }}" method="GET" class="d-flex gap-2 ms-auto" id="searchForm" autocomplete="off">
+                <input type="text" name="query" class="form-control" placeholder="Cari pengajuan..." id="searchInput" value="{{ request('query') }}">
             </form>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    let timer;
+                    const input = document.getElementById('searchInput');
+                    const form = document.getElementById('searchForm');
+                    input.addEventListener('input', function () {
+                        clearTimeout(timer);
+                        timer = setTimeout(() => {
+                            form.submit();
+                        }, 400); // debounce 400ms
+                    });
+                });
+            </script>
         </div>
         <!-- Data Table -->
         <x-table :data="$pengajuan">
             <thead>
                 {{-- Mobile View --}}
                 <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Pengajuan</th>
                 </tr>
 
                 {{-- Desktop View --}}
                 <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Pengusul</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Aksi</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($pengajuan as $item)
                     {{-- Mobile View --}}
                     <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                        <td class="whitespace-nowrap text-center">
+                        <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">
@@ -126,15 +138,24 @@
                             @endif
                             <div class="d-flex justify-content-center gap-3 mt-3">
                                 <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('pengajuan.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
+                                    <i class="ti ti-eye"></i>
                                 </x-button>
+                                @if (auth()->user()->roles->id != 1 && $item->status === 'approved' && $item->pelaksanaan === 'daring')
+                                    <a
+                                        target="_blank"
+                                        href="{{ $item->link_meeting }}"
+                                        class="btn btn-success col"
+                                    >
+                                        <i class="ti ti-brand-zoom"></i>
+                                    </a>
+                                @endif
                             </div>
                         </td>
                     </tr>
 
                     {{-- Desktop View --}}
                     <tr class="d-md-table-row d-none">
-                        <td class="whitespace-nowrap text-center">
+                        <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">{{ $item->user->name }}</td>
@@ -163,8 +184,8 @@
                                 <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('pengajuan.edit', $item->id) }}'">
                                     <i class="ti ti-eye"></i>
                                 </x-button>
-                                @if ($item->status === 'approved' && $item->pelaksanaan === 'daring')
-                                    <a 
+                                @if (auth()->user()->roles->id != 1 && $item->status === 'approved' && $item->pelaksanaan === 'daring')
+                                    <a
                                         target="_blank"
                                         href="{{ $item->link_meeting }}"
                                         class="btn btn-success col"

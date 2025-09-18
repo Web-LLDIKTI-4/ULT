@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('roleid')->nullable()->constrained('role')->onDelete('set null');
             $table->string('name', 50);
+            $table->string('username', 30)->unique();
             $table->string('email')->unique();
             $table->string('phone', 15);
             $table->string('password');

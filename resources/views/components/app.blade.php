@@ -37,6 +37,10 @@
 
     {{-- jQuery Core --}}
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
+
+    <link href="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.4/datatables.min.css" rel="stylesheet" integrity="sha384-wCOnFm+5eFTFshsNmxMEjAg0Lzr8SZ076plN6EMeWa2MXSJVHfdFuWUix5uc/rr2" crossorigin="anonymous">
+ 
+    <script src="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.4/datatables.min.js" integrity="sha384-Ntaqx3XQQQY/+R/Ga/RadT0sniT7Abp5GEzdlCYPZ6x98lObEYVegDox22NdQfdy" crossorigin="anonymous"></script>
 </head>
 
 <body>

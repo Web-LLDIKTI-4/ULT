@@ -24,11 +24,11 @@ class RegisterController extends Controller
         // validasi form termasuk reCAPTCHA
         $credentials = $request->validate([
             'name' => 'required|string|max:100',
+            'username' => 'required|string|min:8',
             'email' => 'required|email',
             'phone' => [
                 'required',
-                'max:15',
-                'regex:/^62[0-9]+$/'
+                'max:15'
             ],
             'password' => [
                 'required',
@@ -39,14 +39,16 @@ class RegisterController extends Controller
             'name.required' => 'Nama tidak boleh kosong.',
             'name.string' => 'Nama harus berupa teks.',
             'name.max' => 'Nama maksimal 100 karakter.',
+            'username.required' => 'Username tidak boleh kosong.',
+            'username.string' => 'Username harus berupa teks.',
+            'username.min' => 'Username minimal 8 karakter.',
             'email.required' => 'Email tidak boleh kosong.',
             'email.email' => 'Format email tidak valid.',
             'phone.max' => 'Nomor telepon maksimal 15 digit.',
             'phone.regex' => 'Nomor telepon hanya boleh berisi angka.',
             'phone.prefix' => 'Nomor telepon harus diawali dengan 62.',
             'password.required' => 'Password tidak boleh kosong.',
-            'password.min' => 'Password minimal 8 karakter.',
-            'password.regex' => 'Password harus mengandung minimal 1 huruf besar, angka, dan simbol.'
+            'password.min' => 'Password minimal 8 karakter.'
         ]);
 
         $exists = User::where('email', $credentials['email'])->exists();
@@ -59,6 +61,7 @@ class RegisterController extends Controller
         $user = User::create([
             'roleid' => 6, // Asumsikan 5 adalah ID untuk 'PENGUSUL'
             'name' => $credentials['name'],
+            'username' => $credentials['username'],
             'email' => $credentials['email'],
             'phone' => $credentials['phone'], // Tambahkan nomor telepon jika ada
             'password' => Hash::make($credentials['password'])

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Mike42\Escpos\Printer;
+use Mike42\Escpos\PrintConnectors\WindowsPrintConnector;
 
 class AntrianController extends Controller
 {
@@ -41,5 +43,13 @@ class AntrianController extends Controller
         $queue->delete();
 
         return back()->with('success', 'Data antrian berhasil dihapus.');
+    }
+
+    public function status ($id) {
+        $status = \App\Models\Queue::where('id', $id)
+            ->where('status', '!=', 'waiting')
+            ->exists();
+        
+        return view('antrian.status', compact('status'));
     }
 }

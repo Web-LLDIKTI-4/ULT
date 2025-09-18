@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('counters', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('serviceid')->constrained('services')->onDelete('cascade');
+            $table->foreignId('userid')->constrained('users')->onDelete('cascade');
             $table->string('name');
             $table->boolean('is_active')->default(true);
             $table->timestamps();

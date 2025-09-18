@@ -26,22 +26,6 @@
                         <h4 class="text-section">Manajemen Master Data</h4>
                     </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('view-permissions'))
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('permissions.index') }}" :active="request()->routeIs('permissions.*')">
-                            <i class="ti ti-accessible"></i>
-                            <p>Permissions</p>
-                        </x-sidebar-link>
-                    </li>
-                @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-roles'))
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('roles.index') }}" :active="request()->routeIs('roles.*')">
-                            <i class="ti ti-user-circle"></i>
-                            <p>Role</p>
-                        </x-sidebar-link>
-                    </li>
-                @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-kategori-pelapor'))
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('kategori-pelapor.index') }}" :active="request()->routeIs('kategori-pelapor.*')">
@@ -58,11 +42,19 @@
                         </x-sidebar-link>
                     </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-status-layanan'))
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-platform-pengaduan'))
                     <li class="nav-item">
-                        <x-sidebar-link href="{{ route('status-layanan.index') }}" :active="request()->routeIs('status-layanan.*')">
+                        <x-sidebar-link href="{{ route('platform-pengaduan.index') }}" :active="request()->routeIs('platform-pengaduan.*')">
                             <i class="ti ti-server"></i>
-                            <p>Status Layanan</p>
+                            <p>Platform Pengaduan</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-status-tindaklanjut'))
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('status-tindaklanjut.index') }}" :active="request()->routeIs('status-tindaklanjut.*')">
+                            <i class="ti ti-recycle"></i>
+                            <p>Status Tindak Lanjut</p>
                         </x-sidebar-link>
                     </li>
                 @endif
@@ -90,11 +82,35 @@
                         <h4 class="text-section">Manajemen Pengguna</h4>
                     </li>
                 @endif
+                @if (auth()->user()->roles && auth()->user()->hasPermission('view-permissions'))
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('permissions.index') }}" :active="request()->routeIs('permissions.*')">
+                            <i class="ti ti-accessible"></i>
+                            <p>Permissions</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-roles'))
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('roles.index') }}" :active="request()->routeIs('roles.*')">
+                            <i class="ti ti-user-circle"></i>
+                            <p>Role</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-users'))
                     <li class="nav-item">
-                        <x-sidebar-link href="{{ route('users.index') }}" :active="request()->routeIs('users.*')">
+                        <x-sidebar-link href="{{ route('users.index') }}" :active="request()->routeIs('users.index')">
                             <i class="ti ti-users"></i>
-                            <p>Manajemen User</p>
+                            <p>Manajemen Pengguna</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-users'))
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('users.pengusul') }}" :active="request()->routeIs('users.pengusul')">
+                            <i class="ti ti-users"></i>
+                            <p>Manajemen Pengusul</p>
                         </x-sidebar-link>
                     </li>
                 @endif
@@ -109,36 +125,36 @@
                     </li>
                 @endif
 
-                {{-- OPERATOR LAYANAN --}}
-                @if (auth()->user()->roles && auth()->user()->hasPermission('operator-layanan'))
+                {{-- OPERATOR PENGADUAN --}}
+                @if (auth()->user()->roles && auth()->user()->hasPermission('operator-pengaduan'))
                     <li class="nav-item">
-                        <x-sidebar-link href="{{ route('operator-layanan.index') }}" :active="request()->routeIs('operator-layanan.index')">
+                        <x-sidebar-link href="{{ route('operator-pengaduan.index') }}" :active="request()->routeIs('operator-pengaduan.index')">
                             <i class="ti ti-layout-dashboard"></i>
                             <p>Dashboard</p>
                         </x-sidebar-link>
                     </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-layanan'))
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-pengaduan'))
                     <li class="nav-section">
                         <span class="sidebar-mini-icon">
                             <i class="ti ti-dots fs-5"></i>
                         </span>
-                        <h4 class="text-section">Manajemen Data Layanan</h4>
+                        <h4 class="text-section">Manajemen Data Pengaduan</h4>
                     </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-layanan'))
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-pengaduan'))
                     <li class="nav-item">
-                        <x-sidebar-link href="{{ route('layanan.index') }}" :active="request()->routeIs('layanan.index')">
+                        <x-sidebar-link href="{{ route('pengaduan.index') }}" :active="request()->routeIs('pengaduan.index')">
                             <i class="ti ti-database"></i>
-                            <p>Data Layanan</p>
+                            <p>Data Pengaduan</p>
                         </x-sidebar-link>
                     </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('operator-layanan'))
+                @if (auth()->user()->roles && auth()->user()->hasPermission('operator-pengaduan'))
                     <li class="nav-item">
-                        <x-sidebar-link href="{{ route('layanan.create') }}" :active="request()->routeIs('layanan.create')">
+                        <x-sidebar-link href="{{ route('pengaduan.create') }}" :active="request()->routeIs('pengaduan.create')">
                             <i class="ti ti-database-plus"></i>
-                            <p>Tambah Layanan</p>
+                            <p>Tambah Pengaduan</p>
                         </x-sidebar-link>
                     </li>
                 @endif
@@ -149,44 +165,6 @@
                         <x-sidebar-link href="{{ route('operator-ult.index') }}" :active="request()->routeIs('operator-ult.index')">
                             <i class="ti ti-layout-dashboard"></i>
                             <p>Dashboard ULT</p>
-                        </x-sidebar-link>
-                    </li>
-                @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-antrian'))
-                    <li class="nav-section">
-                        <span class="sidebar-mini-icon">
-                            <i class="ti ti-dots fs-5"></i>
-                        </span>
-                        <h4 class="text-section">Antrian</h4>
-                    </li>
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('antrian.index') }}" :active="request()->routeIs('antrian.index')">
-                            <i class="ti ti-users-group"></i>
-                            <p>Antrian</p>
-                        </x-sidebar-link>
-                    </li>
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('antrian.ruang-tunggu.index') }}" :active="request()->routeIs('antrian.ruang-tunggu.index')">
-                            <i class="ti ti-clock"></i>
-                            <p>Ruang Tunggu</p>
-                        </x-sidebar-link>
-                    </li>
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('antrian.print.index') }}" :active="request()->routeIs('antrian.print.index')">
-                            <i class="ti ti-printer"></i>
-                            <p>Cetak Antrian</p>
-                        </x-sidebar-link>
-                    </li>
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('antrian.loket.index') }}" :active="request()->routeIs('antrian.loket.index')">
-                            <i class="ti ti-columns"></i>
-                            <p>Loket</p>
-                        </x-sidebar-link>
-                    </li>
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('antrian.services.index') }}" :active="request()->routeIs('antrian.services.*')">
-                            <i class="ti ti-settings"></i>
-                            <p>Layanan Antrian</p>
                         </x-sidebar-link>
                     </li>
                 @endif
@@ -211,6 +189,40 @@
                         <x-sidebar-link href="{{ route('ult.create') }}" :active="request()->routeIs('ult.create')">
                             <i class="ti ti-database-plus"></i>
                             <p>Tambah Layanan ULT</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-antrian'))
+                    @if (auth()->user()->roles->id != 1 && auth()->user()->hasPermission('manage-antrian'))
+                        <li class="nav-section">
+                            <span class="sidebar-mini-icon">
+                                <i class="ti ti-dots fs-5"></i>
+                            </span>
+                            <h4 class="text-section">Antrian</h4>
+                        </li>
+                        <li class="nav-item">
+                            <x-sidebar-link href="{{ route('antrian.index') }}" :active="request()->routeIs('antrian.index')">
+                                <i class="ti ti-users-group"></i>
+                                <p>Antrian</p>
+                            </x-sidebar-link>
+                        </li>
+                        <li class="nav-item">
+                            <x-sidebar-link href="{{ route('antrian.ruang-tunggu.index') }}" :active="request()->routeIs('antrian.ruang-tunggu.index')">
+                                <i class="ti ti-clock"></i>
+                                <p>Ruang Tunggu</p>
+                            </x-sidebar-link>
+                        </li>
+                        <li class="nav-item">
+                            <x-sidebar-link href="{{ route('antrian.print.index') }}" :active="request()->routeIs('antrian.print.index')">
+                                <i class="ti ti-printer"></i>
+                                <p>Cetak Antrian</p>
+                            </x-sidebar-link>
+                        </li>
+                    @endif
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('antrian.loket.index') }}" :active="request()->routeIs('antrian.loket.index')">
+                            <i class="ti ti-columns"></i>
+                            <p>Loket</p>
                         </x-sidebar-link>
                     </li>
                 @endif
@@ -244,7 +256,7 @@
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('pengajuan.rekapitulasi') }}" :active="request()->routeIs('pengajuan.rekapitulasi')">
                             <i class="ti ti-calendar-time"></i>
-                            <p>Rekapitulasi Data Pengajuan</p>
+                            <p>Rekapitulasi Data</p>
                         </x-sidebar-link>
                     </li>
                 @endif
@@ -255,24 +267,28 @@
                         </span>
                         <h4 class="text-section">Manajemen Jadwal Kegiatan</h4>
                     </li>
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('jadwal-kegiatan.index') }}" :active="request()->routeIs('jadwal-kegiatan.index')">
-                            <i class="ti ti-calendar-event"></i>
-                            <p>Jadwal Kegiatan</p>
-                        </x-sidebar-link>
-                    </li>
+                    @if (auth()->user()->roles->id != 1)
+                        <li class="nav-item">
+                            <x-sidebar-link href="{{ route('jadwal-kegiatan.index') }}" :active="request()->routeIs('jadwal-kegiatan.index')">
+                                <i class="ti ti-calendar-event"></i>
+                                <p>Jadwal Kegiatan</p>
+                            </x-sidebar-link>
+                        </li>
+                    @endif
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('jadwal-kegiatan.data') }}" :active="request()->routeIs('jadwal-kegiatan.data')">
                             <i class="ti ti-calendar"></i>
                             <p>Data Jadwal Kegiatan</p>
                         </x-sidebar-link>
                     </li>
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('jadwal-kegiatan.create') }}" :active="request()->routeIs('jadwal-kegiatan.create')">
-                            <i class="ti ti-calendar-plus"></i>
-                            <p>Tambah Jadwal Kegiatan</p>
-                        </x-sidebar-link>
-                    </li> 
+                    @if (auth()->user()->roles->id != 1)
+                        <li class="nav-item">
+                            <x-sidebar-link href="{{ route('jadwal-kegiatan.create') }}" :active="request()->routeIs('jadwal-kegiatan.create')">
+                                <i class="ti ti-calendar-plus"></i>
+                                <p>Tambah Jadwal Kegiatan</p>
+                            </x-sidebar-link>
+                        </li>
+                    @endif 
                 @endif
                 
                 {{-- PENGUSUL --}}

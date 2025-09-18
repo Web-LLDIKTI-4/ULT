@@ -63,6 +63,7 @@ Route::get('/', function () {
 
 Route::get('jadwal-kegiatan-tampil', [JadwalKegiatanController::class, 'tampil'])->name('jadwal-kegiatan.tampil');
 Route::get('panduan/{id}/detail', [LandingPageController::class, 'show'])->name('panduan.detail');
+Route::get("test-print", [\App\Http\Controllers\PrintAntrianController::class, 'testPrint'])->name('test.print');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'login'])->name('login');
@@ -114,6 +115,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('permission:manage-users')->group(function () {
         Route::get('users', [UsersController::class, 'index'])->name('users.index');
+        Route::get('users/pengusul', [UsersController::class, 'pengusul'])->name('users.pengusul');
 
         Route::get('users/create', [UsersController::class, 'create'])->name('users.create');
         Route::post('users/store', [UsersController::class, 'store'])->name('users.store');
@@ -205,19 +207,19 @@ Route::middleware('auth')->group(function () {
         Route::get('klasifikasi-layanan/export', [KlasifikasiLayananController::class, 'export'])->name('klasifikasi-layanan.export');
     });
 
-    Route::middleware('permission:manage-status-layanan')->group(function () {
-        Route::get('status-layanan', [StatusLayananController::class, 'index'])->name('status-layanan.index');
+    Route::middleware('permission:manage-status-tindaklanjut')->group(function () {
+        Route::get('status-tindaklanjut', [\App\Http\Controllers\StatusTindaklanjutController::class, 'index'])->name('status-tindaklanjut.index');
 
-        Route::get('status-layanan/create', [StatusLayananController::class, 'create'])->name('status-layanan.create');
-        Route::post('status-layanan/store', [StatusLayananController::class, 'store'])->name('status-layanan.store');
+        Route::get('status-tindaklanjut/create', [\App\Http\Controllers\StatusTindaklanjutController::class, 'create'])->name('status-tindaklanjut.create');
+        Route::post('status-tindaklanjut/store', [\App\Http\Controllers\StatusTindaklanjutController::class, 'store'])->name('status-tindaklanjut.store');
 
-        Route::get('status-layanan/{id}/edit', [StatusLayananController::class, 'edit'])->name('status-layanan.edit');
-        Route::put('status-layanan/{id}/update', [StatusLayananController::class, 'update'])->name('status-layanan.update');
+        Route::get('status-tindaklanjut/{id}/edit', [\App\Http\Controllers\StatusTindaklanjutController::class, 'edit'])->name('status-tindaklanjut.edit');
+        Route::put('status-tindaklanjut/{id}/update', [\App\Http\Controllers\StatusTindaklanjutController::class, 'update'])->name('status-tindaklanjut.update');
 
-        Route::delete('status-layanan/{id}/delete', [StatusLayananController::class, 'destroy'])->name('status-layanan.destroy');
+        Route::delete('status-tindaklanjut/{id}/delete', [\App\Http\Controllers\StatusTindaklanjutController::class, 'destroy'])->name('status-tindaklanjut.destroy');
 
-        Route::post('status-layanan/import', [StatusLayananController::class, 'import'])->name('status-layanan.import');
-        Route::get('status-layanan/export', [StatusLayananController::class, 'export'])->name('status-layanan.export');
+        Route::post('status-tindaklanjut/import', [\App\Http\Controllers\StatusTindaklanjutController::class, 'import'])->name('status-tindaklanjut.import');
+        Route::get('status-tindaklanjut/export', [\App\Http\Controllers\StatusTindaklanjutController::class, 'export'])->name('status-tindaklanjut.export');
     });
 
     Route::middleware('permission:manage-tim-kerja')->group(function () {
@@ -235,20 +237,20 @@ Route::middleware('auth')->group(function () {
         Route::get('tim-kerja/export', [TimKerjaController::class, 'export'])->name('tim-kerja.export');
     });
 
-    Route::middleware('permission:manage-layanan')->group(function () {
-        Route::get('layanan', [LayananController::class, 'index'])->name('layanan.index');
+    Route::middleware('permission:manage-pengaduan')->group(function () {
+        Route::get('pengaduan', [\App\Http\Controllers\PengaduanController::class, 'index'])->name('pengaduan.index');
 
-        Route::get('layanan/create', [LayananController::class, 'create'])->name('layanan.create');
-        Route::post('layanan/store', [LayananController::class, 'store'])->name('layanan.store');
+        Route::get('pengaduan/create', [\App\Http\Controllers\PengaduanController::class, 'create'])->name('pengaduan.create');
+        Route::post('pengaduan/store', [\App\Http\Controllers\PengaduanController::class, 'store'])->name('pengaduan.store');
 
-        Route::get('layanan/{id}/edit', [LayananController::class, 'edit'])->name('layanan.edit');
-        Route::put('layanan/{id}/update', [LayananController::class, 'update'])->name('layanan.update');
+        Route::get('pengaduan/{id}/edit', [\App\Http\Controllers\PengaduanController::class, 'edit'])->name('pengaduan.edit');
+        Route::put('pengaduan/{id}/update', [\App\Http\Controllers\PengaduanController::class, 'update'])->name('pengaduan.update');
 
-        Route::get('layanan/{id}/show', [LayananController::class, 'show'])->name('layanan.detail');
-        Route::delete('layanan/{id}/delete', [LayananController::class, 'destroy'])->name('layanan.destroy');
+        Route::get('pengaduan/{id}/show', [\App\Http\Controllers\PengaduanController::class, 'show'])->name('pengaduan.detail');
+        Route::delete('pengaduan/{id}/delete', [\App\Http\Controllers\PengaduanController::class, 'destroy'])->name('pengaduan.destroy');
 
-        Route::get('layanan/export', [LayananController::class, 'export'])->name('layanan.export');
-        Route::post('layanan/import', [LayananController::class, 'import'])->name('layanan.import');
+        Route::post('pengaduan/import', [\App\Http\Controllers\PengaduanController::class, 'import'])->name('pengaduan.import');
+        Route::get('pengaduan/export', [\App\Http\Controllers\PengaduanController::class, 'export'])->name('pengaduan.export');
     });
 
     Route::middleware('permission:manage-ult')->group(function () {
@@ -270,6 +272,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:manage-antrian')->group(function () {
         // Antrian
         Route::get('antrian', [AntrianController::class, 'index'])->name('antrian.index');
+        Route::get('antrian/status/{id}', [\App\Http\Controllers\AntrianController::class, 'status'])->name('antrian.status');
         Route::delete('antrian/{id}/delete', [AntrianController::class, 'destroy'])->name('antrian.destroy');
 
         // Ruang Tunggu
@@ -303,8 +306,8 @@ Route::middleware('auth')->group(function () {
         Route::get('superadmin', [SuperAdminController::class, 'index'])->name('superadmin.index');
     });
 
-    Route::middleware('permission:operator-layanan')->group(function () {
-        Route::get('operator-layanan', [OperatorController::class, 'index'])->name('operator-layanan.index');
+    Route::middleware('permission:operator-pengaduan')->group(function () {
+        Route::get('operator-pengaduan', [OperatorController::class, 'index'])->name('operator-pengaduan.index');
     });
     Route::middleware('permission:operator-ult')->group(function () {
         Route::get('operator-ult', [OperatorULTController::class, 'index'])->name('operator-ult.index');

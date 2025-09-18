@@ -2,16 +2,12 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
-class Layanan extends Model
+class Pengaduan extends Model
 {
-    /** @use HasFactory<\Database\Factories\LayananFactory> */
-    use HasFactory;
-    protected $table = 'layanan';
+    protected $table = 'pengaduan';
     protected $fillable = [
-        'id',
         'userid',
         'jenispelayananid',
         'kategoripelaporid',
@@ -29,8 +25,8 @@ class Layanan extends Model
         return $this->belongsTo(User::class, 'userid');
     }
 
-    public function jenis_pelayanan() {
-        return $this->belongsTo(JenisPelayanan::class, 'jenispelayananid');
+    public function platform_pengaduan() {
+        return $this->belongsTo(PlatformPengaduan::class, 'platformid');
     }
 
     public function kategori_pelapor() {
@@ -41,15 +37,15 @@ class Layanan extends Model
         return $this->belongsTo(KlasifikasiLayanan::class, 'klasifikasilayananid');
     }
 
-    public function status_layanan() {
-        return $this->belongsTo(StatusLayanan::class, 'statuslayananid');
+    public function status_tindak_lanjut() {
+        return $this->belongsTo(StatusTindakLanjut::class, 'statustindaklanjutid');
     }
 
     public function tim_kerja() {
         return $this->belongsTo(TimKerja::class, 'timkerjaid');
     }
 
-    public function log_layanan() {
-        return $this->hasMany(LogLayanan::class, 'layananid');
+    public function log_pengaduan() {
+        return $this->hasMany(LogLayanan::class, 'pengaduanid');
     }
 }

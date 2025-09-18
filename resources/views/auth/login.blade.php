@@ -67,10 +67,8 @@
                     <img src="{{ safe_image_url($setting->logo, 'images', 'images/default/logo.png') }}" alt="Logo Instansi" class="img-fluid" style="width: 100%; height: auto;">
                 </div>
                 <h4 class="fw-bold mb-2">
-                    Selamat Datang di
-                    <span style="color: {{$setting->theme_color}};">{{ $setting ? $setting->app_name : 'SPLT NamaPT-Pelayanan' }}</span>
+                    Selamat Datang
                 </h4>
-                <p class="text-muted fs-6">{{ $setting->app_name }} - {{ $setting->instansi }}</p>
             </div>
 
 
@@ -79,7 +77,7 @@
                 <div class="card shadow w-100 border-0" style="max-width: 400px; border-radius: 1rem;">
                     <div class="card-body px-4 py-4">
                         <!-- Judul -->
-                        <h5 class="text-center mb-1 fw-semibold" style="color: {{$setting->theme_color}};">{{ $setting ? $setting->app_name : 'SPLT NamaPT-Pelayanan' }}</h5>
+                        <img src="{{ safe_image_url($setting->logo, 'images', 'images/default/logo.png') }}" alt="Logo Instansi" class="img-fluid mx-auto d-block mb-3" style="width: 20%;">
                         <p class="text-center text-muted mb-4">Silahkan Login untuk masuk ke Dashboard</p>
 
                         <!-- Alert -->
@@ -90,11 +88,11 @@
                             {{-- CSRF Token --}}
                             @csrf
 
-                            <!-- Email -->
+                            <!-- Username -->
                             <div class="form-floating mb-3">
-                                <input type="text" name="email" class="form-control @error('email') is-invalid @enderror" placeholder="Email" value="{{ old('email') }}">
-                                <label><i class="ti ti-mail"></i> <span class="ps-2">Email</span></label>
-                                @error('email')
+                                <input type="text" name="username" class="form-control @error('username') is-invalid @enderror" placeholder="Username" value="{{ old('username') }}">
+                                <label><i class="ti ti-user"></i> <span class="ps-2">Username</span></label>
+                                @error('username')
                                 <div class="invalid-feedback">{{ $message }}</div>
                                 @enderror
                             </div>
@@ -145,13 +143,10 @@
                             >
                                 LOGIN
                             </x-button>
-                            <x-button
-                                type="button"
-                                class="btn-outline-secondary w-100 mt-2"
-                                onclick="window.location.href='{{ route('register.index') }}'"
-                            >
-                                REGISTER
-                            </x-button>
+
+                            <small class="text-muted d-block text-center mt-3">
+                                Untuk melakukan pengajuan audiensi disarankan untuk daftar akun <a href="{{ route('register.index') }}" class="text-decoration-none text-primary">Daftar di sini</a>
+                            </small>
                         </form>
                     </div>
                 </div>

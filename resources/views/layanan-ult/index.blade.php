@@ -58,10 +58,22 @@
                     @endforeach
                 </select>
             </form>
-            <form action="{{ route('ult.index') }}" method="GET" class="d-flex gap-2">
-                <input type="text" name="query" class="form-control" placeholder="Search data...">
-                <button type="submit" class="btn btn-primary">Cari</button>
+            <form action="{{ route('ult.index') }}" method="GET" class="d-flex gap-2" id="searchForm" autocomplete="off">
+                <input type="text" name="query" class="form-control" placeholder="Cari pengaduan..." id="searchInput" value="{{ request('query') }}">
             </form>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    let timer;
+                    const input = document.getElementById('searchInput');
+                    const form = document.getElementById('searchForm');
+                    input.addEventListener('input', function () {
+                        clearTimeout(timer);
+                        timer = setTimeout(() => {
+                            form.submit();
+                        }, 400); // debounce 400ms
+                    });
+                });
+            </script>
         </div>
         <!-- Desktop Table -->
         <x-table :data="$layananULT">
@@ -88,7 +100,7 @@
                 @forelse ($layananULT as $item)
                     {{-- Mobile View --}}
                     <tr class="d-table-row d-md-none" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor:pointer;">
-                        <td class="whitespace-nowrap text-center">
+                        <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($layananULT->currentPage() - 1) * $layananULT->perPage() }}
                         </td>
                         <td class="whitespace-nowrap w-100">
@@ -136,7 +148,7 @@
 
                     {{-- Desktop View --}}
                     <tr class="d-none d-md-table-row">
-                        <td class="whitespace-nowrap text-center">
+                        <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($layananULT->currentPage() - 1) * $layananULT->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">

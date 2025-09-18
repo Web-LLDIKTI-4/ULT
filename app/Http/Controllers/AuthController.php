@@ -24,26 +24,26 @@ class AuthController extends Controller
     {
         // validasi form termasuk reCAPTCHA
         $credentials = $request->validate([
-            'email' => 'required|email',
+            'username' => 'required',
             'password' => 'required',
             'g-recaptcha-response' => 'required|recaptcha',
         ], [
-            'email.required' => 'Email tidak boleh kosong.',
-            'email.email' => 'Format email tidak valid.',
+            'username.required' => 'Username tidak boleh kosong.',
+            'username.username' => 'Format username tidak valid.',
             'password.required' => 'Password tidak boleh kosong.',
             'g-recaptcha-response.required' => 'Verifikasi CAPTCHA wajib diisi.',
             'g-recaptcha-response.captcha' => 'Verifikasi CAPTCHA gagal. Coba lagi.'
         ]);
 
-        // Ambil user berdasarkan email
-        $user = \App\Models\User::where('email', $credentials['email'])->first();
+        // Ambil user berdasarkan username
+        $user = \App\Models\User::where('username', $credentials['username'])->first();
         // Cek status akun sebelum autentikasi
         if ($user && $user->status_account === 'inactive') {
             return back()->with('error', 'Akun anda belum diverifikasi oleh administrator.');
         }
 
         // Proses autentikasi
-        if (Auth::attempt($request->only('email', 'password'))) {
+        if (Auth::attempt($request->only('username', 'password'))) {
             $request->session()->regenerate();
             $user = Auth::user();
 

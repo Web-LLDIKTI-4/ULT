@@ -18,8 +18,8 @@ class KlasifikasiLayanan extends Model
         'nama_klasifikasi'
     ];
 
-    public function layanan() {
-        return $this->hasMany(Layanan::class, 'klasifikasilayananid');
+    public function pengaduan() {
+        return $this->hasMany(Pengaduan::class, 'klasifikasilayananid');
     }
 
     public function layanan_ult() {

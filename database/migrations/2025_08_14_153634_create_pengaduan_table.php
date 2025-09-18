@@ -11,13 +11,13 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('layanan', function (Blueprint $table) {
+        Schema::create('pengaduan', function (Blueprint $table) {
             $table->id();
             $table->foreignId('userid')->constrained('users')->onDelete('cascade');
-            $table->foreignId('jenispelayananid')->constrained('jenis_pelayanan')->onDelete('cascade');
+            $table->foreignId('platformid')->constrained('platform_pengaduan')->onDelete('cascade');
             $table->foreignId('kategoripelaporid')->constrained('kategori_pelapor')->onDelete('cascade');
             $table->foreignId('klasifikasilayananid')->constrained('klasifikasi_layanan')->onDelete('cascade');
-            $table->foreignId('statuslayananid')->constrained('status_layanan')->onDelete('cascade');
+            $table->foreignId('statustindaklanjutid')->constrained('status_tindaklanjut')->onDelete('cascade');
             $table->foreignId('timkerjaid')->constrained('tim_kerja')->onDelete('cascade');
             $table->date('tanggal');
             $table->string('nama', 100);
@@ -33,6 +33,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('layanan');
+        Schema::dropIfExists('pengaduan');
     }
 };

@@ -22,32 +22,44 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <form action="{{ route('roles.index') }}" method="GET" class="d-flex gap-2">
-                <input type="text" name="query" class="form-control" placeholder="Search role...">
-                <button type="submit" class="btn btn-primary">Cari</button>
+            <form action="{{ route('roles.index') }}" method="GET" class="d-flex gap-2" id="searchForm" autocomplete="off">
+                <input type="text" name="query" class="form-control" placeholder="Cari jabatan pengguna..." id="searchInput" value="{{ request('query') }}">
             </form>
+            <script>
+                document.addEventListener('DOMContentLoaded', function () {
+                    let timer;
+                    const input = document.getElementById('searchInput');
+                    const form = document.getElementById('searchForm');
+                    input.addEventListener('input', function () {
+                        clearTimeout(timer);
+                        timer = setTimeout(() => {
+                            form.submit();
+                        }, 400); // debounce 400ms
+                    });
+                });
+            </script>
         </div>
         <!-- Data Table -->
         <x-table :data="$roles">
             <thead>
                 {{-- Mobile View --}}
                 <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Role</th>
                 </tr>
 
                 {{-- Desktop View --}}
                 <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Role</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Aksi</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($roles as $item)
                     {{-- Mobile View --}}
                     <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                        <td class="whitespace-nowrap text-center">
+                        <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($roles->currentPage() - 1) * $roles->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">{{ $item->jenis_role }}</td>
@@ -56,14 +68,14 @@
                         <td colspan="2" class="whitespace-nowrap bg-light">
                             <div class="mt-2">
                                 <div class="d-flex justify-content-center gap-3">
-                                    <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('roles.edit', $item->id) }}'">
+                                    <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('roles.edit', $item->id) }}'">
                                         <i class="ti ti-pencil"></i>
                                     </x-button>
                                     
                                     @if ($item->id > 6)
                                         <x-button 
                                             type="button" 
-                                            class="btn-danger col"  
+                                            class="btn-danger"  
                                             data-bs-toggle="modal" 
                                             data-bs-target="#modalDataDelete{{ $item->id }}"
                                         >
@@ -77,20 +89,20 @@
 
                     {{-- Desktop View --}}
                     <tr class="d-md-table-row d-none">
-                        <td class="whitespace-nowrap text-center">
+                        <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($roles->currentPage() - 1) * $roles->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">{{ $item->jenis_role }}</td>
                         <td colspan="2" class="whitespace-nowrap">
                             <div class="d-flex justify-content-center gap-3">
-                                <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('roles.edit', $item->id) }}'">
+                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('roles.edit', $item->id) }}'">
                                     <i class="ti ti-pencil"></i>
                                 </x-button>
                                 
                                 @if ($item->id > 6)
                                     <x-button 
                                         type="button" 
-                                        class="btn-danger col"  
+                                        class="btn-danger"  
                                         data-bs-toggle="modal" 
                                         data-bs-target="#modalDataDelete{{ $item->id }}"
                                     >

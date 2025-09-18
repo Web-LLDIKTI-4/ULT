@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-class LayananController extends Controller
+class PengaduanController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -12,27 +12,27 @@ class LayananController extends Controller
     public function index()
     {
         $userid = auth()->user()->id;
-        $status_layanan = \App\Models\StatusLayanan::all();
-        $jenis_pelayanan = \App\Models\JenisPelayanan::all();
+        $status_tindaklanjut = \App\Models\StatusTindakLanjut::all();
+        $platform_pengaduan = \App\Models\PlatformPengaduan::all();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
 
         $search = request('query');
         $limit = request('limit', 5);
 
         if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 5) {
-            $query = \App\Models\Layanan::with([
+            $query = \App\Models\Pengaduan::with([
                 'user',
                 'kategori_pelapor',
                 'klasifikasi_layanan',
-                'status_layanan',
+                'status_tindak_lanjut',
                 'tim_kerja'
             ]);
         } else {
-            $query = \App\Models\Layanan::with([
+            $query = \App\Models\Pengaduan::with([
                 'user',
                 'kategori_pelapor',
                 'klasifikasi_layanan',
-                'status_layanan',
+                'status_tindak_lanjut',
                 'tim_kerja'
             ])->where('userid', $userid);
         }
@@ -44,21 +44,21 @@ class LayananController extends Controller
             });
         }
 
-        if (!empty(request('statuslayananid'))) {
-            $query->where('statuslayananid', request('statuslayananid'));
+        if (!empty(request('statustindaklanjutid'))) {
+            $query->where('statustindaklanjutid', request('statustindaklanjutid'));
         }
 
-        if (!empty(request('jenispelayananid'))) {
-            $query->where('jenispelayananid', request('jenispelayananid'));
+        if (!empty(request('platformid'))) {
+            $query->where('platformid', request('platformid'));
         }
 
         if (!empty(request('klasifikasilayananid'))) {
             $query->where('klasifikasilayananid', request('klasifikasilayananid'));
         }
 
-        $layanan = $query->orderByDesc('created_at')->paginate($limit);
+        $pengaduan = $query->orderByDesc('created_at')->paginate($limit);
 
-        return view('layanan.index', compact('jenis_pelayanan', 'klasifikasi_layanan', 'status_layanan', 'layanan'));
+        return view('pengaduan.index', compact('platform_pengaduan', 'klasifikasi_layanan', 'status_tindaklanjut', 'pengaduan'));
     }
 
     /**
@@ -72,7 +72,7 @@ class LayananController extends Controller
         $status_layanan = \App\Models\StatusLayanan::all();
         $tim_kerja = \App\Models\TimKerja::all();
 
-        return view('layanan.create', compact('jenis_pelayanan', 'kategori_pelapor', 'klasifikasi_layanan', 'status_layanan', 'tim_kerja'));
+        return view('pengaduan.create', compact('jenis_pelayanan', 'kategori_pelapor', 'klasifikasi_layanan', 'status_layanan', 'tim_kerja'));
     }
 
     /**
@@ -117,7 +117,7 @@ class LayananController extends Controller
                 'identitas_pelapor_instagram.max' => 'Username pelapor maksimal 100 karakter.',
             ]);
 
-            $layanan = \App\Models\Layanan::create([
+           $pengaduan = \App\Models\Pengaduan::create([
                 'userid' => auth()->id(),
                 'jenispelayananid' => $request->jenispelayananid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
@@ -132,12 +132,12 @@ class LayananController extends Controller
             ]);
 
             \App\Models\LogLayanan::create([
-                'layananid' => $layanan->id,
+                'pengaduanid' =>$pengaduan->id,
                 'activity' => 'created',
-                'description' => 'Layanan dibuat oleh ' . auth()->user()->name . '.'
+                'description' => 'Pengaduan dibuat oleh ' . auth()->user()->name . '.'
             ]);
 
-            return back()->with('success', 'Layanan berhasil dibuat.');
+            return back()->with('success', 'Pengaduan berhasil dibuat.');
         } elseif ($request->jenispelayananid === '2') {
             $request->validate([
                 'identitas_pelapor_whatsapp' => 'required|max:100|numeric'
@@ -147,7 +147,7 @@ class LayananController extends Controller
                 'identitas_pelapor_whatsapp.numeric' => 'Nomor whatsapp pelapor harus berupa angka.'
             ]);
 
-            $layanan = \App\Models\Layanan::create([
+           $pengaduan = \App\Models\Pengaduan::create([
                 'userid' => auth()->id(),
                 'jenispelayananid' => $request->jenispelayananid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
@@ -162,12 +162,12 @@ class LayananController extends Controller
             ]);
 
             \App\Models\LogLayanan::create([
-                'layananid' => $layanan->id,
+                'pengaduanid' =>$pengaduan->id,
                 'activity' => 'created',
-                'description' => 'Layanan dibuat oleh ' . auth()->user()->name . '.'
+                'description' => 'Pengaduan dibuat oleh ' . auth()->user()->name . '.'
             ]);
 
-            return back()->with('success', 'Layanan berhasil dibuat.');
+            return back()->with('success', 'Pengaduan berhasil dibuat.');
         } elseif ($request->jenispelayananid === '3') {
             $request->validate([
                 'identitas_pelapor_email' => 'required|max:100|email'
@@ -177,7 +177,7 @@ class LayananController extends Controller
                 'identitas_pelapor_email.email' => 'Format email pelapor tidak valid.'
             ]);
 
-            $layanan = \App\Models\Layanan::create([
+           $pengaduan = \App\Models\Pengaduan::create([
                 'userid' => auth()->id(),
                 'jenispelayananid' => $request->jenispelayananid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
@@ -192,12 +192,12 @@ class LayananController extends Controller
             ]);
 
             \App\Models\LogLayanan::create([
-                'layananid' => $layanan->id,
+                'pengaduanid' =>$pengaduan->id,
                 'activity' => 'created',
-                'description' => 'Layanan dibuat oleh ' . auth()->user()->name . '.'
+                'description' => 'Pengaduan dibuat oleh ' . auth()->user()->name . '.'
             ]);
 
-            return back()->with('success', 'Layanan berhasil dibuat.');
+            return back()->with('success', 'Pengaduan berhasil dibuat.');
         } elseif ($request->jenispelayananid === '4') {
             $request->validate([
                 'identitas_pelapor_lapor' => 'required|max:100'
@@ -206,7 +206,7 @@ class LayananController extends Controller
                 'identitas_pelapor_lapor.max' => 'Identitas pelapor maksimal 100 karakter.'
             ]);
 
-            $layanan = \App\Models\Layanan::create([
+           $pengaduan = \App\Models\Pengaduan::create([
                 'userid' => auth()->id(),
                 'jenispelayananid' => $request->jenispelayananid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
@@ -221,12 +221,12 @@ class LayananController extends Controller
             ]);
 
             \App\Models\LogLayanan::create([
-                'layananid' => $layanan->id,
+                'pengaduanid' =>$pengaduan->id,
                 'activity' => 'created',
-                'description' => 'Layanan dibuat oleh ' . auth()->user()->name . '.'
+                'description' => 'Pengaduan dibuat oleh ' . auth()->user()->name . '.'
             ]);
 
-            return back()->with('success', 'Layanan berhasil dibuat.');
+            return back()->with('success', 'Pengaduan berhasil dibuat.');
         } else {
             $request->validate([
                 'nama' => 'required|max:100'
@@ -235,7 +235,7 @@ class LayananController extends Controller
                 'nama.max' => 'Identitas pelapor maksimal 100 karakter.'
             ]);
 
-            $layanan = \App\Models\Layanan::create([
+           $pengaduan = \App\Models\Pengaduan::create([
                 'userid' => auth()->id(),
                 'jenispelayananid' => $request->jenispelayananid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
@@ -250,12 +250,12 @@ class LayananController extends Controller
             ]);
 
             \App\Models\LogLayanan::create([
-                'layananid' => $layanan->id,
+                'pengaduan' =>$pengaduan->id,
                 'activity' => 'created',
-                'description' => 'Layanan dibuat oleh ' . auth()->user()->name . '.'
+                'description' => 'Pengaduan dibuat oleh ' . auth()->user()->name . '.'
             ]);
 
-            return back()->with('success', 'Layanan berhasil dibuat.');
+            return back()->with('success', 'Pengaduan berhasil dibuat.');
         }
     }
 
@@ -264,16 +264,16 @@ class LayananController extends Controller
      */
     public function show(string $id)
     {
-        $layanan = \App\Models\Layanan::with([
+        $pengaduan = \App\Models\Pengaduan::with([
             'user',
             'kategori_pelapor',
             'klasifikasi_layanan',
             'status_layanan',
             'tim_kerja'
         ])->findOrFail($id);
-        $logs = \App\Models\LogLayanan::where('layananid', $id)->orderByDesc('created_at')->get();
+        $logs = \App\Models\LogLayanan::where('pengaduanid', $id)->orderByDesc('created_at')->get();
 
-        return view('layanan.detail', compact('layanan', 'logs'));
+        return view('pengaduan.detail', compact('pengaduan', 'logs'));
     }
 
     /**
@@ -281,14 +281,14 @@ class LayananController extends Controller
      */
     public function edit(string $id)
     {
-        $layanan = \App\Models\Layanan::findOrFail($id);
+        $layanan = \App\Models\Pengaduan::findOrFail($id);
         $jenis_pelayanan = \App\Models\JenisPelayanan::all();
         $kategori_pelapor = \App\Models\KategoriPelapor::all();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
         $status_layanan = \App\Models\StatusLayanan::all();
         $tim_kerja = \App\Models\TimKerja::all();
 
-        return view('layanan.edit', compact('layanan', 'jenis_pelayanan', 'kategori_pelapor', 'klasifikasi_layanan', 'status_layanan', 'tim_kerja'));
+        return view('pengaduan.edit', compact('pengaduan', 'jenis_pelayanan', 'kategori_pelapor', 'klasifikasi_layanan', 'status_layanan', 'tim_kerja'));
     }
 
     /**
@@ -333,8 +333,8 @@ class LayananController extends Controller
                 'identitas_pelapor_instagram.max' => 'Username pelapor maksimal 100 karakter.',
             ]);
 
-            $layanan = \App\Models\Layanan::findOrFail($id);
-            $layanan->update([
+            $pengaduan = \App\Models\Pengaduan::findOrFail($id);
+            $pengaduan->update([
                 'userid' => auth()->id(),
                 'jenispelayananid' => $request->jenispelayananid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
@@ -349,12 +349,12 @@ class LayananController extends Controller
             ]);
 
             \App\Models\LogLayanan::create([
-                'layananid' => $layanan->id,
+                'pengaduanid' => $pengaduan->id,
                 'activity' => 'updated',
-                'description' => 'Layanan diubah oleh ' . auth()->user()->name . '.'
+                'description' => 'Pengaduan diubah oleh ' . auth()->user()->name . '.'
             ]);
 
-            return back()->with('success', 'Layanan berhasil diubah.');
+            return back()->with('success', 'Pengaduan berhasil diubah.');
         } elseif ($request->jenispelayananid === '2') { // WhatsApp
             $request->validate([
                 'identitas_pelapor_whatsapp' => 'required|numeric'
@@ -363,8 +363,8 @@ class LayananController extends Controller
                 'identitas_pelapor_whatsapp.numeric' => 'Nomor whatsapp pelapor harus berupa angka.'
             ]);
 
-            $layanan = \App\Models\Layanan::findOrFail($id);
-            $layanan->update([
+            $pengaduan = \App\Models\Pengaduan::findOrFail($id);
+            $pengaduan->update([
                 'userid' => auth()->id(),
                 'jenispelayananid' => $request->jenispelayananid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
@@ -379,12 +379,12 @@ class LayananController extends Controller
             ]);
 
             \App\Models\LogLayanan::create([
-                'layananid' => $layanan->id,
+                'pengaduanid' => $pengaduan->id,
                 'activity' => 'updated',
-                'description' => 'Layanan diubah oleh ' . auth()->user()->name . '.'
+                'description' => 'Pengaduan diubah oleh ' . auth()->user()->name . '.'
             ]);
 
-            return back()->with('success', 'Layanan berhasil diubah.');
+            return back()->with('success', 'Pengaduan berhasil diubah.');
         } elseif ($request->jenispelayananid === '3') { // Email
             $request->validate([
                 'identitas_pelapor_email' => 'required|max:100|email'
@@ -394,8 +394,8 @@ class LayananController extends Controller
                 'identitas_pelapor_email.email' => 'Format email pelapor tidak valid.'
             ]);
 
-            $layanan = \App\Models\Layanan::findOrFail($id);
-            $layanan->update([
+            $pengaduan = \App\Models\Pengaduan::findOrFail($id);
+            $pengaduan->update([
                 'userid' => auth()->id(),
                 'jenispelayananid' => $request->jenispelayananid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
@@ -410,12 +410,12 @@ class LayananController extends Controller
             ]);
 
             \App\Models\LogLayanan::create([
-                'layananid' => $layanan->id,
+                'pengaduanid' => $pengaduan->id,
                 'activity' => 'updated',
-                'description' => 'Layanan diubah oleh ' . auth()->user()->name . '.'
+                'description' => 'Pengaduan diubah oleh ' . auth()->user()->name . '.'
             ]);
 
-            return back()->with('success', 'Layanan berhasil diubah.');
+            return back()->with('success', 'Pengaduan berhasil diubah.');
         } elseif ($request->jenispelayananid === '4') { // Lapor
             $request->validate([
                 'identitas_pelapor_lapor' => 'required|max:100'
@@ -424,8 +424,8 @@ class LayananController extends Controller
                 'identitas_pelapor_lapor.max' => 'Identitas pelapor maksimal 100 karakter.'
             ]);
 
-            $layanan = \App\Models\Layanan::findOrFail($id);
-            $layanan->update([
+            $pengaduan = \App\Models\Pengaduan::findOrFail($id);
+            $pengaduan->update([
                 'userid' => auth()->id(),
                 'jenispelayananid' => $request->jenispelayananid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
@@ -440,12 +440,12 @@ class LayananController extends Controller
             ]);
 
             \App\Models\LogLayanan::create([
-                'layananid' => $layanan->id,
+                'pengaduanid' => $pengaduan->id,
                 'activity' => 'updated',
-                'description' => 'Layanan diubah oleh ' . auth()->user()->name . '.'
+                'description' => 'Pengaduan diubah oleh ' . auth()->user()->name . '.'
             ]);
 
-            return back()->with('success', 'Layanan berhasil diubah.');
+            return back()->with('success', 'Pengaduan berhasil diubah.');
         } else {
             $request->validate([
                 'nama' => 'required|max:100'
@@ -454,8 +454,8 @@ class LayananController extends Controller
                 'nama.max' => 'Identitas pelapor maksimal 100 karakter.'
             ]);
 
-            $layanan = \App\Models\Layanan::findOrFail($id);
-            $layanan->update([
+            $pengaduan = \App\Models\Pengaduan::findOrFail($id);
+            $pengaduan->update([
                 'userid' => auth()->id(),
                 'jenispelayananid' => $request->jenispelayananid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
@@ -470,12 +470,12 @@ class LayananController extends Controller
             ]);
 
             \App\Models\LogLayanan::create([
-                'layananid' => $layanan->id,
+                'pengaduanid' => $pengaduan->id,
                 'activity' => 'updated',
-                'description' => 'Layanan diubah oleh ' . auth()->user()->name . '.'
+                'description' => 'Pengaduan diubah oleh ' . auth()->user()->name . '.'
             ]);
 
-            return back()->with('success', 'Layanan berhasil diubah.');
+            return back()->with('success', 'Pengaduan berhasil diubah.');
         }
     }
 
@@ -484,10 +484,10 @@ class LayananController extends Controller
      */
     public function destroy(string $id)
     {
-        $layanan = \App\Models\Layanan::findOrFail($id);
-        $layanan->delete();
+        $pengaduan = \App\Models\Pengaduan::findOrFail($id);
+        $pengaduan->delete();
 
-        return back()->with('success', 'Layanan berhasil dihapus.');
+        return back()->with('success', 'Pengaduan berhasil dihapus.');
     }
 
     public function import(Request $request)
@@ -501,12 +501,12 @@ class LayananController extends Controller
         ]);
 
         // Proses import file
-        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\LayananImport, $request->file('file'));
+        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\PengaduanImport, $request->file('file'));
 
         return back()->with('success', 'File berhasil diimpor.');
     }
 
     public function export () {
-        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\LayananExport, 'layanan.xlsx');
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\PengaduanExport, 'pengaduan.xlsx');
     }
 }

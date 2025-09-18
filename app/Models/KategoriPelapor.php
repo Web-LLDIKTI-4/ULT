@@ -17,7 +17,7 @@ class KategoriPelapor extends Model
         'nama_kategori',
     ];
 
-    public function layanan(){
-        return $this->hasMany(Layanan::class, 'kategoripelaporid');
+    public function pengaduan(){
+        return $this->hasMany(Pengaduan::class, 'kategoripelaporid');
     }
 }

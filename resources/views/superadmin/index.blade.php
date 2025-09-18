@@ -2,18 +2,18 @@
     <x-slot:title>Dashboard</x-slot:title>
 
     <div class="card p-3">
-        <h5 class="text-muted text-center mb-3">Total Data Layanan Per Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
-        <div id="chart-line-total-layanan"></div>
+        <h5 class="text-muted text-center mb-3">Total Data Pengaduan Per Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
+        <div id="chart-line-total-pengaduan"></div>
     </div>
     <div class="card p-3">
-        <h5 class="text-muted text-center mb-3">Total Data Layanan Per Jenis Pelayanan Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
-        <div id="chart-line-total-layanan-per-jenis-pelayanan"></div>
+        <h5 class="text-muted text-center mb-3">Total Data Pengaduan Per Platform Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
+        <div id="chart-line-total-pengaduan-per-platform"></div>
     </div>
 
     <div class="d-flex flex-column flex-md-row gap-3">
         <div class="card p-3 fill-flex">
-            <h5 class="text-muted text-center mb-3">Total Status Layanan</h5>
-            <div id="chart-pie-status-layanan"></div>
+            <h5 class="text-muted text-center mb-3">Total Status Pengaduan</h5>
+            <div id="chart-pie-status-pengaduan"></div>
         </div>
         <div class="card p-3 col">
             <h5 class="text-muted text-center mb-3">5 Kategori Pelapor Terbanyak</h5>
@@ -22,8 +22,8 @@
     </div>
 
     <style>
-        #chart-line-total-layanan,
-        #chart-line-total-layanan-per-jenis-pelayanan,
+        #chart-line-total-pengaduan,
+        #chart-line-total-pengaduan-per-platform,
         #chart-pie-status-pengaduan,
         #chart-bar-top-kategori-pelapor {
             /* max-height: 350px; */
@@ -39,10 +39,10 @@
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-            // Line chart jumlah layanan bulanan
-            const layananBulanan = @json($layanan_bulanan ?? []);
+            // Line chart jumlah pengaduan bulanan
+            const pengaduanBulanan = @json($pengaduan_bulanan ?? []);
             const monthLabels = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-            window.ApexCharts && (new ApexCharts(document.getElementById('chart-line-total-layanan'), {
+            window.ApexCharts && (new ApexCharts(document.getElementById('chart-line-total-pengaduan'), {
                 chart: {
                     type: "area",
                     height: 350,
@@ -66,8 +66,8 @@
                     curve: "straight",
                 },
                 series: [{
-                    name: "Jumlah Layanan",
-                    data: layananBulanan
+                    name: "Jumlah Pengaduan",
+                    data: pengaduanBulanan
                 }],
                 xaxis: {
                     categories: monthLabels,
@@ -79,17 +79,17 @@
             })).render();
 
             // Line chart jumlah layanan bulanan per jenis pelayanan
-            const layananPerJenis = @json($layanan_per_jenis_bulanan ?: []);
-            const monthLabelsJenis = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const pengaduanPerPlatform = @json($pengaduan_per_jenis_bulanan ?: []);
+            const monthLabelsPlatform = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
 
             // Format series untuk ApexCharts
-            const seriesJenis = (Array.isArray(layananPerJenis) && layananPerJenis.length > 0)
-                ? layananPerJenis.map(item => ({
+            const seriesPlatform = (Array.isArray(pengaduanPerPlatform) && pengaduanPerPlatform.length > 0)
+                ? pengaduanPerPlatform.map(item => ({
                     name: item && item.jenis ? item.jenis : 'Tidak Ada Nama',
                     data: Array.isArray(item?.data) ? item.data.map(val => Number(val) || 0) : Array(12).fill(0)
                 }))
                 : [];
-            const chartJenisEl = document.getElementById('chart-line-total-layanan-per-jenis-pelayanan');
+            const chartJenisEl = document.getElementById('chart-line-total-pengaduan-per-platform');
             if (window.ApexCharts && chartJenisEl) {
                 new ApexCharts(chartJenisEl, {
                     chart: {
@@ -114,9 +114,9 @@
                         width: 3,
                         curve: "straight",
                     },
-                    series: seriesJenis,
+                    series: seriesPlatform,
                     xaxis: {
-                        categories: monthLabelsJenis,
+                        categories: monthLabelsPlatform,
                         labels: { style: { fontSize: '1rem' } }
                     },
                     colors: ["#0d6dfc", "#32cf37", "#ffda6b", "#dc3545", "#6c757d"],
@@ -165,11 +165,11 @@
                 legend: { show: false }
             })).render();
 
-            // Pie chart jumlah status layanan
-            const statusData = @json($status_layanan_data ?? []);
+            // Pie chart jumlah status pengaduan
+            const statusData = @json($status_tindaklanjut_data ?? []);
             const statusLabels = statusData.map(item => item.status);
             const statusCounts = statusData.map(item => item.jumlah);
-            window.ApexCharts && (new ApexCharts(document.getElementById('chart-pie-status-layanan'), {
+            window.ApexCharts && (new ApexCharts(document.getElementById('chart-pie-status-pengaduan'), {
                 chart: {
                     type: "pie",
                     height: 350,
