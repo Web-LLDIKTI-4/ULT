@@ -67,8 +67,8 @@ class User extends Authenticatable
         return $this->roles->permissions->contains('group_name', $permission);
     }
 
-    public function layanan() {
-        return $this->hasMany(Layanan::class, 'userid');
+    public function pengaduan() {
+        return $this->hasMany(Pengaduan::class, 'userid');
     }
 
     public function layananULT() {
@@ -77,5 +77,9 @@ class User extends Authenticatable
 
     public function pengajuan_audiensi () {
         return $this->hasMany(PengajuanAudiensi::class, 'userid');
+    }
+
+    public function counter () {
+        return $this->belongsTo(Counter::class, 'userid');
     }
 }

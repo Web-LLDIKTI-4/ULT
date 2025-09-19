@@ -8,14 +8,14 @@
             @csrf
             @method('PUT')
             <div class="mb-3 col">
-                <label for="jenispelayananid" class="form-label">Jenis Pelayanan</label>
-                <select class="form-select bg-light @error('jenispelayananid') is-invalid @enderror" id="jenispelayananid" name="jenispelayananid">
-                    <option value="">- Pilih Jenis Pelayanan -</option>
-                    @foreach ($jenis_pelayanan as $pelayanan)
-                        <option value="{{ $pelayanan->id }}" {{ old('jenispelayananid', $layanan->jenispelayananid) == $pelayanan->id ? 'selected' : '' }}>{{ $pelayanan->nama_jenis_pelayanan }}</option>
+                <label for="platformid" class="form-label">Platform Pengaduan</label>
+                <select class="form-select bg-light @error('platformid') is-invalid @enderror" id="platformid" name="platformid">
+                    <option value="">- Pilih Platform Pengaduan -</option>
+                    @foreach ($platform_pengaduan as $platform)
+                        <option value="{{ $platform->id }}" {{ old('platformid', $layanan->platformid) == $platform->id ? 'selected' : '' }}>{{ $platform->nama_platform }}</option>
                     @endforeach
                 </select>
-                @error('jenispelayananid')
+                @error('platformid')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
@@ -170,44 +170,35 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const jenisPelayananSelect = document.getElementById('jenispelayananid');
+            const platformSelect = document.getElementById('platformid');
             const formWrapperInstagram = document.getElementById('form_wrapper_instagram');
             const formWrapperWhatsapp = document.getElementById('form_wrapper_whatsapp');
             const formWrapperEmail = document.getElementById('form_wrapper_email');
             const formWrapperLapor = document.getElementById('form_wrapper_lapor');
             const formWrapperLainnya = document.getElementById('form_wrapper_lainnya');
 
-            function setDisabledState(wrapper, state) {
-                const input = wrapper.querySelector('input, textarea');
-                if (input) input.disabled = state;
-            }
-
             function toggleFormWrapper() {
-                const selectedValue = jenisPelayananSelect.value;
-                // Hide all and disable their inputs
-                [formWrapperInstagram, formWrapperWhatsapp, formWrapperEmail, formWrapperLapor, formWrapperLainnya].forEach(wrapper => {
-                    wrapper.classList.add('d-none');
-                    setDisabledState(wrapper, true);
-                });
-                // Show and enable the relevant input
-                if (selectedValue === '1') {
-                    formWrapperInstagram.classList.remove('d-none');
-                    setDisabledState(formWrapperInstagram, false);
-                } else if (selectedValue === '2') {
-                    formWrapperWhatsapp.classList.remove('d-none');
-                    setDisabledState(formWrapperWhatsapp, false);
-                } else if (selectedValue === '3') {
-                    formWrapperEmail.classList.remove('d-none');
-                    setDisabledState(formWrapperEmail, false);
-                } else if (selectedValue === '4') {
-                    formWrapperLapor.classList.remove('d-none');
-                    setDisabledState(formWrapperLapor, false);
-                } else if (selectedValue !== '') {
-                    formWrapperLainnya.classList.remove('d-none');
-                    setDisabledState(formWrapperLainnya, false);
+                const selectedValue = platformSelect.value;
+                formWrapperInstagram.classList.add('d-none');
+                formWrapperWhatsapp.classList.add('d-none');
+                formWrapperEmail.classList.add('d-none');
+                formWrapperLapor.classList.add('d-none');
+                formWrapperLainnya.classList.add('d-none');
+                if (platformSelect.value !== '') {
+                    if (selectedValue === '1') {
+                        formWrapperInstagram.classList.remove('d-none');
+                    } else if (selectedValue === '2') {
+                        formWrapperWhatsapp.classList.remove('d-none');
+                    } else if (selectedValue === '3') {
+                        formWrapperEmail.classList.remove('d-none');
+                    } else if (selectedValue === '4') {
+                        formWrapperLapor.classList.remove('d-none');
+                    } else {
+                        formWrapperLainnya.classList.remove('d-none');
+                    }
                 }
             }
-            jenisPelayananSelect.addEventListener('change', toggleFormWrapper);
+            platformSelect.addEventListener('change', toggleFormWrapper);
             toggleFormWrapper();
 
             const statusLayananSelect = document.getElementById('statuslayananid');

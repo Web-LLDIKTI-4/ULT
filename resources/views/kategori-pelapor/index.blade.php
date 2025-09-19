@@ -31,22 +31,10 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <form action="{{ route('kategori-pelapor.index') }}" method="GET" class="d-flex gap-2" id="searchForm" autocomplete="off">
-                <input type="text" name="query" class="form-control" placeholder="Cari kategori..." id="searchInput" value="{{ request('query') }}">
-            </form>
-            <script>
-                document.addEventListener('DOMContentLoaded', function () {
-                    let timer;
-                    const input = document.getElementById('searchInput');
-                    const form = document.getElementById('searchForm');
-                    input.addEventListener('input', function () {
-                        clearTimeout(timer);
-                        timer = setTimeout(() => {
-                            form.submit();
-                        }, 400); // debounce 400ms
-                    });
-                });
-            </script>
+            <x-search-form-data 
+                :route="route('kategori-pelapor.index')" 
+                placeholder="Cari kategori pelapor..."
+            />
         </div>
         <!-- Desktop Table -->
         <x-table :data="$kategori_pelapor">

@@ -10,8 +10,9 @@ class LoketController extends Controller
     {
         $limit = $request->query('limit', 5);
         $search = $request->query('search');
+        
         $lokets = \App\Models\Counter::with([
-            'services',
+            'user',
             'queues' => function ($query) {
             $query->whereDate('created_at', now()->toDateString())
                   ->orderBy('id', 'asc');
@@ -34,28 +35,28 @@ class LoketController extends Controller
 
     public function create()
     {
-        $services = \App\Models\Services::where('is_active', true)->get();
-        return view('antrian.loket.create', compact('services'));
+        $operators = \App\Models\User::where('roleid', 4)->get();
+        return view('antrian.loket.create', compact('operators'));
     }
 
     public function store(Request $request)
     {
         $request->validate([
+            'userid' => 'required|exists:users,id',
             'name' => 'required|string|max:255',
-            'serviceid' => 'required|exists:services,id',
             'is_active' => 'boolean',
         ]);
 
         \App\Models\Counter::create([
+            'userid' => $request->userid,
             'name' => $request->name,
-            'serviceid' => $request->serviceid,
             'is_active' => $request->is_active,
         ], [
+            'userid.required' => 'Operator harus dipilih.',
+            'userid.exists' => 'Operator tidak valid.',
             'name.required' => 'Nama loket wajib diisi.',
             'name.string' => 'Nama loket harus berupa string.',
             'name.max' => 'Nama loket tidak boleh melebihi 255 karakter.',
-            'serviceid.required' => 'Layanan wajib dipilih.',
-            'serviceid.exists' => 'Layanan yang dipilih tidak valid.',
             'is_active.boolean' => 'Status loket harus berupa true atau false.',
         ]);
 
@@ -64,30 +65,30 @@ class LoketController extends Controller
 
     public function edit($id)
     {
+        $operator = \App\Models\User::where('status_account', 'active')->get();
         $loket = \App\Models\Counter::findOrFail($id);
-        $services = \App\Models\Services::where('is_active', true)->get();
         return view('antrian.loket.edit', compact('loket', 'services'));
     }
 
     public function update(Request $request, $id)
     {
         $request->validate([
+            'userid' => 'required|exists:users,id',
             'name' => 'required|string|max:255',
-            'serviceid' => 'required|exists:services,id',
             'is_active' => 'boolean',
         ], [
+            'userid.required' => 'Operator wajib dipilih.',
+            'userid.exists' => 'Operator yang dipilih tidak valid.',
             'name.required' => 'Nama loket wajib diisi.',
             'name.string' => 'Nama loket harus berupa string.',
             'name.max' => 'Nama loket tidak boleh melebihi 255 karakter.',
-            'serviceid.required' => 'Layanan wajib dipilih.',
-            'serviceid.exists' => 'Layanan yang dipilih tidak valid.',
             'is_active.boolean' => 'Status loket harus berupa true atau false.',
         ]);
 
         $loket = \App\Models\Counter::findOrFail($id);
         $loket->update([
+            'userid' => $request->userid,
             'name' => $request->name,
-            'serviceid' => $request->serviceid,
             'is_active' => $request->is_active,
         ]);
 
@@ -113,13 +114,13 @@ class LoketController extends Controller
             ->orderBy('id', 'asc')
             ->first();
 
-        \Log::info($antrian);
         if ($antrian) {
             $antrian->update([
                 'counterid' => $loket->id,
                 'status' => 'served',
                 'called_at' => now(),
             ]);
+
             return back()->with('success', 'Antrian berhasil dipanggil.');
         }
 

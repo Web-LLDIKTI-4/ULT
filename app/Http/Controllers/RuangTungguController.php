@@ -8,15 +8,15 @@ class RuangTungguController extends Controller
 {
     public function index()
     {
-        $lokets = \App\Models\Counter::with(['services', 'queues'])->get();
+        $loket = \App\Models\Counter::with('queues')->where('userid', auth()->id())->first();
 
-        foreach ($lokets as $loket) {
+        if ($loket) {
             // Queue waiting berikutnya
-            $loket->waitingQueue = $loket->queues->where('status', 'waiting')->first();
+            $loket->waitingQueue = $loket->queues->where('status', 'waiting')->sortBy('created_at')->first();
             // Queue yang sedang dilayani
-            $loket->servingQueue = $loket->queues->where('status', 'served')->first();
+            $loket->servingQueue = $loket->queues->where('status', 'served')->sortByDesc('updated_at')->first();
         }
-        
-        return view('antrian.ruang-tunggu.index', compact('lokets'));
+
+        return view('antrian.ruang-tunggu.index', compact('loket'));
     }
 }

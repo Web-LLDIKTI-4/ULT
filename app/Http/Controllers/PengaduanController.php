@@ -15,6 +15,7 @@ class PengaduanController extends Controller
         $status_tindaklanjut = \App\Models\StatusTindakLanjut::all();
         $platform_pengaduan = \App\Models\PlatformPengaduan::all();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
+        $status_pengaduan = \App\Models\StatusPengaduan::all();
 
         $search = request('query');
         $limit = request('limit', 5);
@@ -56,9 +57,13 @@ class PengaduanController extends Controller
             $query->where('klasifikasilayananid', request('klasifikasilayananid'));
         }
 
+        if (!empty(request('statuspengaduanid'))) {
+            $query->where('statuspengaduanid', request('statuspengaduanid'));
+        }
+
         $pengaduan = $query->orderByDesc('created_at')->paginate($limit);
 
-        return view('pengaduan.index', compact('platform_pengaduan', 'klasifikasi_layanan', 'status_tindaklanjut', 'pengaduan'));
+        return view('pengaduan.index', compact('platform_pengaduan', 'klasifikasi_layanan', 'status_tindaklanjut', 'status_pengaduan', 'pengaduan'));
     }
 
     /**
@@ -66,13 +71,14 @@ class PengaduanController extends Controller
      */
     public function create()
     {
-        $jenis_pelayanan = \App\Models\JenisPelayanan::all();
+        $platform_pengaduan = \App\Models\PlatformPengaduan::all();
         $kategori_pelapor = \App\Models\KategoriPelapor::all();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
         $status_layanan = \App\Models\StatusLayanan::all();
         $tim_kerja = \App\Models\TimKerja::all();
+        $status_pengaduan = \App\Models\StatusPengaduan::all();
 
-        return view('pengaduan.create', compact('jenis_pelayanan', 'kategori_pelapor', 'klasifikasi_layanan', 'status_layanan', 'tim_kerja'));
+        return view('pengaduan.create', compact('platform_pengaduan', 'kategori_pelapor', 'klasifikasi_layanan', 'status_layanan', 'tim_kerja', 'status_pengaduan'));
     }
 
     /**
@@ -81,7 +87,7 @@ class PengaduanController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'jenispelayananid' => 'required|exists:jenis_pelayanan,id',
+            'platformid' => 'required|exists:platform_pengaduan,id',
             'kategoripelaporid' => 'required|exists:kategori_pelapor,id',
             'klasifikasilayananid' => 'required|exists:klasifikasi_layanan,id',
             'statuslayananid' => 'required|exists:status_layanan,id',
@@ -90,9 +96,10 @@ class PengaduanController extends Controller
             'deskripsi' => 'required',
             'bukti_tindaklanjut' => $request->statuslayananid === '1' ? 'required' : 'nullable',
             'tanggal_tindaklanjut' => $request->statuslayananid === '1' ? 'required|date' : 'nullable|date',
+            'statuspengaduanid' => 'required|exists:status_pengaduan,id',
         ], [
-            'jenispelayananid.required' => 'Jenis layanan harus dipilih.',
-            'jenispelayananid.exists' => 'Jenis layanan tidak valid.',
+            'platformid.required' => 'Platform harus dipilih.',
+            'platformid.exists' => 'Platform tidak valid.',
             'kategoripelaporid.required' => 'Kategori pelapor harus dipilih.',
             'kategoripelaporid.exists' => 'Kategori pelapor tidak valid.',
             'klasifikasilayananid.required' => 'Klasifikasi layanan harus dipilih.',
@@ -107,9 +114,11 @@ class PengaduanController extends Controller
             'bukti_tindaklanjut.required' => 'Bukti tindaklanjut harus diisi.',
             'tanggal_tindaklanjut.required' => 'Tanggal tindaklanjut harus diisi.',
             'tanggal_tindaklanjut.date' => 'Tanggal tindaklanjut tidak valid.',
+            'statuspengaduanid.required' => 'Status pengaduan harus dipilih.',
+            'statuspengaduanid.exists' => 'Status pengaduan tidak valid.',
         ]);
 
-        if ($request->jenispelayananid === '1') { // Instagram
+        if ($request->platformid === '1') { // Instagram
             $request->validate([
                 'identitas_pelapor_instagram' => 'required|max:100',
             ], [
@@ -119,7 +128,7 @@ class PengaduanController extends Controller
 
            $pengaduan = \App\Models\Pengaduan::create([
                 'userid' => auth()->id(),
-                'jenispelayananid' => $request->jenispelayananid,  
+                'platformid' => $request->platformid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
                 'klasifikasilayananid' => $request->klasifikasilayananid,
                 'statuslayananid' => $request->statuslayananid,
@@ -129,6 +138,7 @@ class PengaduanController extends Controller
                 'deskripsi' => $request->deskripsi,
                 'bukti_tindaklanjut' => $request->bukti_tindaklanjut,
                 'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
+                'statuspengaduanid' => $request->statuspengaduanid,
             ]);
 
             \App\Models\LogLayanan::create([
@@ -138,7 +148,7 @@ class PengaduanController extends Controller
             ]);
 
             return back()->with('success', 'Pengaduan berhasil dibuat.');
-        } elseif ($request->jenispelayananid === '2') {
+        } elseif ($request->platformid === '2') {
             $request->validate([
                 'identitas_pelapor_whatsapp' => 'required|max:100|numeric'
             ], [
@@ -149,7 +159,7 @@ class PengaduanController extends Controller
 
            $pengaduan = \App\Models\Pengaduan::create([
                 'userid' => auth()->id(),
-                'jenispelayananid' => $request->jenispelayananid,  
+                'platformid' => $request->platformid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
                 'klasifikasilayananid' => $request->klasifikasilayananid,
                 'statuslayananid' => $request->statuslayananid,
@@ -159,6 +169,7 @@ class PengaduanController extends Controller
                 'deskripsi' => $request->deskripsi,
                 'bukti_tindaklanjut' => $request->bukti_tindaklanjut,
                 'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
+                'statuspengaduanid' => $request->statuspengaduanid,
             ]);
 
             \App\Models\LogLayanan::create([
@@ -168,7 +179,7 @@ class PengaduanController extends Controller
             ]);
 
             return back()->with('success', 'Pengaduan berhasil dibuat.');
-        } elseif ($request->jenispelayananid === '3') {
+        } elseif ($request->platformid === '3') {
             $request->validate([
                 'identitas_pelapor_email' => 'required|max:100|email'
             ], [
@@ -179,7 +190,7 @@ class PengaduanController extends Controller
 
            $pengaduan = \App\Models\Pengaduan::create([
                 'userid' => auth()->id(),
-                'jenispelayananid' => $request->jenispelayananid,  
+                'platformid' => $request->platformid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
                 'klasifikasilayananid' => $request->klasifikasilayananid,
                 'statuslayananid' => $request->statuslayananid,
@@ -189,6 +200,7 @@ class PengaduanController extends Controller
                 'deskripsi' => $request->deskripsi,
                 'bukti_tindaklanjut' => $request->bukti_tindaklanjut,
                 'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
+                'statuspengaduanid' => $request->statuspengaduanid,
             ]);
 
             \App\Models\LogLayanan::create([
@@ -198,7 +210,7 @@ class PengaduanController extends Controller
             ]);
 
             return back()->with('success', 'Pengaduan berhasil dibuat.');
-        } elseif ($request->jenispelayananid === '4') {
+        } elseif ($request->platformid === '4') {
             $request->validate([
                 'identitas_pelapor_lapor' => 'required|max:100'
             ], [
@@ -208,7 +220,7 @@ class PengaduanController extends Controller
 
            $pengaduan = \App\Models\Pengaduan::create([
                 'userid' => auth()->id(),
-                'jenispelayananid' => $request->jenispelayananid,  
+                'platformid' => $request->platformid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
                 'klasifikasilayananid' => $request->klasifikasilayananid,
                 'statuslayananid' => $request->statuslayananid,
@@ -218,6 +230,7 @@ class PengaduanController extends Controller
                 'deskripsi' => $request->deskripsi,
                 'bukti_tindaklanjut' => $request->bukti_tindaklanjut,
                 'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
+                'statuspengaduanid' => $request->statuspengaduanid,
             ]);
 
             \App\Models\LogLayanan::create([
@@ -237,7 +250,7 @@ class PengaduanController extends Controller
 
            $pengaduan = \App\Models\Pengaduan::create([
                 'userid' => auth()->id(),
-                'jenispelayananid' => $request->jenispelayananid,  
+                'platformid' => $request->platformid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
                 'klasifikasilayananid' => $request->klasifikasilayananid,
                 'statuslayananid' => $request->statuslayananid,
@@ -247,6 +260,7 @@ class PengaduanController extends Controller
                 'deskripsi' => $request->deskripsi,
                 'bukti_tindaklanjut' => $request->bukti_tindaklanjut,
                 'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
+                'statuspengaduanid' => $request->statuspengaduanid,
             ]);
 
             \App\Models\LogLayanan::create([
@@ -282,13 +296,14 @@ class PengaduanController extends Controller
     public function edit(string $id)
     {
         $layanan = \App\Models\Pengaduan::findOrFail($id);
-        $jenis_pelayanan = \App\Models\JenisPelayanan::all();
+        $platform_pengaduan = \App\Models\PlatformPengaduan::all();
         $kategori_pelapor = \App\Models\KategoriPelapor::all();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
         $status_layanan = \App\Models\StatusLayanan::all();
         $tim_kerja = \App\Models\TimKerja::all();
+        $status_pengaduan = \App\Models\StatusPengaduan::all();
 
-        return view('pengaduan.edit', compact('pengaduan', 'jenis_pelayanan', 'kategori_pelapor', 'klasifikasi_layanan', 'status_layanan', 'tim_kerja'));
+        return view('pengaduan.edit', compact('layanan', 'platform_pengaduan', 'kategori_pelapor', 'klasifikasi_layanan', 'status_layanan', 'tim_kerja', 'status_pengaduan'));
     }
 
     /**
@@ -297,7 +312,7 @@ class PengaduanController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'jenispelayananid' => 'required|exists:jenis_pelayanan,id',
+            'platformid' => 'required|exists:platform_pengaduan,id',
             'kategoripelaporid' => 'required|exists:kategori_pelapor,id',
             'klasifikasilayananid' => 'required|exists:klasifikasi_layanan,id',
             'statuslayananid' => 'required|exists:status_layanan,id',
@@ -306,9 +321,10 @@ class PengaduanController extends Controller
             'deskripsi' => 'required',
             'bukti_tindaklanjut' => $request->statuslayananid === '1' ? 'required' : 'nullable',
             'tanggal_tindaklanjut' => $request->statuslayananid === '1' ? 'required|date' : 'nullable|date',
+            'statuspengaduanid' => 'required|exists:status_pengaduan,id',
         ], [
-            'jenispelayananid.required' => 'Jenis layanan harus dipilih.',
-            'jenispelayananid.exists' => 'Jenis layanan tidak valid.',
+            'platformid.required' => 'Platform harus dipilih.',
+            'platformid.exists' => 'Platform tidak valid.',
             'kategoripelaporid.required' => 'Kategori pelapor harus dipilih.',
             'kategoripelaporid.exists' => 'Kategori pelapor tidak valid.',
             'klasifikasilayananid.required' => 'Klasifikasi layanan harus dipilih.',
@@ -323,9 +339,11 @@ class PengaduanController extends Controller
             'bukti_tindaklanjut.required' => 'Bukti tindaklanjut harus diisi.',
             'tanggal_tindaklanjut.required' => 'Tanggal tindaklanjut harus diisi.',
             'tanggal_tindaklanjut.date' => 'Tanggal tindaklanjut tidak valid.',
+            'statuspengaduanid.required' => 'Status pengaduan harus dipilih.',
+            'statuspengaduanid.exists' => 'Status pengaduan tidak valid.',
         ]);
 
-        if ($request->jenispelayananid === '1') { // Instagram
+        if ($request->platformid === '1') { // Instagram
             $request->validate([
                 'identitas_pelapor_instagram' => 'required|max:100',
             ], [
@@ -336,7 +354,7 @@ class PengaduanController extends Controller
             $pengaduan = \App\Models\Pengaduan::findOrFail($id);
             $pengaduan->update([
                 'userid' => auth()->id(),
-                'jenispelayananid' => $request->jenispelayananid,  
+                'platformid' => $request->platformid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
                 'klasifikasilayananid' => $request->klasifikasilayananid,
                 'statuslayananid' => $request->statuslayananid,
@@ -346,6 +364,7 @@ class PengaduanController extends Controller
                 'deskripsi' => $request->deskripsi,
                 'bukti_tindaklanjut' => $request->bukti_tindaklanjut,
                 'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
+                'statuspengaduanid' => $request->statuspengaduanid,
             ]);
 
             \App\Models\LogLayanan::create([
@@ -355,7 +374,7 @@ class PengaduanController extends Controller
             ]);
 
             return back()->with('success', 'Pengaduan berhasil diubah.');
-        } elseif ($request->jenispelayananid === '2') { // WhatsApp
+        } elseif ($request->platformid === '2') { // WhatsApp
             $request->validate([
                 'identitas_pelapor_whatsapp' => 'required|numeric'
             ], [
@@ -366,7 +385,7 @@ class PengaduanController extends Controller
             $pengaduan = \App\Models\Pengaduan::findOrFail($id);
             $pengaduan->update([
                 'userid' => auth()->id(),
-                'jenispelayananid' => $request->jenispelayananid,  
+                'platformid' => $request->platformid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
                 'klasifikasilayananid' => $request->klasifikasilayananid,
                 'statuslayananid' => $request->statuslayananid,
@@ -376,6 +395,7 @@ class PengaduanController extends Controller
                 'deskripsi' => $request->deskripsi,
                 'bukti_tindaklanjut' => $request->bukti_tindaklanjut,
                 'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
+                'statuspengaduanid' => $request->statuspengaduanid,
             ]);
 
             \App\Models\LogLayanan::create([
@@ -385,7 +405,7 @@ class PengaduanController extends Controller
             ]);
 
             return back()->with('success', 'Pengaduan berhasil diubah.');
-        } elseif ($request->jenispelayananid === '3') { // Email
+        } elseif ($request->platformid === '3') { // Email
             $request->validate([
                 'identitas_pelapor_email' => 'required|max:100|email'
             ], [
@@ -397,7 +417,7 @@ class PengaduanController extends Controller
             $pengaduan = \App\Models\Pengaduan::findOrFail($id);
             $pengaduan->update([
                 'userid' => auth()->id(),
-                'jenispelayananid' => $request->jenispelayananid,  
+                'platformid' => $request->platformid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
                 'klasifikasilayananid' => $request->klasifikasilayananid,
                 'statuslayananid' => $request->statuslayananid,
@@ -407,6 +427,7 @@ class PengaduanController extends Controller
                 'deskripsi' => $request->deskripsi,
                 'bukti_tindaklanjut' => $request->bukti_tindaklanjut,
                 'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
+                'statuspengaduanid' => $request->statuspengaduanid,
             ]);
 
             \App\Models\LogLayanan::create([
@@ -416,7 +437,7 @@ class PengaduanController extends Controller
             ]);
 
             return back()->with('success', 'Pengaduan berhasil diubah.');
-        } elseif ($request->jenispelayananid === '4') { // Lapor
+        } elseif ($request->platformid === '4') { // Lapor
             $request->validate([
                 'identitas_pelapor_lapor' => 'required|max:100'
             ], [
@@ -427,7 +448,7 @@ class PengaduanController extends Controller
             $pengaduan = \App\Models\Pengaduan::findOrFail($id);
             $pengaduan->update([
                 'userid' => auth()->id(),
-                'jenispelayananid' => $request->jenispelayananid,  
+                'platformid' => $request->platformid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
                 'klasifikasilayananid' => $request->klasifikasilayananid,
                 'statuslayananid' => $request->statuslayananid,
@@ -437,6 +458,7 @@ class PengaduanController extends Controller
                 'deskripsi' => $request->deskripsi,
                 'bukti_tindaklanjut' => $request->bukti_tindaklanjut,
                 'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
+                'statuspengaduanid' => $request->statuspengaduanid,
             ]);
 
             \App\Models\LogLayanan::create([
@@ -457,7 +479,7 @@ class PengaduanController extends Controller
             $pengaduan = \App\Models\Pengaduan::findOrFail($id);
             $pengaduan->update([
                 'userid' => auth()->id(),
-                'jenispelayananid' => $request->jenispelayananid,  
+                'platformid' => $request->platformid,  
                 'kategoripelaporid' => $request->kategoripelaporid,
                 'klasifikasilayananid' => $request->klasifikasilayananid,
                 'statuslayananid' => $request->statuslayananid,
@@ -467,6 +489,7 @@ class PengaduanController extends Controller
                 'deskripsi' => $request->deskripsi,
                 'bukti_tindaklanjut' => $request->bukti_tindaklanjut,
                 'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
+                'statuspengaduanid' => $request->statuspengaduanid,
             ]);
 
             \App\Models\LogLayanan::create([

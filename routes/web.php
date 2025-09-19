@@ -192,6 +192,21 @@ Route::middleware('auth')->group(function () {
         Route::get('kategori-pelapor/export', [KategoriPelaporController::class, 'export'])->name('kategori-pelapor.export');
     });
 
+    Route::middleware('permission:manage-platform-pengaduan')->group(function () {
+        Route::get('platform-pengaduan', [\App\Http\Controllers\PlatformPengaduanController::class, 'index'])->name('platform-pengaduan.index');
+
+        Route::get('platform-pengaduan/create', [\App\Http\Controllers\PlatformPengaduanController::class, 'create'])->name('platform-pengaduan.create');
+        Route::post('platform-pengaduan/store', [\App\Http\Controllers\PlatformPengaduanController::class, 'store'])->name('platform-pengaduan.store');
+
+        Route::get('platform-pengaduan/{id}/edit', [\App\Http\Controllers\PlatformPengaduanController::class, 'edit'])->name('platform-pengaduan.edit');
+        Route::put('platform-pengaduan/{id}/update', [\App\Http\Controllers\PlatformPengaduanController::class, 'update'])->name('platform-pengaduan.update');
+
+        Route::delete('platform-pengaduan/{id}/delete', [\App\Http\Controllers\PlatformPengaduanController::class, 'destroy'])->name('platform-pengaduan.destroy');
+
+        Route::post('platform-pengaduan/import', [\App\Http\Controllers\PlatformPengaduanController::class, 'import'])->name('platform-pengaduan.import');
+        Route::get('platform-pengaduan/export', [\App\Http\Controllers\PlatformPengaduanController::class, 'export'])->name('platform-pengaduan.export');
+    });
+
     Route::middleware('permission:manage-klasifikasi-layanan')->group(function () {
         Route::get('klasifikasi-layanan', [KlasifikasiLayananController::class, 'index'])->name('klasifikasi-layanan.index');
 
@@ -220,6 +235,21 @@ Route::middleware('auth')->group(function () {
 
         Route::post('status-tindaklanjut/import', [\App\Http\Controllers\StatusTindaklanjutController::class, 'import'])->name('status-tindaklanjut.import');
         Route::get('status-tindaklanjut/export', [\App\Http\Controllers\StatusTindaklanjutController::class, 'export'])->name('status-tindaklanjut.export');
+    });
+
+    Route::middleware('permission:manage-status-pengaduan')->group(function () {
+        Route::get('status-pengaduan', [\App\Http\Controllers\StatusPengaduanController::class, 'index'])->name('status-pengaduan.index');
+
+        Route::get('status-pengaduan/create', [\App\Http\Controllers\StatusPengaduanController::class, 'create'])->name('status-pengaduan.create');
+        Route::post('status-pengaduan/store', [\App\Http\Controllers\StatusPengaduanController::class, 'store'])->name('status-pengaduan.store');
+
+        Route::get('status-pengaduan/{id}/edit', [\App\Http\Controllers\StatusPengaduanController::class, 'edit'])->name('status-pengaduan.edit');
+        Route::put('status-pengaduan/{id}/update', [\App\Http\Controllers\StatusPengaduanController::class, 'update'])->name('status-pengaduan.update');
+
+        Route::delete('status-pengaduan/{id}/delete', [\App\Http\Controllers\StatusPengaduanController::class, 'destroy'])->name('status-pengaduan.destroy');
+
+        Route::post('status-pengaduan/import', [\App\Http\Controllers\StatusPengaduanController::class, 'import'])->name('status-pengaduan.import');
+        Route::get('status-pengaduan/export', [\App\Http\Controllers\StatusPengaduanController::class, 'export'])->name('status-pengaduan.export');
     });
 
     Route::middleware('permission:manage-tim-kerja')->group(function () {

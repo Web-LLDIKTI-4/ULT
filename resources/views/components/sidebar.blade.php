@@ -58,6 +58,14 @@
                         </x-sidebar-link>
                     </li>
                 @endif
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-status-pengaduan'))
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('status-pengaduan.index') }}" :active="request()->routeIs('status-pengaduan.*')">
+                            <i class="ti ti-reserved-line"></i>
+                            <p>Status Pengaduan</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-tim-kerja'))
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('tim-kerja.index') }}" :active="request()->routeIs('tim-kerja.*')">
@@ -219,12 +227,14 @@
                             </x-sidebar-link>
                         </li>
                     @endif
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('antrian.loket.index') }}" :active="request()->routeIs('antrian.loket.index')">
-                            <i class="ti ti-columns"></i>
-                            <p>Loket</p>
-                        </x-sidebar-link>
-                    </li>
+                    @if (auth()->user()->roles->id == 1 && auth()->user()->hasPermission('manage-antrian'))
+                        <li class="nav-item">
+                            <x-sidebar-link href="{{ route('antrian.loket.index') }}" :active="request()->routeIs('antrian.loket.index')">
+                                <i class="ti ti-columns"></i>
+                                <p>Loket</p>
+                            </x-sidebar-link>
+                        </li>
+                    @endif
                 @endif
                 
                 {{-- SEKRETARIS PIMPINAN --}}

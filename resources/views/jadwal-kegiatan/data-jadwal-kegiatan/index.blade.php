@@ -13,10 +13,10 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <form action="{{ route('jadwal-kegiatan.data') }}" method="GET" class="d-flex gap-2">
-                <input type="text" name="query" class="form-control" placeholder="Search data...">
-                <button type="submit" class="btn btn-primary">Cari</button>
-            </form>
+            <x-search-form-data 
+                :route="route('jadwal-kegiatan.data')" 
+                placeholder="Cari jadwal kegiatan..."
+            />
         </div>
         <!-- Data Table -->
         <x-table :data="$jadwal_kegiatan">

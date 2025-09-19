@@ -2,6 +2,9 @@
     <x-slot:title>Dashboard</x-slot:title>
 
     <div class="card p-3">
+        <h1>Data Pengaduan</h1>
+    </div>
+    <div class="card p-3">
         <h5 class="text-muted text-center mb-3">Total Data Pengaduan Per Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
         <div id="chart-line-total-pengaduan"></div>
     </div>
@@ -21,6 +24,46 @@
         </div>
     </div>
 
+    <div class="card p-3">
+        <h1>Data Layanan ULT</h1>
+    </div>
+    <div class="card p-3">
+        <h5 class="text-muted text-center mb-3">Jumlah Total Layanan Per Bulan Tahun {{ date('Y') }}</h5>
+        <div id="chart-line-total-layanan-per-bulan"></div>
+    </div>
+
+    <div class="d-flex flex-column flex-md-row gap-3">
+        <div class="card p-3 col">
+            <h5 class="text-muted text-center mb-3">5 Jenis Layanan Terbanyak</h5>
+            <div id="chart-bar-top-jenis-layanan"></div>
+        </div>
+        <div class="card p-3 col">
+            <h5 class="text-muted text-center mb-3">Total Layanan Berdasarkan Tim Kerja</h5>
+            <div id="chart-bar-timkerja"></div>
+        </div>
+    </div>
+
+    <div class="card p-3">
+        <h1>Data Pengajuan Audiensi</h1>
+    </div>
+    <div class="card p-3 col">
+        <h5 class="text-muted text-center">Total Pengajuan Tiap Bulan Tahun {{ date('Y') }}</h5>
+        <div id="chart-line-total-every-month-this-year" class="position-relative"></div>
+    </div>
+    <div class="d-flex flex-column flex-md-row gap-3">
+        <div class="card p-3 col">
+            <h5 class="text-muted text-center">Jumlah Data Per Status Tahun {{ date('Y') }}</h5>
+            <div id="chart-line-count-every-status-every-months-this-year" class="position-relative"></div>
+        </div>
+        
+        <div class="card p-3">
+            <h5 class="text-muted text-center">Jumlah Pengajuan Per Status Bulan {{ date('F Y') }}</h5>
+            <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
+                <div id="chart-pie-count-every-status-every-months-this-year" class="position-relative"></div>
+            </div>
+        </div>
+    </div>
+
     <style>
         #chart-line-total-pengaduan,
         #chart-line-total-pengaduan-per-platform,
@@ -37,6 +80,7 @@
         }
     </style>
 
+    {{-- Data Pengaduan --}}
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             // Line chart jumlah pengaduan bulanan
@@ -78,11 +122,9 @@
                 legend: { show: false }
             })).render();
 
-            // Line chart jumlah layanan bulanan per jenis pelayanan
-            const pengaduanPerPlatform = @json($pengaduan_per_jenis_bulanan ?: []);
-            const monthLabelsPlatform = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
-
-            // Format series untuk ApexCharts
+            // Line chart jumlah pengaduan per platform
+            const pengaduanPerPlatform = @json($pengaduan_per_jenis_bulanan ?? []);
+            const monthLabelsPlatform = monthLabels;
             const seriesPlatform = (Array.isArray(pengaduanPerPlatform) && pengaduanPerPlatform.length > 0)
                 ? pengaduanPerPlatform.map(item => ({
                     name: item && item.jenis ? item.jenis : 'Tidak Ada Nama',
@@ -122,17 +164,14 @@
                     colors: ["#0d6dfc", "#32cf37", "#ffda6b", "#dc3545", "#6c757d"],
                     tooltip: { theme: 'dark' },
                     legend: { show: true, position: 'bottom' },
-                    dataLabels: { enabled: true } // Tampilkan angka di chart
+                    dataLabels: { enabled: true }
                 }).render();
             }
 
-            // Data kategori pelapor 5 terbanyak, contoh dari controller:
-            // $topKategori = [['nama_kategori'=>'Instansi','jumlah'=>12], ...]
-            const topKategori = @json($kategori_pelapor);
-
+            // Bar chart kategori pelapor 5 terbanyak
+            const topKategori = @json($kategori_pelapor ?? []);
             const kategoriLabels = topKategori.map(item => item.nama_kategori);
             const kategoriData = topKategori.map(item => item.jumlah);
-
             window.ApexCharts && (new ApexCharts(document.getElementById('chart-bar-top-kategori-pelapor'), {
                 chart: {
                     type: "bar",
@@ -165,7 +204,7 @@
                 legend: { show: false }
             })).render();
 
-            // Pie chart jumlah status pengaduan
+            // Pie chart status pengaduan
             const statusData = @json($status_tindaklanjut_data ?? []);
             const statusLabels = statusData.map(item => item.status);
             const statusCounts = statusData.map(item => item.jumlah);
@@ -182,6 +221,333 @@
                 legend: { show: true, position: 'bottom' },
                 tooltip: { theme: 'dark' }
             })).render();
+        });
+    </script>
+
+    {{-- Data Layanan ULT --}}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Line chart total data layanan tiap bulan tahun ini
+            const layananBulanan = @json($dataPerBulan ?? []);
+            const monthLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            if (window.ApexCharts && document.getElementById('chart-line-total-layanan-per-bulan')) {
+                new ApexCharts(document.getElementById('chart-line-total-layanan-per-bulan'), {
+                    chart: {
+                        type: "area",
+                        height: 350,
+                        fontFamily: 'inherit',
+                        toolbar: { show: false },
+                    },
+                    stroke: {
+                        width: 3,
+                        curve: "straight",
+                    },
+                    series: [{
+                        name: "Jumlah Layanan",
+                        data: layananBulanan
+                    }],
+                    xaxis: {
+                        categories: monthLabels,
+                        labels: { style: { fontSize: '1rem' } }
+                    },
+                    colors: ["#0d6dfc"],
+                    tooltip: { theme: 'dark' },
+                    legend: { show: false }
+                }).render();
+            }
+
+            // Bar chart 5 jenis layanan terbanyak
+            const topJenisLayanan = @json($topKlasifikasi ?? []);
+            const jenisLabels = topJenisLayanan.map(item => item.klasifikasi_layanan?.nama_klasifikasi ?? '');
+            const jenisData = topJenisLayanan.map(item => item.total ?? 0);
+            if (window.ApexCharts && document.getElementById('chart-bar-top-jenis-layanan')) {
+                new ApexCharts(document.getElementById('chart-bar-top-jenis-layanan'), {
+                    chart: {
+                        type: "bar",
+                        height: 350,
+                        toolbar: { show: false },
+                        fontFamily: 'inherit',
+                        parentHeightOffset: 0,
+                    },
+                    plotOptions: {
+                        bar: {
+                            borderRadius: 6,
+                            distributed: true,
+                            barHeight: '60%'
+                        }
+                    },
+                    dataLabels: { enabled: true },
+                    series: [{
+                        name: "Jumlah",
+                        data: jenisData
+                    }],
+                    xaxis: {
+                        categories: jenisLabels,
+                        labels: { style: { fontSize: '1rem' } }
+                    },
+                    colors: ["#0d6dfc", "#32cf37", "#ffda6b", "#dc3545", "#6c757d"],
+                    tooltip: { theme: 'dark' },
+                    legend: { show: false }
+                }).render();
+            }
+
+            // Bar chart horizontal jumlah layanan per tim kerja
+            const timKerjaData = @json($timkerja_chart ?? []);
+            const timLabels = timKerjaData.map(item => item.nama_tim);
+            const timCounts = timKerjaData.map(item => item.jumlah);
+            if (window.ApexCharts && document.getElementById('chart-bar-timkerja')) {
+                new ApexCharts(document.getElementById('chart-bar-timkerja'), {
+                    chart: {
+                        type: "bar",
+                        height: 350,
+                        fontFamily: 'inherit',
+                        toolbar: { show: false },
+                    },
+                    plotOptions: {
+                        bar: {
+                            horizontal: true,
+                            borderRadius: 6,
+                            distributed: true,
+                            barHeight: '60%'
+                        }
+                    },
+                    dataLabels: { enabled: true },
+                    series: [{
+                        name: "Jumlah",
+                        data: timCounts
+                    }],
+                    xaxis: {
+                        categories: timLabels,
+                        labels: { style: { fontSize: '1rem' } }
+                    },
+                    colors: ["#0d6dfc", "#32cf37", "#ffda6b", "#dc3545", "#6c757d"],
+                    tooltip: { theme: 'dark' },
+                    legend: { show: false }
+                }).render();
+            }
+        });
+    </script>
+
+    {{-- Data Pengajuan Audiensi --}}
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Line chart: jumlah pengajuan setiap status per bulan di tahun sekarang
+            const pengajuan = @json($pengajuan);
+            const now = new Date();
+            const year = now.getFullYear();
+            // Label bulan
+            const monthLabels = [
+                'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+            ];
+            // Kelompokkan data per status dan bulan
+            const statusSet = new Set();
+            pengajuan.forEach(item => statusSet.add(item.status));
+            const statusArr = Array.from(statusSet);
+            // Gunakan hex atau CSS variable agar ApexCharts mengenali warna
+            const statusColors = {
+                pending: getComputedStyle(document.documentElement).getPropertyValue('--tblr-yellow').trim() || '#ffc108',
+                approved: getComputedStyle(document.documentElement).getPropertyValue('--tblr-green').trim() || '#198754',
+                declined: getComputedStyle(document.documentElement).getPropertyValue('--tblr-red').trim() || '#007bff',
+            };
+            const chartColors = statusArr.map(status => statusColors[status] || getComputedStyle(document.documentElement).getPropertyValue('--tblr-primary').trim() || '#007bff');
+            // Hitung jumlah per status per bulan
+            const series = statusArr.map((status, idx) => {
+                const data = monthLabels.map((label, m) => {
+                    // Bulan m+1 (karena JS 0-indexed)
+                    const monthStr = (m+1).toString().padStart(2, '0');
+                    return pengajuan.filter(item => {
+                        const tgl = item.created_at.split('-');
+                        return item.status === status && tgl[0] == year && tgl[1] == monthStr;
+                    }).length;
+                });
+                return {
+                    name: status.charAt(0).toUpperCase() + status.slice(1),
+                    data: data
+                };
+            });
+            window.ApexCharts && (new ApexCharts(document.getElementById('chart-line-count-every-status-every-months-this-year'), {
+                chart: {
+                    type: "area",
+                    fontFamily: 'inherit',
+                    height: 350,
+                    parentHeightOffset: 0,
+                    toolbar: {
+                        show: false,
+                    },
+                    animations: {
+                        enabled: false
+                    },
+                },
+                stroke: {
+                    width: 2,
+                    lineCap: "round",
+                    curve: "straight",
+                },
+                series: series,
+                colors: chartColors,
+                tooltip: {
+                    theme: 'dark'
+                },
+                grid: {
+                    padding: {
+                        top: -20,
+                        right: 0,
+                        left: -4,
+                        bottom: -4
+                    },
+                    strokeDashArray: 4,
+                },
+                xaxis: {
+                    categories: monthLabels,
+                    labels: {
+                        padding: 0,
+                    },
+                    tooltip: {
+                        enabled: false
+                    },
+                    type: 'category',
+                },
+                yaxis: {
+                    labels: {
+                        padding: 4
+                    },
+                },
+                legend: {
+                    show: true,
+                    position: 'bottom',
+                    offsetY: 12,
+                    markers: {
+                        width: 10,
+                        height: 10,
+                        radius: 100,
+                    },
+                    itemMargin: {
+                        horizontal: 8,
+                        vertical: 8
+                    },
+                },
+            })).render();
+            
+        // Pie chart: jumlah pengajuan per status bulan ini
+        const currentMonth = (now.getMonth() + 1).toString().padStart(2, '0');
+        const pieLabels = statusArr;
+        const pieData = statusArr.map(status => pengajuan.filter(item => {
+            const tgl = item.created_at.split('-');
+            return item.status === status && tgl[0] == year && tgl[1] == currentMonth;
+        }).length);
+        window.ApexCharts && (new ApexCharts(document.getElementById('chart-pie-count-every-status-every-months-this-year'), {
+            chart: {
+                type: "donut",
+                fontFamily: 'inherit',
+                height: 350,
+                sparkline: {
+                    enabled: true
+                },
+                animations: {
+                    enabled: false
+                },
+            },
+            series: pieData,
+            labels: pieLabels.map(s => s.charAt(0).toUpperCase() + s.slice(1)),
+            tooltip: {
+                theme: 'dark'
+            },
+            grid: {
+                strokeDashArray: 4,
+            },
+            colors: chartColors,
+            legend: {
+                show: true,
+                position: 'bottom',
+                offsetY: 12,
+                markers: {
+                    width: 10,
+                    height: 10,
+                    radius: 100,
+                },
+                itemMargin: {
+                    horizontal: 8,
+                    vertical: 8
+                },
+            },
+            tooltip: {
+                fillSeriesColor: false
+            },
+        })).render();
+
+        // Line chart: total seluruh pengajuan tiap bulan di tahun sekarang
+        const totalPerMonth = monthLabels.map((label, m) => {
+            const monthStr = (m+1).toString().padStart(2, '0');
+            return pengajuan.filter(item => {
+                const tgl = item.created_at.split('-');
+                return tgl[0] == year && tgl[1] == monthStr;
+            }).length;
+        });
+        window.ApexCharts && (new ApexCharts(document.getElementById('chart-line-total-every-month-this-year'), {
+            chart: {
+                type: "area",
+                fontFamily: 'inherit',
+                height: 350,
+                parentHeightOffset: 0,
+                toolbar: {
+                    show: false,
+                },
+                animations: {
+                    enabled: false
+                },
+            },
+            stroke: {
+                width: 3,
+                lineCap: "round",
+                curve: "straight",
+            },
+            series: [{
+                name: "Total Pengajuan",
+                data: totalPerMonth
+            }],
+            colors: [getComputedStyle(document.documentElement).getPropertyValue('--tblr-primary').trim() || '#0d6dfc'],
+            tooltip: {
+                theme: 'dark'
+            },
+            grid: {
+                padding: {
+                    top: -20,
+                    right: 0,
+                    left: -4,
+                    bottom: -4
+                },
+                strokeDashArray: 4,
+            },
+            xaxis: {
+                categories: monthLabels,
+                labels: {
+                    padding: 0,
+                },
+                tooltip: {
+                    enabled: false
+                },
+                type: 'category',
+            },
+            yaxis: {
+                labels: {
+                    padding: 4
+                },
+            },
+            legend: {
+                show: true,
+                position: 'bottom',
+                offsetY: 12,
+                markers: {
+                    width: 10,
+                    height: 10,
+                    radius: 100,
+                },
+                itemMargin: {
+                    horizontal: 8,
+                    vertical: 8
+                },
+            },
+        })).render();
         });
     </script>
 </x-app>

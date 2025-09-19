@@ -9,9 +9,10 @@ class Pengaduan extends Model
     protected $table = 'pengaduan';
     protected $fillable = [
         'userid',
-        'jenispelayananid',
+        'platformid',
         'kategoripelaporid',
         'klasifikasilayananid',
+        'statuspengaduanid',
         'statuslayananid',
         'timkerjaid',
         'tanggal',
@@ -39,6 +40,10 @@ class Pengaduan extends Model
 
     public function status_tindak_lanjut() {
         return $this->belongsTo(StatusTindakLanjut::class, 'statustindaklanjutid');
+    }
+
+    public function status_pengaduan() {
+        return $this->belongsTo(StatusPengaduan::class, 'statuspengaduanid');
     }
 
     public function tim_kerja() {

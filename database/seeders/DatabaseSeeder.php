@@ -45,11 +45,17 @@ class DatabaseSeeder extends Seeder
         $permKategoriPelapor = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Kategori Pelapor', 'group_name' => 'manage-kategori-pelapor'], []
         );
+        $permPlatformPengaduan = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Platform Pengaduan', 'group_name' => 'manage-platform-pengaduan'], []
+        );
         $permKlasifikasiLayanan = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Klasifikasi Layanan', 'group_name' => 'manage-klasifikasi-layanan'], []
         );
         $permStatusTindaklanjut = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Status Tindak Lanjut', 'group_name' => 'manage-status-tindaklanjut'], []
+        );
+        $permStatusPengaduan = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Status Pengaduan', 'group_name' => 'manage-status-pengaduan'], []
         );
         $permTimKerja = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Tim Kerja', 'group_name' => 'manage-tim-kerja'], []
@@ -96,13 +102,16 @@ class DatabaseSeeder extends Seeder
             $permRoles->id, 
             $permKlasifikasiLayanan->id,
             $permKategoriPelapor->id, 
+            $permPlatformPengaduan->id,
             $permStatusTindaklanjut->id, 
+            $permStatusPengaduan->id,
             $permTimKerja->id,
             $permPJKegiatan->id,
             $permPanduan->id,
             $permPengaduan->id,
             $permPengajuan->id,
             $permULT->id,
+            $permAntrian->id,
             $permJadwalKegiatan->id
         ]);
 
@@ -229,7 +238,6 @@ class DatabaseSeeder extends Seeder
         \App\Models\PlatformPengaduan::firstOrCreate(['nama_platform' => '4Empat']);
 
         // Kategori Pelapor
-        \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Pengaduan Layanan Publik']);
         \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Umum']);
         \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Mahasiswa']);
         \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Dosen']);
@@ -237,11 +245,15 @@ class DatabaseSeeder extends Seeder
         \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Lembaga']);
 
         // Klasifikasi Layanan
+        \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Pengaduan Pelayanan Publik']);
         \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Konsultasi']);
         \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Konflik Jabatan']);
         \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Perundungan']);
-        \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Pengaduan Pelayanan Publik']);
         \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Gratifikasi']);
+
+        // Status Pengaduan
+        \App\Models\StatusPengaduan::firstOrCreate(['nama_status_pengaduan' => 'Terbuka']);
+        \App\Models\StatusPengaduan::firstOrCreate(['nama_status_pengaduan' => 'Tertutup']);
 
         // Status Tindak Lanjut
         \App\Models\StatusTindakLanjut::firstOrCreate(['nama_status_tindaklanjut' => 'Sudah Ditindaklanjut']);

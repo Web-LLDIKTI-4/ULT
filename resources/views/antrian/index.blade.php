@@ -50,14 +50,13 @@
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Waktu Pelayanan</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Waktu Selesai</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Aksi</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse ($queues as $item)
                     {{-- Mobile View --}}
-                    <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                        <td class="whitespace-nowrap text-center">
+                    <tr class="d-md-none d-table-row">
+                        <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($queues->currentPage() - 1) * $queues->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">
@@ -72,22 +71,10 @@
                             @endif
                         </td>
                     </tr>
-                    <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
-                        <td class="whitespace-nowrap bg-light text-center" colspan="2">
-                            <x-button 
-                                type="button" 
-                                class="btn-danger col text-white"  
-                                data-bs-toggle="modal" 
-                                data-bs-target="#modalDataDelete{{ $item->id }}"
-                            >
-                                <i class="ti ti-trash"></i>
-                            </x-button>
-                        </td>
-                    </tr>
 
                     {{-- Desktop View --}}
                     <tr class="d-md-table-row d-none">
-                        <td class="whitespace-nowrap text-center">
+                        <td class="whitespace-nowrap">
                             {{ $item->number }}
                         </td>
                         <td class="whitespace-nowrap">
@@ -113,16 +100,6 @@
                             @if ($item->finished_at)
                                 {{ \Carbon\Carbon::parse($item->finished_at)->format('d F Y, H:i') }} WIB
                             @endif
-                        </td>
-                        <td class="whitespace-nowrap">
-                            <x-button 
-                                type="button" 
-                                class="btn-danger col text-white"  
-                                data-bs-toggle="modal" 
-                                data-bs-target="#modalDataDelete{{ $item->id }}"
-                            >
-                                <i class="ti ti-trash"></i>
-                            </x-button>
                         </td>
                     </tr>
                 @empty

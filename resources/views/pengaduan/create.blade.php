@@ -7,14 +7,14 @@
         <form action="{{ route('layanan.store') }}" method="POST">
             @csrf
             <div class="mb-3 col">
-                <label for="jenispelayananid" class="form-label">Jenis Pelayanan</label>
-                <select class="form-select bg-light @error('jenispelayananid') is-invalid @enderror" id="jenispelayananid" name="jenispelayananid">
-                    <option value="">- Pilih Jenis Pelayanan -</option>
-                    @foreach ($jenis_pelayanan as $pelayanan)
-                        <option value="{{ $pelayanan->id }}" {{ old('jenispelayananid') == $pelayanan->id ? 'selected' : '' }}>{{ $pelayanan->nama_jenis_pelayanan }}</option>
+                <label for="platformid" class="form-label">Platform Pengaduan</label>
+                <select class="form-select bg-light @error('platformid') is-invalid @enderror" id="platformid" name="platformid">
+                    <option value="">- Pilih Platform Pengaduan -</option>
+                    @foreach ($platform_pengaduan as $platform)
+                        <option value="{{ $platform->id }}" {{ old('platformid') == $platform->id ? 'selected' : '' }}>{{ $platform->nama_platform }}</option>
                     @endforeach
                 </select>
-                @error('jenispelayananid')
+                @error('platformid')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
@@ -146,6 +146,20 @@
                     @enderror
                 </div>
             </div>
+            <div class="d-flex flex-column flex-md-row gap-3">
+                <div class="mb-3 col">
+                    <label for="statuspengaduanid" class="form-label">Status Pengaduan</label>
+                    <select class="form-select bg-light @error('statuspengaduanid') is-invalid @enderror" id="statuspengaduanid" name="statuspengaduanid">
+                        <option value="">Pilih Status Pengaduan</option>
+                        @foreach ($status_pengaduan as $status)
+                            <option value="{{ $status->id }}" {{ old('statuspengaduanid') == $status->id ? 'selected' : '' }}>{{ $status->nama_status_pengaduan }}</option>
+                        @endforeach
+                    </select>
+                    @error('statuspengaduanid')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
 
             <div class="d-flex gap-3">
                 <x-button 
@@ -169,7 +183,7 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const jenisPelayananSelect = document.getElementById('jenispelayananid');
+            const platformSelect = document.getElementById('platformid');
             const formWrapperInstagram = document.getElementById('form_wrapper_instagram');
             const formWrapperWhatsapp = document.getElementById('form_wrapper_whatsapp');
             const formWrapperEmail = document.getElementById('form_wrapper_email');
@@ -177,13 +191,13 @@
             const formWrapperLainnya = document.getElementById('form_wrapper_lainnya');
 
             function toggleFormWrapper() {
-                const selectedValue = jenisPelayananSelect.value;
+                const selectedValue = platformSelect.value;
                 formWrapperInstagram.classList.add('d-none');
                 formWrapperWhatsapp.classList.add('d-none');
                 formWrapperEmail.classList.add('d-none');
                 formWrapperLapor.classList.add('d-none');
                 formWrapperLainnya.classList.add('d-none');
-                if (jenisPelayananSelect.value !== '') {
+                if (platformSelect.value !== '') {
                     if (selectedValue === '1') {
                         formWrapperInstagram.classList.remove('d-none');
                     } else if (selectedValue === '2') {
@@ -197,7 +211,7 @@
                     }
                 }
             }
-            jenisPelayananSelect.addEventListener('change', toggleFormWrapper);
+            platformSelect.addEventListener('change', toggleFormWrapper);
             toggleFormWrapper();
 
             const statusLayananSelect = document.getElementById('statuslayananid');

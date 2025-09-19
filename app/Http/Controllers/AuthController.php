@@ -26,7 +26,7 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'username' => 'required',
             'password' => 'required',
-            'g-recaptcha-response' => 'required|recaptcha',
+            'g-recaptcha-response' => 'required',
         ], [
             'username.required' => 'Username tidak boleh kosong.',
             'username.username' => 'Format username tidak valid.',

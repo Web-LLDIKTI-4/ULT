@@ -40,7 +40,7 @@
                 {{-- Dekstop View --}}
                 <tr class="d-md-table-row d-none">
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto text-center">Nama Loket</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Pelayanan</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Nama Penerima</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Nomor Antrian Saat</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Status</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto text-center">Aksi</th>
@@ -69,13 +69,13 @@
                         <td class="whitespace-nowrap bg-light text-center" colspan="2">
                             <x-button 
                                 type="button" 
-                                class="btn-primary col text-white"
+                                class="btn-primary text-white"
                                 onclick="window.location.href='{{ route('antrian.loket.edit', $item->id) }}'">
                                 <i class="ti ti-pencil"></i>
                             </x-button>
                             <x-button 
                                 type="button" 
-                                class="btn-danger col text-white"  
+                                class="btn-danger text-white"  
                                 data-bs-toggle="modal" 
                                 data-bs-target="#modalDataDelete{{ $item->id }}"
                             >
@@ -87,7 +87,7 @@
                     {{-- Dekstop View --}}
                     <tr class="d-md-table-row d-none">
                         <td class="text-center">{{ $item->name }}</td>
-                        <td class="text-center">{{ $item->services->name }}</td>
+                        <td class="text-center">{{ $item->user->name }}</td>
                         <td class="text-center">
                             {{ $item->servingQueue->number ?? 'Tidak Ada Antrian' }}
                         </td>
@@ -102,7 +102,7 @@
                                 <span class="badge bg-secondary">Tidak Aktif</span>
                             @endif
                         </td>
-                        <td class="d-flex gap-2 justify-content-center">
+                        <td class="d-flex gap-3 justify-content-center">
                             {{-- @if ($item->is_active && $item->services->is_active)
                                 @if (!$item->servingQueue)
                                     <x-button 
@@ -124,13 +124,13 @@
                             @endif --}}
                             <x-button 
                                 type="button" 
-                                class="btn-primary col text-white"
+                                class="btn-primary text-white"
                                 onclick="window.location.href='{{ route('antrian.loket.edit', $item->id) }}'">
                                 <i class="ti ti-pencil"></i>
                             </x-button>
                             <x-button 
                                 type="button" 
-                                class="btn-danger col text-white"  
+                                class="btn-danger text-white"  
                                 data-bs-toggle="modal" 
                                 data-bs-target="#modalDataDelete{{ $item->id }}"
                             >

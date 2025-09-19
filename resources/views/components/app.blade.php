@@ -167,5 +167,6 @@
     <script src="{{ asset('js/plugins.js') }}"></script>
     <script src="{{ asset('js/image-preview.js') }}"></script>
     <script src="{{ asset('js/validated-password.js') }}"></script>
+    <script src="{{ asset('js/live-search.js') }}"></script>
 </body>
 </html>

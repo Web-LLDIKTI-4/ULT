@@ -86,9 +86,9 @@ class PrintAntrianController extends Controller
             $printer->cut();
             $printer->close();
 
-            return back()->with('success', 'Nomor antrian: ' . $queue->number);
+            return response()->json(['status' => 'success', 'message' => 'Berhasil mencetak antrian']);
         } catch (\Exception $e) {
-            return back()->with('error', 'Gagal mencetak: ' . $e->getMessage());
+            return response()->json(['status' => 'error', 'message' => 'Gagal print: ' . $e->getMessage()], 500);
         }
     }
 

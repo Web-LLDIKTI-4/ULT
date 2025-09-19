@@ -7,7 +7,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Counter extends Model
 {
-    protected $fillable = ['name', 'is_active'];
+    protected $fillable = ['userid', 'name', 'is_active'];
+
+    public function user() {
+        return $this->belongsTo(User::class, 'userid');
+    }
 
     public function queues()
     {
