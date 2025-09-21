@@ -18,7 +18,7 @@
                 class="btn-primary text-white" 
                 onclick="window.location.href='{{ route('klasifikasi-layanan.create') }}'"
             >
-                <i class="ti ti-plus"></i> Tambah Klasifikasi Layanan
+                <i class="ti ti-plus"></i> Tambah Data
             </x-button>
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">

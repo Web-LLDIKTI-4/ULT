@@ -79,14 +79,12 @@ class JadwalKegiatanController extends Controller
             'tanggal' => 'required|date',
             'nama_kegiatan' => 'required|max:100',
             'pj_kegiatan' => 'required|exists:pj_kegiatan,id',
-            'lokasi' => 'required',
-            'keterangan' => 'required',
+            'lokasi' => 'required'
         ], [
             'tanggal.required' => 'Tanggal tidak boleh kosong.',
             'nama_kegiatan.required' => 'Nama kegiatan tidak boleh kosong.',
             'pj_kegiatan.required' => 'PJ Kegiatan tidak boleh kosong.',
-            'lokasi.required' => 'Lokasi tidak boleh kosong.',
-            'keterangan.required' => 'Keterangan tidak boleh kosong.',
+            'lokasi.required' => 'Lokasi tidak boleh kosong.'
         ]);
 
         \App\Models\JadwalKegiatan::create([
@@ -128,15 +126,13 @@ class JadwalKegiatanController extends Controller
             'tanggal' => 'required|date',
             'nama_kegiatan' => 'required|max:100',
             'pj_kegiatan' => 'required|exists:pj_kegiatan,id',
-            'lokasi' => 'required',
-            'keterangan' => 'required',
+            'lokasi' => 'required'
         ], [
             'tanggal.required' => 'Jadwal mulai tidak boleh kosong.',
             'nama_kegiatan.required' => 'Nama kegiatan tidak boleh kosong.',
             'pj_kegiatan.required' => 'PJ Kegiatan tidak boleh kosong.',
             'pj_kegiatan.exists' => 'PJ Kegiatan tidak valid.',
-            'lokasi.required' => 'Lokasi tidak boleh kosong.',
-            'keterangan.required' => 'Keterangan tidak boleh kosong.',
+            'lokasi.required' => 'Lokasi tidak boleh kosong.'
         ]);
 
         $jadwal_kegiatan = \App\Models\JadwalKegiatan::findOrFail($id);

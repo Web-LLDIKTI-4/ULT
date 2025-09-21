@@ -8,14 +8,14 @@
             @method('PUT')
             <div class="mb-3 col">
                 <label for="current_password" class="form-label">Kata Sandi Sebelumnya <span class="text-danger">*</span></label>
-                <input type="password" class="form-control bg-light @error('current_password') is-invalid @enderror" id="current_password" name="current_password" placeholder="Masukkan kata sandi sebelumnya" value="{{ old('current_password') }}">
+                <input type="password" class="form-control @error('current_password') is-invalid @enderror" id="current_password" name="current_password" placeholder="Masukkan kata sandi sebelumnya" value="{{ old('current_password') }}">
                 @error('current_password')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
             <div class="mb-3 col">
                 <label for="form-password" class="form-label">Kata Sandi Baru <span class="text-danger">*</span></label>
-                <input type="password" class="form-control bg-light @error('new_password') is-invalid @enderror" id="form-password" name="new_password" placeholder="Masukkan kata sandi baru" value="{{ old('new_password') }}" oninput="validatePassword()">
+                <input type="password" class="form-control @error('new_password') is-invalid @enderror" id="form-password" name="new_password" placeholder="Masukkan kata sandi baru" value="{{ old('new_password') }}" oninput="validatePassword()">
                 {{-- Icon mata --}}
                 @error('new_password')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -23,7 +23,7 @@
             </div>
             <div class="mb-3 col">
                 <label for="password_confirmation" class="form-label">Konfirmasi Kata Sandi <span class="text-danger">*</span></label>
-                <input type="password" class="form-control bg-light @error('password_confirmation') is-invalid @enderror" id="password_confirmation" name="password_confirmation" placeholder="Masukkan konfirmasi kata sandi" value="{{ old('password_confirmation') }}">
+                <input type="password" class="form-control @error('password_confirmation') is-invalid @enderror" id="password_confirmation" name="password_confirmation" placeholder="Masukkan konfirmasi kata sandi" value="{{ old('password_confirmation') }}">
                 @error('password_confirmation')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -47,14 +47,8 @@
                     class="btn-primary ms-auto d-block" 
                     component_type="loading"
                 >
+                    <i class="ti ti-check me-1"></i>
                     Simpan
-                </x-button>
-                <x-button 
-                    type="button" 
-                    class="btn-danger" 
-                    onclick="window.location.href='{{ url()->previous() }}'"
-                >
-                    Kembali
                 </x-button>
             </div>
         </form>

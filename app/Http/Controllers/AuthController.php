@@ -31,8 +31,7 @@ class AuthController extends Controller
             'username.required' => 'Username tidak boleh kosong.',
             'username.username' => 'Format username tidak valid.',
             'password.required' => 'Password tidak boleh kosong.',
-            'g-recaptcha-response.required' => 'Verifikasi CAPTCHA wajib diisi.',
-            'g-recaptcha-response.captcha' => 'Verifikasi CAPTCHA gagal. Coba lagi.'
+            'g-recaptcha-response.required' => 'Verifikasi CAPTCHA wajib diisi.'
         ]);
 
         // Ambil user berdasarkan username
@@ -46,6 +45,20 @@ class AuthController extends Controller
         if (Auth::attempt($request->only('username', 'password'))) {
             $request->session()->regenerate();
             $user = Auth::user();
+
+            // Check if email is verified
+            if (!$user->hasVerifiedEmail()) {
+                // Logout user immediately
+                Auth::logout();
+                
+                // Invalidate session
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+                
+                throw ValidationException::withMessages([
+                    'email' => 'Your email address is not verified. Please check your email for verification link.',
+                ]);
+            }
 
             // Jika user memiliki role
             if ($user->roles && $user->roles->id) {

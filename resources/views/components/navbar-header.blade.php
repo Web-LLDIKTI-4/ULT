@@ -1,6 +1,14 @@
 <nav class="navbar navbar-header navbar-header-transparent navbar-expand-lg">
     <div class="container-fluid">
         <ul class="navbar-nav topbar-nav ms-md-auto align-items-center">
+            {{-- <li class="nav-item dropdown hidden-caret align-self-center mt=3 me-3">
+                <button onclick="fetch('/notifications/create').then((res)=>res.json()).then((data)=>console.log(data))">Kirim Notifikasi</button>
+            </li> --}}
+            @if (auth()->user()->roles->jenis_role && in_array(auth()->user()->roles->id, [1]))
+                <li class="nav-item dropdown hidden-caret me-3">
+                    <x-notification />
+                </li>
+            @endif
             <li class="nav-item topbar-user dropdown hidden-caret">
                 @php
                     // Get fresh user data untuk memastikan tidak cache

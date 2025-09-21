@@ -10,21 +10,21 @@
             <div class="d-flex flex-column flex-md-row gap-3 mb-3">
                 <div class="col">
                     <label for="perihal" class="form-label">Perihal</label>
-                    <input type="text" class="form-control bg-light @if($errors->has('perihal')) is-invalid @endif" id="perihal" name="perihal" placeholder="Masukkan perihal pengajuan" value="{{ old('perihal') }}">
+                    <input type="text" class="form-control @if($errors->has('perihal')) is-invalid @endif" id="perihal" name="perihal" placeholder="Masukkan perihal pengajuan" value="{{ old('perihal') }}">
                     @error('perihal')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col">
                     <label for="tanggal" class="form-label">Tanggal</label>
-                    <input type="datetime-local" name="tanggal" class="form-control bg-light @if($errors->has('tanggal')) is-invalid @endif" id="tanggal" placeholder="Masukkan tanggal" value="{{ old('tanggal') }}">
+                    <input type="datetime-local" name="tanggal" class="form-control @if($errors->has('tanggal')) is-invalid @endif" id="tanggal" placeholder="Masukkan tanggal" value="{{ old('tanggal') }}">
                     @error('tanggal')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col" id="tempatPertemuanSelectDiv">
                     <label class="form-label fw-semibold">Dilaksanakan Secara</label>
-                    <select name="pelaksanaan" class="form-select bg-light @error('pelaksanaan') is-invalid @enderror" id="pelaksanaan">
+                    <select name="pelaksanaan" class="form-select @error('pelaksanaan') is-invalid @enderror" id="pelaksanaan">
                         <option value="">- Pilih Pelaksanaan -</option>
                         <option value="daring" {{ old('pelaksanaan') === 'daring' ? 'selected' : '' }}>Secara Daring</option>
                         <option value="luring" {{ old('pelaksanaan') === 'luring' ? 'selected' : '' }}>Secara Luring</option>
@@ -36,14 +36,14 @@
             </div>
             <div class="mb-3 d-none" id="tempatPertemuan">
                 <label class="form-label fw-semibold">Tempat Pertemuan</label>
-                <input type="text" id="tempatPertemuanForm" name="tempat_pertemuan" class="form-control bg-light @error('tempat_pertemuan') is-invalid @enderror" value="{{ old('tempat_pertemuan', '-') }}">
+                <input type="text" id="tempatPertemuanForm" name="tempat_pertemuan" class="form-control @error('tempat_pertemuan') is-invalid @enderror" value="{{ old('tempat_pertemuan', '-') }}">
                 @error('tempat_pertemuan')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror   
             </div>
             <div class="mb-3">
                 <label for="deskripsi" class="form-label">Deskripsi</label>
-                <textarea class="form-control bg-light @if($errors->has('deskripsi')) is-invalid @endif" id="deskripsi" name="deskripsi" rows="5" placeholder="Deskripsi">{{ old('deskripsi', '-') }}</textarea>
+                <textarea class="form-control @if($errors->has('deskripsi')) is-invalid @endif" id="deskripsi" name="deskripsi" rows="5" placeholder="Deskripsi">{{ old('deskripsi', '-') }}</textarea>
                 @error('deskripsi')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror

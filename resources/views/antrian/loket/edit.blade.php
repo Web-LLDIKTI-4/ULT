@@ -8,7 +8,7 @@
             @csrf
             @method('PUT')
             <div class="mb-3">
-                <label for="name" class="form-label">Nama Loket</label>
+                <label for="name" class="form-label">Nama Loket <span class="text-danger">*</span></label>
                 <input type="text" class="form-control bg-light @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name', $loket->name) }}">
                 @error('name')
                     <div class="invalid-feedback">{{ $message }}</div>
@@ -16,7 +16,7 @@
             </div>
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 flex-fill">
-                    <label for="serviceid" class="form-label">Layanan</label>
+                    <label for="serviceid" class="form-label">Layanan <span class="text-danger">*</span></label>
                     <select id="serviceid" name="serviceid" class="form-select bg-light @error('serviceid') is-invalid @enderror">
                         <option value="" disabled selected>-- Pilih Layanan --</option>
                         @foreach ($services as $service)
@@ -53,16 +53,18 @@
             <div class="d-flex gap-3 justify-content-end">
                 <x-button 
                     type="submit"
-                    class="btn-primary"
+                    class="btn-primary ms-auto d-block"
                     id="submitLayananAntrian"
                     component_type="loading"    
                 >
+                    <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
                 <x-button 
                     type="button" 
                     class="btn-danger" 
                     onclick="window.location.href='{{ route('antrian.loket.index') }}'">
+                    <i class="ti ti-arrow-left me-1"></i>
                     Kembali
                 </x-button>
             </div>

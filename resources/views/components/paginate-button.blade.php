@@ -75,8 +75,8 @@
         border: 1px solid #ddd;
         background: #f8f9fa;
         color: #333;
-        padding: 8px 16px;
-        margin: 0 2px;
+        padding: 5px 10px;
+        margin: 0px;
         border-radius: 8px;
         transition: background 0.2s, color 0.2s;
         text-decoration: none;

@@ -94,7 +94,7 @@
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('permissions.index') }}" :active="request()->routeIs('permissions.*')">
                             <i class="ti ti-accessible"></i>
-                            <p>Permissions</p>
+                            <p>Hak Akses</p>
                         </x-sidebar-link>
                     </li>
                 @endif
@@ -162,7 +162,7 @@
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('pengaduan.create') }}" :active="request()->routeIs('pengaduan.create')">
                             <i class="ti ti-database-plus"></i>
-                            <p>Tambah Pengaduan</p>
+                            <p>Tambah Data</p>
                         </x-sidebar-link>
                     </li>
                 @endif
@@ -196,7 +196,7 @@
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('ult.create') }}" :active="request()->routeIs('ult.create')">
                             <i class="ti ti-database-plus"></i>
-                            <p>Tambah Layanan ULT</p>
+                            <p>Tambah Data</p>
                         </x-sidebar-link>
                     </li>
                 @endif
@@ -295,7 +295,7 @@
                         <li class="nav-item">
                             <x-sidebar-link href="{{ route('jadwal-kegiatan.create') }}" :active="request()->routeIs('jadwal-kegiatan.create')">
                                 <i class="ti ti-calendar-plus"></i>
-                                <p>Tambah Jadwal Kegiatan</p>
+                                <p>Tambah Data</p>
                             </x-sidebar-link>
                         </li>
                     @endif 

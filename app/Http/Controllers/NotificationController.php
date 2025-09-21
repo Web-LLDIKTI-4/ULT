@@ -1,0 +1,54 @@
+<?php
+// app/Http/Controllers/NotificationController.php
+namespace App\Http\Controllers;
+
+use App\Events\NewNotification; // Import event baru
+use App\Models\Notifications;
+use Illuminate\Http\Request;
+
+class NotificationController extends Controller
+{
+    public function index(Request $request)
+    {
+        $notifications = Notifications::where('userid', auth()->id())
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+
+        return response()->json($notifications);
+    }
+
+    public function markAsRead($id)
+    {
+        $notification = Notifications::where('userid', auth()->id())
+            ->findOrFail($id);
+        
+        $notification->update(['is_read' => true]);
+        
+        return response()->json(['success' => true]);
+    }
+
+    public function markAllAsRead()
+    {
+        Notifications::where('userid', auth()->id())
+            ->where('is_read', false)
+            ->update(['is_read' => true]);
+
+        return response()->json(['success' => true]);
+    }
+
+    public function create()
+    {
+        // Gunakan event baru
+        NewNotification::dispatch(
+            auth()->id(),
+            'Test Notification',
+            'This is a test notification sent at ' . now()->format('H:i:s')
+        );
+        
+        return response()->json([
+            'message' => 'Test notification sent',
+            'user_id' => auth()->id(),
+            'channel' => 'user.' . auth()->id()
+        ]);
+    }
+}

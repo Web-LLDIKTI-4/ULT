@@ -35,6 +35,7 @@ class RegisterController extends Controller
                 'min:8',
                 'regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/'
             ],
+            'g-recaptcha-response' => 'required',
         ], [
             'name.required' => 'Nama tidak boleh kosong.',
             'name.string' => 'Nama harus berupa teks.',
@@ -44,11 +45,12 @@ class RegisterController extends Controller
             'username.min' => 'Username minimal 8 karakter.',
             'email.required' => 'Email tidak boleh kosong.',
             'email.email' => 'Format email tidak valid.',
+            'phone.required' => 'Nomor telepon tidak boleh kosong.',
             'phone.max' => 'Nomor telepon maksimal 15 digit.',
-            'phone.regex' => 'Nomor telepon hanya boleh berisi angka.',
-            'phone.prefix' => 'Nomor telepon harus diawali dengan 62.',
             'password.required' => 'Password tidak boleh kosong.',
-            'password.min' => 'Password minimal 8 karakter.'
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.regex' => 'Password harus mengandung setidaknya satu huruf kapital, satu angka, dan satu karakter khusus.',
+            'g-recaptcha-response.required' => 'Verifikasi CAPTCHA wajib diisi.'
         ]);
 
         $exists = User::where('email', $credentials['email'])->exists();
@@ -67,7 +69,15 @@ class RegisterController extends Controller
             'password' => Hash::make($credentials['password'])
         ]);
 
+        // Auth::login($user);
+
+        // Trigger email verification
+        $user->sendEmailVerificationNotification();
+
         // Redirect ke dashboard atau halaman yang diinginkan
-        return redirect()->route('login')->with('success', 'Pendaftaran berhasil, menunggu verifikasi!');
+        return redirect()->route('verification.notice')->with([
+            'email' => $user->email,
+            'success' => 'Pendaftaran berhasil! Silakan periksa email Anda untuk tautan verifikasi.'
+        ]);
     }
 }

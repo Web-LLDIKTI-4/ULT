@@ -25,6 +25,13 @@ button.close {
     font-family: Nunito, sans-serif;
 }
 
+table,
+tr,
+th,
+td {
+    text-align: center;
+}
+
 body,
 html {
     font-size: 15px;
@@ -58,7 +65,7 @@ html {
 }
 
 .btn {
-    border-radius: 12px;
+    border-radius: 10px;
 }
 
 .alert {
@@ -109,4 +116,16 @@ html {
     font-size: 20px;
     line-height: 1;
     cursor: pointer;
+}
+
+/* Notif */
+.notif-link {
+    text-decoration: none;
+    color: inherit;
+    background-color: transparent;
+    transition: 0.3s ease-in-out;
+}
+
+.notif-link:hover {
+    background-color: #dddbff !important;
 }

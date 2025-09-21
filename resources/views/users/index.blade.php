@@ -9,7 +9,7 @@
                 class="btn-primary"
                 onclick="window.location.href='{{ route('users.create') }}'">
                 <i class="ti ti-plus me-1"></i>
-                Tambah Pengguna
+                Tambah Data
             </x-button>
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
@@ -107,7 +107,7 @@
                                             <i class="ti ti-trash"></i>
                                         </x-button>
                                     @else 
-                                        <span class="badge bg-secondary w-100">Not Applicable</span>
+                                        <span class="badge bg-secondary w-100">Tidak Dapat Diubah</span>
                                     @endif
                                 </div>
                             </div>
@@ -149,7 +149,7 @@
                                         <i class="ti ti-trash"></i>
                                     </x-button>
                                 @else 
-                                    <span class="badge bg-secondary w-100">Not Applicable</span>
+                                    <span class="badge bg-secondary w-100">Tidak Dapat Diubah</span>
                                 @endif
                             </div>
                         </td>
@@ -168,6 +168,10 @@
 
     {{-- Modal Array --}}
     @foreach ($users as $item)
-        <x-modal-delete id="modalDataDelete{{ $item->id }}" url_route="{{ route('users.destroy', $item->id) }}" />
+        <x-modal-delete 
+            id="modalDataDelete{{ $item->id }}" 
+            url_route="{{ route('users.destroy', $item->id) }}" 
+            modal_text="Jika Anda menghapus pengguna ini, semua data terkait pengguna akan dihapus."
+        />
     @endforeach
 </x-app>

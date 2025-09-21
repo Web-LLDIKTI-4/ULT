@@ -9,7 +9,7 @@
             @method('PUT')
             <div class="mb-3">
                 <label for="nama_status_tindaklanjut" class="form-label">Nama Status Tindak Lanjut</label>
-                <input type="text" class="form-control bg-light @if($errors->has('nama_status_tindaklanjut')) is-invalid @endif" id="nama_status_tindaklanjut" name="nama_status_tindaklanjut" value="{{ old('nama_status_tindaklanjut', $status_tindaklanjut->nama_status_tindaklanjut) }}">
+                <input type="text" class="form-control @if($errors->has('nama_status_tindaklanjut')) is-invalid @endif" id="nama_status_tindaklanjut" name="nama_status_tindaklanjut" value="{{ old('nama_status_tindaklanjut', $status_tindaklanjut->nama_status_tindaklanjut) }}">
                 @if($errors->has('nama_status_tindaklanjut'))
                     <div class="invalid-feedback">
                         {{ $errors->first('nama_status_tindaklanjut') }}
@@ -23,6 +23,7 @@
                     class="btn-primary ms-auto d-block" 
                     component_type="loading"
                 >
+                    <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
                 <x-button 
@@ -30,6 +31,7 @@
                     class="btn-danger" 
                     onclick="window.location.href='{{ route('status-tindaklanjut.index') }}'"
                 >
+                    <i class="ti ti-arrow-left me-1"></i>
                     Kembali
                 </x-button>
             </div>

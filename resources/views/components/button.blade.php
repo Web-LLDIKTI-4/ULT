@@ -9,7 +9,7 @@
 @if ($component_type === 'loading')
     {{-- Tombol dengan behavior loading --}}
     <button
-        class="btn {{ $class }}"
+        class="btn btn-sm {{ $class }}"
         style="@if($theme_color)background-color: {{ $theme_color }}; color: #fff;@endif"
         {{ $attributes }}
     >
@@ -38,7 +38,7 @@
 @else
     {{-- Tombol biasa tanpa behavior loading --}}
     <button
-        class="btn {{ $class }}"
+        class="btn btn-sm {{ $class }}"
         style="@if($theme_color)background-color: {{ $theme_color }}; color: #fff;@endif"
         {{ $attributes }}
     >

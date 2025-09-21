@@ -9,7 +9,7 @@
             @method('PUT')
             <div class="mb-3">
                 <label for="nama_tim" class="form-label">Nama Tim</label>
-                <input type="text" class="form-control bg-light @if($errors->has('nama_tim')) is-invalid @endif" id="nama_tim" name="nama_tim" value="{{ old('nama_tim', $tim_kerja->nama_tim) }}">
+                <input type="text" class="form-control @if($errors->has('nama_tim')) is-invalid @endif" id="nama_tim" name="nama_tim" value="{{ old('nama_tim', $tim_kerja->nama_tim) }}">
                 @if($errors->has('nama_tim'))
                     <div class="invalid-feedback">
                         {{ $errors->first('nama_tim') }}
@@ -23,6 +23,7 @@
                     class="btn-primary ms-auto d-block" 
                     component_type="loading"
                 >
+                    <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
                 <x-button 
@@ -30,6 +31,7 @@
                     class="btn-danger" 
                     onclick="window.location.href='{{ route('tim-kerja.index') }}'"
                 >
+                    <i class="ti ti-arrow-left me-1"></i>
                     Kembali
                 </x-button>
             </div>

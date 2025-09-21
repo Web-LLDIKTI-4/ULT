@@ -36,6 +36,7 @@ use App\Http\Controllers\ServicesController;
 
 use Illuminate\Support\Facades\Route;
 use Maatwebsite\Excel\Facades\Excel;
+use Illuminate\Http\Request;
 
 //  Route yang dapat diakses jika user belum login
 Route::get('/', function () {
@@ -63,7 +64,7 @@ Route::get('/', function () {
 
 Route::get('jadwal-kegiatan-tampil', [JadwalKegiatanController::class, 'tampil'])->name('jadwal-kegiatan.tampil');
 Route::get('panduan/{id}/detail', [LandingPageController::class, 'show'])->name('panduan.detail');
-Route::get("test-print", [\App\Http\Controllers\PrintAntrianController::class, 'testPrint'])->name('test.print');
+// Route::get("test-print", [\App\Http\Controllers\PrintAntrianController::class, 'testPrint'])->name('test.print');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'login'])->name('login');
@@ -71,6 +72,11 @@ Route::middleware('guest')->group(function () {
     
     Route::get('register', [RegisterController::class, 'index'])->name('register.index');
     Route::post('register', [RegisterController::class, 'store'])->name('register.store');
+
+    // Email Verification Routes (accessible without login)
+    Route::get('/email/verify', [\App\Http\Controllers\CustomEmailVerificationController::class, 'notice'])->name('verification.notice');
+    Route::get('/email/verify/{id}/{hash}', [\App\Http\Controllers\CustomEmailVerificationController::class, 'verify'])->name('verification.verify');
+    Route::post('/email/verification-notification', [\App\Http\Controllers\CustomEmailVerificationController::class, 'resend'])->name('verification.send');
 
     Route::get('forgot-password', [ForgotPasswordController::class, 'index'])->name('forgot-password.index');
     Route::post('forgot-password', [ForgotPasswordController::class, 'store'])->name('forgot-password.email');
@@ -80,6 +86,11 @@ Route::middleware('guest')->group(function () {
 
 //  Route yang dapat diakses jika user sudah login
 Route::middleware('auth')->group(function () {
+    Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
+    Route::get('/notifications/create', [\App\Http\Controllers\NotificationController::class, 'create']);
+    Route::patch('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
+    Route::patch('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
+
     Route::get('profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('profile/{id}', [ProfileController::class, 'update'])->name('profile.update');
 
@@ -359,4 +370,11 @@ Route::middleware('auth')->group(function () {
         Route::get('pengusul/history', [PengusulController::class, 'history'])->name('pengusul.history.index');
         Route::get('pengusul/history/{id}', [PengusulController::class, 'show'])->name('pengusul.history.show');
     });
+
+    // Endpoint untuk mengambil jumlah unread notifikasi user yang sedang login
+    Route::get('/notifications/unread-count', function () {
+        return response()->json([
+            'unread_count' => auth()->user()->notifications()->where('is_read', false)->count(),
+        ]);
+    })->middleware('auth')->name('notifications.unread_count');
 });

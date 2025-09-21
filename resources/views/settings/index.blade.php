@@ -35,6 +35,7 @@
                         class="btn-primary ms-auto d-block mt-3"
                         component_type="loading"
                     >
+                        <i class="ti ti-check"></i>
                         Simpan
                     </x-button>
                 </form>
@@ -104,6 +105,7 @@
                         class="btn-primary ms-auto d-block mt-3"
                         component_type="loading"
                     >
+                        <i class="ti ti-check"></i>
                         Simpan
                     </x-button>
                 </form>
@@ -117,7 +119,7 @@
                     <input type="hidden" name="form_type" value="image" />
                     <div class="d-flex flex-column gap-3">
                         <div class="col-12 col-md">
-                            <label for="logo" class="form-label">Logo Instansi</label>
+                            <label for="logo" class="form-label">Logo Instansi <span class="text-danger">*</span></label>
                             <input name="logo" class="form-control @error('logo') is-invalid @enderror" type="file" id="logo">
                             @error('logo')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -125,13 +127,13 @@
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" name="default_logo" value="true" id="default_logo">
                                 <label class="form-check-label" for="default_logo">
-                                    Use Default Logo
+                                    Pakai Logo Default
                                 </label>
                             </div>
                         </div>
                         
                         <div class="col-12 col-md">
-                            <label for="background_image" class="form-label">Background Login Image</label>
+                            <label for="background_image" class="form-label">Background Login Image <span class="text-danger">*</span></label>
                             <input name="background_image" class="form-control @error('background_image') is-invalid @enderror" type="file" id="background_image">
                             @error('background_image')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -139,7 +141,7 @@
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" name="default_background" value="true" id="default_background">
                                 <label class="form-check-label" for="default_background">
-                                    Use Default Background
+                                    Pakai Background Default
                                 </label>
                             </div>
                         </div>
@@ -150,6 +152,7 @@
                         class="btn-primary ms-auto d-block mt-3"
                         component_type="loading"
                     >
+                        <i class="ti ti-check"></i>
                         Simpan
                     </x-button>
                 </form>

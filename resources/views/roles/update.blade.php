@@ -9,7 +9,7 @@
             @method('PUT')
             <div class="mb-3">
                 <label for="jenis_role" class="form-label">Jenis Role<span class="text-danger">*</span></label>
-                <input type="text" name="jenis_role" id="jenis_role" class="form-control bg-light @if($errors->has('jenis_role')) is-invalid @endif" placeholder="Masukkan Nama Role" value="{{ old('jenis_role', $role->jenis_role) }}" @if($role->id <= 4) readonly @endif>
+                <input type="text" name="jenis_role" id="jenis_role" class="form-control @if($errors->has('jenis_role')) is-invalid @endif" placeholder="Masukkan Nama Role" value="{{ old('jenis_role', $role->jenis_role) }}" @if($role->id <= 4) readonly @endif>
                 @error('jenis_role')
                     <div class="invalid-feedback">{{ $message }} </div>
                 @enderror
@@ -42,9 +42,13 @@
                     class="btn-primary"
                     component_type="loading"
                 >
+                    <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('roles.index') }}'">Kembali</x-button>
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('roles.index') }}'">
+                    <i class="ti ti-arrow-left me-1"></i>
+                    Kembali
+                </x-button>
             </div>
         </form>
     </div>

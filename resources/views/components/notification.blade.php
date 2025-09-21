@@ -1,0 +1,279 @@
+<div class="dropdown">
+    <div class="position-relative" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
+        <i class="ti ti-bell" style="font-size: 20pt;"></i>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger shadow-sm" id="notifCount" style="{{ auth()->user()->notifications->where('is_read', false)->count() > 0 ? '' : 'display: none;' }}; min-width: 10px; min-height: 10px; font-size: .8rem; display: flex; align-items: center; justify-content: center;">
+            <span id="notifCountValue">{{ auth()->user()->notifications->where('is_read', false)->count() }}</span>
+        </span>
+    </div>
+    <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-0" aria-labelledby="notificationDropdown" style="width: 350px; overflow: auto; border-radius: 12px;">
+        <div class="notification-container bg-white rounded-3">
+            <div class="notification-header d-flex justify-content-between align-items-center px-3 py-2 border-bottom bg-light rounded-top-3">
+                <h6 class="mb-0 fw-bold text-dark">Notifikasi <span class="badge bg-primary" id="unread-count">0</span></h6>
+                <button class="btn btn-sm btn-outline-primary" id="mark-all-read">Tandai Semua Dibaca</button>
+            </div>
+            <div class="d-flex flex-column gap-2 px-2 py-2" id="notification-list" style="max-height: 300px; overflow-y: auto;">
+                <!-- Notifications akan dimuat di sini -->
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.notification-item {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 12px 14px 10px 14px;
+    margin-bottom: 6px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    transition: background 0.2s, box-shadow 0.2s;
+    border-left: 4px solid #0d6efd00;
+    cursor: pointer;
+}
+.notification-item.unread {
+    background: #e9f3ff;
+    /* border-left: 4px solid #0d6efd; */
+}
+.notification-item:hover {
+    background: #e2e6ea;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+}
+.notification-title {
+    font-weight: 600;
+    color: #212529;
+    font-size: 1rem;
+}
+.notification-message {
+    color: #495057;
+    font-size: 0.97rem;
+    margin-top: 2px;
+}
+.notification-time {
+    color: #6c757d;
+    font-size: 0.85rem;
+    text-align: right;
+    margin-top: 4px;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    loadNotifications();
+
+    const userId = '{{ auth()->id() }}' || null;
+    
+    if (!userId) {
+        console.warn('User ID not found');
+        return;
+    }
+
+    // console.log('User ID:', userId);
+
+    function initializeEcho() {
+        if (typeof window.Echo !== 'undefined' && window.Echo) {
+            // console.log('Echo is ready!');
+            
+            const channelName = `user.${userId}`;
+            // console.log('Listening to channel:', channelName);
+            
+            // Listen ke event NewNotification dengan nama yang benar
+            window.Echo.channel(channelName)
+                .listen('.notification.new', (e) => { // Gunakan custom event name
+                    // console.log('🔔 New notification received:', e);
+                    
+                    // Update list secara realtime
+                    addNotificationToList(e);
+                    updateUnreadCount();
+                    updateBadgeCount();
+                    
+                    // Show browser notification
+                    showBrowserNotification(e.title, e.message);
+                })
+                // ATAU jika tidak menggunakan broadcastAs(), gunakan nama class:
+                // .listen('NewNotification', (e) => {
+                //     console.log('🔔 New notification received:', e);
+                //     addNotificationToList(e);
+                //     updateUnreadCount();
+                //     updateBadgeCount();
+                //     showBrowserNotification(e.title, e.message);
+                // })
+                // .subscribed(() => {
+                //     console.log('✅ Successfully subscribed to channel:', channelName);
+                // })
+                .error((error) => {
+                    console.error('Gagal memuat channel:', error);
+                });
+                
+        } else {
+            // console.log('Waiting for Echo to load...');
+            setTimeout(initializeEcho, 100);
+        }
+    }
+
+    initializeEcho();
+
+    // Event listeners
+    document.getElementById('mark-all-read')?.addEventListener('click', function() {
+        fetch('/notifications/read-all', {
+            method: 'PATCH',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(() => {
+            loadNotifications();
+        })
+        .catch(error => {
+            console.error('Gagal menandai semua sebagai dibaca:', error);
+        });
+    });
+});
+
+function addNotificationToList(notification) {
+    // Play notification sound
+    playNotificationSound();
+
+    const container = document.getElementById('notification-list');
+    if (!container) return;
+    // Hapus pesan "Tidak Ada Notifikasi." jika ada
+    const emptyMsg = container.querySelector('.text-center.text-muted');
+    if (emptyMsg) emptyMsg.remove();
+
+    // Cegah duplikasi notifikasi
+    const existingNotif = container.querySelector(`[data-id="${notification.id}"]`);
+    if (existingNotif) return;
+
+    const notifElement = document.createElement('div');
+    notifElement.className = `notification-item ${!notification.is_read ? 'unread' : ''}`;
+    notifElement.setAttribute('data-id', notification.id);
+    notifElement.innerHTML = `
+        <a href="#" class="d-flex flex-column">
+            <div class="notification-title">${notification.title}</div>
+            <div class="notification-message">${notification.message}</div>
+            <div class="notification-time ms-auto">${dayjs(notification.created_at).fromNow()}</div>
+        </a>
+    `;
+    notifElement.addEventListener('click', function() {
+        markAsRead(notification.id);
+    });
+    container.prepend(notifElement);
+}
+
+// Tambahkan fungsi untuk memutar suara notifikasi
+function playNotificationSound() {
+    const audio = new Audio('/sounds/notifications.wav');
+    audio.play().catch(() => {});
+}
+
+function loadNotifications() {
+    // console.log('Loading notifications...');
+    fetch('/notifications', {
+        method: 'GET',
+        headers: {
+            'Accept': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        // console.log('Notifications loaded:', data);
+        if (data && data.data) {
+            renderNotifications(data.data);
+            updateUnreadCount();
+            updateBadgeCount();
+        }
+    })
+    .catch(error => {
+        console.error('Gagal memuat notifikasi:', error);
+    });
+}
+
+function renderNotifications(notifications) {
+    const container = document.getElementById('notification-list');
+    if (!container) return;
+    container.innerHTML = '';
+    const unreadNotifications = notifications.filter(notification => !notification.is_read);
+    if (unreadNotifications.length === 0) {
+        container.innerHTML = '<div class="text-center text-muted p-3">Tidak Ada Notifikasi.</div>';
+        return;
+    }
+    notifications
+    .filter(notification => !notification.is_read)
+    .forEach(notification => {
+        const notifElement = document.createElement('div');
+        notifElement.className = `notification-item unread`;
+        notifElement.setAttribute('data-id', notification.id);
+        notifElement.innerHTML = `
+            <a href="#" class="d-flex flex-column">
+                <div class="notification-title">${notification.title}</div>
+                <div class="notification-message">${notification.message}</div>
+                <div class="notification-time ms-auto">${dayjs(notification.created_at).fromNow()}</div>
+            </a>
+        `;
+        notifElement.addEventListener('click', function() {
+            markAsRead(notification.id);
+        });
+        container.appendChild(notifElement);
+    });
+}
+
+function markAsRead(notificationId) {
+    fetch(`/notifications/${notificationId}/read`, {
+        method: 'PATCH',
+        headers: {
+            'Content-Type': 'application/json',
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+        }
+    })
+    .then(response => response.json())
+    .then(() => {
+        loadNotifications();
+    })
+    .catch(error => {
+        console.error('Error marking as read:', error);
+    });
+}
+
+function updateUnreadCount() {
+    const unreadCount = document.querySelectorAll('.notification-item.unread').length;
+    const unreadCountElement = document.getElementById('unread-count');
+    if (unreadCountElement) {
+        unreadCountElement.textContent = unreadCount;
+    }
+}
+
+function updateBadgeCount() {
+    const unreadCount = document.querySelectorAll('.notification-item.unread').length;
+    const badgeElement = document.getElementById('notifCountValue');
+    const badgeContainer = document.getElementById('notifCount');
+    
+    if (badgeElement) {
+        badgeElement.textContent = unreadCount;
+    }
+    
+    if (badgeContainer) {
+        badgeContainer.style.display = unreadCount > 0 ? 'inline' : 'none';
+    }
+}
+
+function showBrowserNotification(title, message) {
+    if ('Notification' in window) {
+        if (Notification.permission === 'granted') {
+            new Notification(title, {
+                body: message,
+                icon: '/favicon.ico'
+            });
+        } else if (Notification.permission !== 'denied') {
+            Notification.requestPermission().then(permission => {
+                if (permission === 'granted') {
+                    new Notification(title, {
+                        body: message,
+                        icon: '/favicon.ico'
+                    });
+                }
+            });
+        }
+    }
+}
+</script>

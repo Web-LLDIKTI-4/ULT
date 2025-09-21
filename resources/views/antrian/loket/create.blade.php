@@ -1,6 +1,6 @@
 <x-app>
     <x-slot:title>Daftar Layanan Antrian</x-slot:title>
-    <x-slot:breadcrumb>Tambah Loket Antrian</x-slot:breadcrumb>
+    <x-slot:breadcrumb>Tambah Data</x-slot:breadcrumb>
 
     <x-alert />
     <div class="card p-3">
@@ -8,14 +8,14 @@
             @csrf
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
-                    <label for="name" class="form-label">Nama Loket</label>
+                    <label for="name" class="form-label">Nama Loket <span class="text-danger">*</span></label>
                     <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name') }}">
                     @error('name')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="mb-3 col">
-                    <label for="userid" class="form-label">Operator</label>
+                    <label for="userid" class="form-label">Operator <span class="text-danger">*</span></label>
                     <select id="userid" name="userid" class="form-select select2 @error('userid') is-invalid @enderror">
                         <option value="" disabled selected>-- Pilih Operator --</option>
                         @foreach ($operators as $item)
@@ -62,18 +62,12 @@
             </div>
             
             <div class="d-flex gap-3 justify-content-end">
-                <x-button 
-                    type="submit"
-                    class="btn-primary"
-                    id="submitLayananAntrian"
-                    component_type="loading"    
-                >
+                <x-button type="submit" class="btn-primary ms-auto d-block" component_type="loading">
+                    <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
-                <x-button 
-                    type="button" 
-                    class="btn-danger" 
-                    onclick="window.location.href='{{ route('antrian.loket.index') }}'">
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('loket.index') }}'">
+                    <i class="ti ti-arrow-left me-1"></i>
                     Kembali
                 </x-button>
             </div>

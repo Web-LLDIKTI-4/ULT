@@ -1,6 +1,6 @@
 <x-app>
     <x-slot:title>Manajemen Pengguna</x-slot:title>
-    <x-slot:breadcrumb>Tambah Pengguna</x-slot:breadcrumb>
+    <x-slot:breadcrumb>Detail Pengguna</x-slot:breadcrumb>
     
     <x-alert />
     <div class="card shadow-lg border-0 p-4 mb-4" style="max-width: 600px; margin:auto;">
@@ -36,7 +36,13 @@
             </div>
             <div class="col-6 mb-2">
                 <strong>Status Akun:</strong><br>
-                <span class="badge border-0 bg-{{ $user->status_account === 'active' ? 'success' : 'danger' }}">{{ $user->status_account === 'active' ? 'Aktif' : 'Nonaktif' }}</span>
+                @if ($user->status_account === 'active')
+                    <span class="badge border-0 bg-success">Aktif</span>
+                @elseif ($user->status_account === 'inactive')
+                    <span class="badge border-0 bg-danger">Nonaktif</span>
+                @else
+                    <span class="badge border-0 bg-secondary">-</span>
+                @endif
             </div>
         </div>
         <hr>
@@ -60,9 +66,15 @@
                     </x-button>
                 </form>
             @endif
-            <a href="{{ route('users.edit', $user->id) }}" class="btn btn-primary">
-                <i class="ti ti-edit"></i> Edit
-            </a>
+            @if ($user->roleid != 6)
+                <x-button 
+                    type="button" 
+                    onclick="window.location.href='{{ route('users.edit', $user->id) }}'" 
+                    class="btn btn-primary"
+                >
+                    <i class="ti ti-edit"></i> Edit
+                </x-button>
+            @endif
         </div>
     </div>
 </x-app>

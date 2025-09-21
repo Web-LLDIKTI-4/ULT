@@ -1,6 +1,6 @@
 <x-app>
     <x-slot:title>Jadwal Kegiatan</x-slot:title>
-    <x-slot:breadcrumb>Tambah Kegiatan</x-slot:breadcrumb>
+    <x-slot:breadcrumb>Tambah Data</x-slot:breadcrumb>
 
     <x-alert />
     <div class="card p-3">
@@ -8,15 +8,15 @@
             @csrf
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="col">
-                    <label for="nama_kegiatan" class="form-label">Nama Kegiatan</label>
-                    <input type="text" name="nama_kegiatan" id="nama_kegiatan" class="form-control bg-light @error('nama_kegiatan') is-invalid @enderror" value="{{ old('nama_kegiatan') }}" placeholder="Masukkan Nama Kegiatan">
+                    <label for="nama_kegiatan" class="form-label">Nama Kegiatan <span class="text-danger">*</span></label>
+                    <input type="text" name="nama_kegiatan" id="nama_kegiatan" class="form-control @error('nama_kegiatan') is-invalid @enderror" value="{{ old('nama_kegiatan') }}" placeholder="Masukkan Nama Kegiatan">
                     @error('nama_kegiatan')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col">
-                    <label for="pj_kegiatan" class="form-label">PJ Kegiatan</label>
-                    <select name="pj_kegiatan" id="pj_kegiatan" class="form-select bg-light @error('pj_kegiatan') is-invalid @enderror">
+                    <label for="pj_kegiatan" class="form-label">PJ Kegiatan <span class="text-danger">*</span></label>
+                    <select name="pj_kegiatan" id="pj_kegiatan" class="form-select @error('pj_kegiatan') is-invalid @enderror">
                         <option value="">-- Pilih PJ Kegiatan --</option>
                         @foreach ($pj_kegiatan as $pj)
                             <option value="{{ $pj->id }}" {{ old('pj_kegiatan') == $pj->id ? 'selected' : '' }}>{{ $pj->nama_pj }}</option>
@@ -29,15 +29,15 @@
             </div>
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="col">
-                    <label for="tanggal" class="form-label">Jadwal Kegiatan</label>
-                    <input type="datetime-local" name="tanggal" id="tanggal" class="form-control bg-light @error('tanggal') is-invalid @enderror" value="{{ old('tanggal') }}" placeholder="Masukkan Waktu Kegiatan">
+                    <label for="tanggal" class="form-label">Jadwal Kegiatan <span class="text-danger">*</span></label>
+                    <input type="datetime-local" name="tanggal" id="tanggal" class="form-control @error('tanggal') is-invalid @enderror" value="{{ old('tanggal') }}" placeholder="Masukkan Waktu Kegiatan">
                     @error('tanggal')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col">
-                    <label for="lokasi" class="form-label">Lokasi</label>
-                    <input type="text" name="lokasi" id="lokasi" class="form-control bg-light @error('lokasi') is-invalid @enderror" value="{{ old('lokasi') }}" placeholder="ex: Ruang Rapat 1">
+                    <label for="lokasi" class="form-label">Lokasi <span class="text-danger">*</span></label>
+                    <input type="text" name="lokasi" id="lokasi" class="form-control @error('lokasi') is-invalid @enderror" value="{{ old('lokasi') }}" placeholder="ex: Ruang Rapat 1">
                     @error('lokasi')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -45,26 +45,19 @@
             </div>
             <div class="col">
                 <label for="keterangan" class="form-label">Keterangan</label>
-                <textarea name="keterangan" id="keterangan" class="form-control bg-light @error('keterangan') is-invalid @enderror" rows="7" placeholder="Masukkan Keterangan Kegiatan">{{ old('keterangan') }}</textarea>
+                <textarea name="keterangan" id="keterangan" class="form-control @error('keterangan') is-invalid @enderror" rows="7" placeholder="Masukkan Keterangan Kegiatan">{{ old('keterangan') }}</textarea>
                 @error('keterangan')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
 
             <div class="d-flex flex-column flex-md-row justify-content-end gap-3">
-                <x-button
-                    type="submit"
-                    id="addEventSubmit"
-                    class="btn-primary"
-                    component_type="loading"
-                >
+                <x-button type="submit" class="btn-primary ms-auto d-block" component_type="loading">
+                    <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
-                <x-button
-                    type="button"
-                    class="btn-danger"
-                    onclick="window.location.href='{{ route('jadwal-kegiatan.index') }}'"
-                >
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('jadwal-kegiatan.index') }}'">
+                    <i class="ti ti-arrow-left me-1"></i>
                     Kembali
                 </x-button>
             </div>

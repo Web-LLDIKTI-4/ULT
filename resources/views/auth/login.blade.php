@@ -77,8 +77,8 @@
                 <div class="card shadow w-100 border-0" style="max-width: 400px; border-radius: 1rem;">
                     <div class="card-body px-4 py-4">
                         <!-- Judul -->
-                        <img src="{{ safe_image_url($setting->logo, 'images', 'images/default/logo.png') }}" alt="Logo Instansi" class="img-fluid mx-auto d-block mb-3" style="width: 20%;">
-                        <p class="text-center text-muted mb-4">Silahkan Login untuk masuk ke Dashboard</p>
+                        <div class="text-center fs-6" style="color: {{ $setting->theme_color }};">{{ $setting->app_name }}</div>
+                        <div class="text-center text-muted mb-4">Silahkan Login untuk masuk ke Dashboard</div>
 
                         <!-- Alert -->
                         <x-alert />

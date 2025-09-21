@@ -22,6 +22,7 @@ return new class extends Migration
             $table->string('foto')->nullable();
             $table->string('status_account')->default('inactive')->nullable();
             $table->rememberToken()->nullable();
+            $table->timestamp('email_verified_at')->nullable();
             $table->timestamps();
         });
 

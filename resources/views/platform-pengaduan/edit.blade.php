@@ -23,7 +23,7 @@
                     class="btn-primary ms-auto d-block"
                     component_type="loading"
                 >
-                    <i class="ti ti-check me-2"></i>
+                    <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
                 <x-button 
@@ -31,7 +31,7 @@
                     class="btn-danger" 
                     onclick="window.location.href='{{ route('platform-pengaduan.index') }}'"
                 >
-                    <i class="ti ti-arrow-left me-2"></i>
+                    <i class="ti ti-arrow-left me-1"></i>
                     Kembali
                 </x-button>
             </div>

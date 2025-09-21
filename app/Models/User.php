@@ -8,6 +8,8 @@ use App\Models\Layanan;
 use App\Models\LayananULT;
 use App\Models\PengajuanAudiensi;
 
+use App\Notifications\EmailVerificationNotification;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -25,6 +27,7 @@ class User extends Authenticatable
     protected $fillable = [
         'roleid',
         'name',
+        'username',
         'email',
         'password',
         'phone',
@@ -40,6 +43,12 @@ class User extends Authenticatable
      */
     protected $hidden = [
         'password',
+        'remember_token',
+    ];
+
+    protected $casts = [
+        'email_verified_at' => 'datetime',
+        'password' => 'hashed',
     ];
 
     /**
@@ -81,5 +90,13 @@ class User extends Authenticatable
 
     public function counter () {
         return $this->belongsTo(Counter::class, 'userid');
+    }
+
+    public function notifications() {
+        return $this->hasMany(Notifications::class, 'userid');
+    }
+    public function sendEmailVerificationNotification()
+    {
+        $this->notify(new EmailVerificationNotification);
     }
 }

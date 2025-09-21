@@ -9,7 +9,7 @@
                 class="btn-primary"
                 onclick="window.location.href='{{ route('users.create') }}'">
                 <i class="ti ti-plus me-1"></i>
-                Tambah Pengguna
+                Tambah Data
             </x-button>
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
@@ -82,24 +82,17 @@
                         <td colspan="2" class="whitespace-nowrap bg-light">
                             <div class="mt-2">
                                 <div class="d-flex justify-content-center gap-3">
-                                    @if ($item->roles->jenis_role !== "SUPERADMIN")
-                                        <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('users.detail', $item->id) }}'">
-                                            <i class="ti ti-eye"></i>
-                                        </x-button>
-                                        <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('users.edit', $item->id) }}'">
-                                            <i class="ti ti-pencil"></i>
-                                        </x-button>
-                                        <x-button 
-                                            type="button" 
-                                            class="btn-danger"  
-                                            data-bs-toggle="modal" 
-                                            data-bs-target="#modalDataDelete{{ $item->id }}"
-                                        >
-                                            <i class="ti ti-trash"></i>
-                                        </x-button>
-                                    @else 
-                                        <span class="badge bg-secondary w-100">Not Applicable</span>
-                                    @endif
+                                    <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('users.detail', $item->id) }}'">
+                                        <i class="ti ti-eye"></i>
+                                    </x-button>
+                                    <x-button 
+                                        type="button" 
+                                        class="btn-danger"  
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#modalDataDelete{{ $item->id }}"
+                                    >
+                                        <i class="ti ti-trash"></i>
+                                    </x-button>
                                 </div>
                             </div>
                         </td>
@@ -124,24 +117,17 @@
                         </td>
                         <td colspan="2" class="whitespace-nowrap">
                             <div class="d-flex justify-content-center gap-3">
-                                @if ($item->roles->jenis_role !== "SUPERADMIN")
-                                    <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('users.detail', $item->id) }}'">
-                                        <i class="ti ti-eye"></i>
-                                    </x-button>
-                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('users.edit', $item->id) }}'">
-                                        <i class="ti ti-pencil"></i>
-                                    </x-button>
-                                    <x-button 
-                                        type="button" 
-                                        class="btn-danger"  
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#modalDataDelete{{ $item->id }}"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
-                                @else 
-                                    <span class="badge bg-secondary w-100">Not Applicable</span>
-                                @endif
+                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('users.detail', $item->id) }}'">
+                                    <i class="ti ti-eye"></i>
+                                </x-button>
+                                <x-button 
+                                    type="button" 
+                                    class="btn-danger"  
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#modalDataDelete{{ $item->id }}"
+                                >
+                                    <i class="ti ti-trash"></i>
+                                </x-button>
                             </div>
                         </td>
                     </tr>
@@ -159,6 +145,10 @@
 
     {{-- Modal Array --}}
     @foreach ($users as $item)
-        <x-modal-delete id="modalDataDelete{{ $item->id }}" url_route="{{ route('users.destroy', $item->id) }}" />
+        <x-modal-delete 
+            id="modalDataDelete{{ $item->id }}" 
+            url_route="{{ route('users.destroy', $item->id) }}" 
+            modal_text="Jika Anda menghapus pengguna ini, semua data terkait pengguna akan dihapus."
+        />
     @endforeach
 </x-app>

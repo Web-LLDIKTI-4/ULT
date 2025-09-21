@@ -18,7 +18,7 @@
                 class="btn-primary text-white" 
                 onclick="window.location.href='{{ route('tim-kerja.create') }}'"
             >
-                <i class="ti ti-plus"></i> Tambah Tim Kerja
+                <i class="ti ti-plus"></i> Tambah Data
             </x-button>
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
@@ -65,14 +65,14 @@
                         <td colspan="2" class="whitespace-nowrap bg-light">
                             <div class="mt-2">
                                 <div class="d-flex justify-content-center gap-3">
-                                    <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('tim-kerja.edit', $item->id) }}'">
+                                    <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('tim-kerja.edit', $item->id) }}'">
                                         <i class="ti ti-pencil"></i>
                                     </x-button>
                                     
                                     @if ($item->id > 5)
                                         <x-button 
                                             type="button" 
-                                            class="btn-danger col"  
+                                            class="btn-danger"  
                                             data-bs-toggle="modal" 
                                             data-bs-target="#modalDataDelete{{ $item->id }}"
                                         >
@@ -92,14 +92,14 @@
                         <td class="whitespace-nowrap">{{ $item->nama_tim }}</td>
                         <td colspan="2" class="whitespace-nowrap">
                             <div class="d-flex justify-content-center gap-3">
-                                <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('tim-kerja.edit', $item->id) }}'">
+                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('tim-kerja.edit', $item->id) }}'">
                                     <i class="ti ti-pencil"></i>
                                 </x-button>
                                 
                                 @if ($item->id > 5)
                                     <x-button 
                                         type="button" 
-                                        class="btn-danger col"  
+                                        class="btn-danger"  
                                         data-bs-toggle="modal" 
                                         data-bs-target="#modalDataDelete{{ $item->id }}"
                                     >

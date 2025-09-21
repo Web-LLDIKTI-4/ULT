@@ -7,9 +7,10 @@
             <h4 class="mb-0">{{ $panduan->judul }}</h4>
             <x-button 
                 type="button" 
-                class="btn-outline-danger" 
+                class="btn-danger" 
                 onclick="window.location.href='{{ route('panduan.index') }}'"
             >
+                <i class="ti ti-arrow-left me-1"></i>
                 Kembali
             </x-button>
         </div>

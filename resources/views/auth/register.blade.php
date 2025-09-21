@@ -164,6 +164,13 @@
                             </div>
                             @enderror
 
+                            <div class="g-recaptcha my-3" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
+                            @error('g-recaptcha-response')
+                            <div class="text-danger mb-3" style="font-size: 0.9rem;">
+                                {{ $message }}
+                            </div>
+                            @enderror
+
                             <!-- Tombol -->
                             <x-button
                                 type="submit"
@@ -182,10 +189,10 @@
             </div>
         </div>
     </div>
+    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/visibility-password.js') }}"></script>
-
     <script src="{{ asset('js/validated-password.js') }}"></script>
 </body>
 </html>

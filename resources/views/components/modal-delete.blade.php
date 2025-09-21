@@ -16,7 +16,7 @@
                     Apakah Anda yakin ingin menghapus data ini?
                     <br />
                     @if ($modal_text)
-                        {{ $modal_text }}
+                        <span class="text-danger">{{ $modal_text }}</span>
                     @endif
                 </p>
             </div>

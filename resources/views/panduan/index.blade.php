@@ -10,7 +10,7 @@
                     class="btn-primary text-white" 
                     onclick="window.location.href='{{ route('panduan.create') }}'"
                 >
-                    <i class="ti ti-plus"></i> Tambah Panduan
+                    <i class="ti ti-plus"></i> Tambah Data
                 </x-button>
                 <div class="d-flex flex-column flex-md-row justify-content-end gap-3">
                     <x-button 

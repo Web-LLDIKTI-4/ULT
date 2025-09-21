@@ -9,7 +9,7 @@
                 class="btn-primary"
                 onclick="window.location.href='{{ route('antrian.loket.create') }}'">
                 <i class="ti ti-plus me-1"></i>
-                Tambah Loket
+                Tambah Data
             </x-button>
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">

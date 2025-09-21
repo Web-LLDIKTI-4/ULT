@@ -1,6 +1,6 @@
 <x-app>
     <x-slot:title>Platform Pengaduan</x-slot:title>
-    <x-slot:breadcrumb>Tambah Platform Pengaduan</x-slot:breadcrumb>
+    <x-slot:breadcrumb>Tambah Data</x-slot:breadcrumb>
 
     <x-alert />
     <div class="card p-3">
@@ -22,7 +22,7 @@
                     class="btn-primary ms-auto d-block"
                     component_type="loading"
                 >
-                    <i class="ti ti-check me-2"></i>
+                    <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
                 <x-button 
@@ -30,7 +30,7 @@
                     class="btn-danger" 
                     onclick="window.location.href='{{ route('platform-pengaduan.index') }}'"
                 >
-                    <i class="ti ti-arrow-left me-2"></i>
+                    <i class="ti ti-arrow-left me-1"></i>
                     Kembali
                 </x-button>
             </div>

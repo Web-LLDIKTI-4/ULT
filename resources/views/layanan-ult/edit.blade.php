@@ -14,14 +14,14 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="nama" class="form-label">Nama</label>
-                    <input type="text" class="form-control bg-light @error('nama') is-invalid @enderror" id="nama" name="nama" placeholder="Masukkan nama pelapor" value="{{ old('nama', $layananULT->nama) }}">
+                    <input type="text" class="form-control @error('nama') is-invalid @enderror" id="nama" name="nama" placeholder="Masukkan nama pelapor" value="{{ old('nama', $layananULT->nama) }}">
                     @error('nama')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="mb-3 col">
                     <label for="perihal" class="form-label">Perihal</label>
-                    <input type="text" class="form-control bg-light @error('perihal') is-invalid @enderror" id="perihal" name="perihal" placeholder="Masukkan perihal" value="{{ old('perihal', $layananULT->perihal) }}">
+                    <input type="text" class="form-control @error('perihal') is-invalid @enderror" id="perihal" name="perihal" placeholder="Masukkan perihal" value="{{ old('perihal', $layananULT->perihal) }}">
                     @error('perihal')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -31,14 +31,14 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="tanggal" class="form-label">Tanggal</label>
-                    <input type="date" class="form-control bg-light @error('tanggal') is-invalid @enderror" id="tanggal" name="tanggal" value="{{ old('tanggal', $layananULT->tanggal) }}">
+                    <input type="date" class="form-control @error('tanggal') is-invalid @enderror" id="tanggal" name="tanggal" value="{{ old('tanggal', $layananULT->tanggal) }}">
                     @error('tanggal')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="mb-3 col">
                     <label for="klasifikasilayananid" class="form-label">Jenis Layanan</label>
-                    <select class="form-select bg-light @error('klasifikasilayananid') is-invalid @enderror" id="klasifikasilayananid" name="klasifikasilayananid">
+                    <select class="form-select @error('klasifikasilayananid') is-invalid @enderror" id="klasifikasilayananid" name="klasifikasilayananid">
                         <option value="">Pilih Jenis Layanan</option>
                         @foreach ($klasifikasi_layanan as $klasifikasi)
                             <option value="{{ $klasifikasi->id }}" {{ old('klasifikasilayananid', $layananULT->klasifikasilayananid) == $klasifikasi->id ? 'selected' : '' }}>{{ $klasifikasi->nama_klasifikasi }}</option>
@@ -50,7 +50,7 @@
                 </div>
                 <div class="mb-3 col">
                     <label for="timkerjaid" class="form-label">PIC Tim Kerja</label>
-                    <select class="form-select bg-light @error('timkerjaid') is-invalid @enderror" id="timkerjaid" name="timkerjaid">
+                    <select class="form-select @error('timkerjaid') is-invalid @enderror" id="timkerjaid" name="timkerjaid">
                         <option value="">Pilih Tim Kerja</option>
                         @foreach ($tim_kerja as $tim)
                             <option value="{{ $tim->id }}" {{ old('timkerjaid', $layananULT->timkerjaid) == $tim->id ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>
@@ -71,14 +71,14 @@
                 <div class="d-flex flex-column flex-md-row gap-3">
                     <div class="col">
                         <label for="nama_berkas" class="form-label">Nama Berkas <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control bg-light @error('nama_berkas') is-invalid @enderror" id="nama_berkas" name="nama_berkas" value="{{ old('nama_berkas', $layananULT->tanda_terima->nama_berkas) }}">
+                        <input type="text" class="form-control @error('nama_berkas') is-invalid @enderror" id="nama_berkas" name="nama_berkas" value="{{ old('nama_berkas', $layananULT->tanda_terima->nama_berkas) }}">
                         @error('nama_berkas')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
                     <div class="col">
                         <label for="jumlah_berkas" class="form-label">Jumlah Berkas <span class="text-danger">*</span></label>
-                        <input type="number" class="form-control bg-light @error('jumlah_berkas') is-invalid @enderror" id="jumlah_berkas" name="jumlah_berkas" value="{{ old('jumlah_berkas', $layananULT->tanda_terima->jumlah_berkas) }}">
+                        <input type="number" class="form-control @error('jumlah_berkas') is-invalid @enderror" id="jumlah_berkas" name="jumlah_berkas" value="{{ old('jumlah_berkas', $layananULT->tanda_terima->jumlah_berkas) }}">
                         @error('jumlah_berkas')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -106,20 +106,20 @@
                 </div>
                 <div class="col" id="kekurangan_berkas">
                     <label for="kekurangan" class="form-label">Kekurangan</label>
-                    <textarea class="form-control bg-light" id="kekurangan" name="kekurangan" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('kekurangan', $layananULT->tanda_terima->kekurangan) }}</textarea>
+                    <textarea class="form-control" id="kekurangan" name="kekurangan" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('kekurangan', $layananULT->tanda_terima->kekurangan) }}</textarea>
                 </div>
             </div>
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col" id="bukti_tindaklanjut">
                     <label for="bukti_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut</label>
-                    <textarea class="form-control bg-light @error('bukti_tindaklanjut') is-invalid @enderror" id="bukti_tindaklanjut" name="bukti_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('bukti_tindaklanjut', $layananULT->bukti_tindaklanjut) }}</textarea>
+                    <textarea class="form-control @error('bukti_tindaklanjut') is-invalid @enderror" id="bukti_tindaklanjut" name="bukti_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('bukti_tindaklanjut', $layananULT->bukti_tindaklanjut) }}</textarea>
                     @error('bukti_tindaklanjut')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="mb-3 col">
                     <label for="deskripsi" class="form-label">Deskripsi</label>
-                    <textarea class="form-control bg-light @error('deskripsi') is-invalid @enderror" id="deskripsi" name="deskripsi" rows="4" placeholder="Deskripsi Pengaduan">{{ old('deskripsi', $layananULT->deskripsi) }}</textarea>
+                    <textarea class="form-control @error('deskripsi') is-invalid @enderror" id="deskripsi" name="deskripsi" rows="4" placeholder="Deskripsi Pengaduan">{{ old('deskripsi', $layananULT->deskripsi) }}</textarea>
                     @error('deskripsi')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -132,6 +132,7 @@
                     class="btn-primary ms-auto d-block" 
                     component_type="loading"
                 >
+                    <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
                 <x-button 
@@ -139,6 +140,7 @@
                     class="btn-danger" 
                     onclick="window.location.href='{{ route('ult.index') }}'"
                 >
+                    <i class="ti ti-arrow-left me-1"></i>
                     Kembali
                 </x-button>
             </div>

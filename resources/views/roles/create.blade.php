@@ -1,6 +1,6 @@
 <x-app>
     <x-slot:title>Manajemen Jabatan Pengguna</x-slot:title>
-    <x-slot:breadcrumb>Tambah Jabatan</x-slot:breadcrumb>
+    <x-slot:breadcrumb>Tambah Data</x-slot:breadcrumb>
 
     <x-alert />
     <div class="card p-3">
@@ -42,9 +42,13 @@
                     class="btn-primary"
                     component_type="loading"
                 >
+                    <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('roles.index') }}'">Kembali</x-button>
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('roles.index') }}'">
+                    <i class="ti ti-arrow-left me-1"></i>
+                    Kembali
+                </x-button>
             </div>
         </form>
     </div>

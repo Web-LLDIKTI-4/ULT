@@ -103,9 +103,10 @@
                         <i class="ti ti-pencil"></i> Edit
                     </a>
                 @endif
-                <a href="{{ url()->previous() }}" class="btn btn-danger">
-                    <i class="ti ti-arrow-left"></i> Kembali
-                </a>
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('layanan-ult.index') }}'">
+                    <i class="ti ti-arrow-left me-1"></i>
+                    Kembali
+                </x-button>
             </div>
         </div>
         <div class="card p-3 align-self-start" style="max-height: 700px; overflow-y: auto;">
