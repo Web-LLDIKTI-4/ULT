@@ -41,6 +41,7 @@ class NotificationController extends Controller
         // Gunakan event baru
         NewNotification::dispatch(
             auth()->id(),
+            '/route/route', // Example route
             'Test Notification',
             'This is a test notification sent at ' . now()->format('H:i:s')
         );
@@ -50,5 +51,14 @@ class NotificationController extends Controller
             'user_id' => auth()->id(),
             'channel' => 'user.' . auth()->id()
         ]);
+    }
+
+    public function deleteAllRead()
+    {
+        Notifications::where('userid', auth()->id())
+            ->where('is_read', true)
+            ->delete();
+
+        return response()->json(['success' => true]);
     }
 }

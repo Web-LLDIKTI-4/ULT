@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class LogPengaduan extends Model
 {
-    protected $table = 'log_layanan';
+    protected $table = 'log_pengaduan';
     protected $fillable = [
         'pengaduanid',
         'activity',

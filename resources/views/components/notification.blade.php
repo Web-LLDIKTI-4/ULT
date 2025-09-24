@@ -2,14 +2,21 @@
     <div class="position-relative" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
         <i class="ti ti-bell" style="font-size: 20pt;"></i>
         <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger shadow-sm" id="notifCount" style="{{ auth()->user()->notifications->where('is_read', false)->count() > 0 ? '' : 'display: none;' }}; min-width: 10px; min-height: 10px; font-size: .8rem; display: flex; align-items: center; justify-content: center;">
-            <span id="notifCountValue">{{ auth()->user()->notifications->where('is_read', false)->count() }}</span>
+            <span id="notifCountValue"></span>
         </span>
     </div>
-    <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-0" aria-labelledby="notificationDropdown" style="width: 350px; overflow: auto; border-radius: 12px;">
+    <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 p-0" aria-labelledby="notificationDropdown" style="width: 400px; overflow: auto; border-radius: 12px;">
         <div class="notification-container bg-white rounded-3">
             <div class="notification-header d-flex justify-content-between align-items-center px-3 py-2 border-bottom bg-light rounded-top-3">
                 <h6 class="mb-0 fw-bold text-dark">Notifikasi <span class="badge bg-primary" id="unread-count">0</span></h6>
-                <button class="btn btn-sm btn-outline-primary" id="mark-all-read">Tandai Semua Dibaca</button>
+                <div class="d-flex gap-2">
+                    <button  class="btn btn-sm btn-danger text-white" id="delete-all-read">
+                        <i class="ti ti-trash"></i>
+                    </button>
+                    <button  class="btn btn-sm btn-primary text-white" id="mark-all-read">
+                        <i class="ti ti-checks"></i>
+                    </button>
+                </div>
             </div>
             <div class="d-flex flex-column gap-2 px-2 py-2" id="notification-list" style="max-height: 300px; overflow-y: auto;">
                 <!-- Notifications akan dimuat di sini -->
@@ -128,6 +135,23 @@ document.addEventListener('DOMContentLoaded', function() {
             console.error('Gagal menandai semua sebagai dibaca:', error);
         });
     });
+
+    document.getElementById('delete-all-read')?.addEventListener('click', function() {
+        fetch('/notifications/read-delete', {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(() => {
+            loadNotifications();
+        })
+        .catch(error => {
+            console.error('Gagal menghapus notifikasi yang sudah dibaca:', error);
+        });
+    });
 });
 
 function addNotificationToList(notification) {
@@ -136,19 +160,19 @@ function addNotificationToList(notification) {
 
     const container = document.getElementById('notification-list');
     if (!container) return;
-    // Hapus pesan "Tidak Ada Notifikasi." jika ada
+    // Remove "Tidak Ada Notifikasi." message if present
     const emptyMsg = container.querySelector('.text-center.text-muted');
     if (emptyMsg) emptyMsg.remove();
 
-    // Cegah duplikasi notifikasi
+    // Prevent duplicate notifications
     const existingNotif = container.querySelector(`[data-id="${notification.id}"]`);
     if (existingNotif) return;
 
     const notifElement = document.createElement('div');
-    notifElement.className = `notification-item ${!notification.is_read ? 'unread' : ''}`;
+    notifElement.className = `notification-item${!notification.is_read ? ' unread' : ''}`;
     notifElement.setAttribute('data-id', notification.id);
     notifElement.innerHTML = `
-        <a href="#" class="d-flex flex-column">
+        <a href="${notification.route}" class="d-flex flex-column">
             <div class="notification-title">${notification.title}</div>
             <div class="notification-message">${notification.message}</div>
             <div class="notification-time ms-auto">${dayjs(notification.created_at).fromNow()}</div>
@@ -193,19 +217,16 @@ function renderNotifications(notifications) {
     const container = document.getElementById('notification-list');
     if (!container) return;
     container.innerHTML = '';
-    const unreadNotifications = notifications.filter(notification => !notification.is_read);
-    if (unreadNotifications.length === 0) {
+    if (!notifications || notifications.length === 0) {
         container.innerHTML = '<div class="text-center text-muted p-3">Tidak Ada Notifikasi.</div>';
         return;
     }
-    notifications
-    .filter(notification => !notification.is_read)
-    .forEach(notification => {
+    notifications.forEach(notification => {
         const notifElement = document.createElement('div');
-        notifElement.className = `notification-item unread`;
+        notifElement.className = `notification-item${!notification.is_read ? ' unread' : ''}`;
         notifElement.setAttribute('data-id', notification.id);
         notifElement.innerHTML = `
-            <a href="#" class="d-flex flex-column">
+            <a href="${notification.route}" class="d-flex flex-column">
                 <div class="notification-title">${notification.title}</div>
                 <div class="notification-message">${notification.message}</div>
                 <div class="notification-time ms-auto">${dayjs(notification.created_at).fromNow()}</div>

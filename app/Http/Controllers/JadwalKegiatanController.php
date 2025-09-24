@@ -45,20 +45,12 @@ class JadwalKegiatanController extends Controller
 
     public function tampil()
     {
-        $limit = request('limit', 5);
-        $query = request('query');
+        $limit = request('limit', 10);
 
-        $events = [];
-        $jadwal_kegiatan_today = \App\Models\JadwalKegiatan::with('pj_kegiatan')->whereDate('tanggal', today())->orderByDesc('tanggal')->get();
-        $jadwal_kegiatan = \App\Models\JadwalKegiatan::all();
-        foreach ($jadwal_kegiatan as $appointment) {
-            $events[] = [
-                'title' => $appointment->nama_kegiatan . ' ('.$appointment->pj_kegiatan->nama_pj.')',
-                'start' => $appointment->tanggal,
-                'end' => $appointment->tanggal,
-            ];
-        }
-        return view('jadwal-kegiatan-tampil.index', compact('events', 'jadwal_kegiatan', 'jadwal_kegiatan_today'));
+        $jadwal_kegiatan = \App\Models\JadwalKegiatan::where('created_at', '>=', now()->startOfDay())
+            ->where('created_at', '<=', now()->endOfDay())
+            ->paginate($limit);
+        return view('jadwal-kegiatan-tampil.index', compact('jadwal_kegiatan'));
     }
 
     /**

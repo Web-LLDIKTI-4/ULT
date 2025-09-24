@@ -48,10 +48,10 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <form action="{{ route('panduan.index') }}" method="GET" class="d-flex gap-2">
-                <input type="text" name="query" class="form-control" placeholder="Search data...">
-                <button type="submit" class="btn btn-primary">Cari</button>
-            </form>
+            <x-search-form-data 
+                :route="route('panduan.index')" 
+                placeholder="Cari panduan..."
+            />
         </div>
         <!-- Desktop Table -->
         <x-table :data="$panduan">

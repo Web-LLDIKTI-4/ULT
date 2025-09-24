@@ -37,28 +37,14 @@ class AuthController extends Controller
         // Ambil user berdasarkan username
         $user = \App\Models\User::where('username', $credentials['username'])->first();
         // Cek status akun sebelum autentikasi
-        if ($user && $user->status_account === 'inactive') {
-            return back()->with('error', 'Akun anda belum diverifikasi oleh administrator.');
+        if ($user && $user->roleid === 6 && $user->status_account === 'inactive') {
+            return back()->with('error', 'Email anda belum terverifikasi.');
         }
 
         // Proses autentikasi
         if (Auth::attempt($request->only('username', 'password'))) {
             $request->session()->regenerate();
             $user = Auth::user();
-
-            // Check if email is verified
-            if (!$user->hasVerifiedEmail()) {
-                // Logout user immediately
-                Auth::logout();
-                
-                // Invalidate session
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-                
-                throw ValidationException::withMessages([
-                    'email' => 'Your email address is not verified. Please check your email for verification link.',
-                ]);
-            }
 
             // Jika user memiliki role
             if ($user->roles && $user->roles->id) {
@@ -68,7 +54,7 @@ class AuthController extends Controller
                     case 2: // Sekretaris
                         return redirect()->route('sekretaris.index');
                     case 3: // Operator Layanan
-                        return redirect()->route('operator-layanan.index');
+                        return redirect()->route('operator-pengaduan.index');
                     case 4: // Operator ULT
                         return redirect()->route('operator-ult.index');
                     case 5: // Kabag

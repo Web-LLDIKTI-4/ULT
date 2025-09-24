@@ -12,7 +12,11 @@ class SekretarisController extends Controller
      */
     public function index()
     {
-        $pengajuan = \App\Models\PengajuanAudiensi::all();
+        // Data pengajuan audiensi (untuk chart pengajuan)
+        $pengajuan = \App\Models\PengajuanAudiensi::select('status', 'created_at')
+            ->where('status', '!=', 'draft')
+            ->whereYear('created_at', date('Y'))
+            ->get();
         return view('sekretaris.index', compact('pengajuan'));
     }
 

@@ -18,7 +18,7 @@ return new class extends Migration
             $table->string('perihal', 100);
             $table->text('deskripsi');
             $table->text('catatan')->nullable();
-            $table->string('status', 20)->default('pending'); // Added status field
+            $table->string('status', 20)->default('draft'); // Added status field
             $table->string('pelaksanaan', 100); // Default value for pelaksanaan
             $table->string('tempat_pertemuan', 100)->nullable();
             $table->string('link_meeting')->nullable(); // Optional field for supporting documents

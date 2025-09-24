@@ -10,12 +10,27 @@
                     <i>{{ \Carbon\Carbon::parse($pengajuan->created_at)->format('d F Y, H:i') }} WIB</i>
                 </small>
             </h5>
-            <span class="badge text-white border-0 rounded-pill px-3 py-2
-                @if($pengajuan->status === 'pending') bg-warning text-dark
-                @elseif($pengajuan->status === 'approved') bg-success
-                @else bg-danger
-                @endif
-            ">{{ $pengajuan->status === 'pending' ? 'Menunggu Disetujui' : ($pengajuan->status === 'approved' ? 'Disetujui' : 'Ditolak') }}</span>
+            @if ($pengajuan->status === 'pending')
+                <span class="badge rounded-pill px-3 py-2 bg-warning text-white">
+                    <i class="ti ti-clock-hour-1"></i>
+                    Menunggu Verifikasi
+                </span>
+            @elseif($pengajuan->status === 'approved')
+                <span class="badge text-white border-0 rounded-pill px-3 py-2 bg-success">
+                    <i class="ti ti-check"></i>
+                    Disetujui
+                </span>
+            @elseif ($pengajuan->status === 'declined')
+                <span class="badge text-white border-0 rounded-pill px-3 py-2 bg-danger">
+                    <i class="ti ti-x"></i>
+                    Ditolak
+                </span>
+            @else
+                <span class="badge text-white border-0 rounded-pill px-3 py-2 bg-danger">
+                    <i class="ti ti-x"></i>
+                    Dibatalkan
+                </span>
+            @endif
         </div>
         <div class="mb-2">
             <span class="fw-semibold">Pengusul:</span> {{ $pengajuan->user->name ?? '-' }}
@@ -39,8 +54,8 @@
         <div class="mb-2 bg-light p-3 rounded-3">
             {!! format_text($pengajuan->deskripsi) ?? '-' !!}
         </div>
-        @if ($pengajuan->status === 'declined')
-            <span class="fw-semibold">Catatan Penolakkan:</span> 
+        @if ($pengajuan->status === 'declined' || $pengajuan->status === 'canceled')
+            <span class="fw-semibold">Catatan Penolakkan / Dibatalkan:</span> 
             <div class="mb-2 bg-light p-3 rounded-3">
                 {!! format_text($pengajuan->catatan) ?? '-' !!}
             </div>

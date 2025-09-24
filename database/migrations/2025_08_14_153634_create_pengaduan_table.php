@@ -20,11 +20,14 @@ return new class extends Migration
             $table->foreignId('statuspengaduanid')->constrained('status_pengaduan')->onDelete('cascade');
             $table->foreignId('statustindaklanjutid')->constrained('status_tindaklanjut')->onDelete('cascade');
             $table->foreignId('timkerjaid')->constrained('tim_kerja')->onDelete('cascade');
-            $table->date('tanggal');
-            $table->string('nama', 100);
-            $table->text('deskripsi');
-            $table->text('bukti_tindaklanjut')->nullable();
+            $table->date('tanggal_pengaduan');
+            $table->string('identitas_pelapor', 100);
+            $table->string('nama_instansi', 100);
+            $table->date('tanggal_pengaduan_tertutup')->nullable();
             $table->date('tanggal_tindaklanjut')->nullable();
+            $table->string('bukti_dokumen_tindaklanjut')->default('TIDAK');
+            $table->text('deskripsi_tindaklanjut')->nullable();
+            $table->text('deskripsi');
             $table->timestamps();
         });
     }

@@ -9,7 +9,7 @@ class Notifications extends Model
     protected $table = 'notifications';
     protected $fillable = [
         'userid',
-        'pengaduanid',
+        'route',
         'title',
         'message',
         'is_read'

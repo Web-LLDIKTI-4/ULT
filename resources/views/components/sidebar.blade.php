@@ -251,14 +251,14 @@
                         <span class="sidebar-mini-icon">
                             <i class="ti ti-dots fs-5"></i>
                         </span>
-                        <h4 class="text-section">Manajemen Pengajuan</h4>
+                        <h4 class="text-section">Manajemen Audiensi</h4>
                     </li>
                 @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-pengajuan'))
                 <li class="nav-item">
                     <x-sidebar-link href="{{ route('pengajuan.index') }}" :active="request()->routeIs('pengajuan.index')">
                         <i class="ti ti-calendar-time"></i>
-                        <p>Data Pengajuan</p>
+                        <p>Pengajuan Audiensi</p>
                     </x-sidebar-link>
                 </li>
                 @endif
@@ -266,7 +266,7 @@
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('pengajuan.rekapitulasi') }}" :active="request()->routeIs('pengajuan.rekapitulasi')">
                             <i class="ti ti-calendar-time"></i>
-                            <p>Rekapitulasi Data</p>
+                            <p>Data Audiensi</p>
                         </x-sidebar-link>
                     </li>
                 @endif
@@ -317,13 +317,19 @@
                     </li>
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('pengusul.pengajuan.create') }}" :active="request()->routeIs('pengusul.pengajuan.create')">
-                            <i class="ti ti-calendar-time"></i>
+                            <i class="ti ti-calendar-plus"></i>
                             <p>Ajukan Pertemuan</p>
                         </x-sidebar-link>
                     </li>
                     <li class="nav-item">
+                        <x-sidebar-link href="{{ route('pengusul.pengajuan.draft') }}" :active="request()->routeIs('pengusul.pengajuan.draft')">
+                            <i class="ti ti-calendar-time"></i>
+                            <p>Draft Pengajuan Audiensi</p>
+                        </x-sidebar-link>
+                    </li>
+                    <li class="nav-item">
                         <x-sidebar-link href="{{ route('pengusul.history.index') }}" :active="request()->routeIs('pengusul.history.*')">
-                            <i class="ti ti-calendar-stats"></i>
+                            <i class="ti ti-calendar-check"></i>
                             <p>Riwayat Pengajuan</p>
                         </x-sidebar-link>
                     </li>
@@ -334,7 +340,7 @@
                     <span class="sidebar-mini-icon">
                         <i class="ti ti-dots fs-5"></i>
                     </span>
-                    <h4 class="text-section">Panduan Aplikasi</h4>
+                    <h4 class="text-section">Panduan Pengguna</h4>
                 </li>
                 <li class="nav-item">
                     <x-sidebar-link href="{{ route('panduan.index') }}" :active="request()->routeIs('panduan.index')">

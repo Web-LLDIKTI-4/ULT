@@ -80,7 +80,7 @@
                 @method('PUT')
                 <div class="d-flex flex-column flex-md-row gap-3 mb-3">
                     <div class="mb-3 col">
-                        <label class="form-label fw-semibold">Status Pengajuan</label>
+                        <label class="form-label fw-semibold">Status Pengajuan <span class="text-danger">*</span></label>
                         <select name="status" class="form-select bg-light @error('status') is-invalid @enderror" id="status">
                             <option value="">- Pilih Status -</option>
                             <option value="approved" {{ old('status') === 'approved' ? 'selected' : '' }}>Disetujui</option>
@@ -91,7 +91,7 @@
                         @enderror
                     </div>
                     <div class="mb-3 col d-none" id="pelaksanaanDiv">
-                        <label class="form-label fw-semibold">Dilaksanakan Secara</label>
+                        <label class="form-label fw-semibold">Dilaksanakan Secara <span class="text-danger">*</span></label>
                         <select name="pelaksanaan" class="form-select bg-light" id="pelaksanaan">
                             <option value="">- Pilih Pelaksanaan -</option>
                             <option value="daring" {{ old('pelaksanaan', $pengajuan->pelaksanaan) === 'daring' ? 'selected' : '' }}>Secara Daring</option>
@@ -103,29 +103,29 @@
                     </div>
                 </div>
                 <div class="mb-3 d-none" id="tanggalDiv">
-                    <label for="tanggal" class="form-label">Tanggal</label>
+                    <label for="tanggal" class="form-label">Tanggal <span class="text-danger">*</span></label>
                     <input type="datetime-local" name="tanggal" class="form-control bg-light @if($errors->has('tanggal')) is-invalid @endif" id="tanggalForm" placeholder="Masukkan tanggal" value="{{ old('tanggal', $pengajuan->tanggal) }}">
                     @error('tanggal')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="mb-3 d-none" id="linkMeeting">
-                    <label class="form-label fw-semibold">Link Meeting</label>
-                    <input type="text" id="linkMeetingForm" name="link_meeting" class="form-control bg-light @error('link_meeting') is-invalid @enderror" value="{{ old('link_meeting', $pengajuan->link_meeting) }}">
+                    <label class="form-label fw-semibold">Link Meeting <span class="text-danger">*</span></label>
+                    <input type="text" id="linkMeetingForm" name="link_meeting" class="form-control bg-light @error('link_meeting') is-invalid @enderror" value="{{ old('link_meeting') }}">
                     @error('link_meeting')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror   
                 </div>
                 <div class="mb-3 d-none" id="tempatPertemuan">
-                    <label class="form-label fw-semibold">Tempat Pertemuan</label>
-                    <input type="text" id="tempatPertemuanForm" name="tempat_pertemuan" class="form-control bg-light @error('tempat_pertemuan') is-invalid @enderror" value="{{ old('tempat_pertemuan', $pengajuan->tempat_pertemuan) }}">
+                    <label class="form-label fw-semibold">Tempat Pertemuan <span class="text-danger">*</span></label>
+                    <input type="text" id="tempatPertemuanForm" name="tempat_pertemuan" class="form-control bg-light @error('tempat_pertemuan') is-invalid @enderror" value="{{ old('tempat_pertemuan') }}">
                     @error('tempat_pertemuan')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror   
                 </div>
                 <div class="mb-3 d-none" id="catatan">
-                    <label for="catatan" class="form-label">Catatan Penolakkan</label>
-                    <textarea name="catatan" id="catatan" class="form-control bg-light" rows="3">{{ old('catatan') }}</textarea>
+                    <label for="catatan" class="form-label">Catatan Penolakkan <span class="text-danger">*</span></label>
+                    <textarea name="catatan" id="catatanTextarea" class="form-control bg-light" rows="3">{{ old('catatan') }}</textarea>
                     @error('catatan')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -146,13 +146,13 @@
         document.addEventListener('DOMContentLoaded', function() {
             const statusSelect = document.getElementById('status');
             const catatanDiv = document.getElementById('catatan');
-            const catatanTextarea = catatanDiv.querySelector('textarea');
+            const catatanTextarea = document.getElementById('catatanTextarea');
             const pelaksanaanDiv = document.getElementById('pelaksanaanDiv');
             const pelaksaanSelect = document.getElementById('pelaksanaan');
             const tempatPertemuanDiv = document.getElementById('tempatPertemuan');
             const tempatPertemuanForm = document.getElementById('tempatPertemuanForm');
             const tanggalDiv = document.getElementById('tanggalDiv');
-            const tanggalInput = tanggalDiv.querySelector('tanggalForm');
+            const tanggalInput = document.getElementById('tanggalForm');
             const linkMeeting = document.getElementById('linkMeeting');
             const linkMeetingForm = document.getElementById('linkMeetingForm');
 
@@ -163,8 +163,8 @@
                 } else {
                     div.classList.add('d-none');
                     input.setAttribute('disabled', 'disabled');
-                    if (input.tagName === 'INPUT' || input.tagName === 'TEXTAREA') {
-                    input.value = '';
+                    if (input.tagName.toLowerCase() === 'textarea' || input.tagName.toLowerCase() === 'input') {
+                        input.value = '';
                     }
                 }
             }
@@ -178,15 +178,28 @@
                     setDisabled(tempatPertemuanDiv, tempatPertemuanForm, false);
                     setDisabled(linkMeeting, linkMeetingForm, false);
                 } else if (statusSelect.value === 'approved') {
-                    if (pelaksaanSelect.value === 'luring') {
-                        setDisabled(tempatPertemuanDiv, tempatPertemuanForm, true);
-                    } else {
-                        setDisabled(linkMeeting, linkMeetingForm, true);
-                    }
                     setDisabled(catatanDiv, catatanTextarea, false);
                     setDisabled(pelaksanaanDiv, pelaksaanSelect, true);
                     setDisabled(tanggalDiv, tanggalInput, true);
+
+                    if (pelaksaanSelect.value === 'luring') {
+                        setDisabled(tempatPertemuanDiv, tempatPertemuanForm, true);
+                        tempatPertemuanForm.value = '{{ $pengajuan->tempat_pertemuan }}';
+                        setDisabled(linkMeeting, linkMeetingForm, false);
+                        linkMeetingForm.value = '';
+                    }else if (pelaksaanSelect.value === 'daring') {
+                        setDisabled(tempatPertemuanDiv, tempatPertemuanForm, false);
+                        tempatPertemuanForm.value = '';
+                        setDisabled(linkMeeting, linkMeetingForm, true);
+                        linkMeetingForm.value = '{{ $pengajuan->link_meeting }}';
+                    }else {
+                        setDisabled(tempatPertemuanDiv, tempatPertemuanForm, false);
+                        tempatPertemuanForm.value = '';
+                        setDisabled(linkMeeting, linkMeetingForm, false);
+                        linkMeetingForm.value = '';
+                    }
                 } else {
+                    // Jika tidak ada status yang dipilih
                     setDisabled(catatanDiv, catatanTextarea, false);
                     setDisabled(pelaksanaanDiv, pelaksaanSelect, false);
                     setDisabled(tanggalDiv, tanggalInput, false);
@@ -201,11 +214,16 @@
                     tempatPertemuanForm.value = '{{ $pengajuan->tempat_pertemuan }}';
                     setDisabled(linkMeeting, linkMeetingForm, false);
                     linkMeetingForm.value = '';
-                } else {
+                }else if (pelaksaanSelect.value === 'daring') {
                     setDisabled(tempatPertemuanDiv, tempatPertemuanForm, false);
                     tempatPertemuanForm.value = '';
                     setDisabled(linkMeeting, linkMeetingForm, true);
                     linkMeetingForm.value = '{{ $pengajuan->link_meeting }}';
+                }else {
+                    setDisabled(tempatPertemuanDiv, tempatPertemuanForm, false);
+                    tempatPertemuanForm.value = '';
+                    setDisabled(linkMeeting, linkMeetingForm, false);
+                    linkMeetingForm.value = '';
                 }
             });
 

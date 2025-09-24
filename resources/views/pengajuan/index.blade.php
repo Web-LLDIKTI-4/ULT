@@ -39,41 +39,29 @@
                     <option value="older">Terlama</option>
                 </select>
             </form>
-            <form action="{{ route('pengajuan.index') }}" method="GET" class="d-flex gap-2 ms-auto" id="searchForm" autocomplete="off">
-                <input type="text" name="query" class="form-control" placeholder="Cari pengajuan..." id="searchInput" value="{{ request('query') }}">
-            </form>
-            <script>
-                document.addEventListener('DOMContentLoaded', function () {
-                    let timer;
-                    const input = document.getElementById('searchInput');
-                    const form = document.getElementById('searchForm');
-                    input.addEventListener('input', function () {
-                        clearTimeout(timer);
-                        timer = setTimeout(() => {
-                            form.submit();
-                        }, 400); // debounce 400ms
-                    });
-                });
-            </script>
+            <x-search-form-data 
+                :route="route('pengajuan.index')" 
+                placeholder="Cari pengajuan..."
+            />
         </div>
         <!-- Data Table -->
         <x-table :data="$pengajuan">
             <thead>
                 {{-- Mobile View --}}
                 <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Pengajuan</th>
                 </tr>
 
                 {{-- Desktop View --}}
                 <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Pengusul</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                     @if (auth()->user()->roles->id != 1)
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Aksi</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
                     @endif
                 </tr>
             </thead>
@@ -111,16 +99,21 @@
                                     <i class="ti ti-check"></i>
                                     Disetujui
                                 </span>
-                            @else 
+                            @elseif ($item->status === 'declined')
                                 <span class="badge rounded-pill px-3 py-2 bg-danger text-white">
                                     <i class="ti ti-x"></i>
                                     Ditolak
+                                </span>
+                            @else 
+                                <span class="badge rounded-pill px-3 py-2 bg-danger text-white">
+                                    <i class="ti ti-x"></i>
+                                    Dibatalkan
                                 </span>
                             @endif
                             
                             @if (auth()->user()->roles->id != 1)
                                 <div class="d-flex justify-content-center gap-3 mt-3">
-                                    <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('pengajuan.edit', $item->id) }}'">
+                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('pengajuan.show', $item->id) }}'">
                                         <i class="ti ti-eye"></i>
                                     </x-button>
                                 </div>
@@ -147,10 +140,15 @@
                                     <i class="ti ti-check"></i>
                                     Disetujui
                                 </span>
-                            @else 
+                            @elseif ($item->status === 'declined') 
                                 <span class="badge rounded-pill px-3 py-2 bg-danger text-white">
                                     <i class="ti ti-x"></i>
                                     Ditolak
+                                </span>
+                            @else
+                                <span class="badge rounded-pill px-3 py-2 bg-danger text-white">
+                                    <i class="ti ti-x"></i>
+                                    Dibatalkan
                                 </span>
                             @endif
                         </td>
@@ -158,7 +156,7 @@
                         @if (auth()->user()->roles->id != 1)
                             <td colspan="2" class="whitespace-nowrap">
                                 <div class="d-flex justify-content-center gap-3 mt-3">
-                                    <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('pengajuan.edit', $item->id) }}'">
+                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('pengajuan.show', $item->id) }}'">
                                         <i class="ti ti-eye"></i>
                                     </x-button>
                                 </div>

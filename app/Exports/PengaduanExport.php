@@ -1,0 +1,156 @@
+<?php
+
+namespace App\Exports;
+
+use App\Models\Pengaduan;
+use Illuminate\Contracts\Auth\Authenticatable;
+use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Events\AfterSheet;
+
+class PengaduanExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithEvents
+{
+    protected Authenticatable $user;
+    protected array $filters;
+    protected int $rowNumber = 0; // counter for numbering
+
+    public function __construct(Authenticatable $user, array $filters = [])
+    {
+        $this->user = $user;
+        // Hilangkan filter kosong sehingga jika user tidak memilih filter apapun -> export semua (sesuai role)
+        $this->filters = collect($filters)
+            ->map(fn($v)=> is_string($v) ? trim($v) : $v)
+            ->reject(fn($v)=> $v === null || $v === '')
+            ->toArray();
+    }
+
+    /**
+    * @return \Illuminate\Support\Collection
+    */
+    public function collection()
+    {
+        $query = Pengaduan::with([
+            'platform_pengaduan',
+            'kategori_pelapor',
+            'klasifikasi_layanan',
+            'status_pengaduan',
+            'status_tindak_lanjut',
+            'tim_kerja',
+            'bukti_tindaklanjut',
+            'user' // load user untuk nama pegawai
+        ])->orderByDesc('created_at');
+
+        // Role restriction (role id 1 / 5 = admin level, others only own data)
+        $roleId = $this->user->roles->id ?? null;
+        if (!in_array($roleId, [1,5])) {
+            $query->where('userid', $this->user->id);
+        }
+
+        // Apply filters
+        if (!empty($this->filters['platformid'])) {
+            $query->where('platformid', $this->filters['platformid']);
+        }
+        if (!empty($this->filters['statuspengaduanid'])) {
+            $query->where('statuspengaduanid', $this->filters['statuspengaduanid']);
+        }
+        if (!empty($this->filters['query'])) {
+            $search = $this->filters['query'];
+            $query->where(function($q) use ($search) {
+                $q->where('identitas_pelapor', 'like', "%{$search}%")
+                  ->orWhere('deskripsi', 'like', "%{$search}%");
+            });
+        }
+
+        return $query->get();
+    }
+
+    public function headings(): array
+    {
+        return [
+            'No', // new numbering column
+            'Nama Pegawai',
+            'Platform',
+            'Kategori Pelapor',
+            'Klasifikasi Layanan',
+            'Status Pengaduan',
+            'Status Tindak Lanjut',
+            'PIC Tim Kerja',
+            'Tanggal Pengaduan',
+            'Identitas Pelapor',
+            'Nama Instansi',
+            'Tanggal Pengaduan Tertutup',
+            'Tanggal Tindak Lanjut',
+            'Deskripsi Tindak Lanjut',
+            'Bukti Dokumen',
+            'Daftar Nama File Bukti',
+            'Deskripsi Pengaduan',
+        ];
+    }
+
+    public function map($row): array
+    {
+        $this->rowNumber++; // increment counter for each row
+        $tglPengaduan = $row->tanggal_pengaduan ? $row->tanggal_pengaduan->format('Y-m-d') : null;
+        $tglTutup = $row->tanggal_pengaduan_tertutup ? $row->tanggal_pengaduan_tertutup->format('Y-m-d') : null;
+        $tglTL = $row->tanggal_tindaklanjut ? $row->tanggal_tindaklanjut->format('Y-m-d') : null;
+        $files = $row->bukti_tindaklanjut ? $row->bukti_tindaklanjut->pluck('file_name') : collect();
+        return [
+            $this->rowNumber,
+            optional($row->user)->name,
+            optional($row->platform_pengaduan)->nama_platform,
+            optional($row->kategori_pelapor)->nama_kategori,
+            optional($row->klasifikasi_layanan)->nama_klasifikasi,
+            optional($row->status_pengaduan)->nama_status_pengaduan,
+            optional($row->status_tindak_lanjut)->nama_status_tindaklanjut,
+            optional($row->tim_kerja)->nama_tim,
+            $tglPengaduan,
+            $row->identitas_pelapor,
+            $row->nama_instansi,
+            $tglTutup,
+            $tglTL,
+            $row->deskripsi_tindaklanjut,
+            $row->bukti_dokumen_tindaklanjut,
+            $files->implode(', '),
+            $row->deskripsi
+        ];
+    }
+
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function(AfterSheet $event) {
+                $sheet = $event->sheet->getDelegate();
+                $lastColumn = 'Q'; // 17 kolom A-Q
+                $highestRow = $sheet->getHighestRow();
+
+                // Style header: bold + background color + center
+                $headerRange = 'A1:' . $lastColumn . '1';
+                $sheet->getStyle($headerRange)->applyFromArray([
+                    'font' => [
+                        'bold' => true,
+                        'color' => ['rgb' => 'FFFFFF'],
+                    ],
+                    'fill' => [
+                        'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                        'color' => ['rgb' => '4472C4'], // biru
+                    ],
+                    'alignment' => [
+                        'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                        'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                        'wrapText' => true,
+                    ],
+                ]);
+                // Tinggi baris header sedikit lebih besar
+                $sheet->getRowDimension(1)->setRowHeight(24);
+
+                // Center kolom No (kolom A) untuk semua baris data
+                if ($highestRow > 1) {
+                    $sheet->getStyle('A2:A' . $highestRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+                }
+            }
+        ];
+    }
+}

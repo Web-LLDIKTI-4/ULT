@@ -13,13 +13,24 @@ class Pengaduan extends Model
         'kategoripelaporid',
         'klasifikasilayananid',
         'statuspengaduanid',
-        'statuslayananid',
+        'statustindaklanjutid',
         'timkerjaid',
-        'tanggal',
-        'nama',
+        'tanggal_pengaduan',
+        'identitas_pelapor',
+        'nama_instansi',
+        'tanggal_pengaduan_tertutup',
+        'tanggal_tindaklanjut',
+        'bukti_dokumen_tindaklanjut',
+        'deskripsi_tindaklanjut',
         'deskripsi',
-        'bukti_tindaklanjut',
-        'tanggal_tindaklanjut'
+    ];
+
+    protected $casts = [
+        'tanggal_pengaduan' => 'date',
+        'tanggal_pengaduan_tertutup' => 'date',
+        'tanggal_tindaklanjut' => 'date',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function user() {
@@ -52,5 +63,9 @@ class Pengaduan extends Model
 
     public function log_pengaduan() {
         return $this->hasMany(LogLayanan::class, 'pengaduanid');
+    }
+
+    public function bukti_tindaklanjut() {
+        return $this->hasMany(BuktiTindakLanjut::class, 'pengaduanid');
     }
 }

@@ -52,8 +52,8 @@ Route::get('/', function () {
                 return redirect()->route('superadmin.index');
             case 2: // Sekretaris
                 return redirect()->route('sekretaris.index');
-            case 3: // Operator Layanan
-                return redirect()->route('operator-layanan.index');
+            case 3: // Operator pengaduan
+                return redirect()->route('operator-pengaduan.index');
             case 4: // Operator ULT
                 return redirect()->route('operator-ult.index');
             default:
@@ -90,6 +90,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/notifications/create', [\App\Http\Controllers\NotificationController::class, 'create']);
     Route::patch('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
     Route::patch('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
+    Route::delete('/notifications/read-delete', [\App\Http\Controllers\NotificationController::class, 'deleteAllRead']);
 
     Route::get('profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('profile/{id}', [ProfileController::class, 'update'])->name('profile.update');
@@ -180,6 +181,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:manage-pengajuan')->group(function () {
         Route::get('pengajuan', [PengajuanAudiensiController::class, 'index'])->name('pengajuan.index');
         Route::get('pengajuan/rekapitulasi', [PengajuanAudiensiController::class, 'rekapPengajuan'])->name('pengajuan.rekapitulasi');
+        Route::get('pengajuan/{id}/show', [PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
 
         Route::get('pengajuan/{id}/edit', [PengajuanAudiensiController::class, 'edit'])->name('pengajuan.edit');
         Route::put('pengajuan/{id}/update', [PengajuanAudiensiController::class, 'update'])->name('pengajuan.update');
@@ -359,6 +361,8 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('permission:sekretaris-pimpinan')->group(function () {
         Route::get('sekretaris', [SekretarisController::class, 'index'])->name('sekretaris.index');
+        Route::get('sekretaris/pengajuan/{id}', [PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
+        Route::put('sekretaris/pengajuan/{id}/cancel', [PengajuanAudiensiController::class, 'pembatalan'])->name('pengajuan.cancel');
     });
 
     Route::middleware('permission:pengusul')->group(function () {
@@ -367,8 +371,16 @@ Route::middleware('auth')->group(function () {
         Route::get('pengusul/pengajuan/create', [PengusulController::class, 'create'])->name('pengusul.pengajuan.create');
         Route::post('pengusul/pengajuan/store', [PengusulController::class, 'store'])->name('pengusul.pengajuan.store');
 
+        Route::get('pengusul/pengajuan/{id}/edit', [PengusulController::class, 'edit'])->name('pengusul.pengajuan.edit');
+        Route::put('pengusul/pengajuan/{id}/update', [PengusulController::class, 'update'])->name('pengusul.pengajuan.update');
+
+        Route::get('pengusul/pengajuan/draft', [PengusulController::class, 'draft'])->name('pengusul.pengajuan.draft');
+        Route::get('pengusul/pengajuan/{id}/ajukan', [PengusulController::class, 'ajukan'])->name('pengusul.pengajuan.ajukan');
+
         Route::get('pengusul/history', [PengusulController::class, 'history'])->name('pengusul.history.index');
         Route::get('pengusul/history/{id}', [PengusulController::class, 'show'])->name('pengusul.history.show');
+
+        Route::delete('pengusul/pengajuan/{id}/delete', [PengusulController::class, 'destroy'])->name('pengusul.pengajuan.destroy');
     });
 
     // Endpoint untuk mengambil jumlah unread notifikasi user yang sedang login

@@ -6,7 +6,6 @@
     <div class="card p-3">
         <form action="{{ route('pengusul.pengajuan.store') }}" method="POST">
             @csrf
-            <input type="hidden" name="userid" value="{{ auth()->user()->id }}">
             <div class="d-flex flex-column flex-md-row gap-3 mb-3">
                 <div class="col">
                     <label for="perihal" class="form-label">Perihal</label>
@@ -36,7 +35,7 @@
             </div>
             <div class="mb-3 d-none" id="tempatPertemuan">
                 <label class="form-label fw-semibold">Tempat Pertemuan</label>
-                <input type="text" id="tempatPertemuanForm" name="tempat_pertemuan" class="form-control @error('tempat_pertemuan') is-invalid @enderror" value="{{ old('tempat_pertemuan', '-') }}">
+                <input type="text" id="tempatPertemuanForm" name="tempat_pertemuan" class="form-control @error('tempat_pertemuan') is-invalid @enderror" value="{{ old('tempat_pertemuan') }}">
                 @error('tempat_pertemuan')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror   
@@ -48,14 +47,25 @@
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
-            <x-button
-                type="submit"
-                id="submitPengajuanButton"
-                class="btn-primary ms-auto d-block"
-                component_type="loading"
-            >
-                Ajukan
-            </x-button>
+            <div class="d-flex gap-3 justify-content-end">
+                <x-button
+                    type="submit"
+                    id="submitPengajuanButton"
+                    class="btn-primary"
+                    component_type="loading"
+                >
+                    <i class="ti ti-check me-1"></i>
+                    Simpan
+                </x-button>
+                <x-button
+                    type="button"
+                    class="btn-danger"
+                    onclick="window.location.href='{{ route('pengusul.pengajuan.draft') }}'"
+                >
+                    <i class="ti ti-arrow-left me-1"></i>
+                    Kembali
+                </x-button>
+            </div>
         </form>
     </div>
 

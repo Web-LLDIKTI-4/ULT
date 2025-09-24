@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Events\NewNotification; // Import event baru
 
 class PengajuanAudiensiController extends Controller
 {
@@ -57,6 +58,12 @@ class PengajuanAudiensiController extends Controller
         return view('pengajuan.rekapitulasi.index', compact('pengajuan'));
     }
 
+    public function showPengajuan ($id)
+    {
+        $pengajuan = \App\Models\PengajuanAudiensi::with('user')->findOrFail($id);
+        return view('pengajuan.detail', compact('pengajuan'));
+    }
+
     /**
      * Show the form for editing the specified resource.
      */
@@ -72,18 +79,20 @@ class PengajuanAudiensiController extends Controller
     public function update(Request $request, string $id)
     {
         $rules = [
-            'tanggal' => 'required|date',
             'status' => 'required',
-            'catatan' => 'required_if:status,declined',
+            'pelaksanaan' => 'required_if:status,approved|in:luring,daring',
+            'tanggal' => 'required_if:status,approved|date',
             'tempat_pertemuan' => 'required_if:pelaksanaan,luring|max:100',
             'link_meeting' => 'required_if:pelaksanaan,daring',
+            'catatan' => 'required_if:status,declined',
         ];
 
         $messages = [
-            'waktu_pertemuan_mulai.required' => 'Waktu mulai pertemuan harus diisi.',
-            'waktu_pertemuan_selesai.required' => 'Waktu selesai pertemuan harus diisi.',
             'status.required' => 'Status pengajuan harus dipilih.',
             'status.in' => 'Status pengajuan tidak valid.',
+            'tanggal.required' => 'Tanggal rencana pertemuan harus diisi.',
+            'pelaksanaan.required_if' => 'Pelaksanaan harus dipilih jika status disetujui.',
+            'pelaksanaan.in' => 'Pelaksanaan tidak valid.',
             'catatan.required_if' => 'Catatan harus diisi jika status ditolak.',
             'catatan.max' => 'Catatan tidak boleh lebih dari 255 karakter.',
             'tempat_pertemuan.max' => 'Tempat pertemuan tidak boleh lebih dari 100 karakter.',
@@ -113,7 +122,52 @@ class PengajuanAudiensiController extends Controller
 
         $pengajuan->update($request->only('tanggal', 'pelaksanaan', 'tempat_pertemuan', 'status', 'catatan', 'link_meeting'));
 
+        // Kirim notifikasi ke user
+        if ($request->status === 'approved') {
+            $title = 'Pengajuan Audiensi Anda Disetujui';
+            $message = "Pengajuan audiensi Anda terkait '{$pengajuan->perihal}' telah disetujui.";
+        } else {
+            $title = 'Pengajuan Audiensi Anda Ditolak';
+            $message = "Pengajuan audiensi Anda terkait '{$pengajuan->perihal}' ditolak.";
+        }
+
+        NewNotification::dispatch(
+            $pengajuan->userid,
+            '/pengusul/history/' . $pengajuan->id, // Route ke detail pengajuan
+            $title,
+            $message
+        );
+
         return back()->with('success', 'Pengajuan berhasil diperbarui.');
+    }
+
+    public function pembatalan(Request $request, string $id)
+    {
+        $request->validate([
+            'catatan_pembatalan' => 'required|max:255',
+        ], [
+            'catatan_pembatalan.required' => 'Catatan pembatalan tidak boleh kosong.',
+            'catatan_pembatalan.max' => 'Catatan pembatalan tidak boleh lebih dari 255 karakter.',
+        ]);
+
+        $pengajuan = \App\Models\PengajuanAudiensi::findOrFail($id);
+        $pengajuan->update([
+            'status' => 'canceled',
+            'catatan' => $request->catatan_pembatalan
+        ]);
+
+        // Kirim notifikasi ke user
+        $title = 'Pengajuan Audiensi Anda Dibatalkan';
+        $message = "Pengajuan audiensi Anda terkait '{$pengajuan->perihal}' telah dibatalkan.";
+
+        NewNotification::dispatch(
+            $pengajuan->userid,
+            '/pengusul/history/' . $pengajuan->id, // Route ke detail pengajuan
+            $title,
+            $message
+        );
+
+        return back()->with('success', 'Pengajuan berhasil dibatalkan.');
     }
 
     /**

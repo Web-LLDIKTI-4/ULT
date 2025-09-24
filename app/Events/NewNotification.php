@@ -15,11 +15,12 @@ class NewNotification implements ShouldBroadcast
 
     public $notification;
 
-    public function __construct($userId, $title, $message)
+    public function __construct($userId, $route, $title, $message)
     {
         // Save ke database
         $this->notification = Notifications::create([
             'userid' => $userId,
+            'route' => $route,
             'title' => $title,
             'message' => $message,
         ]);
@@ -34,6 +35,8 @@ class NewNotification implements ShouldBroadcast
     {
         return [
             'id' => $this->notification->id,
+            'userid' => $this->notification->userid,
+            'route' => $this->notification->route,
             'title' => $this->notification->title,
             'message' => $this->notification->message,
             'is_read' => $this->notification->is_read,

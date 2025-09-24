@@ -29,54 +29,73 @@
             <i class="ti ti-maximize" id="fullscreenIcon"></i>
         </button>
 
-        <div class="col" id="calendar"></div>
+        <div class="mt-5 col" style="max-height: 100vh;">
+            <!-- Data Table -->
+            <x-table :data="$jadwal_kegiatan">
+                <thead>
+                    {{-- Mobile View --}}
+                    <tr class="d-md-none d-table-row">
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Kegiatan</th>
+                    </tr>
 
-        <div class="col" style="max-height: 100vh;">
-            <h1>Jadwal Kegiatan Hari Ini</h1>
-            <ul class="list-unstyled">
-                @forelse ($jadwal_kegiatan_today as $event)
-                    <li class="mb-3 p-3 border rounded-4 shadow-sm bg-light">
-                        <div class="d-flex justify-content-between align-items-center mb-2">
-                            <h5 class="mb-0">{{ $event->nama_kegiatan }}</h5>
-                            <span class="badge bg-primary">{{ \Carbon\Carbon::parse($event->tanggal)->format('d F Y, HH:mm') }} WIB</span>
-                        </div>
-                        <div class="mb-1">
-                            <strong>Penanggung Jawab:</strong> {{ $event->pj_kegiatan->nama_pj }}
-                        </div>
-                        <div class="mb-1">
-                            <strong>Lokasi:</strong> {{ $event->lokasi }}
-                        </div>
-                        <div>
-                            <strong>Keterangan:</strong> {{ $event->keterangan }}
-                        </div>
-                    </li>
-                @empty
-                    <li class="text-muted py-5">Tidak ada kegiatan hari ini.</li>
-                @endforelse
-            </ul>
+                    {{-- Desktop View --}}
+                    <tr class="d-md-table-row d-none">
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Kegiatan</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lokasi</th>
+                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($jadwal_kegiatan as $item)
+                        {{-- Mobile View --}}
+                        <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
+                            <td class="whitespace-nowrap text-center">
+                                {{ $loop->iteration + ($jadwal_kegiatan->currentPage() - 1) * $jadwal_kegiatan->perPage() }}
+                            </td>
+                            <td class="whitespace-nowrap">
+                                {{ $item->nama_kegiatan }}
+                                <br />
+                                <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</span>
+                            </td>
+                        </tr>
+                        <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
+                            <td colspan="2" class="whitespace-nowrap bg-light">
+                                <strong>Tanggal : </strong> {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB
+                                <br />
+                                <strong>Nama Kegiatan : </strong> {{ $item->nama_kegiatan }}
+                                <br />
+                                <strong>Lokasi : </strong> {{ $item->lokasi }}
+                                <br />
+                                <strong>Keterangan : </strong> {!! format_text($item->keterangan) !!}
+                            </td>
+                        </tr>
+
+                        {{-- Desktop View --}}
+                        <tr class="d-md-table-row d-none">
+                            <td class="whitespace-nowrap text-center">
+                                {{ $loop->iteration + ($jadwal_kegiatan->currentPage() - 1) * $jadwal_kegiatan->perPage() }}
+                            </td>
+                            <td class="whitespace-nowrap">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
+                            <td class="whitespace-nowrap">{{ $item->nama_kegiatan }}</td>
+                            <td class="whitespace-nowrap">{{ $item->lokasi }}</td>
+                            <td class="whitespace-nowrap">{{ $item->keterangan }}</td>
+                        </tr>
+                    @empty
+                        <tr class="d-md-none d-table-row">
+                            <td colspan="2" class="text-center text-muted py-4">Data jadwal kegiatan tidak tersedia.</td>
+                        </tr>
+                        <tr class="d-md-table-row d-none">
+                            <td colspan="5" class="text-center text-muted py-4">Data jadwal kegiatan tidak tersedia.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </x-table>
         </div>
     </div>
 </body>
-    {{-- FullCalendar --}}
-    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.js"></script>
-    <script> 
-        document.addEventListener('DOMContentLoaded', function () {
-            var calendarEl = document.getElementById('calendar');
-            var calendar = new FullCalendar.Calendar(calendarEl, {
-                initialView: 'dayGridMonth',
-                headerToolbar: {
-                    left: 'prev,next today',
-                    center: 'title',
-                    right: 'dayGridMonth, timeGridWeek, timeGridDay'
-                },  
-                locale: 'id',
-                timeZone: 'Asia/Jakarta',
-                events: @json($events)
-            });
-            calendar.render();
-        });
-    </script>
-
     <script>
         document.getElementById('fullscreenBtn').addEventListener('click', function() {
             var card = document.querySelector('.card');

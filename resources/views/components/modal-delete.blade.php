@@ -21,12 +21,12 @@
                 </p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-primary px-4" data-bs-dismiss="modal">Batal</button>
+                <x-button type="button" class="btn-primary px-4" data-bs-dismiss="modal">Batal</x-button>
                 {{-- button konfirmasi hapus --}}
                 <form action="{{ $url_route ?? '#' }}" method="POST" class="ps-2">
                     @csrf
                     @method('DELETE')
-                    <button type="submit" class="btn btn-danger"> Ya, Hapus! </button>
+                    <x-button type="submit" class="btn-danger"> Ya, Hapus! </x-button>
                 </form>
             </div>
         </div>

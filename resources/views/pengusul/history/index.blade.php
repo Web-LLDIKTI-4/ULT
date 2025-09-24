@@ -15,35 +15,43 @@
             <form action="{{ route('pengusul.history.index') }}" method="GET" class="d-flex align-items-center gap-2">
                 <select id="status" name="status" class="form-select w-full md:w-auto mx-2" onchange="this.form.submit()">
                     <option value="">Semua Status</option>
-                    @foreach(['pending', 'approved', 'declined'] as $status)
+                    @foreach(['pending', 'approved', 'declined', 'canceled'] as $status)
                         <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>
-                            {{ $status == 'pending' ? 'Menunggu Disetujui' : ($status == 'approved' ? 'Disetujui' : 'Ditolak') }}   
+                            @if($status == 'pending')
+                                Menunggu Disetujui
+                            @elseif($status == 'approved')
+                                Disetujui
+                            @elseif($status == 'declined')
+                                Ditolak
+                            @else
+                                Dibatalkan
+                            @endif
                         </option>
                     @endforeach
                 </select>
             </form>
-            <form action="{{ route('pengusul.history.index') }}" method="GET" class="d-flex gap-2 ms-auto">
-                <input type="text" name="query" class="form-control" placeholder="Search data...">
-                <button type="submit" class="btn btn-primary">Cari</button>
-            </form>
+            <x-search-form-data 
+                :route="route('pengusul.history.index')" 
+                placeholder="Cari pengajuan..."
+            />
         </div>
         <!-- Data Table -->
         <x-table :data="$pengajuan">
             <thead>
                 {{-- Mobile View --}}
                 <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Pengajuan</th>
                 </tr>
 
                 {{-- Desktop View --}}
                 <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Pengusul</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Status</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Aksi</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Status</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -78,12 +86,27 @@
                                     <i class="ti ti-check"></i>
                                     Disetujui
                                 </span>
-                            @else 
+                            @elseif ($item->status === 'declined') 
                                 <span class="badge rounded-pill px-3 py-2 bg-danger text-white">
                                     <i class="ti ti-x"></i>
                                     Ditolak
                                 </span>
+                            @else
+                                <span class="badge rounded-pill px-3 py-2 bg-danger text-white">
+                                    <i class="ti ti-x"></i>
+                                    Dibatalkan
+                                </span>
                             @endif
+                        </td>
+                        <td colspan="2" class="whitespace-nowrap bg-light">
+                            <div class="d-flex justify-content-center gap-3 mt-3">
+                                <x-button 
+                                    type="button" 
+                                    class="btn-primary text-white"
+                                    onclick="window.location.href='{{ route('pengusul.history.show', $item->id) }}'">
+                                    <i class="ti ti-eye"></i>
+                                </x-button>
+                            </div>
                         </td>
                     </tr>
 
@@ -106,17 +129,22 @@
                                     <i class="ti ti-check"></i>
                                     Disetujui
                                 </span>
-                            @else 
+                            @elseif ($item->status === 'declined') 
                                 <span class="badge rounded-pill px-3 py-2 bg-danger text-white">
                                     <i class="ti ti-x"></i>
                                     Ditolak
+                                </span>
+                            @else 
+                                <span class="badge rounded-pill px-3 py-2 bg-danger text-white">
+                                    <i class="ti ti-x"></i>
+                                    Dibatalkan
                                 </span>
                             @endif
                         </td>
                         <td class="whitespace-nowrap">
                             <x-button 
                                 type="button" 
-                                class="btn-primary col text-white"
+                                class="btn-primary text-white"
                                 onclick="window.location.href='{{ route('pengusul.history.show', $item->id) }}'">
                                 <i class="ti ti-eye"></i>
                             </x-button>

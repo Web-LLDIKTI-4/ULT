@@ -1,7 +1,7 @@
 <x-app>
     <x-slot:title>Dashboard</x-slot:title>
 
-    @if ($pengajuan)
+    @if ($pengajuan && $pengajuan->status === 'pending')
         <div class="card mb-4 p-4 border-1 rounded-3 shadow-lg">
             <div class="d-flex justify-content-between align-items-center mb-3">
                 <div>
@@ -12,18 +12,8 @@
                 </div>
                 @if ($pengajuan->status === 'pending')
                     <span class="badge rounded-pill px-3 py-2 bg-warning text-white">
-                        <i class="ti ti-clock"></i>
+                        <i class="ti ti-clock-hour-1"></i>
                         Menunggu Verifikasi
-                    </span>
-                @elseif ($pengajuan->status === 'approved')
-                    <span class="badge rounded-pill px-3 py-2 bg-success text-white">
-                        <i class="ti ti-check"></i>
-                        Disetujui
-                    </span>
-                @else
-                    <span class="badge rounded-pill px-3 py-2 bg-danger text-white">
-                        <i class="ti ti-x"></i>
-                        Ditolak
                     </span>
                 @endif
             </div>

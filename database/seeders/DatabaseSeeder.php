@@ -174,7 +174,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'op@mail.com'],
             [
                 'roleid' => $roleOperator->id,
-                'name' => 'Operator Layanan',
+                'name' => 'Operator Pengaduan',
                 'username' => 'operatorpengaduan',
                 'phone' => '6281234567892',
                 'password' => Hash::make('123'),

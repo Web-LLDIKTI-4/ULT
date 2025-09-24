@@ -12,8 +12,8 @@ class SuperAdminController extends Controller
     public function index()
     {
         // Data pengaduan bulanan (line chart)
-        $pengaduan_bulanan = \App\Models\Pengaduan::selectRaw('MONTH(tanggal) as bulan, COUNT(*) as jumlah')
-            ->whereYear('tanggal', date('Y'))
+        $pengaduan_bulanan = \App\Models\Pengaduan::selectRaw('MONTH(tanggal_pengaduan) as bulan, COUNT(*) as jumlah')
+            ->whereYear('tanggal_pengaduan', date('Y'))
             ->groupBy('bulan')
             ->orderBy('bulan')
             ->pluck('jumlah', 'bulan')
@@ -28,8 +28,8 @@ class SuperAdminController extends Controller
         $pengaduan_per_jenis_bulanan = [];
         foreach ($platformList as $platform) {
             $data = \App\Models\Pengaduan::where('platformid', $platform->id)
-                ->whereYear('tanggal', date('Y'))
-                ->selectRaw('MONTH(tanggal) as bulan, COUNT(*) as jumlah')
+                ->whereYear('tanggal_pengaduan', date('Y'))
+                ->selectRaw('MONTH(tanggal_pengaduan) as bulan, COUNT(*) as jumlah')
                 ->groupBy('bulan')
                 ->pluck('jumlah', 'bulan')
                 ->toArray();
@@ -94,6 +94,7 @@ class SuperAdminController extends Controller
 
         // Data pengajuan audiensi (untuk chart pengajuan)
         $pengajuan = \App\Models\PengajuanAudiensi::select('status', 'created_at')
+            ->where('status', '!=', 'draft')
             ->whereYear('created_at', date('Y'))
             ->get();
 
