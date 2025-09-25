@@ -18,11 +18,13 @@ return new class extends Migration
             $table->foreignId('timkerjaid')->constrained('tim_kerja')->onDelete('cascade');
             $table->date('tanggal');
             $table->string('nama', 100);
-            $table->string('asal', 100);
+            $table->string('nama_instansi', 100);
             $table->string('perihal', 100);
-            $table->text('deskripsi')->nullable();
             $table->text('bukti_tindaklanjut')->nullable();
+            $table->text('deskripsi_layanan')->nullable();
+            $table->text('deskripsi_pengaduan')->nullable();
             $table->string('dokumen')->default('TIDAK');
+            $table->text('signature')->nullable();
             $table->timestamps();
         });
     }

@@ -9,7 +9,7 @@
             @method('PUT')
             <div class="mb-3 col">
                 <label for="platformid" class="form-label">Platform Pengaduan <span class="text-danger">*</span></label>
-                <select class="form-select @error('platformid') is-invalid @enderror" id="platformid" name="platformid">
+                <select class="form-select select2-single @error('platformid') is-invalid @enderror" id="platformid" name="platformid">
                     <option value="">- Pilih Platform Pengaduan -</option>
                     @foreach ($platform_pengaduan as $platform)
                         <option value="{{ $platform->id }}" {{ old('platformid', $pengaduan->platformid) == $platform->id ? 'selected' : '' }}>{{ $platform->nama_platform }}</option>
@@ -60,6 +60,12 @@
                 @error('identitas_pelapor_lainnya')<div class="invalid-feedback">{{ $message }}</div>@enderror
             </div>
 
+            <div class="mb-3 d-none" id="nomor_agenda_wrapper">
+                <label for="nomor_agenda" class="form-label">Nomor Agenda <span class="text-danger">*</span></label>
+                <input type="text" class="form-control @error('nomor_agenda') is-invalid @enderror" id="nomor_agenda" name="nomor_agenda" value="{{ old('nomor_agenda', $pengaduan->nomor_agenda) }}">
+                @error('nomor_agenda')<div class="invalid-feedback">{{ $message }}</div>@enderror
+            </div>
+
             <div class="mb-3">
                 <label for="nama_instansi" class="form-label">Asal / Nama PT / Nama Instansi <span class="text-danger">*</span></label>
                 <small><i>Jika harus sama dengan PDDIKTI tidak boleh disingkat!</i></small>
@@ -70,7 +76,7 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="kategoripelaporid" class="form-label">Kategori Pelapor <span class="text-danger">*</span></label>
-                    <select class="form-select @error('kategoripelaporid') is-invalid @enderror" id="kategoripelaporid" name="kategoripelaporid">
+                    <select class="form-select select2-single @error('kategoripelaporid') is-invalid @enderror" id="kategoripelaporid" name="kategoripelaporid">
                         <option value="">Pilih Kategori Pelapor</option>
                         @foreach ($kategori_pelapor as $kategori)
                             <option value="{{ $kategori->id }}" {{ old('kategoripelaporid', $pengaduan->kategoripelaporid) == $kategori->id ? 'selected' : '' }}>{{ $kategori->nama_kategori }}</option>
@@ -85,7 +91,7 @@
                 </div>
                 <div class="mb-3 col">
                     <label for="klasifikasilayananid" class="form-label">Klasifikasi Layanan <span class="text-danger">*</span></label>
-                    <select class="form-select @error('klasifikasilayananid') is-invalid @enderror" id="klasifikasilayananid" name="klasifikasilayananid">
+                    <select class="form-select select2-single @error('klasifikasilayananid') is-invalid @enderror" id="klasifikasilayananid" name="klasifikasilayananid">
                         <option value="">Pilih Klasifikasi Layanan</option>
                         @foreach ($klasifikasi_layanan as $klasifikasi)
                             <option value="{{ $klasifikasi->id }}" {{ old('klasifikasilayananid', $pengaduan->klasifikasilayananid) == $klasifikasi->id ? 'selected' : '' }}>{{ $klasifikasi->nama_klasifikasi }}</option>
@@ -98,7 +104,7 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="statuspengaduanid" class="form-label">Status Pengaduan <span class="text-danger">*</span></label>
-                    <select class="form-select @error('statuspengaduanid') is-invalid @enderror" id="statuspengaduanid" name="statuspengaduanid">
+                    <select class="form-select select2-single @error('statuspengaduanid') is-invalid @enderror" id="statuspengaduanid" name="statuspengaduanid">
                         <option value="">Pilih Status Pengaduan</option>
                         @foreach ($status_pengaduan as $status)
                             <option value="{{ $status->id }}" {{ old('statuspengaduanid', $pengaduan->statuspengaduanid) == $status->id ? 'selected' : '' }}>{{ $status->nama_status_pengaduan }}</option>
@@ -113,7 +119,7 @@
                 </div>
                 <div class="mb-3 col">
                     <label for="statustindaklanjutid" class="form-label">Status Tindak Lanjut <span class="text-danger">*</span></label>
-                    <select class="form-select @error('statustindaklanjutid') is-invalid @enderror" id="statustindaklanjutid" name="statustindaklanjutid">
+                    <select class="form-select select2-single @error('statustindaklanjutid') is-invalid @enderror" id="statustindaklanjutid" name="statustindaklanjutid">
                         <option value="">Pilih Status Tindak Lanjut</option>
                         @foreach ($status_tindaklanjut as $item)
                             <option value="{{ $item->id }}" {{ old('statustindaklanjutid', $pengaduan->statustindaklanjutid) == $item->id ? 'selected' : '' }}>{{ $item->nama_status_tindaklanjut }}</option>
@@ -123,7 +129,7 @@
                 </div>
                 <div class="mb-3 col">
                     <label for="timkerjaid" class="form-label">PIC Tim Kerja <span class="text-danger">*</span></label>
-                    <select class="form-select @error('timkerjaid') is-invalid @enderror" id="timkerjaid" name="timkerjaid">
+                    <select class="form-select select2-single @error('timkerjaid') is-invalid @enderror" id="timkerjaid" name="timkerjaid">
                         <option value="">Pilih PIC Tim Kerja</option>
                         @foreach ($tim_kerja as $tim)
                             <option value="{{ $tim->id }}" {{ old('timkerjaid', $pengaduan->timkerjaid) == $tim->id ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>
@@ -214,6 +220,8 @@
                 document.getElementById('identitas_pelapor_empat'),
                 document.getElementById('identitas_pelapor_lainnya')
             ];
+            const nomorAgendaWrapper = document.getElementById('nomor_agenda_wrapper');
+            const nomorAgendaInput = document.getElementById('nomor_agenda');
             function disableAllIdentitas(){ identitasInputs.forEach(i=>{ if(i){ i.disabled = true; }}); }
             function toggleFormWrapper() {
                 const v = platformSelect.value;
@@ -228,8 +236,13 @@
                 else if (v){ formWrapperLainnya.classList.remove('d-none'); target=identitasInputs[5]; }
                 if (target) target.disabled = false;
             }
-            platformSelect.addEventListener('change', toggleFormWrapper);
+            function toggleNomorAgenda(){
+                if(platformSelect.value === '5') { nomorAgendaWrapper.classList.remove('d-none'); }
+                else { nomorAgendaWrapper.classList.add('d-none'); nomorAgendaInput.value=''; }
+            }
+            platformSelect.addEventListener('change', ()=>{ toggleFormWrapper(); toggleNomorAgenda(); });
             toggleFormWrapper();
+            toggleNomorAgenda();
 
             const statuspengaduanForm = document.getElementById('statuspengaduanid');
             const tanggalTutupDiv = document.getElementById('tanggal_tutup_div');

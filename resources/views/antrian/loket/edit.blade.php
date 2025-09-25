@@ -9,7 +9,7 @@
             @method('PUT')
             <div class="mb-3">
                 <label for="name" class="form-label">Nama Loket <span class="text-danger">*</span></label>
-                <input type="text" class="form-control bg-light @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name', $loket->name) }}">
+                <input type="text" class="form-control select2-single @error('name') is-invalid @enderror" id="name" name="name" value="{{ old('name', $loket->name) }}">
                 @error('name')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -17,7 +17,7 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 flex-fill">
                     <label for="serviceid" class="form-label">Layanan <span class="text-danger">*</span></label>
-                    <select id="serviceid" name="serviceid" class="form-select bg-light @error('serviceid') is-invalid @enderror">
+                    <select id="serviceid" name="serviceid" class="form-select  select2-single @error('serviceid') is-invalid @enderror">
                         <option value="" disabled selected>-- Pilih Layanan --</option>
                         @foreach ($services as $service)
                             <option value="{{ $service->id }}" {{ old('serviceid', $loket->serviceid) == $service->id ? 'selected' : '' }}>

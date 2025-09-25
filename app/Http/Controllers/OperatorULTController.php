@@ -8,48 +8,45 @@ class OperatorULTController extends Controller
 {
     public function index()
     {
-        // Count data per bulan (Jan–Des tahun berjalan)
-        $year = date('Y');
-        $dataPerBulanRaw = \App\Models\LayananULT::selectRaw('MONTH(created_at) as bulan, COUNT(*) as total')
-            ->whereYear('created_at', $year)
+        $userid = auth()->id();
+
+        // Data layanan ULT per bulan (line chart)
+        $dataPerBulan = \App\Models\LayananULT::where('userid', $userid)->selectRaw('MONTH(tanggal) as bulan, COUNT(*) as jumlah')
+            ->whereYear('tanggal', date('Y'))
             ->groupBy('bulan')
-            ->get();
-        $dataPerBulan = [];
-        for ($m = 1; $m <= 12; $m++) {
-            $found = $dataPerBulanRaw->firstWhere('bulan', $m);
-            $dataPerBulan[] = $found ? $found->total : 0;
+            ->orderBy('bulan')
+            ->pluck('jumlah', 'bulan')
+            ->toArray();
+        $dataPerBulanArr = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $dataPerBulanArr[] = $dataPerBulan[$i] ?? 0;
         }
 
-        // 5 klasifikasi_layanan tertinggi
-        $topKlasifikasi = \App\Models\LayananULT::select('klasifikasilayananid')
+        // Top 5 jenis layanan (bar chart)
+        $topKlasifikasi = \App\Models\LayananULT::where('userid', $userid)->select('klasifikasilayananid')
             ->selectRaw('COUNT(*) as total')
+            ->with('klasifikasi_layanan')
             ->groupBy('klasifikasilayananid')
             ->orderByDesc('total')
-            ->with('klasifikasi_layanan')
             ->limit(5)
             ->get();
 
-        // Count keseluruhan tim kerja
-        $countTimKerja = \App\Models\LayananULT::distinct('timkerjaid')->count('timkerjaid');
-
-        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja'])->get();
-
-        // Data jumlah layanan per tim kerja untuk chart horizontal
-        $timkerja_chart = \App\Models\TimKerja::withCount(['layanan_ult as jumlah' => function($q) use ($year) {
-            $q->whereYear('created_at', $year);
-        }])->get()->map(function($item) {
-            return [
-                'nama_tim' => $item->nama_tim,
+        // Bar chart layanan per tim kerja
+        $timkerja_chart = \App\Models\LayananULT::where('userid', $userid)->select('timkerjaid')
+            ->selectRaw('COUNT(*) as jumlah')
+            ->with('tim_kerja')
+            ->groupBy('timkerjaid')
+            ->get()
+            ->map(fn($item) => [
+                'nama_tim' => $item->tim_kerja->nama_tim ?? '-',
                 'jumlah' => $item->jumlah
-            ];
-        });
+            ])
+            ->toArray();
 
-        return view('operator-ult.index', compact(
-            'layananULT',
-            'dataPerBulan',
-            'topKlasifikasi',
-            'countTimKerja',
-            'timkerja_chart'
-        ));
+        return view('operator-ult.index', [
+            'dataPerBulan' => $dataPerBulanArr,
+            'topKlasifikasi' => $topKlasifikasi,
+            'timkerja_chart' => $timkerja_chart
+        ]);
     }
 }

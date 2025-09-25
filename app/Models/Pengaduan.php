@@ -18,6 +18,7 @@ class Pengaduan extends Model
         'tanggal_pengaduan',
         'identitas_pelapor',
         'nama_instansi',
+        'nomor_agenda',
         'tanggal_pengaduan_tertutup',
         'tanggal_tindaklanjut',
         'bukti_dokumen_tindaklanjut',

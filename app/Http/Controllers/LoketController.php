@@ -11,17 +11,32 @@ class LoketController extends Controller
         $limit = $request->query('limit', 5);
         $search = $request->query('search');
         
-        $lokets = \App\Models\Counter::with([
-            'user',
-            'queues' => function ($query) {
-            $query->whereDate('created_at', now()->toDateString())
-                  ->orderBy('id', 'asc');
-            }
-        ])
-        ->when($search, function ($query) use ($search) {
-            $query->where('name', 'like', "%{$search}%");
-        })
-        ->paginate($limit);
+        if (auth()->user()->roleid == 1) {
+            $lokets = \App\Models\Counter::with([
+                'user',
+                'queues' => function ($query) {
+                $query->whereDate('created_at', now()->toDateString())
+                    ->orderBy('id', 'asc');
+                }
+            ])
+            ->when($search, function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%");
+            })
+            ->paginate($limit);
+        } else {
+            $lokets = \App\Models\Counter::with([
+                'user',
+                'queues' => function ($query) {
+                $query->whereDate('created_at', now()->toDateString())
+                    ->orderBy('id', 'asc');
+                }
+            ])
+            ->where('userid', auth()->id())
+            ->when($search, function ($query) use ($search) {
+                $query->where('name', 'like', "%{$search}%");
+            })
+            ->paginate($limit);
+        }
 
         foreach ($lokets as $loket) {
             // Queue waiting berikutnya
@@ -46,6 +61,11 @@ class LoketController extends Controller
             'name' => 'required|string|max:255',
             'is_active' => 'boolean',
         ]);
+
+        $hasLoket = \App\Models\Counter::where('userid', $request->userid)->first();
+        if ($hasLoket) {
+            return back()->with('error', 'Operator sudah memiliki loket antrian. Silakan pilih operator lain.');
+        }
 
         \App\Models\Counter::create([
             'userid' => $request->userid,

@@ -18,6 +18,7 @@ return new class extends Migration
             $table->string('theme_color', 50);
             $table->string('logo', 50)->nullable();
             $table->string('background_image', 50)->nullable();
+            $table->string('cap_stempel', 50)->nullable();
             $table->timestamps();
         });
     }

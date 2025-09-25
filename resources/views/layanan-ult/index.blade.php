@@ -33,7 +33,7 @@
                 />
                 <x-button 
                     type="button"
-                    onclick="window.location.href='{{ route('ult.export') }}'"
+                    onclick="window.location.href='{{ request()->fullUrlWithQuery(['export' => 1, 'page' => null]) }}'"
                     class="btn-success" 
                 >
                     <i class="ti ti-file-export"></i> Export
@@ -77,8 +77,8 @@
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dokumen</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asal</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Lengkap</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asal / Nama PT / Nama Instansi</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Klasifikasi Layanan</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
                 </tr>
@@ -100,18 +100,6 @@
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
                         <td colspan="2" class="bg-light">
                             <div class="p-3 m-0">
-                                <div class="mb-2"><strong>Nama:</strong> {{ $item->nama }}</div>
-                                <div class="mb-2"><strong>Asal:</strong> {{ $item->asal }}</div>
-                                <div class="mb-2"><strong>Jenis Layanan:</strong> {{ $item->klasifikasi_layanan->nama_klasifikasi }}</div>
-                                <div class="mb-2"><strong>Dokumen:</strong> 
-                                    @if ($item->dokumen === 'YA')
-                                        <x-button type="button" class="btn-secondary" data-bs-toggle="modal" data-bs-target="#modalQRCode{{ $item->id }}">
-                                            <i class="ti ti-qrcode"></i>
-                                        </x-button>
-                                    @else
-                                        <span>-</span>
-                                    @endif
-                                </div>
                                 <div class="mb-2 d-flex gap-2">
                                     <x-button type="button" class="btn-info text-sm" onclick="window.location.href='{{ route('ult.detail', $item->id) }}'">
                                         <i class="ti ti-eye"></i>
@@ -151,7 +139,7 @@
                         <td class="whitespace-nowrap">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
                         <td class="whitespace-nowrap">{{ $item->perihal }}</td>
                         <td class="whitespace-nowrap">{{ $item->nama }}</td>
-                        <td class="whitespace-nowrap">{{ $item->asal }}</td>
+                        <td class="whitespace-nowrap">{{ $item->nama_instansi }}</td>
                         <td class="whitespace-nowrap">{{ $item->klasifikasi_layanan->nama_klasifikasi }}</td>
                         <td class="whitespace-nowrap">
                             <div class="mb-2 d-flex gap-2">

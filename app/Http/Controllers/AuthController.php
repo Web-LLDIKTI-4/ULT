@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 
 class AuthController extends Controller
@@ -26,13 +28,61 @@ class AuthController extends Controller
         $credentials = $request->validate([
             'username' => 'required',
             'password' => 'required',
-            'g-recaptcha-response' => 'required',
+            'g-recaptcha-response' => 'required'
         ], [
             'username.required' => 'Username tidak boleh kosong.',
-            'username.username' => 'Format username tidak valid.',
             'password.required' => 'Password tidak boleh kosong.',
             'g-recaptcha-response.required' => 'Verifikasi CAPTCHA wajib diisi.'
         ]);
+
+        $fallbackActive = session('captcha_fallback', false);
+
+        if ($fallbackActive) {
+            $request->validate([
+                'captcha' => 'required|captcha'
+            ], [
+                'captcha.required' => 'Captcha wajib diisi.',
+                'captcha.captcha'  => 'Captcha tidak valid.'
+            ]);
+        } else {
+            $backInput = $request->only('username');
+            $token    = $request->input('g-recaptcha-response');
+            $secret   = config('services.recaptcha.secret_key');
+            $minScore = config('recaptcha.minimum_score', 0.3);
+            $debug    = config('app.debug') || env('RECAPTCHA_DEBUG', false);
+
+            if (!$token || !$secret) {
+                session(['recaptcha_fail_count' => session('recaptcha_fail_count', 0) + 1]);
+                if (session('recaptcha_fail_count') >= 2) session(['captcha_fallback' => true]);
+                return back()->with('error', (!$token ? 'Token CAPTCHA tidak ditemukan.' : 'Konfigurasi CAPTCHA belum lengkap.'))->withInput($backInput);
+            }
+
+            try {
+                $resp = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
+                    'secret' => $secret,
+                    'response' => $token,
+                    'remoteip' => $request->ip()
+                ]);
+                if ($resp->failed()) {
+                    if ($debug) Log::error('reCAPTCHA request gagal', ['status' => $resp->status(), 'body' => $resp->body()]);
+                    session(['recaptcha_fail_count' => session('recaptcha_fail_count', 0) + 1]);
+                    if (session('recaptcha_fail_count') >= 2) session(['captcha_fallback' => true]);
+                    return back()->with('error', 'Verifikasi CAPTCHA gagal.')->withInput($backInput);
+                }
+                $data  = $resp->json();
+                if ($debug) Log::info('reCAPTCHA response', $data);
+                if (empty($data['success']) || ($data['action'] ?? '') !== 'login' || (isset($data['score']) && $data['score'] < $minScore)) {
+                    session(['recaptcha_fail_count' => session('recaptcha_fail_count', 0) + 1]);
+                    if (session('recaptcha_fail_count') >= 2) session(['captcha_fallback' => true]);
+                    return back()->with('error', 'Verifikasi CAPTCHA gagal.')->withInput($backInput);
+                }
+            } catch (\Throwable $e) {
+                if ($debug) Log::error('reCAPTCHA exception', ['message' => $e->getMessage()]);
+                session(['recaptcha_fail_count' => session('recaptcha_fail_count', 0) + 1]);
+                if (session('recaptcha_fail_count') >= 2) session(['captcha_fallback' => true]);
+                return back()->with('error', 'Gagal memverifikasi CAPTCHA.')->withInput($backInput);
+            }
+        }
 
         // Ambil user berdasarkan username
         $user = \App\Models\User::where('username', $credentials['username'])->first();
@@ -44,6 +94,8 @@ class AuthController extends Controller
         // Proses autentikasi
         if (Auth::attempt($request->only('username', 'password'))) {
             $request->session()->regenerate();
+            // reset counters on success
+            session()->forget(['recaptcha_fail_count', 'captcha_fallback']);
             $user = Auth::user();
 
             // Jika user memiliki role

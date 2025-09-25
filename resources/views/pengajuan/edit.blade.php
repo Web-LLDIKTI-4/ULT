@@ -81,7 +81,7 @@
                 <div class="d-flex flex-column flex-md-row gap-3 mb-3">
                     <div class="mb-3 col">
                         <label class="form-label fw-semibold">Status Pengajuan <span class="text-danger">*</span></label>
-                        <select name="status" class="form-select bg-light @error('status') is-invalid @enderror" id="status">
+                        <select name="status" class="form-select select2-single @error('status') is-invalid @enderror" id="status">
                             <option value="">- Pilih Status -</option>
                             <option value="approved" {{ old('status') === 'approved' ? 'selected' : '' }}>Disetujui</option>
                             <option value="declined" {{ old('status') === 'declined' ? 'selected' : '' }}>Ditolak</option>
@@ -92,7 +92,7 @@
                     </div>
                     <div class="mb-3 col d-none" id="pelaksanaanDiv">
                         <label class="form-label fw-semibold">Dilaksanakan Secara <span class="text-danger">*</span></label>
-                        <select name="pelaksanaan" class="form-select bg-light" id="pelaksanaan">
+                        <select name="pelaksanaan" class="form-select select2-single @error('pelaksanaan') is-invalid @enderror" id="pelaksanaan">
                             <option value="">- Pilih Pelaksanaan -</option>
                             <option value="daring" {{ old('pelaksanaan', $pengajuan->pelaksanaan) === 'daring' ? 'selected' : '' }}>Secara Daring</option>
                             <option value="luring" {{ old('pelaksanaan', $pengajuan->pelaksanaan) === 'luring' ? 'selected' : '' }}>Secara Luring</option>
@@ -104,28 +104,28 @@
                 </div>
                 <div class="mb-3 d-none" id="tanggalDiv">
                     <label for="tanggal" class="form-label">Tanggal <span class="text-danger">*</span></label>
-                    <input type="datetime-local" name="tanggal" class="form-control bg-light @if($errors->has('tanggal')) is-invalid @endif" id="tanggalForm" placeholder="Masukkan tanggal" value="{{ old('tanggal', $pengajuan->tanggal) }}">
+                    <input type="datetime-local" name="tanggal" class="form-control @if($errors->has('tanggal')) is-invalid @endif" id="tanggalForm" placeholder="Masukkan tanggal" value="{{ old('tanggal', $pengajuan->tanggal) }}">
                     @error('tanggal')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="mb-3 d-none" id="linkMeeting">
                     <label class="form-label fw-semibold">Link Meeting <span class="text-danger">*</span></label>
-                    <input type="text" id="linkMeetingForm" name="link_meeting" class="form-control bg-light @error('link_meeting') is-invalid @enderror" value="{{ old('link_meeting') }}">
+                    <input type="text" id="linkMeetingForm" name="link_meeting" class="form-control @error('link_meeting') is-invalid @enderror" value="{{ old('link_meeting') }}">
                     @error('link_meeting')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror   
                 </div>
                 <div class="mb-3 d-none" id="tempatPertemuan">
                     <label class="form-label fw-semibold">Tempat Pertemuan <span class="text-danger">*</span></label>
-                    <input type="text" id="tempatPertemuanForm" name="tempat_pertemuan" class="form-control bg-light @error('tempat_pertemuan') is-invalid @enderror" value="{{ old('tempat_pertemuan') }}">
+                    <input type="text" id="tempatPertemuanForm" name="tempat_pertemuan" class="form-control @error('tempat_pertemuan') is-invalid @enderror" value="{{ old('tempat_pertemuan') }}">
                     @error('tempat_pertemuan')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror   
                 </div>
                 <div class="mb-3 d-none" id="catatan">
                     <label for="catatan" class="form-label">Catatan Penolakkan <span class="text-danger">*</span></label>
-                    <textarea name="catatan" id="catatanTextarea" class="form-control bg-light" rows="3">{{ old('catatan') }}</textarea>
+                    <textarea name="catatan" id="catatanTextarea" class="form-control" rows="3">{{ old('catatan') }}</textarea>
                     @error('catatan')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror

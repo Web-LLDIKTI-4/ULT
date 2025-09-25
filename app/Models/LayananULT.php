@@ -16,11 +16,13 @@ class LayananULT extends Model
         'timkerjaid',
         'tanggal',
         'nama',
-        'asal',
+        'nama_instansi',
         'perihal',
-        'deskripsi',
         'bukti_tindaklanjut',
-        'dokumen'
+        'deskripsi_layanan',
+        'deskripsi_pengaduan',
+        'dokumen',
+        'signature'
     ];  
 
     public function user()

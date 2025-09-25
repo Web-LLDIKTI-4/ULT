@@ -64,6 +64,7 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                 $pegawaiName     = trim((string)$this->col($row, ['nama_pegawai','nama-pegawai','Nama Pegawai']));
                 $identitasPelapor= $this->col($row, ['identitas_pelapor','identitas-pelapor','Identitas Pelapor']);
                 $namaInstansi    = $this->col($row, ['nama_instansi','nama-instansi','Nama Instansi']);
+                $nomorAgenda     = $this->col($row, ['nomor_agenda','nomor-agenda','Nomor Agenda']);
                 $deskripsiTL     = $this->col($row, ['deskripsi_tindak_lanjut','deskripsi_tindak_lanjut','deskripsi-tindak-lanjut','Deskripsi Tindak Lanjut']);
                 $deskripsiPeng   = $this->col($row, ['deskripsi','deskripsi_pengaduan','deskripsi-pengaduan','Deskripsi Pengaduan']);
                 $buktiFlagRaw    = $this->col($row, ['bukti_dokumen','bukti-dokumen','Bukti Dokumen']);
@@ -120,6 +121,7 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                     'tanggal_pengaduan' => $tglPengaduan,
                     'identitas_pelapor' => $identitasPelapor ?: null,
                     'nama_instansi' => $namaInstansi ?: null,
+                    'nomor_agenda' => $nomorAgenda ?: null,
                     'tanggal_pengaduan_tertutup' => $tglTutup,
                     'tanggal_tindaklanjut' => $tglTL,
                     'bukti_dokumen_tindaklanjut' => $buktiFlag,

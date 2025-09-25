@@ -24,7 +24,7 @@
                 </div>
                 <div class="col" id="tempatPertemuanSelectDiv">
                     <label class="form-label fw-semibold">Dilaksanakan Secara</label>
-                    <select name="pelaksanaan" class="form-select @error('pelaksanaan') is-invalid @enderror" id="pelaksanaan">
+                    <select name="pelaksanaan" class="form-select select2-single @error('pelaksanaan') is-invalid @enderror" id="pelaksanaan">
                         <option value="">- Pilih Pelaksanaan -</option>
                         <option value="daring" {{ old('pelaksanaan', $pengajuan->pelaksanaan) === 'daring' ? 'selected' : '' }}>Secara Daring</option>
                         <option value="luring" {{ old('pelaksanaan', $pengajuan->pelaksanaan) === 'luring' ? 'selected' : '' }}>Secara Luring</option>

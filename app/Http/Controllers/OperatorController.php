@@ -78,9 +78,6 @@ class OperatorController extends Controller
         ])
         ->toArray();
 
-        // Total pengaduan user
-        $layananCount = \App\Models\Pengaduan::where('userid', $userId)->count();
-
         // Sinkronisasi variabel untuk view operator-pengaduan.index
         return view('operator-pengaduan.index', [
             'pengaduan_bulanan' => $layanan_bulanan,
@@ -89,53 +86,5 @@ class OperatorController extends Controller
             'status_tindaklanjut_data' => $status_layanan_data,
             'status_tindaklanjut_chart' => $status_tindaklanjut_chart,
         ]);
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
-    {
-        //
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
-    }
-
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
     }
 }

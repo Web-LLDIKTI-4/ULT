@@ -16,7 +16,7 @@
                 </div>
                 <div class="mb-3 col">
                     <label for="userid" class="form-label">Operator <span class="text-danger">*</span></label>
-                    <select id="userid" name="userid" class="form-select select2 @error('userid') is-invalid @enderror">
+                    <select id="userid" name="userid" class="form-select select2-single @error('userid') is-invalid @enderror">
                         <option value="" disabled selected>-- Pilih Operator --</option>
                         @foreach ($operators as $item)
                             <option value="{{ $item->id }}" {{ old('userid') == $item->id ? 'selected' : '' }}>
@@ -62,11 +62,11 @@
             </div>
             
             <div class="d-flex gap-3 justify-content-end">
-                <x-button type="submit" class="btn-primary ms-auto d-block" component_type="loading">
+                <x-button id="saveLoket" type="submit" class="btn-primary ms-auto d-block" component_type="loading">
                     <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('loket.index') }}'">
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('antrian.loket.index') }}'">
                     <i class="ti ti-arrow-left me-1"></i>
                     Kembali
                 </x-button>

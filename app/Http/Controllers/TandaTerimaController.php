@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use App\Models\Settings;
 
 class TandaTerimaController extends Controller
 {
@@ -20,14 +21,37 @@ class TandaTerimaController extends Controller
             return redirect()->route('ult.index')->with('error', 'Tanda Terima tidak ditemukan.');
         }
 
-        $path = public_path() . '/images/Tut Wuri.png';
+        $image = null;
+        $defaultStempel = null;
+        $stempelImage = null;
+
+        $path = public_path('/images/default/Tut Wuri.png');
         if (file_exists($path)) {
             $type = pathinfo($path, PATHINFO_EXTENSION);
             $data = file_get_contents($path);
             $image = 'data:image/' . $type . ';base64,' . base64_encode($data);
         }
 
-        $pdf = Pdf::loadView('layanan-ult.tanda-terima', compact('tanda_terima', 'image'));
+        $stempelDefaultPath = public_path('/images/default/cap.png');
+        if (file_exists($stempelDefaultPath)) {
+            $type = pathinfo($stempelDefaultPath, PATHINFO_EXTENSION);
+            $data = file_get_contents($stempelDefaultPath);
+            $defaultStempel = 'data:image/' . $type . ';base64,' . base64_encode($data);
+        }
+
+        $stempelPath = public_path('/images/' . Settings::first()->cap_stempel);
+        if (file_exists($stempelPath)) {
+            $type = pathinfo($stempelPath, PATHINFO_EXTENSION);
+            $data = file_get_contents($stempelPath);
+            $stempelImage = 'data:image/' . $type . ';base64,' . base64_encode($data);
+        }
+
+        $pdf = Pdf::loadView('layanan-ult.tanda-terima', [
+            'tanda_terima'   => $tanda_terima,
+            'image'          => $image,
+            'defaultStempel' => $defaultStempel,
+            'stempelImage'   => $stempelImage,
+        ]);
         return $pdf->stream('tanda_terima_' . $tanda_terima->nomor_surat . '.pdf');
     }
 }

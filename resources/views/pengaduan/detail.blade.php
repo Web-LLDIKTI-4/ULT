@@ -25,6 +25,12 @@
             </div>
             <hr>
             <div class="row mb-2">
+                @if($pengaduan->nomor_agenda)
+                    <div class="col-6 mb-2">
+                        <strong>Nomor Agenda :</strong><br>
+                        {{ $pengaduan->nomor_agenda ?? '-' }}
+                    </div>
+                @endif
                 <div class="col-6 mb-2">
                     <strong>Kategori Pelapor:</strong><br>
                     {{ $pengaduan->kategori_pelapor->nama_kategori ?? '-' }}

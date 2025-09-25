@@ -17,13 +17,13 @@
                 </div>
                 <div class="flex-grow-1 ms-3">
                     <h4 class="mb-0">{{ $layananULT->nama }}</h4>
-                    <small class="text-muted">{{ $layananULT->asal }}</small>
+                    <small class="text-muted">{{ $layananULT->nama_instansi }}</small>
                 </div>
             </div>
             <hr>
             <div class="row mb-2">
                 <div class="col-6 mb-2">
-                    <strong>Jenis Layanan:</strong><br>
+                    <strong>Klasifikasi Layanan :</strong><br>
                     {{ $layananULT->klasifikasi_layanan->nama_klasifikasi ?? '-' }}
                 </div>
                 <div class="col-6 mb-2">
@@ -82,10 +82,17 @@
                 @endif
             @endif
             <hr>
-            <div class="mb-3">
-                <strong>Deskripsi layanan ULT:</strong>
-                <div class="bg-light rounded-3 p-3 mt-1">{!! format_text($layananULT->deskripsi) !!}</div>
-            </div>
+            @if ($layananULT->deskripsi_layanan)
+                <div class="mb-3">
+                    <strong>Deskripsi Layanan:</strong>
+                    <div class="bg-light rounded-3 p-3 mt-1">{!! format_text($layananULT->deskripsi_layanan) !!}</div>
+                </div>
+            @else 
+                <div class="mb-3">
+                    <strong>Deskripsi Pengaduan:</strong>
+                    <div class="bg-light rounded-3 p-3 mt-1">{!! format_text($layananULT->deskripsi_pengaduan) !!}</div>
+                </div>
+            @endif
             @if ($layananULT->bukti_tindaklanjut)
                 <div class="mb-3">
                     <strong>Bukti Tindak Lanjut:</strong>
@@ -99,11 +106,11 @@
             @endif
             <div class="text-end">
                 @if (auth()->user()->roles->id === 4)
-                    <a href="{{ route('ult.edit', $layananULT->id) }}" class="btn btn-primary">
+                    <x-button type="button" onclick="window.location.href='{{ route('ult.edit', $layananULT->id) }}'" class="btn-primary">
                         <i class="ti ti-pencil"></i> Edit
-                    </a>
+                    </x-button>
                 @endif
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('layanan-ult.index') }}'">
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('ult.index') }}'">
                     <i class="ti ti-arrow-left me-1"></i>
                     Kembali
                 </x-button>

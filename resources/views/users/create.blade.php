@@ -39,7 +39,7 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="role" class="form-label">Role <span class="text-danger">*</span></label>
-                    <select class="form-select @if($errors->has('role')) is-invalid @endif" id="role" name="role" placeholder="Masukkan Jenis Role" value="{{ old('role') }}">
+                    <select class="form-select select2-single @if($errors->has('role')) is-invalid @endif" id="role" name="role" placeholder="Masukkan Jenis Role" value="{{ old('role') }}">
                         <option value="">Pilih Role</option>
                         @foreach($roles as $role)
                             @if ($role->id > 1) <!-- Assuming role with id 1 is not selectable -->
@@ -53,7 +53,7 @@
                 </div>
                 <div class="mb-3 col">
                     <label for="status" class="form-label">Status Akun</label>
-                    <select class="form-select" id="status" name="status" value="{{ old('status') }}">
+                    <select class="form-select select2-single @error('status') is-invalid @enderror" id="status" name="status" value="{{ old('status') }}">
                         <option value="inactive" @if(old('status')=='inactive') selected @endif>Tidak Aktif</option>
                         <option value="active" @if(old('status')=='active') selected @endif>Aktif</option>
                     </select>

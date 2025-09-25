@@ -14,14 +14,18 @@
     </div>
 
     <div class="d-flex flex-column flex-md-row gap-3">
-        <div class="card p-3 fill-flex">
+        <div class="card p-3 col">
             <h5 class="text-muted text-center mb-3">Total Status Pengaduan</h5>
             <div id="chart-pie-status-pengaduan"></div>
         </div>
         <div class="card p-3 col">
-            <h5 class="text-muted text-center mb-3">5 Kategori Pelapor Terbanyak</h5>
-            <div id="chart-bar-top-kategori-pelapor"></div>
+            <h5 class="text-muted text-center mb-3">Status Tindaklanjut Pengaduan</h5>
+            <div id="chart-pie-status-tindaklanjut"></div>
         </div>
+    </div>
+    <div class="card p-3">
+        <h5 class="text-muted text-center mb-3">5 Kategori Pelapor Terbanyak</h5>
+        <div id="chart-bar-top-kategori-pelapor"></div>
     </div>
 
     <div class="card p-3">
@@ -218,6 +222,24 @@
                 series: statusCounts,
                 labels: statusLabels,
                 colors: ["#0d6dfc", "#32cf37", "#ffda6b", "#dc3545", "#6c757d"],
+                legend: { show: true, position: 'bottom' },
+                tooltip: { theme: 'dark' }
+            })).render();
+
+            // Pie chart status tindaklanjut
+            const tindakLanjutData = @json($status_tindaklanjut_chart ?? []);
+            const tindakLanjutLabels = tindakLanjutData.map(item => item.status);
+            const tindakLanjutCounts = tindakLanjutData.map(item => item.jumlah);
+            window.ApexCharts && (new ApexCharts(document.getElementById('chart-pie-status-tindaklanjut'), {
+                chart: {
+                    type: "pie",
+                    height: 350,
+                    fontFamily: 'inherit',
+                    toolbar: { show: false },
+                },
+                series: tindakLanjutCounts,
+                labels: tindakLanjutLabels,
+                colors: ["#0d6dfc", "#32cf37", "#ffda6b", "#dc3545", "#6c757d", "#a259ec", "#f672a7"],
                 legend: { show: true, position: 'bottom' },
                 tooltip: { theme: 'dark' }
             })).render();

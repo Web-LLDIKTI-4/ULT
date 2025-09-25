@@ -119,6 +119,7 @@ class PengaduanController extends Controller
             'identitas_pelapor_lapor' => 'required_if:platformid,4|max:100',
             'identitas_pelapor_empat' => 'required_if:platformid,5|max:100',
             'identitas_pelapor_lainnya' => 'required_unless:platformid,1,2,3,4,5|max:100',
+            'nomor_agenda' => 'required_if:platformid,5|max:100',
         ], [
             'platformid.required' => 'Platform harus dipilih.',
             'kategoripelaporid.required' => 'Kategori pelapor harus dipilih.',
@@ -137,6 +138,7 @@ class PengaduanController extends Controller
             'bukti_tindaklanjut__file_list.*.file' => 'Setiap bukti harus berupa file.',
             'bukti_tindaklanjut__file_list.*.max' => 'Ukuran file maksimal 10MB.',
             'bukti_tindaklanjut__file_list.*.mimes' => 'Format file tidak didukung.',
+            'nomor_agenda.required_if' => 'Nomor agenda harus diisi untuk platform ini.',
         ]);
 
         $identitasMap = [
@@ -166,6 +168,7 @@ class PengaduanController extends Controller
             'bukti_dokumen_tindaklanjut' => $request->statustindaklanjutid == '1' ? $buktiDokumenFlag : 'TIDAK',
             'deskripsi_tindaklanjut' => $request->statustindaklanjutid == '1' ? $request->bukti_tindaklanjut : null,
             'deskripsi' => $request->deskripsi,
+            'nomor_agenda' => $request->platformid == 5 ? $request->nomor_agenda : null,
         ]);
 
         if ($request->boolean('file_bukti_tindaklanjut') && $request->hasFile('bukti_tindaklanjut__file_list')) {
@@ -264,6 +267,7 @@ class PengaduanController extends Controller
             'identitas_pelapor_lapor' => 'required_if:platformid,4|max:100',
             'identitas_pelapor_empat' => 'required_if:platformid,5|max:100',
             'identitas_pelapor_lainnya' => 'required_unless:platformid,1,2,3,4,5|max:100',
+            'nomor_agenda' => 'required_if:platformid,5|max:100',
         ], [
             'platformid.required' => 'Platform harus dipilih.',
             'kategoripelaporid.required' => 'Kategori pelapor harus dipilih.',
@@ -281,6 +285,7 @@ class PengaduanController extends Controller
             'bukti_tindaklanjut__file_list.*.file' => 'Setiap bukti harus berupa file.',
             'bukti_tindaklanjut__file_list.*.max' => 'Ukuran file maksimal 10MB.',
             'bukti_tindaklanjut__file_list.*.mimes' => 'Format file tidak didukung.',
+            'nomor_agenda.required_if' => 'Nomor agenda harus diisi untuk platform ini.',
         ]);
 
         $identitasMap = [
@@ -309,6 +314,7 @@ class PengaduanController extends Controller
             'tanggal_tindaklanjut' => $statusIsTL ? $request->tanggal_tindaklanjut : null,
             'deskripsi_tindaklanjut' => $statusIsTL ? $request->bukti_tindaklanjut : null,
             'deskripsi' => $request->deskripsi,
+            'nomor_agenda' => $request->platformid == 5 ? $request->nomor_agenda : null,
         ]);
 
         // Hapus file dicentang

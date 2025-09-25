@@ -31,7 +31,7 @@
         .login-background {
             position: relative;
             min-height: 100vh;
-            overflow: hidden;
+            overflow-y: auto;
         }
 
         .login-background::before {
@@ -54,10 +54,17 @@
             z-index: 1;
             /* Pastikan kontennya tetap di atas background */
         }
+
+        @media (max-width: 767.98px) {
+            .row.w-100 { max-height: none; }
+            .col-12.col-md-5 { padding: 2rem 1.25rem !important; }
+        }
     </style>
+
+    <script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}" defer></script>
 </head>
 
-<body class="login-background">
+<body class="login-background" style="background-color: {{ $setting->theme_color }};">
     <div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center">
         <div class="row w-100 bg-white rounded-4 shadow overflow-hidden" style="max-width: 960px;">
 
@@ -84,7 +91,7 @@
                         <x-alert />
 
                         <!-- Form -->
-                        <form action="{{ route('login.authenticate') }}" method="POST">
+                        <form action="{{ route('login.authenticate') }}" method="POST" id="loginForm">
                             {{-- CSRF Token --}}
                             @csrf
 
@@ -122,12 +129,19 @@
                                 @enderror
                             </div>
 
-                            <div class="g-recaptcha my-3" data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
-                            @error('g-recaptcha-response')
-                            <div class="text-danger mb-3" style="font-size: 0.9rem;">
-                                {{ $message }}
-                            </div>
-                            @enderror
+                            @if(session('captcha_fallback'))
+                                <div class="mb-3">
+                                    <label class="form-label d-block">Captcha</label>
+                                    <div class="d-flex align-items-center gap-3 mb-2">
+                                        <img src="{{ captcha_src('default') }}" id="captchaImage" style="height:50px;" alt="captcha" class="border rounded">
+                                        <button type="button" class="btn btn-sm btn-secondary" id="reloadCaptcha">Reload</button>
+                                    </div>
+                                    <input type="text" name="captcha" class="form-control @error('captcha') is-invalid @enderror" placeholder="Masukkan captcha">
+                                    @error('captcha')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                            @endif
+
+                            <input type="hidden" name="g-recaptcha-response" id="recaptcha_token">
 
                             <!-- Tombol Lupa Password -->
                             <div class="d-flex justify-content-between mb-3">
@@ -138,7 +152,8 @@
                             <x-button
                                 type="submit"
                                 id="loginButton"
-                                class="btn-primary w-100"
+                                theme_color="{{ $setting->theme_color }}"
+                                class="w-100"
                                 component_type="loading"
                             >
                                 LOGIN
@@ -153,7 +168,42 @@
             </div>
         </div>
     </div>
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            const form = document.getElementById('loginForm');
+            if(!form) return;
+            form.addEventListener('submit', function(e){
+                const siteKey = '{{ config('services.recaptcha.site_key') }}';
+                if(window.grecaptcha && grecaptcha.execute){
+                    e.preventDefault();
+                    grecaptcha.ready(function() {
+                        grecaptcha.execute(siteKey, {action: 'login'}).then(function(token) {
+                            document.getElementById('recaptcha_token').value = token;
+                            form.submit();
+                        }).catch(function(){
+                            form.submit(); // fallback submit if execute error
+                        });
+                    });
+                }
+            });
+
+            const reloadBtn = document.getElementById('reloadCaptcha');
+            if(reloadBtn){
+                reloadBtn.addEventListener('click', function(){
+                    fetch('{{ route('captcha.reload') }}')
+                        .then(r=>r.json())
+                        .then(d=>{
+                            const img = document.getElementById('captchaImage');
+                            img.src = d.captcha + '&t=' + Date.now();
+                        })
+                        .catch(()=>{
+                            const img = document.getElementById('captchaImage');
+                            img.src = '{{ captcha_src('default') }}' + '?' + Math.random();
+                        });
+                });
+            }
+        });
+    </script>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>

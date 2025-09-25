@@ -3,15 +3,16 @@
     "type": "module",
     "scripts": {
         "dev": "vite",
-        "build": "vite build"
+        "build": "vite build",
+        "laravel": "concurrently --names \"SERVE,REVERB,QUEUE\" --prefix-colors \"blue,green,yellow\" \"php artisan serve\" \"php artisan reverb:start\" \"php artisan queue:work\"",
+        "laravel:serve": "php artisan serve",
+        "laravel:reverb": "php artisan reverb:start",
+        "laravel:queue": "php artisan queue:work"
     },
     "devDependencies": {
         "axios": "^1.6.4",
         "laravel-echo": "^2.2.0",
         "laravel-vite-plugin": "^1.0",
         "pusher-js": "^8.4.0"
-    },
-    "dependencies": {
-        "socket.io-client": "^4.8.1"
     }
 }

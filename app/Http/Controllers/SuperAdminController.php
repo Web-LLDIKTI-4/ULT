@@ -12,28 +12,29 @@ class SuperAdminController extends Controller
     public function index()
     {
         // Data pengaduan bulanan (line chart)
-        $pengaduan_bulanan = \App\Models\Pengaduan::selectRaw('MONTH(tanggal_pengaduan) as bulan, COUNT(*) as jumlah')
-            ->whereYear('tanggal_pengaduan', date('Y'))
+        // Data pengaduan bulanan (line chart)
+        $pengaduan_bulanan = \App\Models\Pengaduan::selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
+            ->whereYear('created_at', date('Y'))
             ->groupBy('bulan')
             ->orderBy('bulan')
             ->pluck('jumlah', 'bulan')
             ->toArray();
-        $layananBulanan = [];
+        $layanan_bulanan = [];
         for ($i = 1; $i <= 12; $i++) {
-            $layananBulanan[] = $pengaduan_bulanan[$i] ?? 0;
+            $layanan_bulanan[] = $pengaduan_bulanan[$i] ?? 0;
         }
 
         // Data pengaduan per platform per bulan (line chart)
         $platformList = \App\Models\PlatformPengaduan::all();
-        $pengaduan_per_jenis_bulanan = [];
+        $layanan_per_jenis_bulanan = [];
         foreach ($platformList as $platform) {
             $data = \App\Models\Pengaduan::where('platformid', $platform->id)
-                ->whereYear('tanggal_pengaduan', date('Y'))
-                ->selectRaw('MONTH(tanggal_pengaduan) as bulan, COUNT(*) as jumlah')
+                ->whereYear('created_at', date('Y'))
+                ->selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
                 ->groupBy('bulan')
                 ->pluck('jumlah', 'bulan')
                 ->toArray();
-            $pengaduan_per_jenis_bulanan[] = [
+            $layanan_per_jenis_bulanan[] = [
                 'jenis' => $platform->nama_platform,
                 'data' => array_map(fn($i) => $data[$i] ?? 0, range(1, 12))
             ];
@@ -45,17 +46,26 @@ class SuperAdminController extends Controller
             ->limit(5)
             ->get()
             ->map(fn($item) => [
-                'nama_kategori' => $item->nama_kategori,
-                'jumlah' => $item->pengaduan_count
+            'nama_kategori' => $item->nama_kategori,
+            'jumlah' => $item->pengaduan_count
             ])
             ->toArray();
 
         // Pie chart status pengaduan (status_pengaduan)
-        $status_pengaduan_data = \App\Models\StatusPengaduan::withCount('pengaduan')
+        $status_layanan_data = \App\Models\StatusPengaduan::withCount('pengaduan')
             ->get()
             ->map(fn($item) => [
-                'status' => $item->nama_status_pengaduan,
-                'jumlah' => $item->pengaduan_count
+            'status' => $item->nama_status_pengaduan,
+            'jumlah' => $item->pengaduan_count
+            ])
+            ->toArray();
+
+        // Pie chart status tindaklanjut
+        $status_tindaklanjut_chart = \App\Models\StatusTindakLanjut::withCount('pengaduan')
+            ->get()
+            ->map(fn($item) => [
+            'status' => $item->nama_status_tindaklanjut ?? $item->nama_status ?? $item->status ?? '-',
+            'jumlah' => $item->pengaduan_count
             ])
             ->toArray();
 
@@ -99,10 +109,11 @@ class SuperAdminController extends Controller
             ->get();
 
         return view('superadmin.index', [
-            'pengaduan_bulanan' => $layananBulanan,
-            'pengaduan_per_jenis_bulanan' => $pengaduan_per_jenis_bulanan,
+            'pengaduan_bulanan' => $layanan_bulanan,
+            'pengaduan_per_jenis_bulanan' => $layanan_per_jenis_bulanan,
             'kategori_pelapor' => $kategori_pelapor,
-            'status_tindaklanjut_data' => $status_pengaduan_data,
+            'status_tindaklanjut_data' => $status_layanan_data,
+            'status_tindaklanjut_chart' => $status_tindaklanjut_chart,
             'dataPerBulan' => $dataPerBulanArr,
             'topKlasifikasi' => $topKlasifikasi,
             'timkerja_chart' => $timkerja_chart,

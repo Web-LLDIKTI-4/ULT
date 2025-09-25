@@ -15,5 +15,6 @@ class Settings extends Model
         'theme_color',
         'logo',
         'background_image',
+        'cap_stempel',
     ];
 }

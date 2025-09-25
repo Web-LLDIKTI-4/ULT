@@ -100,12 +100,12 @@ class SettingsController extends Controller
 
         if ($request->form_type === "image") {
             $request->validate([
-                'logo' => 'mimes:jpeg,png,jpg,gif|max:2048',
-                'background_image' => 'mimes:jpeg,png,jpg,gif|max:2048'
+                'logo' => 'mimes:jpeg,png,jpg|max:2048',
+                'background_image' => 'mimes:jpeg,png,jpg|max:2048'
             ], [
-                'logo.mimes' => 'Gambar harus berformat jpeg, png, jpg, atau gif.',
+                'logo.mimes' => 'Gambar harus berformat jpeg, png, atau jpg.',
                 'logo.max' => 'Ukuran gambar maksimal 2MB.',
-                'background_image.mimes' => 'Gambar harus berformat jpeg, png, jpg, atau gif.',
+                'background_image.mimes' => 'Gambar harus berformat jpeg, png, atau jpg.',
                 'background_image.max' => 'Ukuran gambar maksimal 2MB.'
             ]);
 
@@ -153,6 +153,39 @@ class SettingsController extends Controller
 
                 if ($updated) {
                     return back()->with('success', 'Pengaturan gambar berhasil diperbarui.');
+                } else {
+                    return back()->with('error', 'Pengaturan tidak ditemukan atau gagal diperbarui.');
+                }
+            }
+        }
+
+        if ($request->form_type === "tools") {
+            $request->validate([
+                'cap_stempel' => 'mimes:png,jpg,jpeg|max:2048', // Batasi hanya format gambar dan ukuran maksimal 2MB
+            ], [
+                'cap_stempel.mimes' => 'Gambar harus berformat png, jpg, atau jpeg.',
+                'cap_stempel.max' => 'Ukuran gambar maksimal 2MB.'
+            ]);
+
+            $data = [];
+            $setting = Settings::where('settingsid', $id)->first();
+
+            if ($request->hasFile('cap_stempel')) {
+                // Proses upload cap_stempel
+                if ($setting && !empty($setting->cap_stempel) && file_exists(public_path('images/' . $setting->cap_stempel))) {
+                    @unlink(public_path('images/' . $setting->cap_stempel));
+                }
+                $capStempel = $request->file('cap_stempel');
+                $capStempelName = 'cap_stempel_' . time() . '.' . $capStempel->getClientOriginalExtension();
+                $capStempel->move(public_path('images'), $capStempelName);
+                $data['cap_stempel'] = $capStempelName;
+            }
+
+            if (count($data) > 0) {
+                $updated = Settings::where('settingsid', $id)->update($data);
+
+                if ($updated) {
+                    return back()->with('success', 'Pengaturan berhasil diperbarui.');
                 } else {
                     return back()->with('error', 'Pengaturan tidak ditemukan atau gagal diperbarui.');
                 }

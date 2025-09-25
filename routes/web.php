@@ -293,7 +293,6 @@ Route::middleware('auth')->group(function () {
         Route::delete('pengaduan/{id}/delete', [\App\Http\Controllers\PengaduanController::class, 'destroy'])->name('pengaduan.destroy');
 
         Route::post('pengaduan/import', [\App\Http\Controllers\PengaduanController::class, 'import'])->name('pengaduan.import');
-        Route::get('pengaduan/export', [\App\Http\Controllers\PengaduanController::class, 'export'])->name('pengaduan.export');
     });
 
     Route::middleware('permission:manage-ult')->group(function () {
@@ -308,7 +307,6 @@ Route::middleware('auth')->group(function () {
         Route::get('ult/{id}/show', [LayananULTController::class, 'show'])->name('ult.detail');
         Route::delete('ult/{id}/delete', [LayananULTController::class, 'destroy'])->name('ult.destroy');
 
-        Route::get('ult/export', [LayananULTController::class, 'export'])->name('ult.export');
         Route::post('ult/import', [LayananULTController::class, 'import'])->name('ult.import');
     });
 
@@ -319,7 +317,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('antrian/{id}/delete', [AntrianController::class, 'destroy'])->name('antrian.destroy');
 
         // Ruang Tunggu
-        Route::get('antrian/ruang-tunggu', [\App\Http\Controllers\RuangTungguController::class, 'index'])->name('antrian.ruang-tunggu.index');
+        // Route::get('antrian/ruang-tunggu', [\App\Http\Controllers\RuangTungguController::class, 'index'])->name('antrian.ruang-tunggu.index');
 
         // Print Antrian
         Route::get('antrian/print', [\App\Http\Controllers\PrintAntrianController::class, 'index'])->name('antrian.print.index');
@@ -390,3 +388,7 @@ Route::middleware('auth')->group(function () {
         ]);
     })->middleware('auth')->name('notifications.unread_count');
 });
+
+Route::get('captcha/reload', function(){
+    return response()->json(['captcha' => captcha_src('default') . '?' . rand()]);
+})->name('captcha.reload');

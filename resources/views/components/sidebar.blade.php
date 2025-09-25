@@ -215,9 +215,9 @@
                             </x-sidebar-link>
                         </li>
                         <li class="nav-item">
-                            <x-sidebar-link href="{{ route('antrian.ruang-tunggu.index') }}" :active="request()->routeIs('antrian.ruang-tunggu.index')">
-                                <i class="ti ti-clock"></i>
-                                <p>Ruang Tunggu</p>
+                            <x-sidebar-link href="{{ route('antrian.loket.index') }}" :active="request()->routeIs('antrian.loket.index')">
+                                <i class="ti ti-columns"></i>
+                                <p>Loket</p>
                             </x-sidebar-link>
                         </li>
                         <li class="nav-item">

@@ -13,7 +13,6 @@
  * To configure correctly please visit https://developers.google.com/recaptcha/docs/start
  */
 return [
-
     /**
      *
      * The site key
@@ -38,7 +37,16 @@ return [
      * get more info @ https://developers.google.com/recaptcha/docs/versions
      *
      */
-    'version'                      => 'v2',
+    'version'                      => 'v3',
+
+    /**
+     *
+     * The minimum score for reCAPTCHA v3
+     * Supported: 0.0 - 1.0
+     * @since v5.2.0
+     *
+     */
+    'minimum_score'               => env('RECAPTCHA_MIN_SCORE', 0.3),
 
     /**
      *

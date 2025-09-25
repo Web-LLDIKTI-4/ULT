@@ -3,30 +3,32 @@
 
     <x-alert />
     <div class="card p-3">
-        <div class="d-flex flex-column flex-md-row justify-content-end mb-5 gap-3">
-            <x-button
-                type="button"
-                class="btn-primary"
-                onclick="window.location.href='{{ route('antrian.loket.create') }}'">
-                <i class="ti ti-plus me-1"></i>
-                Tambah Data
-            </x-button>
-        </div>
-        <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('antrian.loket.index') }}" method="GET" class="d-flex align-items-center gap-2">
-                <label for="limit">Tampilkan</label>
-                <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
-                    @foreach([5, 10, 25, 50, 100] as $limit)
-                        <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
-                    @endforeach
-                </select>
-                <span>data per halaman</span>
-            </form>
-            <form action="{{ route('antrian.loket.index') }}" method="GET" class="d-flex gap-2">
-                <input type="text" name="query" class="form-control" placeholder="Cari loket...">
-                <button type="submit" class="btn btn-primary">Cari</button>
-            </form>
-        </div>
+        @if(auth()->user()->id == 1)
+            <div class="d-flex flex-column flex-md-row justify-content-end mb-5 gap-3">
+                <x-button
+                    type="button"
+                    class="btn-primary"
+                    onclick="window.location.href='{{ route('antrian.loket.create') }}'">
+                    <i class="ti ti-plus me-1"></i>
+                    Tambah Data
+                </x-button>
+            </div>
+            <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
+                <form action="{{ route('antrian.loket.index') }}" method="GET" class="d-flex align-items-center gap-2">
+                    <label for="limit">Tampilkan</label>
+                    <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
+                        @foreach([5, 10, 25, 50, 100] as $limit)
+                            <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
+                        @endforeach
+                    </select>
+                    <span>data per halaman</span>
+                </form>
+                <x-search-form-data 
+                    :route="route('antrian.loket.index')" 
+                    placeholder="Cari loket..."
+                />
+            </div>
+        @endif
 
         {{-- Datables --}}
         <x-table :data="$lokets">
@@ -103,39 +105,42 @@
                             @endif
                         </td>
                         <td class="d-flex gap-3 justify-content-center">
-                            {{-- @if ($item->is_active && $item->services->is_active)
-                                @if (!$item->servingQueue)
-                                    <x-button 
-                                        type="button" 
-                                        id="btnCalled"
-                                        class="btn-success col text-white"
-                                        component_type="loading"
-                                        onclick="window.location.href='{{ route('antrian.loket.called', $item->id) }}'">
-                                        Panggil Antrian Berikutnya
-                                    </x-button>
-                                @else
-                                    <x-button 
-                                        type="button" 
-                                        class="btn-success col text-white"
-                                        onclick="window.location.href='{{ route('antrian.loket.finished', $item->id) }}'">
-                                        Selesai Melayani
-                                    </x-button>
+                            @if (auth()->user()->roles->id == 1)
+                                <x-button 
+                                    type="button" 
+                                    class="btn-primary text-white"
+                                    onclick="window.location.href='{{ route('antrian.loket.edit', $item->id) }}'">
+                                    <i class="ti ti-pencil"></i>
+                                </x-button>
+                                <x-button 
+                                    type="button" 
+                                    class="btn-danger text-white"  
+                                    data-bs-toggle="modal" 
+                                    data-bs-target="#modalDataDelete{{ $item->id }}"
+                                >
+                                    <i class="ti ti-trash"></i>
+                                </x-button>
+                            @else 
+                                @if ($item->is_active)
+                                    @if (!$item->servingQueue)
+                                        <x-button 
+                                            type="button" 
+                                            id="btnCalled"
+                                            class="btn-success col text-white"
+                                            component_type="loading"
+                                            onclick="window.location.href='{{ route('antrian.loket.called', $item->id) }}'">
+                                            Panggil Antrian Berikutnya
+                                        </x-button>
+                                    @else
+                                        <x-button 
+                                            type="button" 
+                                            class="btn-success col text-white"
+                                            onclick="window.location.href='{{ route('antrian.loket.finished', $item->id) }}'">
+                                            Selesai Melayani
+                                        </x-button>
+                                    @endif
                                 @endif
-                            @endif --}}
-                            <x-button 
-                                type="button" 
-                                class="btn-primary text-white"
-                                onclick="window.location.href='{{ route('antrian.loket.edit', $item->id) }}'">
-                                <i class="ti ti-pencil"></i>
-                            </x-button>
-                            <x-button 
-                                type="button" 
-                                class="btn-danger text-white"  
-                                data-bs-toggle="modal" 
-                                data-bs-target="#modalDataDelete{{ $item->id }}"
-                            >
-                                <i class="ti ti-trash"></i>
-                            </x-button>
+                            @endif
                         </td>
                     </tr>
                 @empty

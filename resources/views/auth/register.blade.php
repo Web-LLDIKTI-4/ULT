@@ -32,7 +32,7 @@
         .login-background {
             position: relative;
             min-height: 100vh;
-            overflow: auto;
+            overflow-y: auto;
         }
 
         .login-background::before {
@@ -49,16 +49,33 @@
             z-index: 0;
         }
 
-        .container-fluid { 
+        .container-fluid {
             position: relative;
             z-index: 1;
-            height: 100vh;
-            /* Pastikan kontennya tetap di atas background dan bisa scroll */
+            min-height: 100vh;
+            /* remove fixed height to allow growth */
+        }
+
+        @media (max-width: 767.98px) {
+            .container-fluid.min-vh-100 {
+                align-items: flex-start !important;
+                padding-top: 2rem;
+                padding-bottom: 2rem;
+            }
+
+            .row.w-100 {
+                max-height: none;
+            }
+
+            .col-12.col-md-6 {
+                padding: 2rem 1.25rem !important;
+            }
         }
     </style>
+    <script src="https://www.google.com/recaptcha/api.js?render={{ config('services.recaptcha.site_key') }}" defer></script>
 </head>
 
-<body class="login-background">
+<body class="login-background" style="background-color: {{ $setting->theme_color }};">
     <div class="container-fluid min-vh-100 d-flex align-items-center justify-content-center">
         <div class="row w-100 bg-white rounded-4 shadow overflow-hidden" style="max-width: 1200px;">
 
@@ -85,7 +102,7 @@
                         <x-alert></x-alert>
 
                         <!-- Form -->
-                        <form action="{{ route('register.store') }}" method="POST" class="d-flex flex-column gap-3">
+                        <form action="{{ route('register.store') }}" method="POST" class="d-flex flex-column gap-3" id="registerForm">
                             {{-- CSRF Token --}}
                             @csrf
 
@@ -98,7 +115,7 @@
                                 @enderror
                             </div>
 
-                            <div class="d-flex gap-3">
+                            <div class="d-flex flex-column flex-md-row gap-3">
                                 <!-- Email -->
                                 <div class="form-floating col">
                                     <input type="text" name="email" class="form-control @error('email') is-invalid @enderror" placeholder="Email" value="{{ old('email') }}">
@@ -118,7 +135,7 @@
                                 </div>
                             </div>
 
-                            <div class="d-flex gap-3">
+                            <div class="d-flex flex-column flex-md-row gap-3">
                                 <!-- Username -->
                                 <div class="form-floating col">
                                     <input type="text" name="username" class="form-control @error('username') is-invalid @enderror" placeholder="Username" value="{{ old('username') }}">
@@ -169,12 +186,18 @@
                                 </ul>
                             </div>
 
-                            <div class="g-recaptcha my-3"data-sitekey="{{ config('services.recaptcha.site_key') }}"></div>
-                            @error('g-recaptcha-response')
-                            <div class="text-danger" style="font-size: 0.9rem;">
-                                {{ $message }}
-                            </div>
-                            @enderror
+                            @if(session('captcha_fallback_register'))
+                                <div class="mb-2">
+                                    <label class="form-label d-block">Captcha</label>
+                                    <div class="d-flex align-items-center gap-3 mb-2">
+                                        <img src="{{ captcha_src('default') }}" id="captchaImageRegister" style="height:50px;" alt="captcha" class="border rounded">
+                                        <button type="button" class="btn btn-sm btn-secondary" id="reloadCaptchaRegister">Reload</button>
+                                    </div>
+                                    <input type="text" name="captcha" class="form-control @error('captcha') is-invalid @enderror" placeholder="Masukkan captcha">
+                                    @error('captcha')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                                </div>
+                            @endif
+                            <input type="hidden" name="g-recaptcha-response" id="recaptcha_token_register">
 
                             <!-- Tombol -->
                             <x-button
@@ -194,7 +217,35 @@
             </div>
         </div>
     </div>
-    <script src="https://www.google.com/recaptcha/api.js" async defer></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function(){
+            const form = document.getElementById('registerForm');
+            if(!form) return;
+            const fallbackActive = {{ session('captcha_fallback_register') ? 'true' : 'false' }};
+            form.addEventListener('submit', function(e){
+                if(fallbackActive) return; // controller requires captcha input instead
+                const siteKey = '{{ config('services.recaptcha.site_key') }}';
+                if(window.grecaptcha && grecaptcha.execute){
+                    e.preventDefault();
+                    grecaptcha.ready(function(){
+                        grecaptcha.execute(siteKey, {action: 'register'}).then(function(token){
+                            document.getElementById('recaptcha_token_register').value = token;
+                            form.submit();
+                        }).catch(function(){ form.submit(); });
+                    });
+                }
+            });
+            const reloadBtn = document.getElementById('reloadCaptchaRegister');
+            if(reloadBtn){
+                reloadBtn.addEventListener('click', function(){
+                    fetch('{{ route('captcha.reload') }}')
+                        .then(r=>r.json())
+                        .then(d=>{ document.getElementById('captchaImageRegister').src = d.captcha + '&t=' + Date.now(); })
+                        .catch(()=>{ document.getElementById('captchaImageRegister').src='{{ captcha_src('default') }}' + '?' + Math.random(); });
+                });
+            }
+        });
+    </script>
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{{ asset('js/visibility-password.js') }}"></script>

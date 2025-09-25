@@ -23,6 +23,7 @@ return new class extends Migration
             $table->date('tanggal_pengaduan');
             $table->string('identitas_pelapor', 100);
             $table->string('nama_instansi', 100);
+            $table->string('nomor_agenda', 100)->nullable();
             $table->date('tanggal_pengaduan_tertutup')->nullable();
             $table->date('tanggal_tindaklanjut')->nullable();
             $table->string('bukti_dokumen_tindaklanjut')->default('TIDAK');

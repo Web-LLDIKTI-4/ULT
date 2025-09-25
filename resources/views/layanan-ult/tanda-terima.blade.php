@@ -158,8 +158,19 @@
             
                 <!-- Baris 2: Spasi kosong untuk jarak tanda tangan -->
                 <tr>
-                    <td style="height: 60px;"></td>
-                    <td></td>
+                    <td style="height:50px; position: relative;">
+                        <div style="position: relative; width:240px; height:100px;">
+                            <!-- Stempel (di belakang) -->
+                            @if($tanda_terima->layananULT->signature && $defaultStempel)
+                            <img src="{{ $stempelImage ?? '/images/' . $defaultStempel }}" alt="Cap"
+                                 style="position:absolute; left:15px; top:-30px; max-height:170px; z-index:1; opacity:.75;">
+                            @endif
+                            <!-- Tanda Tangan (di depan) -->
+                            <img src="{{ $tanda_terima->layananULT->signature }}" alt="Signature"
+                                 style="position:absolute; left:0px; top:-20px; max-height:150px; z-index:2;">
+                        </div>
+                    </td>
+                    <td style="text-align: right;">TTD</td>
                 </tr>
             
                 <!-- Baris 3: Garis tanda tangan -->
