@@ -10,7 +10,7 @@ class PengajuanAudiensiController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index() {
+    public function index(Request $request) {
         $query = \App\Models\PengajuanAudiensi::with('user')
             ->where('status', '!=', 'approved'); // tampilkan data selain status approved
 
@@ -29,12 +29,21 @@ class PengajuanAudiensiController extends Controller
             $query->orderBy('created_at', request('sort') === 'newer' ? 'desc' : 'asc');
         }
 
+        // Jika diminta export
+        if ($request->boolean('export')) {
+            $filters = $request->only(['sort','query','status']);
+            return \Maatwebsite\Excel\Facades\Excel::download(
+                new \App\Exports\PengajuanExport($filters, 'non_approved'),
+                'pengajuan-audiensi__' . date('Y-m-d-His') . '.xlsx'
+            );
+        }
+
         $pengajuan = $query->paginate(request('limit', 5));
 
         return view('pengajuan.index', compact('pengajuan'));
     }
 
-    public function rekapPengajuan() {
+    public function rekapPengajuan(Request $request) {
         $query = \App\Models\PengajuanAudiensi::with('user')
             ->where('status', '=', 'approved'); // tampilkan data dengan status approved
 
@@ -51,6 +60,15 @@ class PengajuanAudiensiController extends Controller
 
         if (request('sort')) {
             $query->orderBy('created_at', request('sort') === 'newer' ? 'desc' : 'asc');
+        }
+
+        // Jika diminta export
+        if ($request->boolean('export')) {
+            $filters = $request->only(['sort','query','status']);
+            return \Maatwebsite\Excel\Facades\Excel::download(
+                new \App\Exports\PengajuanExport($filters, 'approved'),
+                'rekap-pengajuan-audiensi__' . date('Y-m-d-His') . '.xlsx'
+            );
         }
 
         $pengajuan = $query->paginate(request('limit', 5));
@@ -193,8 +211,12 @@ class PengajuanAudiensiController extends Controller
             'file.max' => 'Ukuran file tidak boleh lebih dari 2MB.',
         ]);
 
-        // Proses import file
         \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\PengajuanImport, $request->file('file'));
+
+        // Jika request lewat AJAX (Accept: application/json) kembalikan JSON agar handler sukses dapat reload halaman.
+        if ($request->expectsJson()) {
+            return response()->json(['message' => 'File berhasil diimpor.']);
+        }
 
         return back()->with('success', 'File berhasil diimpor.');
     }

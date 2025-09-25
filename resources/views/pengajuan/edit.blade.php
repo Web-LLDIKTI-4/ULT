@@ -81,7 +81,7 @@
                 <div class="d-flex flex-column flex-md-row gap-3 mb-3">
                     <div class="mb-3 col">
                         <label class="form-label fw-semibold">Status Pengajuan <span class="text-danger">*</span></label>
-                        <select name="status" class="form-select select2-single @error('status') is-invalid @enderror" id="status">
+                        <select name="status" class="form-select @error('status') is-invalid @enderror" id="status">
                             <option value="">- Pilih Status -</option>
                             <option value="approved" {{ old('status') === 'approved' ? 'selected' : '' }}>Disetujui</option>
                             <option value="declined" {{ old('status') === 'declined' ? 'selected' : '' }}>Ditolak</option>
@@ -92,7 +92,7 @@
                     </div>
                     <div class="mb-3 col d-none" id="pelaksanaanDiv">
                         <label class="form-label fw-semibold">Dilaksanakan Secara <span class="text-danger">*</span></label>
-                        <select name="pelaksanaan" class="form-select select2-single @error('pelaksanaan') is-invalid @enderror" id="pelaksanaan">
+                        <select name="pelaksanaan" class="form-select @error('pelaksanaan') is-invalid @enderror" id="pelaksanaan">
                             <option value="">- Pilih Pelaksanaan -</option>
                             <option value="daring" {{ old('pelaksanaan', $pengajuan->pelaksanaan) === 'daring' ? 'selected' : '' }}>Secara Daring</option>
                             <option value="luring" {{ old('pelaksanaan', $pengajuan->pelaksanaan) === 'luring' ? 'selected' : '' }}>Secara Luring</option>

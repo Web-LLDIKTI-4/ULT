@@ -37,8 +37,8 @@
                     />
                 <x-button 
                     type="button"
-                    onclick="window.location.href='{{ route('pengajuan.export') }}'"
-                    class="btn-success text-white" 
+                    onclick="window.location.href='{{ request()->fullUrlWithQuery(['export' => 1, 'page' => null]) }}'"
+                    class="btn-success" 
                 >
                     <i class="ti ti-file-export"></i> Export
                 </x-button>
