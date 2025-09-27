@@ -2,6 +2,7 @@
     <x-slot:title>Manajemen Jabatan Pengguna</x-slot:title>
 
     <x-alert />
+
     <div class="card p-3 rounded">
         <div class="d-flex gap-2 ms-auto mb-5">
             <x-button
@@ -22,23 +23,9 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <form action="{{ route('roles.index') }}" method="GET" class="d-flex gap-2" id="searchForm" autocomplete="off">
-                <input type="text" name="query" class="form-control" placeholder="Cari jabatan pengguna..." id="searchInput" value="{{ request('query') }}">
-            </form>
-            <script>
-                document.addEventListener('DOMContentLoaded', function () {
-                    let timer;
-                    const input = document.getElementById('searchInput');
-                    const form = document.getElementById('searchForm');
-                    input.addEventListener('input', function () {
-                        clearTimeout(timer);
-                        timer = setTimeout(() => {
-                            form.submit();
-                        }, 400); // debounce 400ms
-                    });
-                });
-            </script>
+            <x-search-form-data :route="route('roles.index')" />
         </div>
+        
         <!-- Data Table -->
         <x-table :data="$roles">
             <thead>
@@ -62,7 +49,12 @@
                         <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($roles->currentPage() - 1) * $roles->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">{{ $item->jenis_role }}</td>
+                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
+                            {{ $item->jenis_role }}
+                            <span>
+                                <i class="ti ti-chevron-down"></i>
+                            </span>
+                        </td>
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
                         <td colspan="2" class="whitespace-nowrap bg-light">

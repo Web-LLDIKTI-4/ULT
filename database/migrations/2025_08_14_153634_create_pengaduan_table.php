@@ -24,11 +24,12 @@ return new class extends Migration
             $table->string('identitas_pelapor', 100);
             $table->string('nama_instansi', 100);
             $table->string('nomor_agenda', 100)->nullable();
-            $table->date('tanggal_pengaduan_tertutup')->nullable();
+            $table->date('tanggal_penyelesaian_pengaduan')->nullable();
             $table->date('tanggal_tindaklanjut')->nullable();
             $table->string('bukti_dokumen_tindaklanjut')->default('TIDAK');
             $table->text('deskripsi_tindaklanjut')->nullable();
-            $table->text('deskripsi');
+            $table->text('deskripsi_pengaduan');
+            $table->text('deskripsi_penyelesaian_pengaduan')->nullable();
             $table->timestamps();
         });
     }

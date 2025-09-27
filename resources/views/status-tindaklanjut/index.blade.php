@@ -1,7 +1,8 @@
 <x-app>
-    <x-slot:title>Status Layanan</x-slot:title>
+    <x-slot:title>Status Tindak Lanjut</x-slot:title>
 
     <x-alert />
+
     <div class="card p-3">
         <div class="d-flex justify-content-end gap-3 mb-5">
             <x-button 
@@ -22,10 +23,7 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <x-search-form-data 
-                :route="route('status-tindaklanjut.index')" 
-                placeholder="Cari status tindak lanjut..."
-            />
+            <x-search-form-data :route="route('status-tindaklanjut.index')" />
         </div>
         <!-- Data Table -->
         <x-table :data="$status_tindak_lanjut">
@@ -50,7 +48,12 @@
                         <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($status_tindak_lanjut->currentPage() - 1) * $status_tindak_lanjut->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">{{ $item->nama_status_tindaklanjut }}</td>
+                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
+                            {{ $item->nama_status_tindaklanjut }}
+                            <span>
+                                <i class="ti ti-chevron-down"></i>
+                            </span>
+                        </td>
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
                         <td colspan="2" class="whitespace-nowrap bg-light">

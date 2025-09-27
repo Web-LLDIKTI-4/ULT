@@ -1,8 +1,8 @@
 <x-app>
-    <x-slot:title>Manajemen Jabatan Pengguna</x-slot:title>
-    <x-slot:breadcrumb>Tambah Data</x-slot:breadcrumb>
+    <x-slot:title>Tambah Role</x-slot:title>
 
     <x-alert />
+    
     <div class="card p-3">
         <form action="{{ route('roles.store') }}" method="POST" class="d-flex flex-column gap-3">
             @csrf

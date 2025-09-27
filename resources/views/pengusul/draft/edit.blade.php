@@ -1,20 +1,19 @@
 <x-app>
-    <x-slot:title>Pengusul</x-slot:title>
-    <x-slot:breadcrumb>Ajukan Audiensi</x-slot:breadcrumb>
+    <x-slot:title>Edit Pengajuan Audiensi</x-slot:title>
 
     <x-alert />
     <div class="card p-3">
         <form action="{{ route('pengusul.pengajuan.update', $pengajuan->id) }}" method="POST">
             @csrf
             @method('PUT')
+            <div class="mb-3">
+                <label for="perihal" class="form-label">Perihal</label>
+                <input type="text" class="form-control @if($errors->has('perihal')) is-invalid @endif" id="perihal" name="perihal" placeholder="Masukkan perihal pengajuan" value="{{ old('perihal', $pengajuan->perihal) }}">
+                @error('perihal')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
             <div class="d-flex flex-column flex-md-row gap-3 mb-3">
-                <div class="col">
-                    <label for="perihal" class="form-label">Perihal</label>
-                    <input type="text" class="form-control @if($errors->has('perihal')) is-invalid @endif" id="perihal" name="perihal" placeholder="Masukkan perihal pengajuan" value="{{ old('perihal', $pengajuan->perihal) }}">
-                    @error('perihal')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
                 <div class="col">
                     <label for="tanggal" class="form-label">Tanggal</label>
                     <input type="datetime-local" name="tanggal" class="form-control @if($errors->has('tanggal')) is-invalid @endif" id="tanggal" placeholder="Masukkan tanggal" value="{{ old('tanggal', $pengajuan->tanggal) }}">
@@ -24,7 +23,7 @@
                 </div>
                 <div class="col" id="tempatPertemuanSelectDiv">
                     <label class="form-label fw-semibold">Dilaksanakan Secara</label>
-                    <select name="pelaksanaan" class="form-select select2-single @error('pelaksanaan') is-invalid @enderror" id="pelaksanaan">
+                    <select name="pelaksanaan" class="form-select @error('pelaksanaan') is-invalid @enderror" id="pelaksanaan">
                         <option value="">- Pilih Pelaksanaan -</option>
                         <option value="daring" {{ old('pelaksanaan', $pengajuan->pelaksanaan) === 'daring' ? 'selected' : '' }}>Secara Daring</option>
                         <option value="luring" {{ old('pelaksanaan', $pengajuan->pelaksanaan) === 'luring' ? 'selected' : '' }}>Secara Luring</option>
@@ -79,7 +78,6 @@
             tempatPertemuanSelect.addEventListener('change', function() {
                 if (tempatPertemuanSelect.value === 'luring') {
                     tempatPertemuanDiv.classList.remove('d-none');
-                    tempatPertemuanForm.value = '-';
                 } else {
                     tempatPertemuanDiv.classList.add('d-none');
                     tempatPertemuanForm.value = '-';

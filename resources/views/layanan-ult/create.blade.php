@@ -52,7 +52,7 @@
                 </div>
                 <div class="col">
                     <label for="klasifikasilayananid" class="form-label">Klasifikasi Layanan <span class="text-danger">*</span></label>
-                    <select class="form-select select2-single @error('klasifikasilayananid') is-invalid @enderror" id="klasifikasilayananid" name="klasifikasilayananid">
+                    <select class="form-select @error('klasifikasilayananid') is-invalid @enderror" id="klasifikasilayananid" name="klasifikasilayananid">
                         <option value="">Pilih Klasifikasi Layanan</option>
                         @foreach ($klasifikasi_layanan as $klasifikasi)
                             <option value="{{ $klasifikasi->id }}" {{ old('klasifikasilayananid') == $klasifikasi->id ? 'selected' : '' }}>{{ $klasifikasi->nama_klasifikasi }}</option>
@@ -64,7 +64,7 @@
                 </div>
                 <div class="col">
                     <label for="timkerjaid" class="form-label">PIC Tim Kerja <span class="text-danger">*</span></label>
-                    <select class="form-select select2-single @error('timkerjaid') is-invalid @enderror" id="timkerjaid" name="timkerjaid">
+                    <select class="form-select @error('timkerjaid') is-invalid @enderror" id="timkerjaid" name="timkerjaid">
                         <option value="">Pilih Tim Kerja</option>
                         @foreach ($tim_kerja as $tim)
                             <option value="{{ $tim->id }}" {{ old('timkerjaid') == $tim->id ? 'selected' : '' }}>{{ $tim->nama_tim }}</option>

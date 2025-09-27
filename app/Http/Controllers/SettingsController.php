@@ -100,9 +100,12 @@ class SettingsController extends Controller
 
         if ($request->form_type === "image") {
             $request->validate([
+                'favicon' => 'mimes:jpeg,png,jpg|max:2048',
                 'logo' => 'mimes:jpeg,png,jpg|max:2048',
                 'background_image' => 'mimes:jpeg,png,jpg|max:2048'
             ], [
+                'favicon.mimes' => 'Gambar harus berformat jpeg, png, atau jpg.',
+                'favicon.max' => 'Ukuran gambar maksimal 2MB.',
                 'logo.mimes' => 'Gambar harus berformat jpeg, png, atau jpg.',
                 'logo.max' => 'Ukuran gambar maksimal 2MB.',
                 'background_image.mimes' => 'Gambar harus berformat jpeg, png, atau jpg.',
@@ -111,6 +114,24 @@ class SettingsController extends Controller
 
             $data = [];
             $setting = Settings::where('settingsid', $id)->first();
+
+            // Jika checkbox default_favicon dicentang, set favicon ke null
+            if ($request->has('default_favicon') && $request->default_favicon == 'true') {
+                // Hapus file lama jika ada
+                if ($setting && !empty($setting->favicon) && file_exists(public_path('images/' . $setting->favicon))) {
+                    @unlink(public_path('images/' . $setting->favicon));
+                }
+                $data['favicon'] = null;
+            } else if ($request->hasFile('favicon')) {
+                // Proses upload favicon
+                if ($setting && !empty($setting->favicon) && file_exists(public_path('images/' . $setting->favicon))) {
+                    @unlink(public_path('images/' . $setting->favicon));
+                }
+                $favicon = $request->file('favicon');
+                $faviconName = 'favicon_' . time() . '.' . $favicon->getClientOriginalExtension();
+                $favicon->move(public_path('images'), $faviconName);
+                $data['favicon'] = $faviconName;
+            }
 
             // Jika checkbox default_logo dicentang, set logo ke null
             if ($request->has('default_logo') && $request->default_logo == 'true') {
@@ -157,6 +178,17 @@ class SettingsController extends Controller
                     return back()->with('error', 'Pengaturan tidak ditemukan atau gagal diperbarui.');
                 }
             }
+        }
+
+        if ($request->form_type === "sosmed") {
+            $updated = Settings::where('settingsid', $id)->update([
+                'link_tiktok' => $request->link_tiktok,
+                'link_x' => $request->link_x,
+                'link_instagram' => $request->link_instagram,
+                'link_facebook' => $request->link_facebook,
+                'link_youtube' => $request->link_youtube
+            ]);
+            return back()->with('success', 'Nama aplikasi berhasil diperbarui.');
         }
 
         if ($request->form_type === "tools") {

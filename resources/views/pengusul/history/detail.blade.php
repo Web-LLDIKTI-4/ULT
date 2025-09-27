@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>{{ $pengajuan->perihal }}</x-slot:title>
+    <x-slot:title>Detail Pengajuan Audiensi</x-slot:title>
 
     <div class="card p-3">
         <div class="d-flex justify-content-between align-items-center mb-4">

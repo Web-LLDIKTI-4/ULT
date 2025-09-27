@@ -1,14 +1,14 @@
 <x-app>
-    <x-slot:title>Tim Kerja</x-slot:title>
-    <x-slot:breadcrumb>Edit Tim Kerja</x-slot:breadcrumb>
+    <x-slot:title>Edit Tim Kerja</x-slot:title>
 
     <x-alert />
+
     <div class="card p-3">
         <form action="{{ route('tim-kerja.update', $tim_kerja->id) }}" method="POST">
             @csrf
             @method('PUT')
             <div class="mb-3">
-                <label for="nama_tim" class="form-label">Nama Tim</label>
+                <label for="nama_tim" class="form-label">Nama PIC Tim Kerja</label>
                 <input type="text" class="form-control @if($errors->has('nama_tim')) is-invalid @endif" id="nama_tim" name="nama_tim" value="{{ old('nama_tim', $tim_kerja->nama_tim) }}">
                 @if($errors->has('nama_tim'))
                     <div class="invalid-feedback">
@@ -19,7 +19,7 @@
             <div class="d-flex justify-content-end gap-3">
                 <x-button 
                     type="submit" 
-                    id="submitTimKerjaButton"
+                    id="saveTimKerja"
                     class="btn-primary ms-auto d-block" 
                     component_type="loading"
                 >

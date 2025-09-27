@@ -16,7 +16,8 @@ class AuthController extends Controller
      */
     public function login(): View
     {
-        return view('auth.login');
+        $showNumericCaptcha = session('captcha_fallback', false);
+        return view('auth.login', compact('showNumericCaptcha'));
     }
 
     /**
@@ -24,20 +25,19 @@ class AuthController extends Controller
      */
     public function authenticate(Request $request): RedirectResponse
     {
-        // validasi form termasuk reCAPTCHA
-        $credentials = $request->validate([
+        // Validasi dasar kredensial
+        $request->validate([
             'username' => 'required',
             'password' => 'required',
-            'g-recaptcha-response' => 'required'
         ], [
             'username.required' => 'Username tidak boleh kosong.',
             'password.required' => 'Password tidak boleh kosong.',
-            'g-recaptcha-response.required' => 'Verifikasi CAPTCHA wajib diisi.'
         ]);
 
         $fallbackActive = session('captcha_fallback', false);
 
         if ($fallbackActive) {
+            // Saat fallback aktif, jangan wajibkan reCAPTCHA v3; pakai numeric captcha
             $request->validate([
                 'captcha' => 'required|captcha'
             ], [
@@ -45,6 +45,13 @@ class AuthController extends Controller
                 'captcha.captcha'  => 'Captcha tidak valid.'
             ]);
         } else {
+            // Saat fallback tidak aktif, wajibkan token reCAPTCHA v3
+            $request->validate([
+                'g-recaptcha-response' => 'required'
+            ], [
+                'g-recaptcha-response.required' => 'Verifikasi CAPTCHA wajib diisi.'
+            ]);
+
             $backInput = $request->only('username');
             $token    = $request->input('g-recaptcha-response');
             $secret   = config('services.recaptcha.secret_key');
@@ -85,7 +92,7 @@ class AuthController extends Controller
         }
 
         // Ambil user berdasarkan username
-        $user = \App\Models\User::where('username', $credentials['username'])->first();
+        $user = \App\Models\User::where('username', $request->input('username'))->first();
         // Cek status akun sebelum autentikasi
         if ($user && $user->roleid === 6 && $user->status_account === 'inactive') {
             return back()->with('error', 'Email anda belum terverifikasi.');

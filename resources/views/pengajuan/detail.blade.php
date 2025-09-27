@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>{{ $pengajuan->perihal }}</x-slot:title>
+    <x-slot:title>Detail Pengajuan</x-slot:title>
 
     <div class="card p-3">
         <div class="d-flex justify-content-between align-items-center mb-4">
@@ -71,14 +71,14 @@
                 <i class="ti ti-camera"></i> Mulai Pertemuan
             </x-button>
         @endif
-        @if ($pengajuan->status === 'pending')
+        @if ($pengajuan->status === 'pending' && auth()->user()->roles->id != 1)
             <hr />
             <x-button 
                 type="button"
                 onclick="window.location.href='{{ route('pengajuan.edit', $pengajuan->id) }}'" 
                 class="btn-primary text-white ms-auto d-block"
             >
-                <i class="ti ti-pencil" me-2"></i> Edit
+                <i class="ti ti-pencil me-2"></i> Tindak Lanjut Audiensi
             </x-button>
         @endif
     </div>

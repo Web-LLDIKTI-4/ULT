@@ -25,10 +25,7 @@ button.close {
     font-family: Nunito, sans-serif;
 }
 
-table,
-tr,
-th,
-td {
+th {
     text-align: center;
 }
 
@@ -128,4 +125,10 @@ html {
 
 .notif-link:hover {
     background-color: #dddbff !important;
+}
+
+.form-select {
+    border: 2px solid #ebedf2;
+    padding: 9px 15px;
+    font-size: 15px;
 }

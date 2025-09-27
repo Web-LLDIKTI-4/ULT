@@ -1,6 +1,5 @@
 <x-app>
-    <x-slot:title>Manajemen Pengguna</x-slot:title>
-    <x-slot:breadcrumb>Detail Pengguna</x-slot:breadcrumb>
+    <x-slot:title>Detail Pengguna</x-slot:title>
     
     <x-alert />
     <div class="card shadow-lg border-0 p-4 mb-4" style="max-width: 600px; margin:auto;">

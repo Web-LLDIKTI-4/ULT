@@ -1,6 +1,5 @@
 <x-app>
-    <x-slot:title>Manajemen Jabatan Pengguna</x-slot:title>
-    <x-slot:breadcrumb>Ubah Jabatan</x-slot:breadcrumb>
+    <x-slot:title>Ubah Role</x-slot:title>
 
     <x-alert />
     <div class="card p-3">

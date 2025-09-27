@@ -2,6 +2,7 @@
     <x-slot:title>Manajemen Pengguna</x-slot:title>
 
     <x-alert />
+
     <div class="card p-3">
         <div class="d-flex flex-column flex-md-row justify-content-end mb-5 gap-3">
             <x-button
@@ -13,7 +14,7 @@
             </x-button>
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('users.index') }}" method="GET" class="d-flex flex-column flex-md-row gap-2 w-100">
+            <form action="{{ route('users.index') }}" method="GET" class="d-flex flex-column flex-md-row gap-2">
                  <div class="d-flex align-items-center gap-2 col-auto">
                     <label for="limit">Tampilkan</label>
                     <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
@@ -33,20 +34,8 @@
                         <option value="{{ $role }}" {{ request('role') == $role ? 'selected' : '' }}>{{ $role }}</option>
                     @endforeach
                 </select>
-                <select name="status" class="form-select col autosize-select" onchange="this.form.submit()">
-                    <option value="">Semua Status Akun</option>
-                    @php
-                        $statuses = ['active', 'inactive'];
-                    @endphp
-                    @foreach($statuses as $status)
-                        <option value="{{ $status }}" {{ request('status') == $status ? 'selected' : '' }}>{{ $status }}</option>
-                    @endforeach
-                </select>
             </form>
-            <x-search-form-data 
-                :route="route('users.index')" 
-                placeholder="Cari pengguna..."
-            />
+            <x-search-form-data :route="route('users.index')" />
         </div>
         
         <!-- Data Table -->
@@ -64,7 +53,6 @@
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Role</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
                 </tr>
             </thead>
@@ -75,41 +63,38 @@
                         <td class="whitespace-nowrap text-center">
                             {{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">
-                            {{ $item->name }}
-                            <br>
-                            @if ($item->status_account === 'active')
-                                <span class="badge border-0 bg-success">Aktif</span>
-                            @elseif ($item->status_account === 'inactive')
-                                <span class="badge border-0 bg-danger">Nonaktif</span>
-                            @else
-                                <span class="badge border-0 bg-secondary">-</span>
-                            @endif
+                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
+                            <div>
+                                {{ $item->name }}
+                                <br>
+                                <span class="badge border-0 bg-secondary">{{ $item->roles->jenis_role }}</span>
+                            </div>
+                            <span>
+                                <i class="ti ti-chevron-down"></i>
+                            </span>
                         </td>
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
-                        <td class="whitespace-nowrap bg-light">
-                            <div class="mt-2">
-                                <div class="d-flex justify-content-center gap-3">
-                                    @if ($item->roles->jenis_role !== "SUPERADMIN")
-                                        <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('users.detail', $item->id) }}'">
-                                            <i class="ti ti-eye"></i>
-                                        </x-button>
-                                        <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('users.edit', $item->id) }}'">
-                                            <i class="ti ti-pencil"></i>
-                                        </x-button>
-                                        <x-button 
-                                            type="button" 
-                                            class="btn-danger"  
-                                            data-bs-toggle="modal" 
-                                            data-bs-target="#modalDataDelete{{ $item->id }}"
-                                        >
-                                            <i class="ti ti-trash"></i>
-                                        </x-button>
-                                    @else 
-                                        <span class="badge bg-secondary w-100">Tidak Dapat Diubah</span>
-                                    @endif
-                                </div>
+                        <td colspan="2" class="whitespace-nowrap bg-light">
+                            <div class="d-flex justify-content-center gap-3">
+                                @if ($item->roles->jenis_role !== "SUPERADMIN")
+                                    <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('users.detail', $item->id) }}'">
+                                        <i class="ti ti-eye"></i>
+                                    </x-button>
+                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('users.edit', $item->id) }}'">
+                                        <i class="ti ti-pencil"></i>
+                                    </x-button>
+                                    <x-button 
+                                        type="button" 
+                                        class="btn-danger"  
+                                        data-bs-toggle="modal" 
+                                        data-bs-target="#modalDataDelete{{ $item->id }}"
+                                    >
+                                        <i class="ti ti-trash"></i>
+                                    </x-button>
+                                @else 
+                                    <span class="badge bg-secondary w-100">Tidak Dapat Diubah</span>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -121,16 +106,7 @@
                         </td>
                         <td class="whitespace-nowrap">{{ $item->name }}</td>
                         <td class="whitespace-nowrap">{{ $item->email }}</td>
-                        <td class="whitespace-nowrap">{{ $item->roles->jenis_role }}</td>
-                        <td class="whitespace-nowrap">
-                            @if ($item->status_account === 'active')
-                                <span class="badge border-0 bg-success">Aktif</span>
-                            @elseif ($item->status_account === 'inactive')
-                                <span class="badge border-0 bg-danger">Nonaktif</span>
-                            @else
-                                <span class="badge border-0 bg-secondary">-</span>
-                            @endif
-                        </td>
+                        <td class="whitespace-nowrap text-center">{{ $item->roles->jenis_role }}</td>
                         <td class="whitespace-nowrap">
                             <div class="d-flex justify-content-center gap-3">
                                 @if ($item->roles->jenis_role !== "SUPERADMIN")

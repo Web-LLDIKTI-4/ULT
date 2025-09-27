@@ -29,7 +29,7 @@ class PengusulController extends Controller
         }
 
         $limit = request('limit', 5);
-        $pengajuan = $query->paginate($limit);
+        $pengajuan = $query->orderBy('created_at', 'desc')->paginate($limit);
 
         return view('pengusul.draft.index', compact('pengajuan'));
     }
@@ -54,7 +54,7 @@ class PengusulController extends Controller
         }
 
         $limit = request('limit', 5);
-        $pengajuan = $query->paginate($limit);
+        $pengajuan = $query->orderBy('created_at', 'desc')->paginate($limit);
 
         return view('pengusul.history.index', compact('pengajuan'));
     }
@@ -96,7 +96,7 @@ class PengusulController extends Controller
             'tempat_pertemuan' => $request->tempat_pertemuan ?? '-',
         ]);
 
-        return back()->with('success', 'Pengajuan berhasil dibuat.');
+        return redirect()->route('pengusul.pengajuan.draft')->with('success', 'Pengajuan berhasil dibuat.');
     }
 
     /**
@@ -157,7 +157,7 @@ class PengusulController extends Controller
             'tempat_pertemuan' => $request->tempat_pertemuan ?? '-',
         ]);
 
-        return back()->with('success', 'Pengajuan berhasil diubah.');
+        return redirect()->route('pengusul.pengajuan.draft')->with('success', 'Pengajuan berhasil diubah.');
     }
 
     public function ajukan($id) {
@@ -188,7 +188,7 @@ class PengusulController extends Controller
             );
         }
 
-        return back()->with('success', 'Pengajuan berhasil diajukan.');
+        return redirect()->route('pengusul.index')->with('success', 'Pengajuan berhasil diajukan.');
     }
 
     /**

@@ -1,6 +1,5 @@
 <x-app>
-    <x-slot:title>Data Layanan</x-slot:title>
-    <x-slot:breadcrumb>Tambah Data</x-slot:breadcrumb>
+    <x-slot:title>Tambah Pengaduan</x-slot:title>
 
     <x-alert />
     @if ($errors->any())
@@ -17,7 +16,7 @@
             @csrf
             <div class="mb-3 col">
                 <label for="platformid" class="form-label">Platform Pengaduan <span class="text-danger">*</span></label>
-                <select class="form-select select2-single @error('platformid') is-invalid @enderror" id="platformid" name="platformid">
+                <select class="form-select @error('platformid') is-invalid @enderror" id="platformid" name="platformid">
                     <option value="">- Pilih Platform Pengaduan -</option>
                     @foreach ($platform_pengaduan as $platform)
                         <option value="{{ $platform->id }}" {{ old('platformid') == $platform->id ? 'selected' : '' }}>{{ $platform->nama_platform }}</option>
@@ -104,7 +103,7 @@
                 <div class="mb-3 col">
                     <label for="kategoripelaporid" class="form-label">Kategori Pelapor <span class="text-danger">*</span></label>
                     <select name="kategoripelaporid"
-                        class="form-select select2-single select2-single @error('kategoripelaporid') is-invalid @enderror" required>
+                        class="form-select select2-single @error('kategoripelaporid') is-invalid @enderror" required>
                         <option value="">- Pilih Kategori Pelapor -</option>
                         @foreach ($kategori_pelapor as $data)
                             <option value="{{ $data->id }}"
@@ -114,14 +113,6 @@
                         @endforeach
                     </select>
                     @error('kategoripelaporid')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                
-                <div class="mb-3 col">
-                    <label for="tanggalpengaduan" class="form-label">Tanggal Pengaduan <span class="text-danger">*</span></label>
-                    <input type="date" class="form-control @error('tanggalpengaduan') is-invalid @enderror" id="tanggalpengaduan" name="tanggalpengaduan" value="{{ old('tanggalpengaduan', now()->format('Y-m-d')) }}">
-                    @error('tanggalpengaduan')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
@@ -137,39 +128,6 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
-            </div>
-            <div class="d-flex flex-column flex-md-row gap-3">
-                <div class="mb-3 col">
-                    <label for="statuspengaduanid" class="form-label">Status Pengaduan <span class="text-danger">*</span></label>
-                    <select class="form-select select2-single @error('statuspengaduanid') is-invalid @enderror" id="statuspengaduanid" name="statuspengaduanid">
-                        <option value="">Pilih Status Pengaduan</option>
-                        @foreach ($status_pengaduan as $item)
-                            <option value="{{ $item->id }}" {{ old('statuspengaduanid') == $item->id ? 'selected' : '' }}>{{ $item->nama_status_pengaduan }}</option>
-                        @endforeach
-                    </select>
-                    @error('statuspengaduanid')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="mb-3 d-none col" id="tanggal_tutup_div">
-                    <label for="tanggalpengaduantertutup" class="form-label">Tanggal Pengaduan Tertutup <span class="text-danger">*</span></label>
-                    <input type="date" class="form-control @error('tanggalpengaduantertutup') is-invalid @enderror" id="tanggalpengaduantertutup" name="tanggalpengaduantertutup" value="{{ old('tanggalpengaduantertutup', now()->format('Y-m-d')) }}">
-                    @error('tanggalpengaduantertutup')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="mb-3 col">
-                    <label for="statustindaklanjutid" class="form-label">Status Tindak Lanjut <span class="text-danger">*</span></label>
-                    <select class="form-select select2-single @error('statustindaklanjutid') is-invalid @enderror" id="statustindaklanjutid" name="statustindaklanjutid">
-                        <option value="">Pilih Status Tindak Lanjut</option>
-                        @foreach ($status_tindaklanjut as $item)
-                            <option value="{{ $item->id }}" {{ old('statustindaklanjutid') == $item->id ? 'selected' : '' }}>{{ $item->nama_status_tindaklanjut }}</option>
-                        @endforeach
-                    </select>
-                    @error('statustindaklanjutid')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
                 <div class="mb-3 col">
                     <label for="timkerjaid" class="form-label">PIC Tim Kerja <span class="text-danger">*</span></label>
                     <select class="form-select select2-single @error('timkerjaid') is-invalid @enderror" id="timkerjaid" name="timkerjaid">
@@ -182,7 +140,67 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
-                <div class="mb-3 col d-none" id="tanggal_tindaklanjut_div">
+            </div>
+            <div class="d-flex flex-column flex-md-row gap-3">
+                <div class="mb-3 col">
+                    <label for="statuspengaduanid" class="form-label">Status Pengaduan <span class="text-danger">*</span></label>
+                    <select class="form-select @error('statuspengaduanid') is-invalid @enderror" id="statuspengaduanid" name="statuspengaduanid">
+                        <option value="">Pilih Status Pengaduan</option>
+                        @foreach ($status_pengaduan as $item)
+                            <option value="{{ $item->id }}" {{ old('statuspengaduanid') == $item->id ? 'selected' : '' }}>{{ $item->nama_status_pengaduan }}</option>
+                        @endforeach
+                    </select>
+                    @error('statuspengaduanid')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="mb-3 col">
+                    <label for="tanggal_pengaduan" class="form-label">Tanggal Pengaduan <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control @error('tanggal_pengaduan') is-invalid @enderror" id="tanggal_pengaduan" name="tanggal_pengaduan" value="{{ old('tanggal_pengaduan', now()->format('Y-m-d')) }}">
+                    @error('tanggal_pengaduan')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="mb-3 d-none col" id="tanggal_tutup_div">
+                    <label for="tanggal_penyelesaian_pengaduan" class="form-label">Tanggal Penyelesaian Pengaduan <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control @error('tanggal_penyelesaian_pengaduan') is-invalid @enderror" id="tanggal_penyelesaian_pengaduan" name="tanggal_penyelesaian_pengaduan" value="{{ old('tanggal_penyelesaian_pengaduan') }}">
+                    @error('tanggal_penyelesaian_pengaduan')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+
+            <div class="d-flex flex-column flex-md-row gap-3">
+                <div class="mb-3 col">
+                    <label for="deskripsi_pengaduan" class="form-label">Deskripsi Pengaduan <span class="text-danger">*</span></label>
+                    <textarea class="form-control @error('deskripsi_pengaduan') is-invalid @enderror" id="deskripsi" name="deskripsi_pengaduan" rows="4" placeholder="Deskripsi Pengaduan">{{ old('deskripsi_pengaduan') }}</textarea>
+                    @error('deskripsi_pengaduan')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="mb-3 col d-none" id="deskripsi_penyelesaian_pengaduan_div">
+                    <label for="deskripsi_penyelesaian_pengaduan" class="form-label">Deskripsi Penyelesaian Pengaduan <span class="text-danger">*</span></label>
+                    <textarea class="form-control @error('deskripsi_penyelesaian_pengaduan') is-invalid @enderror" id="deskripsi_penyelesaian_pengaduan" name="deskripsi_penyelesaian_pengaduan" rows="4" placeholder="Deskripsi Penyelesaian Pengaduan">{{ old('deskripsi_penyelesaian_pengaduan') }}</textarea>
+                    @error('deskripsi_penyelesaian_pengaduan')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+            <div class="d-flex flex-column flex-md-row gap-3">
+                <div class="mb-3 col">
+                    <label for="statustindaklanjutid" class="form-label">Status Tindak Lanjut <span class="text-danger">*</span></label>
+                    <select class="form-select @error('statustindaklanjutid') is-invalid @enderror" id="statustindaklanjutid" name="statustindaklanjutid">
+                        <option value="">Pilih Status Tindak Lanjut</option>
+                        @foreach ($status_tindaklanjut as $item)
+                            <option value="{{ $item->id }}" {{ old('statustindaklanjutid') == $item->id ? 'selected' : '' }}>{{ $item->nama_status_tindaklanjut }}</option>
+                        @endforeach
+                    </select>
+                    @error('statustindaklanjutid')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                
+                <div class="mb-3 col" id="tanggal_tindaklanjut_div">
                     <label for="tanggal_tindaklanjut" class="form-label">Tanggal Tindak Lanjut <span class="text-danger">*</span></label>
                     <input type="date" class="form-control @error('tanggal_tindaklanjut') is-invalid @enderror" id="tanggal_tindaklanjut_form" name="tanggal_tindaklanjut" value="{{ old('tanggal_tindaklanjut') }}">
                     @error('tanggal_tindaklanjut')
@@ -190,26 +208,27 @@
                     @enderror
                 </div>
             </div>
-
-            <div class="mb-3 form-check d-none" id="file_bukti_tindaklanjut_div">
-                <input type="checkbox" class="form-check-input" id="file_bukti_tindaklanjut_form" name="file_bukti_tindaklanjut" value="1" {{ old('file_bukti_tindaklanjut') ? 'checked' : '' }}>
-                <label for="file_bukti_tindaklanjut_form" class="form-check-label">Sertakan File Bukti Tindak Lanjut</label>
-            </div>
-
-           <div class="mb-3 d-none" id="bukti_tindaklanjut_file_div">
-                <div id="multiple_bukti_tindaklanjut_file_wrapper">
-                    <label class="form-label">Bukti Tindak Lanjut <span class="text-danger">*</span></label>
-                    <div class="bukti-tindaklanjut-file-group mb-2 d-flex align-items-center gap-2">
-                        {{-- Perbaikan: sesuaikan nama field dengan controller (double underscore) dan hilangkan titik sebelum [] --}}
-                        <input type="file" class="form-control @error('bukti_tindaklanjut__file_list.0') is-invalid @enderror" name="bukti_tindaklanjut__file_list[]" placeholder="Masukkan file bukti tindak lanjut">
-                        <button type="button" class="btn btn-danger btn-sm d-none remove-bukti-tindaklanjut_file"><i class="ti ti-x"></i></button>
-                    </div>
-                    {{-- Perbaikan key error --}}
-                    @error('bukti_tindaklanjut__file_list.*')
-                        <div class="invalid-feedback d-block">{{ $message }}</div>
-                    @enderror
+            <div class="d-flex flex-column gap-3">
+                <div class="mb-3 form-check d-none" id="file_bukti_tindaklanjut_div">
+                    <input type="checkbox" class="form-check-input" id="file_bukti_tindaklanjut_form" name="file_bukti_tindaklanjut" value="1" {{ old('file_bukti_tindaklanjut') ? 'checked' : '' }}>
+                    <label for="file_bukti_tindaklanjut_form" class="form-check-label">Sertakan File Bukti Tindak Lanjut</label>
                 </div>
-                <button type="button" class="btn btn-success btn-sm mb-3" id="add_bukti_tindaklanjut_file"><i class="ti ti-plus"></i> Tambah Bukti</button>
+
+                <div class="mb-3 d-none" id="bukti_tindaklanjut_file_div">
+                    <div id="multiple_bukti_tindaklanjut_file_wrapper">
+                        <label class="form-label">Bukti Tindak Lanjut <span class="text-danger">*</span></label>
+                        <div class="bukti-tindaklanjut-file-group mb-2 d-flex align-items-center gap-2">
+                            {{-- Perbaikan: sesuaikan nama field dengan controller (double underscore) dan hilangkan titik sebelum [] --}}
+                            <input type="file" class="form-control @error('bukti_tindaklanjut__file_list.0') is-invalid @enderror" name="bukti_tindaklanjut__file_list[]" placeholder="Masukkan file bukti tindak lanjut">
+                            <button type="button" class="btn btn-danger btn-sm d-none remove-bukti-tindaklanjut_file"><i class="ti ti-x"></i></button>
+                        </div>
+                        {{-- Perbaikan key error --}}
+                        @error('bukti_tindaklanjut__file_list.*')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <button type="button" class="btn btn-success btn-sm mb-3" id="add_bukti_tindaklanjut_file"><i class="ti ti-plus"></i> Tambah Bukti</button>
+                </div>
             </div>
 
             <div class="d-flex flex-column flex-md-row gap-3">
@@ -217,19 +236,12 @@
                     <label for="bukti_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut <span class="text-danger">*</span></label>
                     <textarea class="form-control" id="bukti_tindaklanjut_form" name="bukti_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('bukti_tindaklanjut') }}</textarea>
                 </div>
-                <div class="mb-3 col">
-                    <label for="deskripsi" class="form-label">Deskripsi Pengaduan <span class="text-danger">*</span></label>
-                    <textarea class="form-control @error('deskripsi') is-invalid @enderror" id="deskripsi" name="deskripsi" rows="4" placeholder="Deskripsi Pengaduan">{{ old('deskripsi') }}</textarea>
-                    @error('deskripsi')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
             </div>
 
             <div class="d-flex gap-3">
                 <x-button 
                     type="submit" 
-                    id="submitLayananButton"
+                    id="savePengaduan"
                     class="btn-primary ms-auto d-block" 
                     component_type="loading"
                 >
@@ -289,35 +301,39 @@
             platformSelect.addEventListener('change', ()=>{ toggleFormWrapper(); toggleNomorAgenda(); });
             toggleFormWrapper();
             toggleNomorAgenda();
+
             const statuspengaduanForm = document.getElementById('statuspengaduanid');
             const tanggalTutupDiv = document.getElementById('tanggal_tutup_div');
+            const deskripsiPenyelesaianPengaduanDiv = document.getElementById('deskripsi_penyelesaian_pengaduan_div');
             const fileBuktiTindakLanjutDiv = document.getElementById('file_bukti_tindaklanjut_div');
             const fileBuktiTindakLanjutForm = document.getElementById('file_bukti_tindaklanjut_form');
             const multipleBuktiTindakLanjutWrapper = document.getElementById('bukti_tindaklanjut_file_div');
             const buktiTindakLanjutDiv = document.getElementById('bukti_tindaklanjut_div');
             const buktiTindakLanjutForm = document.getElementById('bukti_tindaklanjut_form');
             const statusTindakLanjut = document.getElementById('statustindaklanjutid');
-            const tanggalTindaklanjutDiv = document.getElementById('tanggal_tindaklanjut_div');
+            // const tanggalTindaklanjutDiv = document.getElementById('tanggal_tindaklanjut_div');
             const tanggalTindaklanjutForm = document.getElementById('tanggal_tindaklanjut_form');
             function toggleStatusPengaduanFields() {
                 const selectedValue = statuspengaduanForm.value;
                 if (selectedValue === '2') { // Assuming '2' is the value for "Tutup"
                     tanggalTutupDiv.classList.remove('d-none');
+                    deskripsiPenyelesaianPengaduanDiv.classList.remove('d-none');
                 } else {
                     tanggalTutupDiv.classList.add('d-none');
+                    deskripsiPenyelesaianPengaduanDiv.classList.add('d-none');
                 }
             }
             function toggleTindakLanjutFields() {
                 const selectedValue = statusTindakLanjut.value;
                 if (selectedValue === '1') { // Assuming '2' is the value for "Sudah Ditindaklanjuti"
-                    tanggalTindaklanjutDiv.classList.remove('d-none');
+                    // tanggalTindaklanjutDiv.classList.remove('d-none');
                     buktiTindakLanjutDiv.classList.remove('d-none');
                     fileBuktiTindakLanjutDiv.classList.remove('d-none');
                 } else {
-                    tanggalTindaklanjutDiv.classList.add('d-none');
+                    // tanggalTindaklanjutDiv.classList.add('d-none');
                     buktiTindakLanjutDiv.classList.add('d-none');
                     fileBuktiTindakLanjutDiv.classList.add('d-none');
-                    tanggalTindaklanjutForm.value = '';
+                    // tanggalTindaklanjutForm.value = '';
                     buktiTindakLanjutForm.value = '';
                 }
             }

@@ -2,15 +2,7 @@
     <x-slot:title>Kategori Pelapor</x-slot:title>
 
     <x-alert />
-    @error('file')
-        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
-        <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
-        <div>
-            <strong>Gagal!</strong> {{ $message }}
-        </div>
-        <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
-    </div>
-    @enderror
+    
     <div class="card p-3">
         <div class="d-flex justify-content-end gap-3 mb-5">
             <x-button 
@@ -31,10 +23,7 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <x-search-form-data 
-                :route="route('kategori-pelapor.index')" 
-                placeholder="Cari kategori pelapor..."
-            />
+            <x-search-form-data :route="route('kategori-pelapor.index')" />
         </div>
         <!-- Desktop Table -->
         <x-table :data="$kategori_pelapor">
@@ -56,10 +45,15 @@
                 @forelse ($kategori_pelapor as $item)
                     {{-- Mobile View --}}
                     <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                        <td class="whitespace-nowrap">
+                        <td class="whitespace-nowrap text-center">
                             {{ $loop->iteration + ($kategori_pelapor->currentPage() - 1) * $kategori_pelapor->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">{{ $item->nama_kategori }}</td>
+                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
+                            {{ $item->nama_kategori }}
+                            <span>
+                                <i class="ti ti-chevron-down"></i>
+                            </span>
+                        </td>
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
                         <td colspan="2" class="whitespace-nowrap bg-light">
@@ -86,7 +80,7 @@
 
                     {{-- Desktop View --}}
                     <tr class="d-md-table-row d-none">
-                        <td class="whitespace-nowrap">
+                        <td class="whitespace-nowrap text-center">
                             {{ $loop->iteration + ($kategori_pelapor->currentPage() - 1) * $kategori_pelapor->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">{{ $item->nama_kategori }}</td>

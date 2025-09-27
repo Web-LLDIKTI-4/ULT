@@ -19,11 +19,12 @@ class Pengaduan extends Model
         'identitas_pelapor',
         'nama_instansi',
         'nomor_agenda',
-        'tanggal_pengaduan_tertutup',
+        'tanggal_penyelesaian_pengaduan',
         'tanggal_tindaklanjut',
         'bukti_dokumen_tindaklanjut',
         'deskripsi_tindaklanjut',
-        'deskripsi',
+        'deskripsi_pengaduan',
+        'deskripsi_penyelesaian_pengaduan',
     ];
 
     protected $casts = [

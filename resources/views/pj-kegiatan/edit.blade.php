@@ -1,6 +1,5 @@
 <x-app>
     <x-slot:title>Edit Penanggung Jawab Kegiatan</x-slot:title>
-    <x-slot:breadcrumb>Edit Penanggung Jawab Kegiatan</x-slot:breadcrumb>
 
     <x-alert />
     <div class="card p-3">
@@ -19,7 +18,7 @@
             <div class="d-flex justify-content-end gap-3">
                 <x-button 
                     type="submit" 
-                    id="submitPenanggungJawabKegiatanButton"
+                    id="savePJKegiatan"
                     class="btn-primary ms-auto d-block" 
                     component_type="loading"
                 >

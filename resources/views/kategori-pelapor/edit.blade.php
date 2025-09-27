@@ -1,6 +1,5 @@
 <x-app>
-    <x-slot:title>Kategori Pelapor</x-slot:title>
-    <x-slot:breadcrumb>Edit Kategori Pelapor</x-slot:breadcrumb>
+    <x-slot:title>Edit Kategori Pelapor</x-slot:title>
     
     <x-alert />
     <div class="card p-3">

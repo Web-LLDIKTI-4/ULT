@@ -13,8 +13,14 @@ class Settings extends Model
         'app_name',
         'instansi',
         'theme_color',
+        'favicon',
         'logo',
         'background_image',
+        'link_tiktok',
+        'link_x',
+        'link_instagram',
+        'link_facebook',
+        'link_youtube',
         'cap_stempel',
     ];
 }

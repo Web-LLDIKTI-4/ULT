@@ -2,6 +2,7 @@
     <x-slot:title>Status Pengaduan</x-slot:title>
 
     <x-alert />
+
     <div class="card p-3">
         <div class="d-flex justify-content-end gap-3 mb-5">
             <x-button 
@@ -33,13 +34,13 @@
                 {{-- Mobile View --}}
                 <tr class="d-md-none d-table-row">
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Status</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Status Pengaduan</th>
                 </tr>
 
                 {{-- Desktop View --}}
                 <tr class="d-md-table-row d-none">
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Status</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Status Pengaduan</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
                 </tr>
             </thead>
@@ -50,7 +51,12 @@
                         <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($status_pengaduan->currentPage() - 1) * $status_pengaduan->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">{{ $item->nama_status_pengaduan }}</td>
+                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
+                            {{ $item->nama_status_pengaduan }}
+                            <span>
+                                <i class="ti ti-chevron-down"></i>
+                            </span>
+                        </td>
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
                         <td colspan="2" class="whitespace-nowrap bg-light">

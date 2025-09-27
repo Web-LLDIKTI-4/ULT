@@ -88,6 +88,7 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
             'Bukti Dokumen',
             'Daftar Nama File Bukti',
             'Deskripsi Pengaduan',
+            'Deskripsi Penyelesaian Pengaduan'
         ];
     }
 
@@ -116,7 +117,8 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
             $row->deskripsi_tindaklanjut,
             $row->bukti_dokumen_tindaklanjut,
             $files->implode(', '),
-            $row->deskripsi
+            $row->deskripsi_pengaduan,
+            $row->deskripsi_penyelesaian_pengaduan
         ];
     }
 
@@ -125,7 +127,7 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
         return [
             AfterSheet::class => function(AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $lastColumn = 'Q'; // 17 kolom A-Q
+                $lastColumn = 'S'; // 19 kolom A-S
                 $highestRow = $sheet->getHighestRow();
 
                 // Style header: bold + background color + center

@@ -104,9 +104,10 @@ class PengaduanController extends Controller
             'statustindaklanjutid' => 'required|exists:status_tindaklanjut,id',
             'timkerjaid' => 'required|exists:tim_kerja,id',
             'nama_instansi' => 'required|max:100',
-            'tanggalpengaduan' => 'required|date',
-            'deskripsi' => 'required',
-            'tanggalpengaduantertutup' => 'nullable|date|required_if:statuspengaduanid,2',
+            'tanggal_pengaduan' => 'required|date',
+            'deskripsi_pengaduan' => 'required',
+            'deskripsi_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
+            'tanggal_penyelesaian_pengaduan' => 'nullable|date|required_if:statuspengaduanid,2',
             'tanggal_tindaklanjut' => 'nullable|date|required_if:statustindaklanjutid,1',
             'bukti_tindaklanjut' => 'nullable|required_if:statustindaklanjutid,1',
             'file_bukti_tindaklanjut' => 'nullable', // checkbox
@@ -128,9 +129,10 @@ class PengaduanController extends Controller
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
             'timkerjaid.required' => 'Tim kerja harus dipilih.',
             'nama_instansi.required' => 'Nama instansi harus diisi.',
-            'tanggalpengaduan.required' => 'Tanggal pengaduan harus diisi.',
-            'deskripsi.required' => 'Deskripsi pengaduan harus diisi.',
-            'tanggalpengaduantertutup.required_if' => 'Tanggal pengaduan tertutup harus diisi.',
+            'tanggal_pengaduan.required' => 'Tanggal pengaduan harus diisi.',
+            'deskripsi_pengaduan.required' => 'Deskripsi pengaduan harus diisi.',
+            'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
+            'deskripsi_penyelesaian_pengaduan.required_if' => 'Deskripsi penyelesaian pengaduan harus diisi.',
             'tanggal_tindaklanjut.required_if' => 'Tanggal tindak lanjut harus diisi.',
             'bukti_tindaklanjut.required_if' => 'Deskripsi tindak lanjut harus diisi.',
             'bukti_tindaklanjut__file_list.required_if' => 'Minimal satu file bukti tindak lanjut harus diunggah.',
@@ -160,14 +162,15 @@ class PengaduanController extends Controller
             'statuspengaduanid' => $request->statuspengaduanid,
             'statustindaklanjutid' => $request->statustindaklanjutid,
             'timkerjaid' => $request->timkerjaid,
-            'tanggal_pengaduan' => $request->tanggalpengaduan,
+            'tanggal_pengaduan' => $request->tanggal_pengaduan,
             'identitas_pelapor' => $identitas,
             'nama_instansi' => $request->nama_instansi,
-            'tanggal_pengaduan_tertutup' => $request->statuspengaduanid == '2' ? $request->tanggalpengaduantertutup : null,
+            'tanggal_penyelesaian_pengaduan' => $request->statuspengaduanid == '2' ? $request->tanggal_penyelesaian_pengaduan : null,
             'tanggal_tindaklanjut' => $request->statustindaklanjutid == '1' ? $request->tanggal_tindaklanjut : null,
             'bukti_dokumen_tindaklanjut' => $request->statustindaklanjutid == '1' ? $buktiDokumenFlag : 'TIDAK',
             'deskripsi_tindaklanjut' => $request->statustindaklanjutid == '1' ? $request->bukti_tindaklanjut : null,
-            'deskripsi' => $request->deskripsi,
+            'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
+            'deskripsi_penyelesaian_pengaduan' => $request->statuspengaduanid == '2' ? $request->deskripsi_penyelesaian_pengaduan : null,
             'nomor_agenda' => $request->platformid == 5 ? $request->nomor_agenda : null,
         ]);
 
@@ -244,7 +247,7 @@ class PengaduanController extends Controller
     {
         $pengaduan = Pengaduan::findOrFail($id);
 
-        // Validasi: pada update file baru tidak wajib walau checkbox dicentang (user bisa hanya hapus).
+        // Validasi: gunakan penamaan field yang sama seperti create & edit
         $request->validate([
             'platformid' => 'required|exists:platform_pengaduan,id',
             'kategoripelaporid' => 'required|exists:kategori_pelapor,id',
@@ -253,13 +256,14 @@ class PengaduanController extends Controller
             'statustindaklanjutid' => 'required|exists:status_tindaklanjut,id',
             'timkerjaid' => 'required|exists:tim_kerja,id',
             'nama_instansi' => 'required|max:100',
-            'tanggalpengaduan' => 'required|date',
-            'deskripsi' => 'required',
-            'tanggalpengaduantertutup' => 'nullable|date|required_if:statuspengaduanid,2',
+            'tanggal_pengaduan' => 'required|date',
+            'deskripsi_pengaduan' => 'required',
+            'tanggal_penyelesaian_pengaduan' => 'nullable|date|required_if:statuspengaduanid,2',
+            'deskripsi_penyelesaian_pengaduan' => 'nullable|required_if:statuspengaduanid,2',
             'tanggal_tindaklanjut' => 'nullable|date|required_if:statustindaklanjutid,1',
             'bukti_tindaklanjut' => 'nullable|required_if:statustindaklanjutid,1',
             'file_bukti_tindaklanjut' => 'nullable',
-            'bukti_tindaklanjut__file_list' => 'nullable|array', // di-update: tidak required_if
+            'bukti_tindaklanjut__file_list' => 'nullable|array',
             'bukti_tindaklanjut__file_list.*' => 'file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx',
             'identitas_pelapor_instagram' => 'required_if:platformid,1|max:100',
             'identitas_pelapor_whatsapp' => 'required_if:platformid,2|max:100',
@@ -276,9 +280,10 @@ class PengaduanController extends Controller
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
             'timkerjaid.required' => 'Tim kerja harus dipilih.',
             'nama_instansi.required' => 'Nama instansi harus diisi.',
-            'tanggalpengaduan.required' => 'Tanggal pengaduan harus diisi.',
-            'deskripsi.required' => 'Deskripsi pengaduan harus diisi.',
-            'tanggalpengaduantertutup.required_if' => 'Tanggal pengaduan tertutup harus diisi.',
+            'tanggal_pengaduan.required' => 'Tanggal pengaduan harus diisi.',
+            'deskripsi_pengaduan.required' => 'Deskripsi pengaduan harus diisi.',
+            'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
+            'deskripsi_penyelesaian_pengaduan.required_if' => 'Deskripsi penyelesaian pengaduan harus diisi.',
             'tanggal_tindaklanjut.required_if' => 'Tanggal tindak lanjut harus diisi.',
             'bukti_tindaklanjut.required_if' => 'Deskripsi tindak lanjut harus diisi.',
             'bukti_tindaklanjut__file_list.array' => 'Format bukti tindak lanjut tidak valid.',
@@ -299,7 +304,6 @@ class PengaduanController extends Controller
 
         $statusIsTL = $request->statustindaklanjutid == '1';
 
-        // Update dasar tanpa mematok flag dokumen (flag akan dihitung ulang di akhir)
         $pengaduan->update([
             'platformid' => $request->platformid,
             'kategoripelaporid' => $request->kategoripelaporid,
@@ -307,13 +311,14 @@ class PengaduanController extends Controller
             'statuspengaduanid' => $request->statuspengaduanid,
             'statustindaklanjutid' => $request->statustindaklanjutid,
             'timkerjaid' => $request->timkerjaid,
-            'tanggal_pengaduan' => $request->tanggalpengaduan,
+            'tanggal_pengaduan' => $request->tanggal_pengaduan,
             'identitas_pelapor' => $identitas,
             'nama_instansi' => $request->nama_instansi,
-            'tanggal_pengaduan_tertutup' => $request->statuspengaduanid == '2' ? $request->tanggalpengaduantertutup : null,
+            'tanggal_penyelesaian_pengaduan' => $request->statuspengaduanid == '2' ? $request->tanggal_penyelesaian_pengaduan : null,
             'tanggal_tindaklanjut' => $statusIsTL ? $request->tanggal_tindaklanjut : null,
             'deskripsi_tindaklanjut' => $statusIsTL ? $request->bukti_tindaklanjut : null,
-            'deskripsi' => $request->deskripsi,
+            'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
+            'deskripsi_penyelesaian_pengaduan' => $request->statuspengaduanid == '2' ? $request->deskripsi_penyelesaian_pengaduan : null,
             'nomor_agenda' => $request->platformid == 5 ? $request->nomor_agenda : null,
         ]);
 
@@ -348,7 +353,7 @@ class PengaduanController extends Controller
 
         if ($pengaduan->statuspengaduanid == '2') {
             NewNotification::dispatch(
-                1, // user dengan role 1 SUPERADMIN
+                1,
                 '/pengaduan/' . $pengaduan->id . '/show',
                 'Pengaduan Telah Ditutup', 
                 'Pengaduan terkait ' . $pengaduan->klasifikasi_layanan->nama_klasifikasi . ' telah ditutup.'

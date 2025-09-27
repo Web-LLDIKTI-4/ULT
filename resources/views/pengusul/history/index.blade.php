@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>History Pengajuan</x-slot:title>
+    <x-slot:title>Riwayat Pengajuan Audiensi</x-slot:title>
 
     <div class="card p-3">
         <div class="d-flex flex-column flex-md-row mb-3 gap-3">
@@ -30,10 +30,7 @@
                     @endforeach
                 </select>
             </form>
-            <x-search-form-data 
-                :route="route('pengusul.history.index')" 
-                placeholder="Cari pengajuan..."
-            />
+            <x-search-form-data :route="route('pengusul.history.index')" />
         </div>
         <!-- Data Table -->
         <x-table :data="$pengajuan">

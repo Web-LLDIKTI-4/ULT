@@ -51,6 +51,9 @@ class DatabaseSeeder extends Seeder
         $permKlasifikasiLayanan = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Klasifikasi Layanan', 'group_name' => 'manage-klasifikasi-layanan'], []
         );
+        $permJenisLayanan = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Jenis Layanan', 'group_name' => 'manage-jenis-layanan'], []
+        );
         $permStatusTindaklanjut = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Status Tindak Lanjut', 'group_name' => 'manage-status-tindaklanjut'], []
         );
@@ -101,6 +104,7 @@ class DatabaseSeeder extends Seeder
             $permPermissions->id, 
             $permRoles->id, 
             $permKlasifikasiLayanan->id,
+            $permJenisLayanan->id,
             $permKategoriPelapor->id, 
             $permPlatformPengaduan->id,
             $permStatusTindaklanjut->id, 
@@ -225,7 +229,7 @@ class DatabaseSeeder extends Seeder
             ['settingsid' => 1],
             [
                 'app_name' => 'Sistem Penerima Layanan Tamu',
-                'instansi' => 'Nama Instansi',
+                'instansi' => 'LLDIKTI Wilayah IV',
                 'theme_color' => '#1570e8'
             ]
         );
@@ -245,15 +249,17 @@ class DatabaseSeeder extends Seeder
         \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Lembaga']);
 
         // Klasifikasi Layanan
-        \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Pengaduan Pelayanan Publik']);
-        \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Konsultasi']);
         \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Konflik Jabatan']);
         \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Perundungan']);
         \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Gratifikasi']);
 
+        // Jenis Layanan
+        \App\Models\JenisLayanan::firstOrCreate(['nama_layanan' => 'Pengaduan Pelayanan Publik']);
+        \App\Models\JenisLayanan::firstOrCreate(['nama_layanan' => 'Konsultasi']);
+
         // Status Pengaduan
-        \App\Models\StatusPengaduan::firstOrCreate(['nama_status_pengaduan' => 'Terbuka']);
-        \App\Models\StatusPengaduan::firstOrCreate(['nama_status_pengaduan' => 'Tertutup']);
+        \App\Models\StatusPengaduan::firstOrCreate(['nama_status_pengaduan' => 'Buka']);
+        \App\Models\StatusPengaduan::firstOrCreate(['nama_status_pengaduan' => 'Tutup']);
 
         // Status Tindak Lanjut
         \App\Models\StatusTindakLanjut::firstOrCreate(['nama_status_tindaklanjut' => 'Sudah Ditindaklanjut']);

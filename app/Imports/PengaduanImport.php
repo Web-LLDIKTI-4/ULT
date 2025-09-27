@@ -67,6 +67,7 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                 $nomorAgenda     = $this->col($row, ['nomor_agenda','nomor-agenda','Nomor Agenda']);
                 $deskripsiTL     = $this->col($row, ['deskripsi_tindak_lanjut','deskripsi_tindak_lanjut','deskripsi-tindak-lanjut','Deskripsi Tindak Lanjut']);
                 $deskripsiPeng   = $this->col($row, ['deskripsi','deskripsi_pengaduan','deskripsi-pengaduan','Deskripsi Pengaduan']);
+                $deskripsiPeny   = $this->col($row, ['deskripsi_penyelesaian_pengaduan','deskripsi-penyelesaian-pengaduan','Deskripsi Penyelesaian Pengaduan']); // IGNORE
                 $buktiFlagRaw    = $this->col($row, ['bukti_dokumen','bukti-dokumen','Bukti Dokumen']);
                 $fileListRaw     = $this->col($row, ['daftar_nama_file_bukti','daftar-nama-file-bukti','Daftar Nama File Bukti']);
                 $tglPengRaw      = $this->col($row, ['tanggal_pengaduan','tanggal-pengaduan','Tanggal Pengaduan']);
@@ -82,6 +83,7 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                 if ($statusTLName === '') $requiredMissing[] = 'Status Tindak Lanjut';
                 if ($timKerjaName === '') $requiredMissing[] = 'PIC Tim Kerja';
                 if ($deskripsiPeng === null || $deskripsiPeng === '') $requiredMissing[] = 'Deskripsi Pengaduan';
+                if ($deskripsiPeny === null || $deskripsiPeny === '') $requiredMissing[] = 'Deskripsi Penyelesaian Pengaduan';
                 if ($requiredMissing) { $this->errors[] = "Baris {$rowNumber}: Kolom wajib tidak boleh kosong: " . implode(', ', $requiredMissing); continue; }
 
                 $userId = $this->currentUserId;
@@ -126,7 +128,8 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                     'tanggal_tindaklanjut' => $tglTL,
                     'bukti_dokumen_tindaklanjut' => $buktiFlag,
                     'deskripsi_tindaklanjut' => $deskripsiTL ?: null,
-                    'deskripsi' => $deskripsiPeng,
+                    'deskripsi_pengaduan' => $deskripsiPeng,
+                    'deskripsi_penyelesaian_pengaduan' => $deskripsiPeny ?: null, // IGNORE
                 ]);
                 $this->importedCount++;
 

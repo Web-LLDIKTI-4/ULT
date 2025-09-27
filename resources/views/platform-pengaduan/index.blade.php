@@ -2,15 +2,7 @@
     <x-slot:title>Platform Pengaduan</x-slot:title>
 
     <x-alert />
-    @error('file')
-        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
-        <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
-        <div>
-            <strong>Gagal!</strong> {{ $message }}
-        </div>
-        <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
-    </div>
-    @enderror
+    
     <div class="card p-3">
         <div class="d-flex justify-content-end gap-3 mb-5">
             <x-button 
@@ -31,10 +23,7 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <x-search-form-data 
-                :route="route('platform-pengaduan.index')" 
-                placeholder="Cari platform..."
-            />
+            <x-search-form-data :route="route('platform-pengaduan.index')" />
         </div>
         <!-- Desktop Table -->
         <x-table :data="$platform_pengaduan">
@@ -59,7 +48,12 @@
                         <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($platform_pengaduan->currentPage() - 1) * $platform_pengaduan->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">{{ $item->nama_platform }}</td>
+                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
+                            {{ $item->nama_platform }}
+                            <span>
+                                <i class="ti ti-chevron-down"></i>
+                            </span>
+                        </td>
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
                         <td colspan="2" class="whitespace-nowrap bg-light">

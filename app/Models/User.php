@@ -95,6 +95,7 @@ class User extends Authenticatable
     public function notifications() {
         return $this->hasMany(Notifications::class, 'userid');
     }
+    
     public function sendEmailVerificationNotification()
     {
         $this->notify(new EmailVerificationNotification);

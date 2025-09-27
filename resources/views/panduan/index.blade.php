@@ -58,15 +58,15 @@
             <thead>
                 {{-- Mobile View --}}
                 <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul Panduan</th>
                 </tr>
 
                 {{-- Desktop View --}}
                 <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul Panduan</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Aksi</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -76,24 +76,27 @@
                         <td class="whitespace-nowrap text-center">
                             {{ $loop->iteration + ($panduan->currentPage() - 1) * $panduan->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">
+                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
                             {{ $item->judul }}
+                            <span>
+                                <i class="ti ti-chevron-down"></i>
+                            </span>
                         </td>
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
                         <td colspan="2" class="bg-light">
-                            <div class="d-flex gap-3 mt-2">
-                                <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('panduan.detail', $item->id) }}'">
-                                    Lihat
+                            <div class="d-flex justify-content-center align-items-center gap-3">
+                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('panduan.detail', $item->id) }}'">
+                                    <i class="ti ti-eye"></i>
                                 </x-button>
 
                                 @if (auth()->user()->roles->id === 1)
-                                    <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('panduan.edit', $item->id) }}'">
+                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('panduan.edit', $item->id) }}'">
                                         <i class="ti ti-pencil"></i>
                                     </x-button>
                                     <x-button 
                                         type="button" 
-                                        class="btn-danger col"
+                                        class="btn-danger"
                                         data-bs-toggle="modal" 
                                         data-bs-target="#modalDataDelete{{ $item->id }}"
                                     >
@@ -110,19 +113,19 @@
                             {{ $loop->iteration + ($panduan->currentPage() - 1) * $panduan->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">{{ $item->judul }}</td>
-                        <td>
-                            <div class="d-flex flex-column flex-md-row gap-3 mt-2">
-                                <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('panduan.detail', $item->id) }}'">
-                                    Lihat
+                        <td class="whitespace-nowrap text-center">
+                            <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('panduan.detail', $item->id) }}'">
+                                    <i class="ti ti-eye"></i>
                                 </x-button>
 
                                 @if (auth()->user()->roles->id === 1)
-                                    <x-button type="button" class="btn-primary col" onclick="window.location.href='{{ route('panduan.edit', $item->id) }}'">
+                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('panduan.edit', $item->id) }}'">
                                         <i class="ti ti-pencil"></i>
                                     </x-button>
                                     <x-button 
                                         type="button" 
-                                        class="btn-danger col" 
+                                        class="btn-danger" 
                                         data-bs-toggle="modal" 
                                         data-bs-target="#modalDelete{{ $item->id }}"
                                     >

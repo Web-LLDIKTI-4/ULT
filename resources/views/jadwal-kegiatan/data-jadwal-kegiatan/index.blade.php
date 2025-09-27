@@ -3,6 +3,15 @@
 
     <x-alert />
     <div class="card p-3">
+        <div class="d-flex flex-column flex-md-row justify-content-end align-items-start align-items-md-center mb-5 gap-3">
+            <x-button 
+                type="button" 
+                class="btn-primary" 
+                onclick="window.location.href='{{ route('jadwal-kegiatan.index') }}'"
+            >
+                <i class="ti ti-calendar"></i> Lihat Versi Kalendar
+            </x-button>
+        </div>
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
             <form action="{{ route('jadwal-kegiatan.data') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
                 <label for="limit">Tampilkan</label>
@@ -13,29 +22,26 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <x-search-form-data 
-                :route="route('jadwal-kegiatan.data')" 
-                placeholder="Cari jadwal kegiatan..."
-            />
+            <x-search-form-data :route="route('jadwal-kegiatan.data')" />
         </div>
         <!-- Data Table -->
         <x-table :data="$jadwal_kegiatan">
             <thead>
                 {{-- Mobile View --}}
                 <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Kegiatan</th>
                 </tr>
 
                 {{-- Desktop View --}}
                 <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Kegiatan</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">PJ Kegiatan</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lokasi</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Aksi</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
                 </tr>
             </thead>
             <tbody>
@@ -45,24 +51,18 @@
                         <td class="whitespace-nowrap text-center">
                             {{ $loop->iteration + ($jadwal_kegiatan->currentPage() - 1) * $jadwal_kegiatan->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">
-                            {{ $item->nama_kegiatan }}
-                            <br />
-                            <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</span>
+                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
+                            <div> 
+                                {{ $item->nama_kegiatan }}
+                                <br />
+                                <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</span>
+                            </div>
+                            <i class="ti ti-chevron-down"></i>
                         </td>
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
                         <td colspan="2" class="whitespace-nowrap bg-light">
-                            <strong>Tanggal : </strong> {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB
-                            <br />
-                            <strong>Nama Kegiatan : </strong> {{ $item->nama_kegiatan }}
-                            <br />
-                            <strong>Penanggung Jawab Kegiatan : </strong> {{ $item->pj_kegiatan->nama_pj }}
-                            <br />
-                            <strong>Lokasi : </strong> {{ $item->lokasi }}
-                            <br />
-                            <strong>Keterangan : </strong> {!! format_text($item->keterangan) !!}
-                            <div class="d-flex justify-content-center gap-3 mt-3">
+                            <div class="d-flex justify-content-center gap-3">
                                 <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('jadwal-kegiatan.edit', $item->id) }}'">
                                     <i class="ti ti-pencil"></i>
                                 </x-button>
@@ -83,7 +83,7 @@
                         <td class="whitespace-nowrap text-center">
                             {{ $loop->iteration + ($jadwal_kegiatan->currentPage() - 1) * $jadwal_kegiatan->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
+                        <td class="whitespace-nowrap text-center">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
                         <td class="whitespace-nowrap">{{ $item->nama_kegiatan }}</td>
                         <td class="whitespace-nowrap">{{ $item->pj_kegiatan->nama_pj }}</td>
                         <td class="whitespace-nowrap">{{ $item->lokasi }}</td>

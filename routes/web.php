@@ -230,9 +230,18 @@ Route::middleware('auth')->group(function () {
         Route::put('klasifikasi-layanan/{id}/update', [KlasifikasiLayananController::class, 'update'])->name('klasifikasi-layanan.update');
 
         Route::delete('klasifikasi-layanan/{id}/delete', [KlasifikasiLayananController::class, 'destroy'])->name('klasifikasi-layanan.destroy');
+    });
 
-        Route::post('klasifikasi-layanan/import', [KlasifikasiLayananController::class, 'import'])->name('klasifikasi-layanan.import');
-        Route::get('klasifikasi-layanan/export', [KlasifikasiLayananController::class, 'export'])->name('klasifikasi-layanan.export');
+    Route::middleware('permission:manage-jenis-layanan')->group(function () {
+        Route::get('jenis-layanan', [\App\Http\Controllers\JenisLayananController::class, 'index'])->name('jenis-layanan.index');
+
+        Route::get('jenis-layanan/create', [\App\Http\Controllers\JenisLayananController::class, 'create'])->name('jenis-layanan.create');
+        Route::post('jenis-layanan/store', [\App\Http\Controllers\JenisLayananController::class, 'store'])->name('jenis-layanan.store');
+
+        Route::get('jenis-layanan/{id}/edit', [\App\Http\Controllers\JenisLayananController::class, 'edit'])->name('jenis-layanan.edit');
+        Route::put('jenis-layanan/{id}/update', [\App\Http\Controllers\JenisLayananController::class, 'update'])->name('jenis-layanan.update');
+
+        Route::delete('jenis-layanan/{id}/delete', [\App\Http\Controllers\JenisLayananController::class, 'destroy'])->name('jenis-layanan.destroy');
     });
 
     Route::middleware('permission:manage-status-tindaklanjut')->group(function () {

@@ -1,6 +1,5 @@
 <x-app>
-    <x-slot:title>Panduan</x-slot:title>
-    <x-slot:breadcrumb>Lihat Panduan</x-slot:breadcrumb>
+    <x-slot:title>Detail Panduan</x-slot:title>
 
     <div class="card p-3">
         <div class="d-flex justify-content-between align-items-center mb-3">

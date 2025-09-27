@@ -1,6 +1,5 @@
 <x-app>
-    <x-slot:title>Kategori Pelapor</x-slot:title>
-    <x-slot:breadcrumb>Tambah Data</x-slot:breadcrumb>
+    <x-slot:title>Tambah Kategori Pelapor</x-slot:title>
 
     <x-alert />
     <div class="card p-3">
@@ -18,7 +17,7 @@
             <div class="d-flex justify-content-end gap-3">
                 <x-button 
                     type="submit" 
-                    id="submitKategoriPelaporButton"
+                    id="saveKategoriPelaporButton"
                     class="btn-primary ms-auto d-block"
                     component_type="loading"
                 >

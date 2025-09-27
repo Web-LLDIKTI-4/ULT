@@ -1,19 +1,8 @@
 <x-app>
-    <x-slot:title>Manajemen Pengguna</x-slot:title>
-    <x-slot:breadcrumb>Update Pengguna</x-slot:breadcrumb>
+    <x-slot:title>Edit Pengguna</x-slot:title>
     
     <x-alert />
-    {{-- @if ($errors->any())
-        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
-            <i class="ti ti-alert-triangle fs-5 me-2"></i>
-            <div>
-                @foreach ($errors->all() as $error)
-                    <strong>Gagal!</strong> {{ $error }} <br>
-                @endforeach
-            </div>
-            <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
-        </div>
-    @endif --}}
+
     <div class="card p-3">
         <form action="{{ route('users.update', $user->id) }}" method="POST" class="d-flex flex-column gap-3">
             @csrf
@@ -53,7 +42,7 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="col">
                     <label for="role" class="form-label">Role <span class="text-danger">*</span></label>
-                    <select class="form-select select2-single @if($errors->has('role')) is-invalid @endif" id="role" name="role">
+                    <select class="form-select @if($errors->has('role')) is-invalid @endif" id="role" name="role">
                         <option value="">Pilih Role</option>
                         @foreach($roles as $role)
                             <option value="{{ $role->id }}" @if(old('role', $user->roleid) == $role->id) selected @endif>
@@ -67,7 +56,7 @@
                 </div>
                 <div class="col">
                     <label for="status" class="form-label">Status Akun</label>
-                    <select class="form-select select2-single" id="status" name="status" value="{{ old('status') }}">
+                    <select class="form-select" id="status" name="status" value="{{ old('status') }}">
                         <option value="inactive" @if(old('status')=='inactive') selected @endif>Tidak Aktif</option>
                         <option value="active" @if(old('status')=='active') selected @endif>Aktif</option>
                     </select>
@@ -131,7 +120,6 @@
             </div>
         </form>
     </div>
-    <script src="{{ asset('js/validated-password.js') }}"></script>
     <script>
         document.getElementById('passwordCheckbox').addEventListener('change', function() {
             document.querySelector('.password_fields').classList.toggle('d-none', !this.checked);

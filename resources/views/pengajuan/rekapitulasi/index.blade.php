@@ -1,9 +1,5 @@
 <x-app>
-    @if (auth()->user()->roles && auth()->user()->hasPermission('superadmin'))
-        <x-slot:title>Rekapitulasi Data Pengajuan</x-slot:title>
-    @else
-        <x-slot:title>Sekretaris Dashboard</x-slot:title>
-    @endif
+    <x-slot:title>Data Audiensi</x-slot:title>
 
     <x-alert />
     @error('file')
@@ -60,10 +56,7 @@
                     <option value="older">Terlama</option>
                 </select>
             </form>
-            <x-search-form-data 
-                :route="route('pengajuan.rekapitulasi')" 
-                placeholder="Cari pengajuan..."
-            />
+            <x-search-form-data :route="route('pengajuan.rekapitulasi')" />
         </div>
         <!-- Data Table -->
         <x-table :data="$pengajuan">
@@ -88,7 +81,7 @@
                 @forelse ($pengajuan as $item)
                     {{-- Mobile View --}}
                     <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                        <td class="whitespace-nowrap">
+                        <td class="whitespace-nowrap text-center">
                             {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">
@@ -99,24 +92,9 @@
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
                         <td colspan="2" class="whitespace-nowrap bg-light">
-                            <strong>Tanggal Pengajuan : </strong> {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB
-                            <br />
-                            <strong>Perihal : </strong> {{ $item->perihal }}
-                            <br />
-                            <strong>Nama Pengusul : </strong> {{ $item->user->name }}
-                            <br />
-                            <strong>Pelaksanaan : </strong> {{ $item->pelaksanaan }}
-                            <br />
-                            <strong>Status : </strong> 
-                            @if ($item->status === 'approved')
-                                <span class="badge rounded-pill px-3 py-2 bg-success text-white">
-                                    <i class="ti ti-check"></i>
-                                    Disetujui
-                                </span>
-                            @endif
-                            <div class="d-flex justify-content-center gap-3 mt-3">
-                                <x-button type="button" class="btn-warning text-white" data-bs-toggle="modal" data-bs-target="#cancelPengajuanModal{{ $item->id }}">
-                                    <i class="ti ti-x"></i>
+                            <div class="d-flex justify-content-center gap-3">
+                                <x-button type="button" class="btn-danger text-white" data-bs-toggle="modal" data-bs-target="#cancelPengajuanModal{{ $item->id }}">
+                                    <i class="ti ti-x" data-bs-toggle="tooltip" data-bs-placement="top" title="Batalkan Pengajuan"></i>
                                 </x-button>
                                 <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('pengajuan.show', $item->id) }}'">
                                     <i class="ti ti-eye"></i>
@@ -136,13 +114,13 @@
 
                     {{-- Desktop View --}}
                     <tr class="d-md-table-row d-none">
-                        <td class="whitespace-nowrap">
+                        <td class="whitespace-nowrap text-center">
                             {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">{{ $item->user->name }}</td>
-                        <td class="whitespace-nowrap">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
+                        <td class="whitespace-nowrap text-center">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
                         <td class="whitespace-nowrap">{{ $item->perihal }}</td>
-                        <td class="whitespace-nowrap">
+                        <td class="whitespace-nowrap text-center">
                             @if ($item->status === 'approved')
                                 <span class="badge rounded-pill px-3 py-2 bg-success text-white">
                                     <i class="ti ti-check"></i>
@@ -153,8 +131,8 @@
                         <td colspan="2" class="whitespace-nowrap">
                             <div class="d-flex justify-content-center gap-3 mt-3">
                                 @if(now()->lte(\Carbon\Carbon::parse($item->tanggal)))
-                                    <x-button type="button" class="btn-warning text-white" data-bs-toggle="modal" data-bs-target="#cancelPengajuanModal{{ $item->id }}">
-                                        <i class="ti ti-x"></i>
+                                    <x-button type="button" class="btn-danger text-white" data-bs-toggle="modal" data-bs-target="#cancelPengajuanModal{{ $item->id }}">
+                                        <i class="ti ti-x" data-bs-toggle="tooltip" data-bs-placement="top" title="Batalkan Pengajuan"></i>
                                     </x-button>
                                 @endif
                                 <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('pengajuan.show', $item->id) }}'">

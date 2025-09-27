@@ -43,3 +43,35 @@ if (!function_exists('format_text')) {
     }
 }
 
+if (!function_exists('darken_color')) {
+    /**
+     * Gelapkan warna HEX berdasarkan persentase (0-100).
+     * Contoh: darken_color('#14438B', 15)
+     */
+    function darken_color($hexColor, int $percent = 10): string
+    {
+        if (!$hexColor) return '#000000';
+        $hex = ltrim(trim($hexColor), '#');
+        // expand 3-digit hex
+        if (strlen($hex) === 3) {
+            $hex = $hex[0].$hex[0].$hex[1].$hex[1].$hex[2].$hex[2];
+        }
+        if (strlen($hex) !== 6 || preg_match('/[^0-9a-fA-F]/', $hex)) {
+            // jika bukan hex valid, kembalikan asalnya (dengan # jika perlu)
+            return (str_starts_with($hexColor, '#') ? $hexColor : ('#'.$hexColor));
+        }
+        $r = hexdec(substr($hex, 0, 2));
+        $g = hexdec(substr($hex, 2, 2));
+        $b = hexdec(substr($hex, 4, 2));
+
+        $p = max(0, min(100, $percent));
+        $ratio = (100 - $p) / 100; // 15% -> 0.85
+
+        $r = (int) round($r * $ratio);
+        $g = (int) round($g * $ratio);
+        $b = (int) round($b * $ratio);
+
+        return sprintf('#%02x%02x%02x', $r, $g, $b);
+    }
+}
+

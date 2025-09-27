@@ -2,15 +2,7 @@
     <x-slot:title>Penanggung Jawab Kegiatan</x-slot:title>
 
     <x-alert />
-    @error('file')
-        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
-        <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
-        <div>
-            <strong>Gagal!</strong> {{ $message }}
-        </div>
-        <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
-    </div>
-    @enderror
+
     <div class="card p-3">
         <div class="d-flex justify-content-end gap-3 mb-5">
             <x-button 
@@ -31,10 +23,7 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <x-search-form-data 
-                :route="route('penanggung-jawab-kegiatan.index')" 
-                placeholder="Cari penanggung jawab kegiatan..."
-            />
+            <x-search-form-data :route="route('penanggung-jawab-kegiatan.index')" />
         </div>
         <!-- Data Table -->
         <x-table :data="$pj_kegiatan">
@@ -59,7 +48,12 @@
                         <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($pj_kegiatan->currentPage() - 1) * $pj_kegiatan->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">{{ $item->nama_pj }}</td>
+                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
+                            {{ $item->nama_pj }}
+                            <span>
+                                <i class="ti ti-chevron-down"></i>
+                            </span>
+                        </td>
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
                         <td colspan="2" class="whitespace-nowrap bg-light">

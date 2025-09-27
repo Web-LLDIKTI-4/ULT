@@ -42,6 +42,14 @@
                         </x-sidebar-link>
                     </li>
                 @endif
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-jenis-layanan'))
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('jenis-layanan.index') }}" :active="request()->routeIs('jenis-layanan.*')">
+                            <i class="ti ti-headset"></i>
+                            <p>Jenis Layanan</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-platform-pengaduan'))
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('platform-pengaduan.index') }}" :active="request()->routeIs('platform-pengaduan.*')">
@@ -277,18 +285,10 @@
                         </span>
                         <h4 class="text-section">Manajemen Jadwal Kegiatan</h4>
                     </li>
-                    @if (auth()->user()->roles->id != 1)
-                        <li class="nav-item">
-                            <x-sidebar-link href="{{ route('jadwal-kegiatan.index') }}" :active="request()->routeIs('jadwal-kegiatan.index')">
-                                <i class="ti ti-calendar-event"></i>
-                                <p>Jadwal Kegiatan</p>
-                            </x-sidebar-link>
-                        </li>
-                    @endif
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('jadwal-kegiatan.data') }}" :active="request()->routeIs('jadwal-kegiatan.data')">
                             <i class="ti ti-calendar"></i>
-                            <p>Data Jadwal Kegiatan</p>
+                            <p>Jadwal Kegiatan</p>
                         </x-sidebar-link>
                     </li>
                     @if (auth()->user()->roles->id != 1)
@@ -324,7 +324,7 @@
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('pengusul.pengajuan.draft') }}" :active="request()->routeIs('pengusul.pengajuan.draft')">
                             <i class="ti ti-calendar-time"></i>
-                            <p>Draft Pengajuan Audiensi</p>
+                            <p>Pengajuan Audiensi</p>
                         </x-sidebar-link>
                     </li>
                     <li class="nav-item">

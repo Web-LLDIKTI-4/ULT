@@ -1,6 +1,5 @@
 <x-app>
-    <x-slot:title>Status Layanan</x-slot:title>
-    <x-slot:breadcrumb>Edit Status Layanan</x-slot:breadcrumb>
+    <x-slot:title>Edit Status Tindak Lanjut</x-slot:title>
 
     <x-alert />
     <div class="card p-3">
@@ -19,7 +18,7 @@
             <div class="d-flex justify-content-end gap-3">
                 <x-button 
                     type="submit" 
-                    id="submitStatusLayananButton"
+                    id="saveStatus"
                     class="btn-primary ms-auto d-block" 
                     component_type="loading"
                 >

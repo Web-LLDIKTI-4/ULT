@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Dashboard Layanan</x-slot:title>
+    <x-slot:title>Dashboard</x-slot:title>
 
     <div class="card p-3">
         <h5 class="text-muted text-center mb-3">Total Data Pengaduan Per Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
@@ -24,22 +24,6 @@
         <h5 class="text-muted text-center mb-3">5 Kategori Pelapor Terbanyak</h5>
         <div id="chart-bar-top-kategori-pelapor"></div>
     </div>
-
-    {{-- <style>
-        #chart-line-total-pengaduan,
-        #chart-line-total-pengaduan-per-platform,
-        #chart-pie-status-pengaduan,
-        #chart-bar-top-kategori-pelapor {
-            /* max-height: 350px; */
-            border-radius: 12px;
-            padding: 16px;
-            box-sizing: border-box;
-            /* overflow: hidden; */
-            background: transparent;
-            justify-content: center;
-            align-items: center;
-        }
-    </style> --}}
 
     <script>
         document.addEventListener("DOMContentLoaded", function () {

@@ -1,18 +1,10 @@
 <x-app>
-    <x-slot:title>Data Layanan</x-slot:title>
+    <x-slot:title>Data Pengaduan</x-slot:title>
 
     <x-alert />
-    @error('file')
-        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
-        <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
-        <div>
-            <strong>Gagal!</strong> {{ $message }}
-        </div>
-        <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
-    </div>
-    @enderror
+    
     <div class="card p-3">
-        {{-- OPERATOR LAYANAN dan SUPERADMIN --}}
+        {{-- OPERATOR PENGADUAN dan SUPERADMIN --}}
         @if (auth()->user()->roles->id === 3 || auth()->user()->roles->id === 1)
                 <div class="d-flex justify-content-end gap-3 mb-5">
                     <x-button 
@@ -68,10 +60,7 @@
                     @endforeach
                 </select>
             </form>
-            <x-search-form-data 
-                :route="route('pengaduan.index')" 
-                placeholder="Cari pengaduan..."
-            />
+            <x-search-form-data :route="route('pengaduan.index')" />
         </div>
 
         <!-- Table -->
@@ -101,41 +90,34 @@
                         <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($pengaduan->currentPage() - 1) * $pengaduan->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap w-100">
-                            <span class="fw-semibold">{{ $item->identitas_pelapor }}</span>
-                            <br />
-                            <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal_pengaduan)->translatedFormat('d F Y') }}</span>
+                        <td class="whitespace-nowrap w-100 d-flex justify-content-between align-items-center">
+                            <div>
+                                <span class="fw-semibold">{{ $item->identitas_pelapor }}</span>
+                                <br />
+                                <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal_pengaduan)->translatedFormat('d F Y') }}</span>
+                            </div>
+                            <i class="ti ti-chevron-down"></i>
                         </td>
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
                         <td colspan="2" class="bg-light">
-                            <div class="p-3 m-0">
-                                <div class="mb-2"><strong>Nama:</strong> {{ $item->nama }}</div>
-                                <div class="mb-2"><strong>Jenis Platform:</strong> {{ $item->platform_pengaduan->nama_platform }}</div>
-                                <div class="mb-2">
-                                    <strong>Status Pengaduan:</strong> 
-                                    <span class="badge border-0 @if ($item->status_pengaduan->id === 1) bg-success @elseif($item->status_pengaduan->id === 2) bg-warning @else bg-secondary @endif">
-                                        {{ $item->status_pengaduan->nama_status_pengaduan }}
-                                    </span>
-                                </div>
-                                <div class="d-flex gap-3 justify-content-center">
-                                    <x-button type="button" class="btn-info text-sm" onclick="window.location.href='{{ route('pengaduan.detail', $item->id) }}'">
-                                        <i class="ti ti-eye"></i>
+                            <div class="d-flex gap-3 justify-content-center align-items-center">
+                                <x-button type="button" class="btn-info text-sm" onclick="window.location.href='{{ route('pengaduan.detail', $item->id) }}'">
+                                    <i class="ti ti-eye"></i>
+                                </x-button>
+                                @if (auth()->user()->roles->id === 3)
+                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('pengaduan.edit', $item->id) }}'">
+                                        <i class="ti ti-pencil"></i>
                                     </x-button>
-                                    @if (auth()->user()->roles->id === 3)
-                                        <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('pengaduan.edit', $item->id) }}'">
-                                            <i class="ti ti-pencil"></i>
-                                        </x-button>
-                                        <x-button 
-                                            type="button"
-                                            class="btn-danger"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#modalDeleteData{{ $item->id }}"
-                                        >
-                                            <i class="ti ti-trash"></i>
-                                        </x-button>
-                                    @endif
-                                </div>
+                                    <x-button 
+                                        type="button"
+                                        class="btn-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalDeleteData{{ $item->id }}"
+                                    >
+                                        <i class="ti ti-trash"></i>
+                                    </x-button>
+                                @endif
                             </div>
                         </td>
                     </tr>
@@ -146,12 +128,12 @@
                             {{ $loop->iteration + ($pengaduan->currentPage() - 1) * $pengaduan->perPage() }}
                         </td>
                         <td class="whitespace-nowrap">{{ $item->identitas_pelapor }}</td>
-                        <td class="whitespace-nowrap">{{ \Carbon\Carbon::parse($item->tanggal_pengaduan)->translatedFormat('d F Y') }}</td>
-                        <td class="whitespace-nowrap">
-                            @if ($item->tanggal_pengaduan_tertutup)
+                        <td class="whitespace-nowrap text-center">{{ \Carbon\Carbon::parse($item->tanggal_pengaduan)->translatedFormat('d F Y') }}</td>
+                        <td class="whitespace-nowrap text-center">
+                            @if ($item->tanggal_penyelesaian_pengaduan)
                                 @php
                                     $start = \Carbon\Carbon::parse($item->tanggal_pengaduan);
-                                    $end = \Carbon\Carbon::parse($item->tanggal_pengaduan_tertutup);
+                                    $end = \Carbon\Carbon::parse($item->tanggal_penyelesaian_pengaduan);
                                     $days = $start->diffInDays($end); // gunakan ->diffInDays($end, false) jika perlu nilai negatif
                                 @endphp
                                 {{ $days }} hari
@@ -159,9 +141,9 @@
                                 -
                             @endif
                         </td>
-                        <td class="whitespace-nowrap">{{ $item->platform_pengaduan->nama_platform }}</td>
-                        <td class="whitespace-nowrap">
-                            <span class="badge border-0 @if ($item->status_pengaduan->id === 1) bg-success @elseif($item->status_pengaduan->id === 2) bg-warning @else bg-secondary @endif">
+                        <td class="whitespace-nowrap text-center">{{ $item->platform_pengaduan->nama_platform }}</td>
+                        <td class="whitespace-nowrap text-center">
+                            <span class="badge border-0 @if ($item->status_pengaduan->id === 1) bg-success @elseif($item->status_pengaduan->id === 2) bg-danger @else bg-secondary @endif">
                                 {{ $item->status_pengaduan->nama_status_pengaduan }}
                             </span>
                         </td>

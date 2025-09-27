@@ -17,7 +17,8 @@ class RegisterController extends Controller
      */
     public function index()
     {
-        return view('auth.register');
+        $showNumericCaptcha = session('captcha_fallback_register', false);
+        return view('auth.register', compact('showNumericCaptcha'));
     }
 
     public function store(Request $request)

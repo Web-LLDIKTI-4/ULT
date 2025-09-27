@@ -13,10 +13,7 @@
                 <span>data per halaman</span>
             </form>
 
-            <x-search-form-data 
-                :route="route('permissions.index')" 
-                placeholder="Cari akses halaman..."
-            />
+            <x-search-form-data :route="route('permissions.index')" />
         </div>
         <!-- Desktop Table -->
         <div class="d-none d-md-block border rounded overflow-hidden">
@@ -30,7 +27,7 @@
                 <tbody>
                     @forelse ($permissions as $permission)
                         <tr>
-                            <td class="whitespace-nowrap ">
+                            <td class="whitespace-nowrap text-center">
                                 {{ $loop->iteration + ($permissions->currentPage() - 1) * $permissions->perPage() }}
                             </td>
                             <td class="whitespace-nowrap">

@@ -158,7 +158,8 @@
             
                 <!-- Baris 2: Spasi kosong untuk jarak tanda tangan -->
                 <tr>
-                    <td style="height:50px; position: relative;">
+                    <td>TTD</td>
+                    <td style="height:50px; position: relative; text-align: right;">
                         <div style="position: relative; width:240px; height:100px;">
                             <!-- Stempel (di belakang) -->
                             @if($tanda_terima->layananULT->signature && $defaultStempel)
@@ -170,16 +171,15 @@
                                  style="position:absolute; left:0px; top:-20px; max-height:150px; z-index:2;">
                         </div>
                     </td>
-                    <td style="text-align: right;">TTD</td>
                 </tr>
             
                 <!-- Baris 3: Garis tanda tangan -->
                 <tr>
-                   <td style="text-align: left;">
-                        <div>{{$tanda_terima->layananULT->user->name}}</div>
-                    </td>
-                    <td style="text-align: right;">
+                    <td style="text-align: left;">
                         <div >{{ $tanda_terima->layananULT->nama }}</div>
+                    </td>
+                   <td style="text-align: right;">
+                        <div>{{$tanda_terima->layananULT->user->name}}</div>
                     </td>
                 </tr>
             </table>

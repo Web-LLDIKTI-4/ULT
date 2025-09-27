@@ -2,6 +2,7 @@
     <x-slot:title>Manajemen Pengguna</x-slot:title>
 
     <x-alert />
+
     <div class="card p-3">
         <div class="d-flex flex-column flex-md-row justify-content-end mb-5 gap-3">
             <x-button
@@ -13,7 +14,7 @@
             </x-button>
         </div>
         <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('users.pengusul') }}" method="GET" class="d-flex flex-column flex-md-row gap-2 w-100">
+            <form action="{{ route('users.pengusul') }}" method="GET" class="d-flex flex-column flex-md-row gap-2">
                  <div class="d-flex align-items-center gap-2 col-auto">
                     <label for="limit">Tampilkan</label>
                     <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
@@ -34,10 +35,7 @@
                     @endforeach
                 </select>
             </form>
-            <x-search-form-data 
-                :route="route('users.pengusul')" 
-                placeholder="Cari pengguna..."
-            />
+            <x-search-form-data :route="route('users.pengusul')" />
         </div>
         
         <!-- Data Table -->
@@ -66,16 +64,21 @@
                         <td class="whitespace-nowrap text-center">
                             {{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">
-                            {{ $item->name }}
-                            <br>
-                            @if ($item->status_account === 'active')
-                                <span class="badge border-0 bg-success">Aktif</span>
-                            @elseif ($item->status_account === 'inactive')
-                                <span class="badge border-0 bg-danger">Nonaktif</span>
-                            @else
-                                <span class="badge border-0 bg-secondary">-</span>
-                            @endif
+                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
+                            <div>
+                                {{ $item->name }}
+                                <br>
+                                @if ($item->status_account === 'active')
+                                    <span class="badge border-0 bg-success">Aktif</span>
+                                @elseif ($item->status_account === 'inactive')
+                                    <span class="badge border-0 bg-danger">Nonaktif</span>
+                                @else
+                                    <span class="badge border-0 bg-secondary">-</span>
+                                @endif
+                            </div>
+                            <span>
+                                <i class="ti ti-chevron-down"></i>
+                            </span>
                         </td>
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
@@ -105,8 +108,8 @@
                         </td>
                         <td class="whitespace-nowrap">{{ $item->name }}</td>
                         <td class="whitespace-nowrap">{{ $item->email }}</td>
-                        <td class="whitespace-nowrap">{{ $item->roles->jenis_role }}</td>
-                        <td class="whitespace-nowrap">
+                        <td class="whitespace-nowrap text-center">{{ $item->roles->jenis_role }}</td>
+                        <td class="whitespace-nowrap text-center">
                             @if ($item->status_account === 'active')
                                 <span class="badge border-0 bg-success">Aktif</span>
                             @elseif ($item->status_account === 'inactive')

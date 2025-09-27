@@ -1,6 +1,5 @@
 <x-app>
-    <x-slot:title>Sekretaris Dashboard</x-slot:title>
-    <x-slot:breadcrumb>Detail Pengajuan</x-slot:breadcrumb>
+    <x-slot:title>Tindak Lanjut Audiensi</x-slot:title>
 
     <x-alert />
     @if ($errors->any())
@@ -78,7 +77,7 @@
             <form action="{{ route('pengajuan.update', $pengajuan->id) }}" method="POST">
                 @csrf
                 @method('PUT')
-                <div class="d-flex flex-column flex-md-row gap-3 mb-3">
+                <div class="d-flex flex-column flex-md-row gap-3">
                     <div class="mb-3 col">
                         <label class="form-label fw-semibold">Status Pengajuan <span class="text-danger">*</span></label>
                         <select name="status" class="form-select @error('status') is-invalid @enderror" id="status">
@@ -104,7 +103,7 @@
                 </div>
                 <div class="mb-3 d-none" id="tanggalDiv">
                     <label for="tanggal" class="form-label">Tanggal <span class="text-danger">*</span></label>
-                    <input type="datetime-local" name="tanggal" class="form-control @if($errors->has('tanggal')) is-invalid @endif" id="tanggalForm" placeholder="Masukkan tanggal" value="{{ old('tanggal', $pengajuan->tanggal) }}">
+                    <input type="datetime-local" name="tanggal" class="form-control @if($errors->has('tanggal')) is-invalid @endif" id="tanggalForm" placeholder="Masukkan tanggal" value="{{ old('tanggal') ? \Carbon\Carbon::parse(old('tanggal'))->format('Y-m-d\TH:i') : ($pengajuan->tanggal ? \Carbon\Carbon::parse($pengajuan->tanggal)->format('Y-m-d\TH:i') : '') }}">
                     @error('tanggal')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -136,7 +135,8 @@
                     class="btn-primary ms-auto d-block"
                     component_type="loading"
                 >
-                    Kirim Perubahan
+                    <i class="ti ti-check"></i>
+                    Simpan
                 </x-button>
             </form>
         @endif
@@ -163,9 +163,6 @@
                 } else {
                     div.classList.add('d-none');
                     input.setAttribute('disabled', 'disabled');
-                    if (input.tagName.toLowerCase() === 'textarea' || input.tagName.toLowerCase() === 'input') {
-                        input.value = '';
-                    }
                 }
             }
 
