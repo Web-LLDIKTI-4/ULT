@@ -11,8 +11,9 @@ class OperatorULTController extends Controller
         $userid = auth()->id();
 
         // Data layanan ULT per bulan (line chart)
-        $dataPerBulan = \App\Models\LayananULT::where('userid', $userid)->selectRaw('MONTH(tanggal) as bulan, COUNT(*) as jumlah')
-            ->whereYear('tanggal', date('Y'))
+        $dataPerBulan = \App\Models\LayananULT::where('userid', $userid)
+            ->selectRaw('MONTH(tanggal_masuk) as bulan, COUNT(*) as jumlah')
+            ->whereYear('tanggal_masuk', date('Y'))
             ->groupBy('bulan')
             ->orderBy('bulan')
             ->pluck('jumlah', 'bulan')

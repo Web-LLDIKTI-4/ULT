@@ -23,6 +23,14 @@
             <hr>
             <div class="row mb-2">
                 <div class="col-6 mb-2">
+                    <strong>Jenis Layanan :</strong><br>
+                    {{ optional($layananULT->jenis_layanan)->nama_layanan ?? ($layananULT->jenislayananid == 1 ? 'Pengaduan' : 'Layanan') }}
+                </div>
+                <div class="col-6 mb-2">
+                    <strong>Kategori Pelapor :</strong><br>
+                    {{ optional($layananULT->kategori_pelapor)->nama_kategori ?? '-' }}
+                </div>
+                <div class="col-6 mb-2">
                     <strong>Klasifikasi Layanan :</strong><br>
                     {{ $layananULT->klasifikasi_layanan->nama_klasifikasi ?? '-' }}
                 </div>
@@ -55,29 +63,44 @@
                         <strong>Kelengkapan :</strong>
                         <br />
                         {{ $layananULT->tanda_terima->kelengkapan ?? '-' }}
+                        @if ($layananULT->tanda_terima && $layananULT->tanda_terima->kekurangan)
+                            <div class="mt-3">
+                                <strong>Kekurangan Berkas :</strong>
+                                <div class="rounded-3 p-3 bg-light">
+                                    {!! format_text($layananULT->tanda_terima->kekurangan) !!}
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 
-                    <div class="col align-self-center">
-                        @if ($layananULT->dokumen === 'YA')
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $layananULT->id)) }}&size=200x200" alt="QR Code" class="mb-3">
-                        @else
-                            <span class="badge border-0 bg-danger">Tidak Ada</span>
-                        @endif
+                    <div class="col align-self-center text-center">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $layananULT->id)) }}&size=200x200" alt="QR Code" class="mb-3">
                         <x-button 
                             onclick="window.location.href='{{ route('tanda-terima.download', $layananULT->id) }}'" 
-                            class="btn-primary d-block"
+                            class="btn-primary d-block mx-auto"
                         >
                             <i class="ti ti-download"></i> Unduh Tanda Terima
                         </x-button>
                     </div>
                 </div>
-                @if ($layananULT->tanda_terima && $layananULT->tanda_terima->kekurangan != null)
-                    <div class="mt-3">
-                        <strong>Kekurangan Berkas :</strong>
-                        <br />
-                        <div class="rounded-3 p-3 bg-light">
-                            {!! format_text($layananULT->tanda_terima->kekurangan) ?? '-' !!}
-                        </div>
+                @if ($layananULT->{'signature-menyerahkan'} || $layananULT->{'signature-penerima'})
+                    <div class="d-flex flex-column flex-md-row gap-3 mt-3">
+                        @if ($layananULT->{'signature-menyerahkan'})
+                            <div class="col">
+                                <strong>Tanda Tangan (Yang Menyerahkan)</strong>
+                                <div class="rounded-3 p-2 bg-light d-inline-block" style="border:1px solid #eee;">
+                                    <img src="{{ $layananULT->{'signature-menyerahkan'} }}" alt="TTD Menyerahkan" style="max-width:300px; max-height:180px; object-fit:contain;" />
+                                </div>
+                            </div>
+                        @endif
+                        @if ($layananULT->{'signature-penerima'})
+                            <div class="col">
+                                <strong>Tanda Tangan (Penerima)</strong>
+                                <div class="rounded-3 p-2 bg-light d-inline-block" style="border:1px solid #eee;">
+                                    <img src="{{ $layananULT->{'signature-penerima'} }}" alt="TTD Penerima" style="max-width:300px; max-height:180px; object-fit:contain;" />
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 @endif
             @endif
@@ -92,18 +115,21 @@
                     <strong>Deskripsi Pengaduan:</strong>
                     <div class="bg-light rounded-3 p-3 mt-1">{!! format_text($layananULT->deskripsi_pengaduan) !!}</div>
                 </div>
-            @endif
-            @if ($layananULT->bukti_tindaklanjut)
-                <div class="mb-3">
-                    <strong>Bukti Tindak Lanjut:</strong>
-                    <div class="mt-1 bg-light rounded-3 p-3">
-                        {!! format_text($layananULT->bukti_tindaklanjut) !!}
-                        {{-- <a href="{{ asset('storage/' . $layananULT->bukti_tindaklanjut) }}" target="_blank" class="btn btn-outline-primary btn-sm">
-                            <i class="ti ti-file"></i> Lihat Bukti
-                        </a> --}}
+                @if ($layananULT->deskripsi_penyelesaian_pengaduan)
+                    <div class="mb-3">
+                        <strong>Deskripsi Penyelesaian Pengaduan:</strong>
+                        <div class="bg-light rounded-3 p-3 mt-1">{!! format_text($layananULT->deskripsi_penyelesaian_pengaduan) !!}</div>
                     </div>
-                </div>
+                @endif
             @endif
+            <div class="mb-3">
+                <strong>Tanggal Tindak Lanjut:</strong>
+                <div class="mt-1">{{ $layananULT->tanggal_tindaklanjut ? \Carbon\Carbon::parse($layananULT->tanggal_tindaklanjut)->format('d F Y') : '-' }}</div>
+            </div>
+            <div class="mb-3">
+                <strong>Deskripsi Tindak Lanjut:</strong>
+                <div class="mt-1 bg-light rounded-3 p-3">{!! $layananULT->deskripsi_tindaklanjut ? format_text($layananULT->deskripsi_tindaklanjut) : '-' !!}</div>
+            </div>
             <div class="text-end">
                 @if (auth()->user()->roles->id === 4)
                     <x-button type="button" onclick="window.location.href='{{ route('ult.edit', $layananULT->id) }}'" class="btn-primary">

@@ -16,7 +16,7 @@
                 </div>
                 <div class="col">
                     <label for="pj_kegiatan" class="form-label">PJ Kegiatan <span class="text-danger">*</span></label>
-                    <select name="pj_kegiatan" id="pj_kegiatan" class="form-select @error('pj_kegiatan') is-invalid @enderror">
+                    <select name="pj_kegiatan" id="pj_kegiatan" class="form-select select2-single @error('pj_kegiatan') is-invalid @enderror">
                         <option value="">-- Pilih PJ Kegiatan --</option>
                         @foreach ($pj_kegiatan as $pj)
                             <option value="{{ $pj->id }}" {{ old('pj_kegiatan') == $pj->id ? 'selected' : '' }}>{{ $pj->nama_pj }}</option>
@@ -52,7 +52,7 @@
             </div>
 
             <div class="d-flex flex-column flex-md-row justify-content-end gap-3">
-                <x-button type="submit" class="btn-primary ms-auto d-block" component_type="loading">
+                <x-button id="saveJadwalKegiatan" type="submit" class="btn-primary ms-auto d-block" component_type="loading">
                     <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>

@@ -23,10 +23,7 @@
                     </select>
                     <span>data per halaman</span>
                 </form>
-                <x-search-form-data 
-                    :route="route('antrian.loket.index')" 
-                    placeholder="Cari loket..."
-                />
+                <x-search-form-data :route="route('antrian.loket.index')" />
             </div>
         @endif
 

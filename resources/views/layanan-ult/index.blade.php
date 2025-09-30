@@ -13,8 +13,8 @@
     @enderror
     <div class="card p-3">
         {{-- OPERATOR ULT dan SUPERADMIN --}}
-        @if (auth()->user()->roles->id === 4 || auth()->user()->roles->id === 1)
-            <div class="d-flex flex-column flex-md-row justify-content-end gap-3 mb-5">
+        <div class="d-flex flex-column flex-md-row justify-content-end gap-3 mb-5">
+            @if (auth()->user()->roles->id === 4 || auth()->user()->roles->id === 1)
                 <x-button 
                     type="button"
                     class="btn-primary"
@@ -30,7 +30,9 @@
                     accept=".xlsx,.xls,.csv" 
                     label="Pilih file Excel/CSV"
                     template_link="{{ asset('templates/template_layanan-ult.xlsx') }}"
-                />
+                    />
+            @endif
+            @if (auth()->user()->roleid === 4 || auth()->user()->roleid === 1 || auth()->user()->roleid === 5)
                 <x-button 
                     type="button"
                     onclick="window.location.href='{{ request()->fullUrlWithQuery(['export' => 1, 'page' => null]) }}'"
@@ -38,8 +40,8 @@
                 >
                     <i class="ti ti-file-export"></i> Export
                 </x-button>
+            @endif
             </div>
-        @endif
         <div class="d-flex flex-column flex-md-row mb-3 gap-3">
             <form action="{{ route('ult.index') }}" method="GET" class="d-flex align-items-center gap-2 w-auto">
                 <label for="limit">Tampilkan</label>
@@ -50,18 +52,15 @@
                 </select>
                 <span>data per halaman</span>
             </form>
-            <form action="{{ route('ult.index') }}" method="GET" class="d-flex gap-2 col">
-                <select id="klasifikasi" name="klasifikasi" class="form-select" onchange="this.form.submit()">
+            <form action="{{ route('ult.index') }}" method="GET" class="d-flex gap-2">
+                <select id="klasifikasi" name="klasifikasi" class="form-select w-full md:w-auto" onchange="this.form.submit()">
                     <option value="">- Semua Jenis Layanan -</option>
                     @foreach($klasifikasi_layanan as $klasifikasi)
                         <option value="{{ $klasifikasi->id }}" {{ request('klasifikasi') == $klasifikasi->id ? 'selected' : '' }}>{{ $klasifikasi->nama_klasifikasi }}</option>
                     @endforeach
                 </select>
             </form>
-            <x-search-form-data 
-                :route="route('ult.index')" 
-                placeholder="Cari layanan ult..."
-            />
+            <x-search-form-data :route="route('ult.index')" />
         </div>
         <!-- Desktop Table -->
         <x-table :data="$layananULT">
@@ -75,7 +74,7 @@
                 <tr class="d-none d-md-table-row">
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dokumen</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Masuk</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Lengkap</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asal / Nama PT / Nama Instansi</th>
@@ -127,7 +126,7 @@
                         <td class="whitespace-nowrap">
                             {{ $loop->iteration + ($layananULT->currentPage() - 1) * $layananULT->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">
+                        <td class="whitespace-nowrap text-center">
                             @if ($item->dokumen === 'YA')
                                 <x-button type="button" class="btn-secondary" data-bs-toggle="modal" data-bs-target="#modalQRCode{{ $item->id }}">
                                     <i class="ti ti-qrcode"></i>
@@ -136,12 +135,12 @@
                                 <span class="badge border-0 bg-danger">-</span>
                             @endif
                         </td>
-                        <td class="whitespace-nowrap">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
-                        <td class="whitespace-nowrap">{{ $item->perihal }}</td>
+                        <td class="whitespace-nowrap text-center">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
+                        <td class="whitespace-nowrap text-center">{{ $item->jenis_layanan->nama_layanan }}</td>
                         <td class="whitespace-nowrap">{{ $item->nama }}</td>
                         <td class="whitespace-nowrap">{{ $item->nama_instansi }}</td>
-                        <td class="whitespace-nowrap">{{ $item->klasifikasi_layanan->nama_klasifikasi }}</td>
-                        <td class="whitespace-nowrap">
+                        <td class="whitespace-nowrap text-center">{{ $item->klasifikasi_layanan->nama_klasifikasi }}</td>
+                        <td class="whitespace-nowrap text-center">
                             <div class="mb-2 d-flex gap-2">
                                 <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('ult.detail', $item->id) }}'">
                                     <i class="ti ti-eye"></i>

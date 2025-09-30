@@ -95,7 +95,7 @@ class PengaduanController extends Controller
      */
     public function store(Request $request)
     {
-        // Validation disesuaikan dengan nama field pada form create.blade.php
+        // Validation disesuaikan: deskripsi_tindaklanjut tetap visible dan opsional
         $request->validate([
             'platformid' => 'required|exists:platform_pengaduan,id',
             'kategoripelaporid' => 'required|exists:kategori_pelapor,id',
@@ -109,8 +109,8 @@ class PengaduanController extends Controller
             'deskripsi_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
             'tanggal_penyelesaian_pengaduan' => 'nullable|date|required_if:statuspengaduanid,2',
             'tanggal_tindaklanjut' => 'nullable|date|required_if:statustindaklanjutid,1',
-            'bukti_tindaklanjut' => 'nullable|required_if:statustindaklanjutid,1',
-            'file_bukti_tindaklanjut' => 'nullable', // checkbox
+            'deskripsi_tindaklanjut' => 'nullable',
+            'file_bukti_tindaklanjut' => 'nullable',
             'bukti_tindaklanjut__file_list' => 'required_if:file_bukti_tindaklanjut,1|array',
             'bukti_tindaklanjut__file_list.*' => 'file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx',
             // identitas pelapor
@@ -134,7 +134,7 @@ class PengaduanController extends Controller
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
             'deskripsi_penyelesaian_pengaduan.required_if' => 'Deskripsi penyelesaian pengaduan harus diisi.',
             'tanggal_tindaklanjut.required_if' => 'Tanggal tindak lanjut harus diisi.',
-            'bukti_tindaklanjut.required_if' => 'Deskripsi tindak lanjut harus diisi.',
+            'deskripsi_tindaklanjut.required_if' => 'Deskripsi tindak lanjut harus diisi.',
             'bukti_tindaklanjut__file_list.required_if' => 'Minimal satu file bukti tindak lanjut harus diunggah.',
             'bukti_tindaklanjut__file_list.array' => 'Format bukti tindak lanjut tidak valid.',
             'bukti_tindaklanjut__file_list.*.file' => 'Setiap bukti harus berupa file.',
@@ -168,7 +168,7 @@ class PengaduanController extends Controller
             'tanggal_penyelesaian_pengaduan' => $request->statuspengaduanid == '2' ? $request->tanggal_penyelesaian_pengaduan : null,
             'tanggal_tindaklanjut' => $request->statustindaklanjutid == '1' ? $request->tanggal_tindaklanjut : null,
             'bukti_dokumen_tindaklanjut' => $request->statustindaklanjutid == '1' ? $buktiDokumenFlag : 'TIDAK',
-            'deskripsi_tindaklanjut' => $request->statustindaklanjutid == '1' ? $request->bukti_tindaklanjut : null,
+            'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut, // simpan apa adanya
             'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
             'deskripsi_penyelesaian_pengaduan' => $request->statuspengaduanid == '2' ? $request->deskripsi_penyelesaian_pengaduan : null,
             'nomor_agenda' => $request->platformid == 5 ? $request->nomor_agenda : null,
@@ -247,7 +247,7 @@ class PengaduanController extends Controller
     {
         $pengaduan = Pengaduan::findOrFail($id);
 
-        // Validasi: gunakan penamaan field yang sama seperti create & edit
+        // Validasi: deskripsi_tindaklanjut opsional
         $request->validate([
             'platformid' => 'required|exists:platform_pengaduan,id',
             'kategoripelaporid' => 'required|exists:kategori_pelapor,id',
@@ -261,7 +261,7 @@ class PengaduanController extends Controller
             'tanggal_penyelesaian_pengaduan' => 'nullable|date|required_if:statuspengaduanid,2',
             'deskripsi_penyelesaian_pengaduan' => 'nullable|required_if:statuspengaduanid,2',
             'tanggal_tindaklanjut' => 'nullable|date|required_if:statustindaklanjutid,1',
-            'bukti_tindaklanjut' => 'nullable|required_if:statustindaklanjutid,1',
+            'deskripsi_tindaklanjut' => 'nullable',
             'file_bukti_tindaklanjut' => 'nullable',
             'bukti_tindaklanjut__file_list' => 'nullable|array',
             'bukti_tindaklanjut__file_list.*' => 'file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx',
@@ -285,7 +285,7 @@ class PengaduanController extends Controller
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
             'deskripsi_penyelesaian_pengaduan.required_if' => 'Deskripsi penyelesaian pengaduan harus diisi.',
             'tanggal_tindaklanjut.required_if' => 'Tanggal tindak lanjut harus diisi.',
-            'bukti_tindaklanjut.required_if' => 'Deskripsi tindak lanjut harus diisi.',
+            'deskripsi_tindaklanjut.required_if' => 'Deskripsi tindak lanjut harus diisi.',
             'bukti_tindaklanjut__file_list.array' => 'Format bukti tindak lanjut tidak valid.',
             'bukti_tindaklanjut__file_list.*.file' => 'Setiap bukti harus berupa file.',
             'bukti_tindaklanjut__file_list.*.max' => 'Ukuran file maksimal 10MB.',
@@ -316,7 +316,7 @@ class PengaduanController extends Controller
             'nama_instansi' => $request->nama_instansi,
             'tanggal_penyelesaian_pengaduan' => $request->statuspengaduanid == '2' ? $request->tanggal_penyelesaian_pengaduan : null,
             'tanggal_tindaklanjut' => $statusIsTL ? $request->tanggal_tindaklanjut : null,
-            'deskripsi_tindaklanjut' => $statusIsTL ? $request->bukti_tindaklanjut : null,
+            'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut, // simpan apa adanya
             'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
             'deskripsi_penyelesaian_pengaduan' => $request->statuspengaduanid == '2' ? $request->deskripsi_penyelesaian_pengaduan : null,
             'nomor_agenda' => $request->platformid == 5 ? $request->nomor_agenda : null,

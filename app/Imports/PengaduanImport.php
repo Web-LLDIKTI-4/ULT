@@ -67,14 +67,18 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                 $nomorAgenda     = $this->col($row, ['nomor_agenda','nomor-agenda','Nomor Agenda']);
                 $deskripsiTL     = $this->col($row, ['deskripsi_tindak_lanjut','deskripsi_tindak_lanjut','deskripsi-tindak-lanjut','Deskripsi Tindak Lanjut']);
                 $deskripsiPeng   = $this->col($row, ['deskripsi','deskripsi_pengaduan','deskripsi-pengaduan','Deskripsi Pengaduan']);
-                $deskripsiPeny   = $this->col($row, ['deskripsi_penyelesaian_pengaduan','deskripsi-penyelesaian-pengaduan','Deskripsi Penyelesaian Pengaduan']); // IGNORE
+                $deskripsiPeny   = $this->col($row, ['deskripsi_penyelesaian_pengaduan','deskripsi-penyelesaian-pengaduan','Deskripsi Penyelesaian Pengaduan']);
                 $buktiFlagRaw    = $this->col($row, ['bukti_dokumen','bukti-dokumen','Bukti Dokumen']);
                 $fileListRaw     = $this->col($row, ['daftar_nama_file_bukti','daftar-nama-file-bukti','Daftar Nama File Bukti']);
                 $tglPengRaw      = $this->col($row, ['tanggal_pengaduan','tanggal-pengaduan','Tanggal Pengaduan']);
-                $tglTutupRaw     = $this->col($row, ['tanggal_pengaduan_tertutup','tanggal-pengaduan-tertutup','Tanggal Pengaduan Tertutup']);
+                $tglTutupRaw     = $this->col($row, [
+                    'tanggal_penyelesaian_pengaduan','tanggal-penyelesaian-pengaduan','Tanggal Penyelesaian Pengaduan',
+                    // legacy alias
+                    'tanggal_pengaduan_tertutup','tanggal-pengaduan-tertutup','Tanggal Pengaduan Tertutup'
+                ]);
                 $tglTLRaw        = $this->col($row, ['tanggal_tindak_lanjut','tanggal-tindak-lanjut','Tanggal Tindak Lanjut']);
 
-                // REQUIRED minimal (sesuaikan dengan export):
+                // REQUIRED minimal (sesuai kebutuhan aplikasi)
                 $requiredMissing = [];
                 if ($platformName === '') $requiredMissing[] = 'Platform';
                 if ($kategoriName === '') $requiredMissing[] = 'Kategori Pelapor';
@@ -83,7 +87,6 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                 if ($statusTLName === '') $requiredMissing[] = 'Status Tindak Lanjut';
                 if ($timKerjaName === '') $requiredMissing[] = 'PIC Tim Kerja';
                 if ($deskripsiPeng === null || $deskripsiPeng === '') $requiredMissing[] = 'Deskripsi Pengaduan';
-                if ($deskripsiPeny === null || $deskripsiPeny === '') $requiredMissing[] = 'Deskripsi Penyelesaian Pengaduan';
                 if ($requiredMissing) { $this->errors[] = "Baris {$rowNumber}: Kolom wajib tidak boleh kosong: " . implode(', ', $requiredMissing); continue; }
 
                 $userId = $this->currentUserId;
@@ -124,12 +127,12 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                     'identitas_pelapor' => $identitasPelapor ?: null,
                     'nama_instansi' => $namaInstansi ?: null,
                     'nomor_agenda' => $nomorAgenda ?: null,
-                    'tanggal_pengaduan_tertutup' => $tglTutup,
+                    'tanggal_penyelesaian_pengaduan' => $tglTutup,
                     'tanggal_tindaklanjut' => $tglTL,
                     'bukti_dokumen_tindaklanjut' => $buktiFlag,
                     'deskripsi_tindaklanjut' => $deskripsiTL ?: null,
                     'deskripsi_pengaduan' => $deskripsiPeng,
-                    'deskripsi_penyelesaian_pengaduan' => $deskripsiPeny ?: null, // IGNORE
+                    'deskripsi_penyelesaian_pengaduan' => $deskripsiPeny ?: null,
                 ]);
                 $this->importedCount++;
 

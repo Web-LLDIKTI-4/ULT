@@ -28,10 +28,7 @@
                     </select>
                 </form>
             </div>
-            <form action="{{ route('antrian.index') }}" method="GET" class="d-flex gap-2">
-                <input type="text" name="query" class="form-control" placeholder="Cari Antrian...">
-                <button type="submit" class="btn btn-primary">Cari</button>
-            </form>
+            <x-search-form-data :route="route('antrian.index')" />
         </div>
 
         {{-- Datables --}}

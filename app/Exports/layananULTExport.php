@@ -3,6 +3,8 @@
 namespace App\Exports;
 
 use App\Models\LayananULT;
+use App\Models\StatusPengaduan;
+use App\Models\StatusTindakLanjut;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\WithHeadings;
@@ -16,6 +18,8 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
     protected Authenticatable $user;
     protected array $filters;
     protected int $rowNumber = 0;
+    protected array $statusPengaduanMap = [];
+    protected array $statusTindakMap = [];
 
     public function __construct(Authenticatable $user, array $filters = [])
     {
@@ -24,6 +28,10 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             ->map(fn($v)=> is_string($v)? trim($v): $v)
             ->reject(fn($v)=> $v === null || $v === '')
             ->toArray();
+
+        // Cache nama status sesuai kolom sebenarnya
+        $this->statusPengaduanMap = StatusPengaduan::query()->pluck('nama_status_pengaduan', 'id')->all() ?? [];
+        $this->statusTindakMap = StatusTindakLanjut::query()->pluck('nama_status_tindaklanjut', 'id')->all() ?? [];
     }
 
     public function headings(): array
@@ -31,15 +39,21 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
         return [
             'No',
             'Pegawai',
-            'Tanggal',
+            'Jenis Layanan',
+            'Kategori Pelapor',
+            'Klasifikasi Layanan',
+            'Tim Kerja',
+            'Tanggal Masuk',
             'Nama',
             'Nama Instansi',
-            'Perihal',
-            'Jenis Layanan',
             'Deskripsi Layanan',
+            'Status Pengaduan',
+            'Tanggal Penyelesaian Pengaduan',
             'Deskripsi Pengaduan',
-            'Tim Kerja',
-            'Bukti Tindak Lanjut',
+            'Deskripsi Penyelesaian Pengaduan',
+            'Status Tindak Lanjut',
+            'Tanggal Tindak Lanjut',
+            'Deskripsi Tindak Lanjut',
             'Ajukan Berkas',
             'Nama Berkas',
             'Jumlah Berkas',
@@ -50,7 +64,7 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
 
     public function collection()
     {
-        $query = LayananULT::with(['klasifikasi_layanan','tim_kerja','tanda_terima','user'])
+        $query = LayananULT::with(['klasifikasi_layanan','tim_kerja','tanda_terima','user','jenis_layanan','kategori_pelapor'])
             ->orderByDesc('created_at');
 
         $roleId = $this->user->roles->id ?? null;
@@ -65,7 +79,6 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             $search = $this->filters['query'];
             $query->where(function($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
-                  ->orWhere('perihal', 'like', "%{$search}%")
                   ->orWhere('deskripsi_layanan', 'like', "%{$search}%")
                   ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
             });
@@ -78,22 +91,53 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
     {
         $this->rowNumber++;
         $tanda = $row->tanda_terima; // bisa null
+        $statusPengaduan = $row->statuspengaduanid ? ($this->statusPengaduanMap[$row->statuspengaduanid] ?? null) : null;
+        $statusTindak = $row->statustindaklanjutid ? ($this->statusTindakMap[$row->statustindaklanjutid] ?? null) : null;
+
         return [
+            // 1 No
             $this->rowNumber,
+            // 2 Pegawai
             optional($row->user)->name,
-            $row->tanggal,
-            $row->nama,
-            $row->nama_instansi,
-            $row->perihal,
+            // 3 Jenis Layanan
+            optional($row->jenis_layanan)->nama_layanan,
+            // 4 Kategori Pelapor
+            optional($row->kategori_pelapor)->nama_kategori,
+            // 5 Klasifikasi Layanan
             optional($row->klasifikasi_layanan)->nama_klasifikasi,
-            $row->deskripsi_layanan,
-            $row->deskripsi_pengaduan,
+            // 6 Tim Kerja
             optional($row->tim_kerja)->nama_tim,
-            $row->bukti_tindaklanjut,
+            // 7 Tanggal Masuk
+            $row->tanggal_masuk,
+            // 8 Nama
+            $row->nama,
+            // 9 Nama Instansi
+            $row->nama_instansi,
+            // 10 Deskripsi Layanan
+            $row->deskripsi_layanan,
+            // 11 Status Pengaduan
+            $statusPengaduan,
+            // 12 Tanggal Penyelesaian Pengaduan (tidak ada di schema, dibiarkan kosong)
+            null,
+            // 13 Deskripsi Pengaduan
+            $row->deskripsi_pengaduan,
+            // 14 Deskripsi Penyelesaian Pengaduan
+            $row->deskripsi_penyelesaian_pengaduan,
+            // 15 Status Tindak Lanjut
+            $statusTindak,
+            // 16 Tanggal Tindak Lanjut
+            $row->tanggal_tindaklanjut,
+            // 17 Deskripsi Tindak Lanjut
+            $row->deskripsi_tindaklanjut,
+            // 18 Ajukan Berkas
             $row->dokumen,
+            // 19 Nama Berkas
             optional($tanda)->nama_berkas,
+            // 20 Jumlah Berkas
             optional($tanda)->jumlah_berkas,
+            // 21 Kelengkapan
             optional($tanda)->kelengkapan,
+            // 22 Kekurangan Berkas
             optional($tanda)->kekurangan,
         ];
     }
@@ -103,7 +147,7 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
         return [
             AfterSheet::class => function(AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $lastColumn = 'P'; // 16 columns A-P
+                $lastColumn = 'V'; // 22 columns A-V
                 $highestRow = $sheet->getHighestRow();
                 $headerRange = 'A1:' . $lastColumn . '1';
                 $sheet->getStyle($headerRange)->applyFromArray([

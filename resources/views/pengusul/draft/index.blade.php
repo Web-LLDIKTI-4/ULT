@@ -27,7 +27,7 @@
                 <tr class="d-md-table-row d-none">
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Pengusul</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
+                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Perencanaan</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Status</th>
                     <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
@@ -40,15 +40,18 @@
                         <td class="whitespace-nowrap text-center">
                             {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">
-                            {{ $item->perihal }}
-                            <br />
-                            <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</span>
+                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
+                            <div>
+                                {{ $item->perihal }}
+                                <br />
+                                <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</span>
+                            </div>
+                            <i class="ti ti-chevron-down"></i>
                         </td>
                     </tr>
                     <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
                         <td colspan="2" class="whitespace-nowrap bg-light">
-                            <strong>Tanggal Pengajuan : </strong> {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB
+                            <strong>Tanggal Perencanaan : </strong> {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB
                             <br />
                             <strong>Perihal : </strong> {{ $item->perihal }}
                             <br />
@@ -87,7 +90,7 @@
                         <td class="whitespace-nowrap">{{ $item->user->name }}</td>
                         <td class="whitespace-nowrap text-center">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
                         <td class="whitespace-nowrap">{{ $item->perihal }}</td>
-                        <td class="whitespace-nowrap">
+                        <td class="whitespace-nowrap text-center">
                             @if ($item->status === 'pending')
                                 <span class="badge rounded-pill px-3 py-2 bg-warning text-white">
                                     <i class="ti ti-clock"></i>

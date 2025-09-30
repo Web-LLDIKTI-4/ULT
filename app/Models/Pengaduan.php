@@ -29,7 +29,7 @@ class Pengaduan extends Model
 
     protected $casts = [
         'tanggal_pengaduan' => 'date',
-        'tanggal_pengaduan_tertutup' => 'date',
+        'tanggal_penyelesaian_pengaduan' => 'date',
         'tanggal_tindaklanjut' => 'date',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',

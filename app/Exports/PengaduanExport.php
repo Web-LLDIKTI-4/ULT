@@ -60,7 +60,7 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
             $search = $this->filters['query'];
             $query->where(function($q) use ($search) {
                 $q->where('identitas_pelapor', 'like', "%{$search}%")
-                  ->orWhere('deskripsi', 'like', "%{$search}%");
+                  ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
             });
         }
 
@@ -82,7 +82,7 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
             'Identitas Pelapor',
             'Nama Instansi',
             'Nomor Agenda',
-            'Tanggal Pengaduan Tertutup',
+            'Tanggal Penyelesaian Pengaduan',
             'Tanggal Tindak Lanjut',
             'Deskripsi Tindak Lanjut',
             'Bukti Dokumen',
@@ -96,7 +96,7 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
     {
         $this->rowNumber++; // increment counter for each row
         $tglPengaduan = $row->tanggal_pengaduan ? $row->tanggal_pengaduan->format('Y-m-d') : null;
-        $tglTutup = $row->tanggal_pengaduan_tertutup ? $row->tanggal_pengaduan_tertutup->format('Y-m-d') : null;
+        $tglTutup = $row->tanggal_penyelesaian_pengaduan ? $row->tanggal_penyelesaian_pengaduan->format('Y-m-d') : null;
         $tglTL = $row->tanggal_tindaklanjut ? $row->tanggal_tindaklanjut->format('Y-m-d') : null;
         $files = $row->bukti_tindaklanjut ? $row->bukti_tindaklanjut->pluck('file_name') : collect();
         return [

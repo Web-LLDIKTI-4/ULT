@@ -7,6 +7,8 @@ use App\Models\TandaTerima;
 use App\Models\User;
 use App\Models\KlasifikasiLayanan;
 use App\Models\TimKerja;
+use App\Models\JenisLayanan;
+use App\Models\KategoriPelapor;
 use Illuminate\Support\Facades\Log;
 use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
@@ -28,9 +30,10 @@ class LayananULTImport implements ToModel, WithHeadingRow
         $aliasMap = [
             'no' => null, // diabaikan
             'pegawai' => 'nama_akun_pegawai',
-            'jenis_layanan' => 'klasifikasi_layanan',
+            'jenis_layanan' => 'nama_jenis_layanan',
             'ajukan_berkas' => 'dokumen',
             'kekurangan_berkas' => 'kekurangan',
+            'tanggal' => 'tanggal_masuk',
         ];
         foreach ($aliasMap as $from => $to) {
             if ($to === null) { unset($normalized[$from]); continue; }
@@ -42,26 +45,47 @@ class LayananULTImport implements ToModel, WithHeadingRow
         $user = User::where('name', $normalized['nama_akun_pegawai'] ?? null)->first();
         if (!$user) { return null; }
 
-        $klasifikasi = KlasifikasiLayanan::firstOrCreate([
-            'nama_klasifikasi' => $normalized['klasifikasi_layanan'] ?? ($normalized['jenis_layanan'] ?? 'Tidak Diketahui')
-        ]);
-        $timKerja = TimKerja::firstOrCreate(['nama_tim' => $normalized['tim_kerja'] ?? 'Tidak Diketahui']);
+        // Resolve klasifikasi layanan (opsional di sheet lama)
+        $klasifikasiName = $normalized['klasifikasi_layanan'] ?? null;
+        $klasifikasi = $klasifikasiName ? KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => $klasifikasiName]) : null;
+
+        // Resolve jenis layanan (opsional), default ke Pengaduan bila tertulis 'Pengaduan'
+        $jenisName = $normalized['nama_jenis_layanan'] ?? null;
+        $jenis = $jenisName ? JenisLayanan::firstOrCreate(['nama_layanan' => $jenisName]) : null;
+
+        // Resolve kategori pelapor (opsional)
+        $kategoriName = $normalized['kategori_pelapor'] ?? null;
+        $kategori = $kategoriName ? KategoriPelapor::firstOrCreate(['nama_kategori' => $kategoriName]) : null;
+
+        $timName = $normalized['tim_kerja'] ?? null;
+        $timKerja = $timName ? TimKerja::firstOrCreate(['nama_tim' => $timName]) : null;
 
         $dokumenFlag = strtoupper($normalized['dokumen'] ?? '') === 'YA' ? 'YA' : 'TIDAK';
 
+        $isPengaduan = false;
+        if ($jenis && strcasecmp($jenis->nama_layanan, 'Pengaduan') === 0) {
+            $isPengaduan = true;
+        }
+
         $layanan = new LayananULT([
             'userid' => $user->id,
-            'klasifikasilayananid' => $klasifikasi->id,
-            'timkerjaid' => $timKerja->id,
-            'tanggal' => $normalized['tanggal'] ?? now()->format('Y-m-d'),
+            'jenislayananid' => $jenis?->id,
+            'kategoripelaporid' => $kategori?->id,
+            'klasifikasilayananid' => $klasifikasi?->id,
+            'timkerjaid' => $timKerja?->id,
+            'statuspengaduanid' => $isPengaduan ? ($normalized['status_pengaduan_id'] ?? null) : null,
+            'statustindaklanjutid' => $isPengaduan ? ($normalized['status_tindaklanjut_id'] ?? null) : null,
+            'tanggal_masuk' => $normalized['tanggal_masuk'] ?? now()->format('Y-m-d'),
             'nama' => $normalized['nama'] ?? null,
             'nama_instansi' => $normalized['nama_instansi'] ?? null,
-            'perihal' => $normalized['perihal'] ?? null,
-            'bukti_tindaklanjut' => $normalized['bukti_tindak_lanjut'] ?? null,
-            'deskripsi_layanan' => $normalized['deskripsi_layanan'] ?? null,
-            'deskripsi_pengaduan' => $normalized['deskripsi_pengaduan'] ?? null,
             'dokumen' => $dokumenFlag,
-            'signature' => null,
+            'signature_menyerahkan' => $normalized['signature_menyerahkan'] ?? null,
+            'signature_penerima' => $normalized['signature_penerima'] ?? null,
+            'deskripsi_layanan' => $isPengaduan ? null : ($normalized['deskripsi_layanan'] ?? null),
+            'deskripsi_pengaduan' => $isPengaduan ? ($normalized['deskripsi_pengaduan'] ?? null) : null,
+            'deskripsi_penyelesaian_pengaduan' => $isPengaduan ? ($normalized['deskripsi_penyelesaian_pengaduan'] ?? null) : null,
+            'tanggal_tindaklanjut' => $normalized['tanggal_tindaklanjut'] ?? null,
+            'deskripsi_tindaklanjut' => $normalized['deskripsi_tindaklanjut'] ?? null,
         ]);
         $layanan->save();
 

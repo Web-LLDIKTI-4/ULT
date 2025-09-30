@@ -25,6 +25,9 @@ class TandaTerimaController extends Controller
         $defaultStempel = null;
         $stempelImage = null;
 
+        // Ambil settings sekali saja
+        $settings = Settings::first();
+
         $path = public_path('/images/default/Tut Wuri.png');
         if (file_exists($path)) {
             $type = pathinfo($path, PATHINFO_EXTENSION);
@@ -39,18 +42,27 @@ class TandaTerimaController extends Controller
             $defaultStempel = 'data:image/' . $type . ';base64,' . base64_encode($data);
         }
 
-        $stempelPath = public_path('/images/' . Settings::first()->cap_stempel);
-        if (file_exists($stempelPath)) {
-            $type = pathinfo($stempelPath, PATHINFO_EXTENSION);
-            $data = file_get_contents($stempelPath);
-            $stempelImage = 'data:image/' . $type . ';base64,' . base64_encode($data);
+        // Jika cap_stempel ada dan file-nya ada, gunakan itu; jika tidak, fallback ke default
+        if ($settings && !empty($settings->cap_stempel)) {
+            $stempelPath = public_path('/images/' . ltrim($settings->cap_stempel, '/'));
+            if (file_exists($stempelPath)) {
+                $type = pathinfo($stempelPath, PATHINFO_EXTENSION);
+                $data = file_get_contents($stempelPath);
+                $stempelImage = 'data:image/' . $type . ';base64,' . base64_encode($data);
+            }
+        }
+        
+        // Fallback ke default bila null atau file tidak ditemukan
+        if (!$stempelImage) {
+            $stempelImage = $defaultStempel;
         }
 
         $pdf = Pdf::loadView('layanan-ult.tanda-terima', [
-            'tanda_terima'   => $tanda_terima,
-            'image'          => $image,
-            'defaultStempel' => $defaultStempel,
-            'stempelImage'   => $stempelImage,
+            'setting'           => $settings,
+            'tanda_terima'      => $tanda_terima,
+            'image'             => $image,
+            'defaultStempel'    => $defaultStempel,
+            'stempelImage'      => $stempelImage,
         ]);
         return $pdf->stream('tanda_terima_' . $tanda_terima->nomor_surat . '.pdf');
     }

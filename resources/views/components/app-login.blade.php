@@ -84,7 +84,7 @@
                             @if ($setting->link_x)
                                 <a href="{{ $setting->link_x }}" target="_blank" class="social-icon x"
                                     title="Twitter/X">
-                                    <i class="fab fa-x"></i>
+                                    <i class="fa-brands fa-twitter"></i>
                                 </a>
                             @endif
 

@@ -232,9 +232,12 @@
             </div>
 
             <div class="d-flex flex-column flex-md-row gap-3">
-                <div class="mb-3 col d-none" id="bukti_tindaklanjut_div">
-                    <label for="bukti_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut <span class="text-danger">*</span></label>
-                    <textarea class="form-control" id="bukti_tindaklanjut_form" name="bukti_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('bukti_tindaklanjut') }}</textarea>
+                <div class="mb-3 col">
+                    <label for="deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut</label>
+                    <textarea class="form-control @error('deskripsi_tindaklanjut') is-invalid @enderror" id="deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('deskripsi_tindaklanjut') }}</textarea>
+                    @error('deskripsi_tindaklanjut')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
             </div>
 
@@ -325,16 +328,14 @@
             }
             function toggleTindakLanjutFields() {
                 const selectedValue = statusTindakLanjut.value;
-                if (selectedValue === '1') { // Assuming '2' is the value for "Sudah Ditindaklanjuti"
-                    // tanggalTindaklanjutDiv.classList.remove('d-none');
-                    buktiTindakLanjutDiv.classList.remove('d-none');
+                if (selectedValue === '1') {
+                    // tanggal & file bukti tetap kondisional
                     fileBuktiTindakLanjutDiv.classList.remove('d-none');
+                    if (fileBuktiTindakLanjutForm.checked) multipleBuktiTindakLanjutWrapper.classList.remove('d-none');
+                    else multipleBuktiTindakLanjutWrapper.classList.add('d-none');
                 } else {
-                    // tanggalTindaklanjutDiv.classList.add('d-none');
-                    buktiTindakLanjutDiv.classList.add('d-none');
                     fileBuktiTindakLanjutDiv.classList.add('d-none');
-                    // tanggalTindaklanjutForm.value = '';
-                    buktiTindakLanjutForm.value = '';
+                    multipleBuktiTindakLanjutWrapper.classList.add('d-none');
                 }
             }
             function toggleFileBuktiTindaklanjutField() {

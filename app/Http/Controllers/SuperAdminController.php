@@ -70,8 +70,8 @@ class SuperAdminController extends Controller
             ->toArray();
 
         // Data layanan ULT per bulan (line chart)
-        $dataPerBulan = \App\Models\LayananULT::selectRaw('MONTH(tanggal) as bulan, COUNT(*) as jumlah')
-            ->whereYear('tanggal', date('Y'))
+        $dataPerBulan = \App\Models\LayananULT::selectRaw('MONTH(tanggal_masuk) as bulan, COUNT(*) as jumlah')
+            ->whereYear('tanggal_masuk', date('Y'))
             ->groupBy('bulan')
             ->orderBy('bulan')
             ->pluck('jumlah', 'bulan')

@@ -55,6 +55,99 @@
             font-size: 14px;
             font-weight: bold;
         }
+
+        /* Tambahan untuk tata letak rapi & simetris */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        .data-table td {
+            padding: 6px 8px;
+            vertical-align: top;
+        }
+
+        .data-table td.label {
+            width: 40%;
+        }
+
+        .sign-table {
+            width: 100%;
+            table-layout: fixed;
+            margin-top: 8px;
+        }
+
+        .sign-table td {
+            width: 50%;
+            vertical-align: top;
+            padding: 0;
+        }
+
+        .sign-table td.left {
+            text-align: left;
+            padding-left: 0;
+        }
+
+        .sign-table td.right {
+            text-align: right;
+            padding-right: 0;
+        }
+
+        .sign-title {
+            font-weight: bold;
+        }
+
+        .sign-box {
+            position: relative;
+            width: 260px;
+            height: 120px;
+        }
+
+        .sign-box-left {
+            margin: 0 auto 0 0;
+        }
+
+        .sign-box-right {
+            margin: 0 0 0 auto;
+        }
+
+        .sign-stamp {
+            position: absolute;
+            left: 40px;
+            top: -10px;
+            max-height: 140px;
+            z-index: 1;
+            opacity: .75;
+        }
+
+        .sign-stamp-right {
+            left: auto;
+            right: 0;
+        }
+
+        .sign-img {
+            position: absolute;
+            left: 0;
+            top: -5px;
+            max-height: 140px;
+            z-index: 2;
+        }
+
+        .sign-img-right {
+            left: auto;
+            right: -50;
+        }
+
+        .sign-name {
+            margin-top: 6px;
+            display: inline-block;
+            min-width: 260px;
+        }
+
+        .sign-name-right {
+            text-align: right;
+        }
     </style>
 </head>
 
@@ -100,86 +193,74 @@
                 </tr>
             </table>
 
-            <table>
+            <!-- Tabel data ringkas (simetris) -->
+            <table class="data-table">
                 <tr>
-                    <td width="30"></td>
-                    <td width="150">Telah Diterima Dari</td>
+                    <td class="label">Telah Diterima Dari</td>
                     <td>: {{ $setting->instansi }}</td>
                 </tr>
                 <tr>
-                    <td></td>
-                    <td>Nama Penerima</td>
+                    <td class="label">Nama Penerima</td>
                     <td>: {{ $tanda_terima->layananULT->nama }}</td>
                 </tr>
                 <tr>
-                    <td></td>
-                    <td>Tanggal Terima</td>
-                    <td>: {{ $tanda_terima->layananULT->tanggal }}</td>
+                    <td class="label">Tanggal Terima</td>
+                    <td>: {{ $tanda_terima->layananULT->tanggal_masuk }}</td>
                 </tr>
                 <tr>
-                    <td></td>
-                    <td>Nama Berkas</td>
+                    <td class="label">Nama Berkas</td>
                     <td>: {{ $tanda_terima->nama_berkas }}</td>
                 </tr>
                 <tr>
-                    <td></td>
-                    <td>Jumlah Berkas</td>
+                    <td class="label">Jumlah Berkas</td>
                     <td>: {{ $tanda_terima->jumlah_berkas }}</td>
                 </tr>
                 <tr>
-                    <td></td>
-                    <td>Kelengkapan</td>
+                    <td class="label">Kelengkapan</td>
                     <td>: {{ $tanda_terima->kelengkapan }}</td>
                 </tr>
                 <tr>
-                    <td></td>
-                    <td>Kekurangan</td>
+                    <td class="label">Kekurangan</td>
                     <td>: {!! format_text($tanda_terima->kekurangan) ?: '-' !!}</td>
                 </tr>
             </table>
 
             <br>
-            <!-- Tanggal di atas kanan -->
             <div style="text-align: right;">
                 <b>Bandung, {{ now()->locale('id')->translatedFormat('d F Y') }}</b>
             </div>
             
-            <!-- Tabel tanda tangan -->
-            <table style="width: 100%; border: none;">
-                <!-- Baris 1: Nama jabatan -->
+            <!-- Tabel tanda tangan simetris -->
+            <table class="sign-table">
                 <tr>
-                    <td style="width: 50%; text-align: left;">
-                        <b>Yang menyerahkan,</b>
-                    </td>
-                    <td style="width: 50%; text-align: right;">
-                        <b>Nama Penerima</b>
-                    </td>
+                    <td class="left"><span class="sign-title">Yang menyerahkan,</span></td>
+                    <td class="right"><span class="sign-title">Nama Penerima</span></td>
                 </tr>
-            
-                <!-- Baris 2: Spasi kosong untuk jarak tanda tangan -->
                 <tr>
-                    <td>TTD</td>
-                    <td style="height:50px; position: relative; text-align: right;">
-                        <div style="position: relative; width:240px; height:100px;">
-                            <!-- Stempel (di belakang) -->
-                            @if($tanda_terima->layananULT->signature && $defaultStempel)
-                            <img src="{{ $stempelImage ?? '/images/' . $defaultStempel }}" alt="Cap"
-                                 style="position:absolute; left:15px; top:-30px; max-height:170px; z-index:1; opacity:.75;">
+                    <td class="left">
+                        <div class="sign-box sign-box-left">
+                            @if(!empty($tanda_terima->layananULT->signature_menyerahkan))
+                                <img class="sign-img" src="{{ $tanda_terima->layananULT->signature_menyerahkan }}" alt="TTD Menyerahkan">
                             @endif
-                            <!-- Tanda Tangan (di depan) -->
-                            <img src="{{ $tanda_terima->layananULT->signature }}" alt="Signature"
-                                 style="position:absolute; left:0px; top:-20px; max-height:150px; z-index:2;">
+                        </div>
+                    </td>
+                    <td class="right">
+                        <div class="sign-box sign-box-right">
+                            @if(!empty($stempelImage))
+                                <img class="sign-stamp sign-stamp-right" src="{{ $stempelImage }}" alt="Cap">
+                            @endif
+                            @if(!empty($tanda_terima->layananULT->signature_penerima))
+                                <img class="sign-img sign-img-right" src="{{ $tanda_terima->layananULT->signature_penerima }}" alt="TTD Penerima">
+                            @endif
                         </div>
                     </td>
                 </tr>
-            
-                <!-- Baris 3: Garis tanda tangan -->
                 <tr>
-                    <td style="text-align: left;">
-                        <div >{{ $tanda_terima->layananULT->nama }}</div>
+                    <td class="left">
+                        <div class="sign-name">{{ $tanda_terima->layananULT->nama }}</div>
                     </td>
-                   <td style="text-align: right;">
-                        <div>{{$tanda_terima->layananULT->user->name}}</div>
+                    <td class="right">
+                        <div class="sign-name sign-name-right">{{ $tanda_terima->layananULT->user->name }}</div>
                     </td>
                 </tr>
             </table>

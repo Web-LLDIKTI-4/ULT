@@ -12,22 +12,38 @@ class LayananULT extends Model
     protected $table = 'layanan_ult';
     protected $fillable = [
         'userid',
+        'jenislayananid',
+        'kategoripelaporid',
         'klasifikasilayananid',
         'timkerjaid',
-        'tanggal',
+        'statuspengaduanid',
+        'statustindaklanjutid',
+        'tanggal_masuk',
         'nama',
         'nama_instansi',
-        'perihal',
-        'bukti_tindaklanjut',
+        'dokumen',
+        'signature_menyerahkan',
+        'signature_penerima',
         'deskripsi_layanan',
         'deskripsi_pengaduan',
-        'dokumen',
-        'signature'
+        'deskripsi_penyelesaian_pengaduan',
+        'tanggal_tindaklanjut',
+        'deskripsi_tindaklanjut',
     ];  
 
     public function user()
     {
         return $this->belongsTo(User::class, 'userid');
+    }
+
+    public function jenis_layanan()
+    {
+        return $this->belongsTo(JenisLayanan::class, 'jenislayananid');
+    }
+
+    public function kategori_pelapor()
+    {
+        return $this->belongsTo(KategoriPelapor::class, 'kategoripelaporid');
     }
 
     public function klasifikasi_layanan()

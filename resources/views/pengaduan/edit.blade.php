@@ -164,6 +164,18 @@
                 </div>
             </div>
 
+            <!-- Deskripsi Tindak Lanjut selalu tampil -->
+            <div class="d-flex flex-column flex-md-row gap-3">
+                <div class="mb-3 col">
+                    <label for="deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut</label>
+                    <textarea class="form-control @error('deskripsi_tindaklanjut') is-invalid @enderror" id="deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4">{{ old('deskripsi_tindaklanjut', $pengaduan->deskripsi_tindaklanjut) }}</textarea>
+                    @error('deskripsi_tindaklanjut')<div class="invalid-feedback">{{ $message }}</div>@enderror
+                </div>
+            </div>
+
+            {{-- Hilangkan field bukti_tindaklanjut lama yang disembunyikan --}}
+            {{-- File bukti tetap mengikuti checkbox & wrapper yang sudah ada di bawah --}}
+
             <div class="mb-3 form-check d-none" id="file_bukti_tindaklanjut_div">
                 <input type="checkbox" class="form-check-input" id="file_bukti_tindaklanjut_form" name="file_bukti_tindaklanjut" value="1" {{ old('file_bukti_tindaklanjut', $pengaduan->bukti_dokumen_tindaklanjut === 'ADA') ? 'checked' : '' }}>
                 <label for="file_bukti_tindaklanjut_form" class="form-check-label">Sertakan File Bukti Tindak Lanjut</label>
@@ -274,28 +286,23 @@
             const statusTindakLanjut = document.getElementById('statustindaklanjutid');
             const tanggalTindaklanjutDiv = document.getElementById('tanggal_tindaklanjut_div');
             const tanggalTindaklanjutForm = document.getElementById('tanggal_tindaklanjut_form');
-            const buktiTindakLanjutDiv = document.getElementById('bukti_tindaklanjut_div');
-            const buktiTindakLanjutForm = document.getElementById('bukti_tindaklanjut_form');
             const fileBuktiCheckboxDiv = document.getElementById('file_bukti_tindaklanjut_div');
             const fileBuktiCheckbox = document.getElementById('file_bukti_tindaklanjut_form');
             const multipleBuktiWrapper = document.getElementById('bukti_tindaklanjut_file_div');
             function toggleTindakLanjutFields() {
                 if (statusTindakLanjut.value === '1') {
                     tanggalTindaklanjutDiv.classList.remove('d-none');
-                    buktiTindakLanjutDiv.classList.remove('d-none');
                     fileBuktiCheckboxDiv.classList.remove('d-none');
-                    if (fileBuktiCheckbox.checked) multipleBuktiWrapper.classList.remove('d-none'); else multipleBuktiWrapper.classList.add('d-none');
+                    if (fileBuktiCheckbox && fileBuktiCheckbox.checked) multipleBuktiWrapper.classList.remove('d-none'); else multipleBuktiWrapper.classList.add('d-none');
                 } else {
                     tanggalTindaklanjutDiv.classList.add('d-none');
-                    buktiTindakLanjutDiv.classList.add('d-none');
                     fileBuktiCheckboxDiv.classList.add('d-none');
                     multipleBuktiWrapper.classList.add('d-none');
                     tanggalTindaklanjutForm.value='';
-                    buktiTindakLanjutForm.value='';
                 }
             }
             statusTindakLanjut.addEventListener('change', toggleTindakLanjutFields);
-            fileBuktiCheckbox.addEventListener('change', toggleTindakLanjutFields);
+            if (fileBuktiCheckbox) fileBuktiCheckbox.addEventListener('change', toggleTindakLanjutFields);
             toggleTindakLanjutFields();
 
             // Dynamic add/remove file inputs

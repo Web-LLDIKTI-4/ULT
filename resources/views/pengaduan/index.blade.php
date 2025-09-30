@@ -5,8 +5,8 @@
     
     <div class="card p-3">
         {{-- OPERATOR PENGADUAN dan SUPERADMIN --}}
-        @if (auth()->user()->roles->id === 3 || auth()->user()->roles->id === 1)
-                <div class="d-flex justify-content-end gap-3 mb-5">
+        <div class="d-flex justify-content-end gap-3 mb-5">
+                @if (auth()->user()->roleid === 3 || auth()->user()->roleid === 1)
                     <x-button 
                         type="button"
                         class="btn btn-primary"
@@ -24,6 +24,9 @@
                         template_link_zip="{{ asset('templates/template_pengaduan_zip.zip') }}"
                         template_link="{{ asset('templates/template_pengaduan.xlsx') }}"
                     />
+                @endif
+
+                @if (auth()->user()->roleid === 3 || auth()->user()->roleid === 1 || auth()->user()->roleid === 5)
                     {{-- Tombol Export disinkronkan dengan filter aktif --}}
                     <x-button 
                         type="button"
@@ -31,8 +34,8 @@
                         onclick="window.location.href='{{ request()->fullUrlWithQuery(['export' => 1, 'page' => null]) }}'">
                         <i class="ti ti-file-export"></i> Export
                     </x-button>
-                </div>
-        @endif
+                @endif
+            </div>
         <div class="d-flex flex-column flex-md-row mb-3 gap-3">
             <form action="{{ route('pengaduan.index') }}" method="GET" class="d-flex align-items-center gap-2">
                 <div class="d-flex align-items-center gap-2">
