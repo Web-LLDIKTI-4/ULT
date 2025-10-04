@@ -132,3 +132,11 @@ html {
     padding: 9px 15px;
     font-size: 15px;
 }
+
+@media (min-width: 768px) {
+    .select-fit-md {
+        width: auto !important;
+        display: inline-block;
+        max-width: 100%;
+    }
+}

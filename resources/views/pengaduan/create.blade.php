@@ -3,12 +3,17 @@
 
     <x-alert />
     @if ($errors->any())
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                @foreach ($errors->all() as $error)
-                    <li>{{ $error }}</li>
-                @endforeach
-            </ul>
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+            <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
+            <div>
+                <strong>Gagal!</strong> Ada beberapa masalah dengan input Anda.
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
         </div>
     @endif
     <div class="card p-3">
@@ -99,6 +104,8 @@
                 @enderror
             </div>
 
+            <hr />
+
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="kategoripelaporid" class="form-label">Kategori Pelapor <span class="text-danger">*</span></label>
@@ -141,6 +148,9 @@
                     @enderror
                 </div>
             </div>
+
+            <hr />
+
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="statuspengaduanid" class="form-label">Status Pengaduan <span class="text-danger">*</span></label>
@@ -186,6 +196,9 @@
                     @enderror
                 </div>
             </div>
+
+            <hr />
+
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="statustindaklanjutid" class="form-label">Status Tindak Lanjut <span class="text-danger">*</span></label>
@@ -219,11 +232,11 @@
                         <label class="form-label">Bukti Tindak Lanjut <span class="text-danger">*</span></label>
                         <div class="bukti-tindaklanjut-file-group mb-2 d-flex align-items-center gap-2">
                             {{-- Perbaikan: sesuaikan nama field dengan controller (double underscore) dan hilangkan titik sebelum [] --}}
-                            <input type="file" class="form-control @error('bukti_tindaklanjut__file_list.0') is-invalid @enderror" name="bukti_tindaklanjut__file_list[]" placeholder="Masukkan file bukti tindak lanjut">
+                            <input type="file" class="form-control @error('bukti_tindaklanjut_file_list.0') is-invalid @enderror" name="bukti_tindaklanjut_file_list[]" placeholder="Masukkan file bukti tindak lanjut">
                             <button type="button" class="btn btn-danger btn-sm d-none remove-bukti-tindaklanjut_file"><i class="ti ti-x"></i></button>
                         </div>
                         {{-- Perbaikan key error --}}
-                        @error('bukti_tindaklanjut__file_list.*')
+                        @error('bukti_tindaklanjut_file_list.*')
                             <div class="invalid-feedback d-block">{{ $message }}</div>
                         @enderror
                     </div>
@@ -233,7 +246,7 @@
 
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
-                    <label for="deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut</label>
+                    <label for="deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut <span class="text-danger">*</span></label>
                     <textarea class="form-control @error('deskripsi_tindaklanjut') is-invalid @enderror" id="deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('deskripsi_tindaklanjut') }}</textarea>
                     @error('deskripsi_tindaklanjut')
                         <div class="invalid-feedback">{{ $message }}</div>

@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Profile</x-slot:title>
+    <x-slot:title>Profil</x-slot:title>
 
     <x-alert />
     <div class="card p-3">

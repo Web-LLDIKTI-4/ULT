@@ -1,138 +1,162 @@
 <x-app>
-    @if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 5)
-        <x-slot:title>Layanan ULT</x-slot:title>
-    @else
-        <x-slot:title>Operator ULT</x-slot:title>
-    @endif
-    <x-slot:breadcrumb>Detail Layanan ULT</x-slot:breadcrumb>
+    <x-slot:title>Detail Layanan ULT</x-slot:title>
 
     <x-alert />
-    <div class="d-flex flex-column flex-md-row gap-3">
-        <div class="card shadow-lg border-0 p-4 mb-4 col align-self-start">
-            <div class="d-flex align-items-center mb-3">
-                <div class="flex-shrink-0">
-                    <span class="avatar bg-primary text-white rounded-circle" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">
-                        <i class="ti ti-user"></i>
-                    </span>
-                </div>
-                <div class="flex-grow-1 ms-3">
-                    <h4 class="mb-0">{{ $layananULT->nama }}</h4>
-                    <small class="text-muted">{{ $layananULT->nama_instansi }}</small>
-                </div>
-            </div>
-            <hr>
-            <div class="row mb-2">
-                <div class="col-6 mb-2">
-                    <strong>Jenis Layanan :</strong><br>
-                    {{ optional($layananULT->jenis_layanan)->nama_layanan ?? ($layananULT->jenislayananid == 1 ? 'Pengaduan' : 'Layanan') }}
-                </div>
-                <div class="col-6 mb-2">
-                    <strong>Kategori Pelapor :</strong><br>
-                    {{ optional($layananULT->kategori_pelapor)->nama_kategori ?? '-' }}
-                </div>
-                <div class="col-6 mb-2">
-                    <strong>Klasifikasi Layanan :</strong><br>
-                    {{ $layananULT->klasifikasi_layanan->nama_klasifikasi ?? '-' }}
-                </div>
-                <div class="col-6 mb-2">
-                    <strong>Tanggal:</strong><br>
-                    {{ \Carbon\Carbon::parse($layananULT->tanggal_masuk)->format('d F Y') }}
-                </div>
-                <div class="col-6 mb-2">
-                    <strong>PIC Tim Kerja:</strong><br>
-                    {{ $layananULT->tim_kerja->nama_tim ?? '-' }}
-                </div>
-            </div>
-            @if ($layananULT->dokumen === 'YA')
-                <hr>
-                <div class="d-flex flex-column flex-md-row gap-3">
-                    <div class="col">
-                        <strong>Pemberkasan</strong>
-                        <br />
-                        <br />
-                        <strong>Nama Berkas :</strong>
-                        <br />
-                        {{ $layananULT->tanda_terima->nama_berkas ?? '-' }}
-                        <br />
-                        <br />
-                        <strong>Jumlah Berkas :</strong>
-                        <br />
-                        {{ $layananULT->tanda_terima->jumlah_berkas ?? '-' }}
-                        <br />
-                        <br />
-                        <strong>Kelengkapan :</strong>
-                        <br />
-                        {{ $layananULT->tanda_terima->kelengkapan ?? '-' }}
-                        @if ($layananULT->tanda_terima && $layananULT->tanda_terima->kekurangan)
-                            <div class="mt-3">
-                                <strong>Kekurangan Berkas :</strong>
-                                <div class="rounded-3 p-3 bg-light">
-                                    {!! format_text($layananULT->tanda_terima->kekurangan) !!}
-                                </div>
-                            </div>
-                        @endif
-                    </div>
+    <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+        <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col">
+            <table class="table table-borderless mb-4">
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Nama Lengkap</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $layananULT->nama }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Asal / Nama Instansi / Nama PT</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $layananULT->nama_instansi }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 200px;">Kategori Pelapor</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $layananULT->kategori_pelapor->nama_kategori }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 200px;">Klasifikasi Layanan</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $layananULT->klasifikasi_layanan->nama_klasifikasi }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 200px;">PIC Tim Kerja</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $layananULT->tim_kerja->nama_tim }}</td>
+                </tr>
                 
-                    <div class="col align-self-center text-center">
-                        <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $layananULT->id)) }}&size=200x200" alt="QR Code" class="mb-3">
-                        <x-button 
-                            onclick="window.location.href='{{ route('tanda-terima.download', $layananULT->id) }}'" 
-                            class="btn-primary d-block mx-auto"
-                        >
-                            <i class="ti ti-download"></i> Unduh Tanda Terima
-                        </x-button>
-                    </div>
-                </div>
-                @if ($layananULT->{'signature-menyerahkan'} || $layananULT->{'signature-penerima'})
-                    <div class="d-flex flex-column flex-md-row gap-3 mt-3">
-                        @if ($layananULT->{'signature-menyerahkan'})
-                            <div class="col">
-                                <strong>Tanda Tangan (Yang Menyerahkan)</strong>
-                                <div class="rounded-3 p-2 bg-light d-inline-block" style="border:1px solid #eee;">
-                                    <img src="{{ $layananULT->{'signature-menyerahkan'} }}" alt="TTD Menyerahkan" style="max-width:300px; max-height:180px; object-fit:contain;" />
+                @if ($layananULT->jenislayananid == 1)
+                    <tr>
+                        <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Pengaduan</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Status Pengaduan</td>
+                        <td style="width: 10px;">:</td>
+                        <td>
+                            @if($layananULT->statuspengaduanid == 1)
+                                <span class="badge bg-success">Buka</span>
+                            @else
+                                <span class="badge bg-danger">Tutup</span>
+                            @endif
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Tanggal Pengaduan</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{{ \Carbon\Carbon::parse($layananULT->tanggal_pengaduan)->translatedFormat('d F Y') }}</td>
+                    </tr>
+                    @if ($layananULT->statuspengaduanid == 2)
+                        <tr>
+                            <td class="fw-semibold" style="width: 300px;">Tanggal Penyelesaian Pengaduan</td>
+                            <td style="width: 10px;">:</td>
+                            <td>{{ \Carbon\Carbon::parse($layananULT->tanggal_penyelesaian_pengaduan)->translatedFormat('d F Y') }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold" style="width: 300px;">Rentang Waktu Penyelesaian</td>
+                            <td style="width: 10px;">:</td>
+                            <td>{{ \Carbon\Carbon::parse($layananULT->tanggal_pengaduan)->diffInDays($layananULT->tanggal_penyelesaian_pengaduan) }} hari</td>
+                        </tr>
+                    @endif
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Deskripsi Pengaduan</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{!! format_text($layananULT->deskripsi_pengaduan) !!}</td>
+                    </tr>
+                    @if ($layananULT->statuspengaduanid == 2)
+                        <tr>
+                            <td class="fw-semibold" style="width: 300px;">Deskripsi Penyelesaian Pengaduan</td>
+                            <td style="width: 10px;">:</td>
+                            <td>{!! format_text($layananULT->deskripsi_penyelesaian_pengaduan) !!}</td>
+                        </tr>
+                    @endif
+                    <tr>
+                        <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Tindak Lanjut</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Status Tindak Lanjut</td>
+                        <td style="width: 10px;">:</td>
+                        <td>
+                            @if($layananULT->statustindaklanjutid == 1)
+                                <span class="badge bg-success">Sudah Ditindaklanjuti</span>
+                            @else
+                                <span class="badge bg-danger">Belum Ditindaklanjuti</span>
+                            @endif
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Tanggal Tindak Lanjut</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{{ $layananULT->tanggal_tindaklanjut ? \Carbon\Carbon::parse($layananULT->tanggal_tindaklanjut)->translatedFormat('d F Y') : '-' }}</td>
+                    </tr>
+                    @if ($layananULT->bukti_dokumen_tindaklanjut == 'ADA' && $layananULT->bukti_tindaklanjut->isNotEmpty())
+                        <tr>
+                            <td class="fw-semibold" style="width: 300px; vertical-align: top;">Bukti Tindak Lanjut</td>
+                            <td style="width: 10px; vertical-align: top;">:</td>
+                            <td class="d-flex flex-column gap-2">
+                                {{-- List all files --}}
+                                @foreach ($layananULT->bukti_tindaklanjut as $file)
+                                    <x-button 
+                                        type="button" 
+                                        onclick="window.open('{{ asset('storage/dokumen-bukti-tindaklanjut/' . $file->file_name) }}', '_blank')" 
+                                        rel="noopener noreferrer"
+                                        class="btn btn-outline-primary"
+                                    >
+                                        Dokumen Bukti {{ $loop->iteration }}
+                                    </x-button>
+                                @endforeach
+                            </td>
+                        </tr>
+                    @endif
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px; vertical-align: top;">Deskripsi Pengaduan</td>
+                        <td style="width: 10px; vertical-align: top;">:</td>
+                        <td style="white-space: pre-line;">{{ $layananULT->deskripsi_pengaduan }}</td>
+                    </tr>
+                @else 
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Deskripsi Tindak Lanjut</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{!! format_text($layananULT->deskripsi_tindaklanjut) !!}</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Deskripsi Layanan</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{!! format_text($layananULT->deskripsi_layanan) !!}</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Tanda Terima</td>
+                        <td style="width: 10px;">:</td>
+                        <td>
+                            @if($layananULT->dokumen == 'TIDAK')
+                                <span class="badge bg-danger">{{ $layananULT->dokumen }}</span>
+                            @endif
+                            <br />
+                            @if ($layananULT->dokumen == 'YA' && $layananULT->tanda_terima->layananultid == $layananULT->id)
+                                <div id="qrCodeContainer{{ $layananULT->id }}" class="d-flex flex-column align-items-center mt-2">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $layananULT->id)) }}&size=200x200" alt="QR Code" class="mb-3">
+                                    <x-button 
+                                        type="button" 
+                                        class="btn btn-outline-success"
+                                        onclick="window.open('{{ route('tanda-terima.download', $layananULT->id) }}', '_blank')"
+                                        rel="noopener noreferrer"
+                                    >
+                                        Unduh Tanda Terima
+                                    </x-button>
                                 </div>
-                            </div>
-                        @endif
-                        @if ($layananULT->{'signature-penerima'})
-                            <div class="col">
-                                <strong>Tanda Tangan (Penerima)</strong>
-                                <div class="rounded-3 p-2 bg-light d-inline-block" style="border:1px solid #eee;">
-                                    <img src="{{ $layananULT->{'signature-penerima'} }}" alt="TTD Penerima" style="max-width:300px; max-height:180px; object-fit:contain;" />
-                                </div>
-                            </div>
-                        @endif
-                    </div>
+                            @endif
+                        </td>
+                    </tr>
                 @endif
-            @endif
-            <hr>
-            @if ($layananULT->deskripsi_layanan)
-                <div class="mb-3">
-                    <strong>Deskripsi Layanan:</strong>
-                    <div class="bg-light rounded-3 p-3 mt-1">{!! format_text($layananULT->deskripsi_layanan) !!}</div>
-                </div>
-            @else 
-                <div class="mb-3">
-                    <strong>Deskripsi Pengaduan:</strong>
-                    <div class="bg-light rounded-3 p-3 mt-1">{!! format_text($layananULT->deskripsi_pengaduan) !!}</div>
-                </div>
-                @if ($layananULT->deskripsi_penyelesaian_pengaduan)
-                    <div class="mb-3">
-                        <strong>Deskripsi Penyelesaian Pengaduan:</strong>
-                        <div class="bg-light rounded-3 p-3 mt-1">{!! format_text($layananULT->deskripsi_penyelesaian_pengaduan) !!}</div>
-                    </div>
-                @endif
-            @endif
-            <div class="mb-3">
-                <strong>Tanggal Tindak Lanjut:</strong>
-                <div class="mt-1">{{ $layananULT->tanggal_tindaklanjut ? \Carbon\Carbon::parse($layananULT->tanggal_tindaklanjut)->format('d F Y') : '-' }}</div>
-            </div>
-            <div class="mb-3">
-                <strong>Deskripsi Tindak Lanjut:</strong>
-                <div class="mt-1 bg-light rounded-3 p-3">{!! $layananULT->deskripsi_tindaklanjut ? format_text($layananULT->deskripsi_tindaklanjut) : '-' !!}</div>
-            </div>
+            </table>
             <div class="text-end">
-                @if (auth()->user()->roles->id === 4)
-                    <x-button type="button" onclick="window.location.href='{{ route('ult.edit', $layananULT->id) }}'" class="btn-primary">
+                @if (auth()->user()->roles->id === 4 || auth()->user()->roles->id === 1)
+                    <x-button type="button" onclick="window.location.href='{{ route('ult.edit', $layananULT->id) }}'" class="btn btn-primary">
                         <i class="ti ti-pencil"></i> Edit
                     </x-button>
                 @endif
@@ -143,14 +167,14 @@
             </div>
         </div>
         <div class="card p-3 align-self-start" style="max-height: 700px; overflow-y: auto;">
-            <h5 class="mb-3">Log Aktivitas Layanan ULT</h5>
+            <h5 class="mb-3">Log Aktivitas Pengaduan</h5>
             @if($logs->isEmpty())
-                <p class="text-muted">Tidak ada log aktivitas untuk layanan ULT ini.</p>
+                <p class="text-muted">Tidak ada log aktivitas untuk pengaduan ini.</p>
             @else
                 <ul class="list-group">
                     @foreach($logs as $log)
                         <li class="list-group-item d-flex justify-content-between align-items-start">
-                            <div class="ms-2 me-auto">
+                            <div class="">
                                 <div class="fw-bold">{{ $log->activity }}</div>
                                 {{ $log->description }}
                             </div>

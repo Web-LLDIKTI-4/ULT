@@ -2,107 +2,109 @@
     <x-slot:title>Setting</x-slot:title>
 
     <x-alert />
-    <div class="d-flex flex-column gap-3">
-        <div class="card p-3">
-            <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST">
-                @csrf
-                @method('PUT')
-                <input type="hidden" name="form_type" value="app_name" />
-                <div class="form-floating mb-3">
-                    <input type="text" name="app_name" class="form-control @error('app_name') is-invalid @enderror"
-                        placeholder="Nama Aplikasi" value="{{ $setting->app_name }}">
-                    <label>
-                        <i class="ti ti-buildings"></i>
-                        <span class="ps-2">Nama Aplikasi<span class="text-danger">*</span></span>
-                    </label>
-                    @error('app_name')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <div class="form-floating mb-3">
-                    <input type="text" name="instansi" class="form-control @error('instansi') is-invalid @enderror"
-                        placeholder="Nama Instansi" value="{{ $setting->instansi }}">
-                    <label>
-                        <i class="ti ti-buildings"></i>
-                        <span class="ps-2">Nama Instansi <span class="text-danger">*</span></span>
-                    </label>
-                    @error('instansi')
-                        <div class="invalid-feedback">{{ $message }}</div>
-                    @enderror
-                </div>
-                <x-button type="submit" id="saveIdentityButton" class="btn-primary ms-auto d-block mt-3"
-                    component_type="loading">
-                    <i class="ti ti-check"></i>
-                    Simpan
-                </x-button>
-            </form>
-        </div>
-
-        <div class="card p-3">
-            <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST">
-                @csrf
-                @method('PUT')
-                <input type="hidden" name="form_type" value="appearance" />
-
-                @php
-                    $presetColors = ['#14438b', '#ffc108', '#1572e8', '#6711f2'];
-                    $serverSelected = old('color', $setting->color ?? '#14438b');
-                    $isPreset = in_array(strtolower($serverSelected), array_map('strtolower', $presetColors));
-                    $initialCustom = old('custom_color', $serverSelected);
-                @endphp
-
-                <div class="space-y-4">
-                    <div class="d-flex align-items-center justify-content-between">
-                        <label class="form-label theme-section-title m-0">Pilih Warna Tema</label>
-                        <small class="text-muted">Sesuaikan warna utama aplikasi</small>
+    <div class="d-flex flex-column">
+        <div class="d-flex flex-column flex-md-row gap-3">
+            <div class="card p-3 col">
+                <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="form_type" value="app_name" />
+                    <div class="form-floating mb-3">
+                        <input type="text" name="app_name" class="form-control @error('app_name') is-invalid @enderror"
+                            placeholder="Nama Aplikasi" value="{{ $setting->app_name }}">
+                        <label>
+                            <i class="ti ti-buildings"></i>
+                            <span class="ps-2">Nama Aplikasi<span class="text-danger">*</span></span>
+                        </label>
+                        @error('app_name')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
+                    <div class="form-floating mb-3">
+                        <input type="text" name="instansi" class="form-control @error('instansi') is-invalid @enderror"
+                            placeholder="Nama Instansi" value="{{ $setting->instansi }}">
+                        <label>
+                            <i class="ti ti-buildings"></i>
+                            <span class="ps-2">Nama Instansi <span class="text-danger">*</span></span>
+                        </label>
+                        @error('instansi')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <x-button type="submit" id="saveIdentityButton" class="btn-primary ms-auto d-block mt-3"
+                        component_type="loading">
+                        <i class="ti ti-check"></i>
+                        Simpan
+                    </x-button>
+                </form>
+            </div>
 
-                    <div class="d-flex gap-3 mt-2 flex-wrap" id="colorRadioGroup" role="radiogroup"
-                        aria-label="Pilihan warna tema">
-                        @foreach ($presetColors as $color)
-                            <label
-                                class="btn color-radio {{ strtolower($serverSelected) === strtolower($color) ? 'active' : '' }}"
-                                title="{{ $color }}" style="background: {{ $color }};"
-                                data-color="{{ $color }}">
-                                <input type="radio" name="color" value="{{ $color }}" class="d-none"
-                                    @checked(strtolower($serverSelected) === strtolower($color)) aria-label="Warna {{ $color }}">
+            <div class="card p-3 col">
+                <form action="{{ route('settings.update', $setting->settingsid) }}" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <input type="hidden" name="form_type" value="appearance" />
+
+                    @php
+                        $presetColors = ['#14438b', '#ffc108', '#1572e8', '#6711f2'];
+                        $serverSelected = old('color', $setting->color ?? '#14438b');
+                        $isPreset = in_array(strtolower($serverSelected), array_map('strtolower', $presetColors));
+                        $initialCustom = old('custom_color', $serverSelected);
+                    @endphp
+
+                    <div class="space-y-4">
+                        <div class="d-flex align-items-center justify-content-between">
+                            <label class="form-label theme-section-title m-0">Pilih Warna Tema</label>
+                            <small class="text-muted">Sesuaikan warna utama aplikasi</small>
+                        </div>
+
+                        <div class="d-flex gap-3 mt-2 flex-wrap" id="colorRadioGroup" role="radiogroup"
+                            aria-label="Pilihan warna tema">
+                            @foreach ($presetColors as $color)
+                                <label
+                                    class="btn color-radio {{ strtolower($serverSelected) === strtolower($color) ? 'active' : '' }}"
+                                    title="{{ $color }}" style="background: {{ $color }};"
+                                    data-color="{{ $color }}">
+                                    <input type="radio" name="color" value="{{ $color }}" class="d-none"
+                                        @checked(strtolower($serverSelected) === strtolower($color)) aria-label="Warna {{ $color }}">
+                                    <span class="swatch"></span>
+                                    <span class="check"><i class="ti ti-check"></i></span>
+                                </label>
+                            @endforeach
+
+                            <label class="btn color-radio custom-swatch {{ !$isPreset ? 'active' : '' }}"
+                                title="Warna Kustom"
+                                style="background: {{ $isPreset ? 'linear-gradient(45deg,#bbb,#eee)' : $initialCustom }};">
+                                <input type="radio" name="color" value="custom" class="d-none"
+                                    @checked(!$isPreset) aria-label="Warna kustom">
                                 <span class="swatch"></span>
                                 <span class="check"><i class="ti ti-check"></i></span>
+                                <span class="tag">Custom</span>
+                                <span class="sr-only">Warna kustom</span>
                             </label>
-                        @endforeach
+                        </div>
 
-                        <label class="btn color-radio custom-swatch {{ !$isPreset ? 'active' : '' }}"
-                            title="Warna Kustom"
-                            style="background: {{ $isPreset ? 'linear-gradient(45deg,#bbb,#eee)' : $initialCustom }};">
-                            <input type="radio" name="color" value="custom" class="d-none"
-                                @checked(!$isPreset) aria-label="Warna kustom">
-                            <span class="swatch"></span>
-                            <span class="check"><i class="ti ti-check"></i></span>
-                            <span class="tag">Custom</span>
-                            <span class="sr-only">Warna kustom</span>
-                        </label>
+                        <div class="d-flex align-items-center gap-2 mt-2" id="customColorPanel"
+                            style="display: {{ $isPreset ? 'none' : 'flex' }};">
+                            <input type="color" name="custom_color" id="custom_color"
+                                class="form-control form-control-color p-0 opacity-0" value="{{ $initialCustom }}"
+                                style="width: 48px; height: 40px;" aria-label="Pilih warna kustom" />
+                        </div>
+
+                        @error('color')
+                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                        @enderror
+
+
                     </div>
 
-                    <div class="d-flex align-items-center gap-2 mt-2" id="customColorPanel"
-                        style="display: {{ $isPreset ? 'none' : 'flex' }};">
-                        <input type="color" name="custom_color" id="custom_color"
-                            class="form-control form-control-color p-0 opacity-0" value="{{ $initialCustom }}"
-                            style="width: 48px; height: 40px;" aria-label="Pilih warna kustom" />
-                    </div>
-
-                    @error('color')
-                        <div class="invalid-feedback d-block">{{ $message }}</div>
-                    @enderror
-
-
-                </div>
-
-                <x-button type="submit" id="saveThemeButton" class="btn-primary ms-auto d-block mt-3"
-                    component_type="loading">
-                    <i class="ti ti-check"></i>
-                    Simpan
-                </x-button>
-            </form>
+                    <x-button type="submit" id="saveThemeButton" class="btn-primary ms-auto d-block mt-3"
+                        component_type="loading">
+                        <i class="ti ti-check"></i>
+                        Simpan
+                    </x-button>
+                </form>
+            </div>
         </div>
 
         <div class="card p-3">

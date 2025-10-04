@@ -4,132 +4,126 @@
     <x-alert />
     <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
         <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col">
-            <div class="d-flex align-items-center mb-3">
-                <div class="flex-shrink-0">
-                    <span class="avatar bg-primary text-white rounded-circle" style="width:48px;height:48px;display:flex;align-items:center;justify-content:center;font-size:1.5rem;">
-                        <i class="ti ti-user"></i>
-                    </span>
-                </div>
-                <div class="flex-grow-1 ms-3">
-                    <h4 class="mb-0">{{ $pengaduan->identitas_pelapor }}</h4>
-                    <small class="text-muted">{{ $pengaduan->nama_instansi ?? '-' }}</small>
-                </div>
-                <span class="badge bg-{{ $pengaduan->status == 'Tertutup' ? 'danger' : ($pengaduan->status_pengaduan->id == 1 ? 'success' : 'danger') }} ms-3">
-                    {{ ucfirst($pengaduan->status_pengaduan->nama_status_pengaduan) }}
-                </span>
-            </div>
-            <hr>
-            <div class="row mb-2">
-                <div class="col-6 mb-2">
-                    <strong>Platform Pengaduan :</strong><br>
-                    {{ $pengaduan->platform_pengaduan->nama_platform ?? '-' }}
-                </div>
-                <div class="col-6 mb-2">
-                    <strong>Kategori Pelapor:</strong><br>
-                    {{ $pengaduan->kategori_pelapor->nama_kategori ?? '-' }}
-                </div>
-                <div class="col-6 mb-2">
-                    <strong>Klasifikasi Layanan:</strong><br>
-                    {{ $pengaduan->klasifikasi_layanan->nama_klasifikasi ?? '-' }}
-                </div>
-                <div class="col-6 mb-2">
-                    <strong>Tim Kerja:</strong><br>
-                    {{ $pengaduan->tim_kerja->nama_tim ?? '-' }}
-                </div>
-                @if($pengaduan->nomor_agenda)
-                    <div class="col-6 mb-2">
-                        <strong>Nomor Agenda :</strong><br>
-                        {{ $pengaduan->nomor_agenda ?? '-' }}
-                    </div>
-                @endif
-            </div>
-            <hr>
-            <div class="row mb-2">
-                <div class="col-6 mb-2">
-                    <strong>Tanggal Pengaduan:</strong><br>
-                    {{ \Carbon\Carbon::parse($pengaduan->tanggal)->format('d F Y') }}
-                </div>
-                @if($pengaduan->tanggal_penyelesaian_pengaduan)
-                    <div class="col-6 mb-2">
-                        <strong>Tanggal Pengaduan Tertutup:</strong><br>
-                        {{ \Carbon\Carbon::parse($pengaduan->tanggal_penyelesaian_pengaduan)->format('d F Y') }}
-                    </div>
-                    <div class="col-6 mb-2">
-                        <strong>Waktu Penyelesaian : </strong><br>
-                        @if ($pengaduan->tanggal_penyelesaian_pengaduan)
-                            @php
-                                $start = \Carbon\Carbon::parse($pengaduan->tanggal_pengaduan);
-                                $end = \Carbon\Carbon::parse($pengaduan->tanggal_penyelesaian_pengaduan);
-                                $days = $start->diffInDays($end); // gunakan ->diffInDays($end, false) jika perlu nilai negatif
-                            @endphp
-                            {{ $days }} hari
+            <table class="table table-borderless mb-4">
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Platform Pengaduan</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $pengaduan->platform_pengaduan->nama_platform }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Identitas Pelapor</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $pengaduan->identitas_pelapor }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Asal / Nama Instansi / Nama PT</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $pengaduan->nama_instansi }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 200px;">Kategori Pelapor</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $pengaduan->kategori_pelapor->nama_kategori }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 200px;">Klasifikasi Layanan</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $pengaduan->klasifikasi_layanan->nama_klasifikasi }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 200px;">PIC Tim Kerja</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $pengaduan->tim_kerja->nama_tim }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Pengaduan</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Status Pengaduan</td>
+                    <td style="width: 10px;">:</td>
+                    <td>
+                        @if($pengaduan->statuspengaduanid == 1)
+                            <span class="badge bg-success">Buka</span>
                         @else
-                            -
+                            <span class="badge bg-danger">Tutup</span>
                         @endif
-                    </div>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Tanggal Pengaduan</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ \Carbon\Carbon::parse($pengaduan->tanggal_pengaduan)->translatedFormat('d F Y') }}</td>
+                </tr>
+                @if ($pengaduan->statuspengaduanid == 2)
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Tanggal Penyelesaian Pengaduan</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{{ \Carbon\Carbon::parse($pengaduan->tanggal_penyelesaian_pengaduan)->translatedFormat('d F Y') }}</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Rentang Waktu Penyelesaian</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{{ \Carbon\Carbon::parse($pengaduan->tanggal_pengaduan)->diffInDays($pengaduan->tanggal_penyelesaian_pengaduan) }} hari</td>
+                    </tr>
                 @endif
-            </div>
-            <div class="mb-3">
-                <strong>Deskripsi Pengaduan:</strong>
-                <div class="bg-light rounded p-2 mt-1">{!! format_text($pengaduan->deskripsi_pengaduan) !!}</div>
-            </div>
-            @if ($pengaduan->status_pengaduan->id == 2)
-                <div class="mb-3">
-                    <strong>Deskripsi Penyelesaian Pengaduan:</strong>
-                    <div class="bg-light rounded p-2 mt-1">{!! format_text($pengaduan->deskripsi_penyelesaian_pengaduan) !!}</div>
-                </div>
-            @endif
-            <hr>
-            <div class="d-flex flex-column flex-md-row gap-3">
-                <div class="mb-3 col-6">
-                    <strong>Status Tindak Lanjut:</strong>
-                    <div class="mt-1">{{ $pengaduan->status_tindak_lanjut->nama_status_tindaklanjut }}</div>
-                </div>
-                <div class="mb-3 col-6">
-                    <strong>Tanggal Tindak Lanjut:</strong>
-                    <div class="mt-1">{{ \Carbon\Carbon::parse($pengaduan->tanggal_tindaklanjut)->format('d M Y') }}</div>
-                </div>
-            </div>
-            @if ($pengaduan->status_tindak_lanjut->id == 1)
-                <div class="mb-3">
-                    <strong>Deskripsi Tindak Lanjut:</strong>
-                    <div class="bg-light rounded p-2 mt-1">{!! format_text($pengaduan->deskripsi_tindaklanjut) !!}</div>
-                </div>
-            @endif
-            @if ($pengaduan->bukti_dokumen_tindaklanjut === 'ADA')
-                @php
-                    // Ambil koleksi bukti (relasi hasMany: buktiTindaklanjut)
-                    if ($pengaduan->relationLoaded('bukti_tindaklanjut')) {
-                        $buktiFiles = $pengaduan->bukti_tindaklanjut;
-                    } elseif (method_exists($pengaduan, 'bukti_tindaklanjut')) {
-                        $buktiFiles = $pengaduan->bukti_tindaklanjut()->get();
-                    } else {
-                        $buktiFiles = collect();
-                    }
-                @endphp
-
-                @if ($buktiFiles->count())
-                    <div class="mb-3 col-12">
-                        <strong>Bukti Tindak Lanjut:</strong>
-                        <ul class="list-unstyled mt-2">
-                            @foreach ($buktiFiles as $i => $bukti)
-                                @php
-                                    $filename = $bukti->file_name;
-                                @endphp
-                                @if($filename)
-                                    <li class="mb-1">
-                                        <a href="{{ asset('storage/dokumen-bukti-tindaklanjut/' . $filename) }}" target="_blank" class="btn btn-outline-primary btn-sm w-100">
-                                            <i class="ti ti-file"></i> Lihat File {{ $i + 1 }} ({{ $filename }})
-                                        </a>
-                                    </li>
-                                @endif
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Deskripsi Pengaduan</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{!! format_text($pengaduan->deskripsi_pengaduan) !!}</td>
+                </tr>
+                @if ($pengaduan->statuspengaduanid == 2)
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Deskripsi Penyelesaian Pengaduan</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{!! format_text($pengaduan->deskripsi_penyelesaian_pengaduan) !!}</td>
+                    </tr>
+                @endif
+                <tr>
+                    <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Tindak Lanjut</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Status Tindak Lanjut</td>
+                    <td style="width: 10px;">:</td>
+                    <td>
+                        @if($pengaduan->statustindaklanjutid == 1)
+                            <span class="badge bg-success">Sudah Ditindaklanjuti</span>
+                        @else
+                            <span class="badge bg-danger">Belum Ditindaklanjuti</span>
+                        @endif
+                    </td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Tanggal Tindak Lanjut</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $pengaduan->tanggal_tindaklanjut ? \Carbon\Carbon::parse($pengaduan->tanggal_tindaklanjut)->translatedFormat('d F Y') : '-' }}</td>
+                </tr>
+                @if ($pengaduan->bukti_dokumen_tindaklanjut == 'ADA' && $pengaduan->bukti_tindaklanjut->isNotEmpty())
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px; vertical-align: top;">Bukti Tindak Lanjut</td>
+                        <td style="width: 10px; vertical-align: top;">:</td>
+                        <td class="d-flex flex-column gap-2">
+                            {{-- List all files --}}
+                            @foreach ($pengaduan->bukti_tindaklanjut as $file)
+                                <x-button 
+                                    type="button" 
+                                    onclick="window.open('{{ asset('storage/dokumen-bukti-tindaklanjut/' . $file->file_name) }}', '_blank')" 
+                                    rel="noopener noreferrer"
+                                    class="btn btn-outline-primary"
+                                >
+                                    Dokumen Bukti {{ $loop->iteration }}
+                                </x-button>
                             @endforeach
-                        </ul>
-                    </div>
+                        </td>
+                    </tr>
                 @endif
-            @endif
+                <tr>
+                    <td class="fw-semibold" style="width: 300px; vertical-align: top;">Deskripsi Pengaduan</td>
+                    <td style="width: 10px; vertical-align: top;">:</td>
+                    <td style="white-space: pre-line;">{{ $pengaduan->deskripsi_pengaduan }}</td>
+                </tr>
+            </table>
             <div class="text-end">
-                @if (auth()->user()->roles->id === 3)
+                @if (auth()->user()->roles->id === 3 || auth()->user()->roles->id === 1)
                     <x-button type="button" onclick="window.location.href='{{ route('pengaduan.edit', $pengaduan->id) }}'" class="btn btn-primary">
                         <i class="ti ti-pencil"></i> Edit
                     </x-button>

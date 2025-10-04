@@ -13,77 +13,41 @@
                     Tambah Data
                 </x-button>
             </div>
-            <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-                <form action="{{ route('antrian.loket.index') }}" method="GET" class="d-flex align-items-center gap-2">
-                    <label for="limit">Tampilkan</label>
-                    <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
-                        @foreach([5, 10, 25, 50, 100] as $limit)
-                            <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
-                        @endforeach
-                    </select>
-                    <span>data per halaman</span>
-                </form>
-                <x-search-form-data :route="route('antrian.loket.index')" />
-            </div>
+            <x-filtering 
+                :route="route('antrian.loket.index')"
+                :showSearch="false"
+                :filters="[
+                    [
+                        'type' => 'select',
+                        'name' => 'status',
+                        'placeholder' => 'Semua Status',
+                        'options' => [
+                            ['id' => 'active', 'name' => 'Aktif'],
+                            ['id' => 'inactive', 'name' => 'Tidak Aktif'],
+                        ],
+                        'display_field' => 'name'
+                    ]
+                ]"
+            />
         @endif
 
         {{-- Datables --}}
-        <x-table :data="$lokets">
-            <thead>
-                {{-- Mobile View --}}
-                <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Loket</th>
-                </tr>
-
-                {{-- Dekstop View --}}
-                <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto text-center">Nama Loket</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Nama Penerima</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Nomor Antrian Saat</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider text-center">Status</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto text-center">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($lokets as $item)
-                    {{-- Mobile View --}}
-                    <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                        <td class="whitespace-nowrap">{{ $loop->iteration }}</td>
-                        <td class="whitespace-nowrap">
-                            {{ $item->name }}
-                            <br />
-                            @if ($item->is_active)
-                                @if ($item->servingQueue)
-                                    <span class="badge bg-success">Sedang Melayani</span>
-                                @else
-                                    <span class="badge bg-danger">Tidak Sedang Melayani</span>
-                                @endif
-                            @else
-                                <span class="badge bg-secondary">Tidak Aktif</span>
-                            @endif
-                        </td>
-                    </tr>
-                    <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
-                        <td class="whitespace-nowrap bg-light text-center" colspan="2">
-                            <x-button 
-                                type="button" 
-                                class="btn-primary text-white"
-                                onclick="window.location.href='{{ route('antrian.loket.edit', $item->id) }}'">
-                                <i class="ti ti-pencil"></i>
-                            </x-button>
-                            <x-button 
-                                type="button" 
-                                class="btn-danger text-white"  
-                                data-bs-toggle="modal" 
-                                data-bs-target="#modalDataDelete{{ $item->id }}"
-                            >
-                                <i class="ti ti-trash"></i>
-                            </x-button>
-                        </td>
-                    </tr>
-
-                    {{-- Dekstop View --}}
+        <x-datatable 
+            :data="$lokets"
+            :columns="[
+                ['title' => 'No.', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Nama Loket', 'priority' => 1],
+                ['title' => 'Nama Penerima', 'priority' => 2],
+                ['title' => 'Nomor Antrian Saat Ini'],
+                ['title' => 'Status'],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
+                ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
+            ]"
+            :ordering="false"
+            :responsive="true"
+        >
+            <x-slot:body>
+                @foreach ($lokets as $item)
                     <tr class="d-md-table-row d-none">
                         <td class="text-center">{{ $item->name }}</td>
                         <td class="text-center">{{ $item->user->name }}</td>
@@ -140,16 +104,9 @@
                             @endif
                         </td>
                     </tr>
-                @empty
-                    <tr class="d-md-none d-table-row">
-                        <td colspan="2" class="text-center">Tidak ada loket antrian.</td>
-                    </tr>
-                    <tr class="d-md-table-row d-none">
-                        <td colspan="6" class="text-center">Tidak ada loket antrian.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </x-table>
+                @endforeach
+            </x-slot:body>
+        </x-datatable>
     </div>
 
     {{-- Modal Array --}}

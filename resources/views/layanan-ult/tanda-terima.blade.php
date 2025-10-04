@@ -9,6 +9,10 @@
     <style>
         body {
             font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            position: relative;
+            min-height: 100vh;
         }
 
         .page {
@@ -18,6 +22,8 @@
 
         .container {
             margin: 0 20px;
+            padding-bottom: 100px; /* Space for footer */
+            min-height: calc(100vh - 100px);
         }
 
         .header img {
@@ -25,8 +31,7 @@
             height: auto;
         }
 
-        .header,
-        .footer {
+        .header {
             text-align: center;
             margin: 10px 0;
         }
@@ -261,6 +266,21 @@
                     </td>
                     <td class="right">
                         <div class="sign-name sign-name-right">{{ $tanda_terima->layananULT->user->name }}</div>
+                    </td>
+                </tr>
+            </table>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer" style="position: fixed; bottom: 0; left: 0; right: 0; margin: 0 20px; border-top: 1px solid #ddd; padding: 15px 0; background: white; font-size: 11px; color: #666;">
+            <table width="100%">
+                <tr>
+                    <td style="text-align: left;">
+                        <strong>{{ $setting->app_name }}</strong><br>
+                        {{ $setting->instansi }}<br>
+                    </td>
+                    <td style="text-align: right; font-style: italic;">
+                        {{ now()->locale('id')->translatedFormat('d F Y') }}
                     </td>
                 </tr>
             </table>

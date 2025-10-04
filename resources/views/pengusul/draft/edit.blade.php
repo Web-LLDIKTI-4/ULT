@@ -80,7 +80,7 @@
                     tempatPertemuanDiv.classList.remove('d-none');
                 } else {
                     tempatPertemuanDiv.classList.add('d-none');
-                    tempatPertemuanForm.value = '-';
+                    tempatPertemuanForm.value = '';
                 }
             });
 

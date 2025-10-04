@@ -42,135 +42,91 @@
                 </x-button>
             @endif
             </div>
-        <div class="d-flex flex-column flex-md-row mb-3 gap-3">
-            <form action="{{ route('ult.index') }}" method="GET" class="d-flex align-items-center gap-2 w-auto">
-                <label for="limit">Tampilkan</label>
-                <select id="limit" name="limit" class="form-select w-auto" onchange="this.form.submit()">
-                    @foreach([5, 10, 25, 50, 100] as $limit)
-                        <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
-                    @endforeach
-                </select>
-                <span>data per halaman</span>
-            </form>
-            <form action="{{ route('ult.index') }}" method="GET" class="d-flex gap-2">
-                <select id="klasifikasi" name="klasifikasi" class="form-select w-full md:w-auto" onchange="this.form.submit()">
-                    <option value="">- Semua Jenis Layanan -</option>
-                    @foreach($klasifikasi_layanan as $klasifikasi)
-                        <option value="{{ $klasifikasi->id }}" {{ request('klasifikasi') == $klasifikasi->id ? 'selected' : '' }}>{{ $klasifikasi->nama_klasifikasi }}</option>
-                    @endforeach
-                </select>
-            </form>
-            <x-search-form-data :route="route('ult.index')" />
-        </div>
-        <!-- Desktop Table -->
-        <x-table :data="$layananULT">
-            <thead>
-                {{-- Mobile View --}}
-                <tr class="d-table-row d-md-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
-                </tr>
-                {{-- Desktop View --}}
-                <tr class="d-none d-md-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Dokumen</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal Masuk</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Lengkap</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Asal / Nama PT / Nama Instansi</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Klasifikasi Layanan</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                @forelse ($layananULT as $item)
-                    {{-- Mobile View --}}
-                    <tr class="d-table-row d-md-none" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor:pointer;">
-                        <td class="whitespace-nowrap">
+        
+        {{-- Dynamic Filter Component --}}
+        <x-filtering 
+            :route="route('ult.index')"
+            :filters="[
+                [
+                    'type' => 'select',
+                    'name' => 'jenislayananid',
+                    'placeholder' => 'Semua Jenis Layanan',
+                    'options' => $jenis_layanan,
+                    'display_field' => 'nama_layanan',
+                    'class' => 'w-100 w-md-auto pe-5'
+                ]
+            ]"
+        />
+        
+        {{-- Datatables --}}
+        <x-datatable
+            id="ultTable"
+            :data="$layananULT"
+            :columns="[
+                ['title' => 'No.', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Nama', 'priority' => 1],
+                ['title' => 'Asal / Nama Instansi / Nama PT', 'priority' => 2],
+                ['title' => 'Jenis Layanan'],
+                ['title' => 'Tanggal Masuk'],
+                ['title' => 'Dokumen'],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
+                ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
+            ]"
+            :ordering="true"
+            :responsive="true"
+        >
+            <x-slot:body>
+                @foreach($layananULT as $index => $item)
+                    <tr>
+                        <td class="text-center">
                             {{ $loop->iteration + ($layananULT->currentPage() - 1) * $layananULT->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap w-100">
-                            <span class="fw-semibold">{{ $item->perihal }}</span>
-                            <br />
-                            <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</span>
-                        </td>
-                    </tr>
-                    <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
-                        <td colspan="2" class="bg-light">
-                            <div class="p-3 m-0">
-                                <div class="mb-2 d-flex gap-2">
-                                    <x-button type="button" class="btn-info text-sm" onclick="window.location.href='{{ route('ult.detail', $item->id) }}'">
-                                        <i class="ti ti-eye"></i>
-                                    </x-button>
-                                    @if (auth()->user()->roles->id === 3)
-                                        <x-button type="button" class="btn-primary text-sm" onclick="window.location.href='{{ route('ult.edit', $item->id) }}'">
-                                            <i class="ti ti-pencil"></i>
-                                        </x-button>
-                                        <x-button 
-                                            type="button" 
-                                            class="btn-danger text-sm"
-                                            data-bs-toggle="modal"
-                                            data-bs-target="#modalDeleteData{{ $item->id }}"
-                                        >
-                                            <i class="ti ti-trash"></i>
-                                        </x-button>
-                                    @endif
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-
-                    {{-- Desktop View --}}
-                    <tr class="d-none d-md-table-row">
-                        <td class="whitespace-nowrap">
-                            {{ $loop->iteration + ($layananULT->currentPage() - 1) * $layananULT->perPage() }}
-                        </td>
-                        <td class="whitespace-nowrap text-center">
-                            @if ($item->dokumen === 'YA')
-                                <x-button type="button" class="btn-secondary" data-bs-toggle="modal" data-bs-target="#modalQRCode{{ $item->id }}">
+                        <td>{{ $item->nama }}</td>
+                        <td>{{ $item->nama_instansi }}</td>
+                        <td>{{ $item->jenis_layanan->nama_layanan }}</td>
+                        <td>{{ \Carbon\Carbon::parse($item->tanggal_masuk)->translatedFormat('d F Y') }} WIB</td>
+                        <td class="text-left text-md-center">
+                            @if($item->dokumen === 'YA')
+                                <x-button 
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#modalQRCode{{ $item->id }}"
+                                    type="button" 
+                                    class="btn btn-secondary"
+                                >
                                     <i class="ti ti-qrcode"></i>
                                 </x-button>
                             @else
-                                <span class="badge border-0 bg-danger">-</span>
+                                <x-button 
+                                    type="button" 
+                                    class="btn btn-outline-danger"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Dokumen tidak tersedia"
+                                >
+                                    <i class="ti ti-alert-triangle"></i>
+                                </x-button>
                             @endif
                         </td>
-                        <td class="whitespace-nowrap text-center">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
-                        <td class="whitespace-nowrap text-center">{{ $item->jenis_layanan->nama_layanan }}</td>
-                        <td class="whitespace-nowrap">{{ $item->nama }}</td>
-                        <td class="whitespace-nowrap">{{ $item->nama_instansi }}</td>
-                        <td class="whitespace-nowrap text-center">{{ $item->klasifikasi_layanan->nama_klasifikasi }}</td>
-                        <td class="whitespace-nowrap text-center">
-                            <div class="mb-2 d-flex gap-2">
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('ult.detail', $item->id) }}'">
+                        <td>
+                            <div class="d-flex gap-1 justify-content-start justify-content-md-center">
+                                <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('ult.detail', $item->id) }}'" title="Lihat Detail">
                                     <i class="ti ti-eye"></i>
-                                </x-button>
-                                @if (auth()->user()->roles->id === 4)
-                                    <x-button type="button" class="btn-primary text-sm" onclick="window.location.href='{{ route('ult.edit', $item->id) }}'">
+                                </button>
+                                @if (auth()->user()->roleid === 4 || auth()->user()->roleid === 1)
+                                    <button type="button" class="btn btn-primary btn-sm" onclick="window.location.href='{{ route('ult.edit', $item->id) }}'" title="Edit">
                                         <i class="ti ti-pencil"></i>
-                                    </x-button>
-                                    <x-button 
-                                        type="button" 
-                                        class="btn-danger text-sm"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalDeleteData{{ $item->id }}"
-                                    >
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modalDeleteData{{ $item->id }}" title="Hapus">
                                         <i class="ti ti-trash"></i>
-                                    </x-button>
+                                    </button>
                                 @endif
                             </div>
                         </td>
+                        <td></td>
                     </tr>
-                @empty
-                    <tr class="d-table-row d-md-none">
-                        <td colspan="2" class="text-center text-muted py-4">Data layanan tidak tersedia.</td>
-                    </tr>
-                    <tr class="d-md-table-row d-none">
-                        <td colspan="8" class="text-center text-muted py-4">Data layanan tidak tersedia.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </x-table>
+                @endforeach
+            </x-slot:body>
+        </x-datatable>
     </div>
 
     <!-- Modal Array -->

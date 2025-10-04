@@ -118,7 +118,7 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             // 11 Status Pengaduan
             $statusPengaduan,
             // 12 Tanggal Penyelesaian Pengaduan (tidak ada di schema, dibiarkan kosong)
-            null,
+            $row->tanggal_penyelesaian_pengaduan,
             // 13 Deskripsi Pengaduan
             $row->deskripsi_pengaduan,
             // 14 Deskripsi Penyelesaian Pengaduan

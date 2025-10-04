@@ -41,7 +41,7 @@
             </div>
             <div class="mb-3">
                 <label for="deskripsi" class="form-label">Deskripsi</label>
-                <textarea class="form-control @if($errors->has('deskripsi')) is-invalid @endif" id="deskripsi" name="deskripsi" rows="5" placeholder="Deskripsi">{{ old('deskripsi', '-') }}</textarea>
+                <textarea class="form-control @if($errors->has('deskripsi')) is-invalid @endif" id="deskripsi" name="deskripsi" rows="5" placeholder="Deskripsi">{{ old('deskripsi') }}</textarea>
                 @error('deskripsi')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -77,10 +77,10 @@
             tempatPertemuanSelect.addEventListener('change', function() {
                 if (tempatPertemuanSelect.value === 'luring') {
                     tempatPertemuanDiv.classList.remove('d-none');
-                    tempatPertemuanForm.value = '-';
+                    tempatPertemuanForm.value = '';
                 } else {
                     tempatPertemuanDiv.classList.add('d-none');
-                    tempatPertemuanForm.value = '-';
+                    tempatPertemuanForm.value = '';
                 }
             });
 

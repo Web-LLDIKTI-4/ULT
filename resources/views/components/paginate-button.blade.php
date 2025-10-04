@@ -13,7 +13,7 @@
             </div>
         @else
             <div class="custom-item">
-                <a class="custom-link" href="{{ $data->previousPageUrl() }}">Sebelumnya</a>
+                <a class="custom-link" href="{{ $data->appends(request()->query())->previousPageUrl() }}">Sebelumnya</a>
             </div>
         @endif
         @php
@@ -26,7 +26,7 @@
         {{-- First page --}}
         @if ($start > 1)
             <div class="custom-item">
-            <a class="custom-link" href="{{ $data->url(1) }}">1</a>
+            <a class="custom-link" href="{{ $data->appends(request()->query())->url(1) }}">1</a>
             </div>
             @if ($start > 2)
             <div class="custom-item disabled">
@@ -43,7 +43,7 @@
             </div>
             @else
             <div class="custom-item">
-                <a class="custom-link" href="{{ $data->url($page) }}">{{ $page }}</a>
+                <a class="custom-link" href="{{ $data->appends(request()->query())->url($page) }}">{{ $page }}</a>
             </div>
             @endif
         @endfor
@@ -56,12 +56,12 @@
             </div>
             @endif
             <div class="custom-item">
-            <a class="custom-link" href="{{ $data->url($lastPage) }}">{{ $lastPage }}</a>
+            <a class="custom-link" href="{{ $data->appends(request()->query())->url($lastPage) }}">{{ $lastPage }}</a>
             </div>
         @endif
         @if ($data->hasMorePages())
             <div class="custom-item">
-                <a class="custom-link" href="{{ $data->nextPageUrl() }}">Berikutnya</a>
+                <a class="custom-link" href="{{ $data->appends(request()->query())->nextPageUrl() }}">Berikutnya</a>
             </div>
         @else
             <div class="custom-item disabled">

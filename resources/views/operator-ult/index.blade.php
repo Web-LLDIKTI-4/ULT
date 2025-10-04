@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Dashboard Pelayanan ULT</x-slot:title>
+    <x-slot:title>Dashboard</x-slot:title>
 
     <div class="card p-3">
         <h5 class="text-muted text-center mb-3">Jumlah Total Layanan Per Bulan Tahun {{ date('Y') }}</h5>

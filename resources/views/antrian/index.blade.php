@@ -3,112 +3,75 @@
 
     <x-alert />
     <div class="card p-3">
-        <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <div class="d-flex flex-column flex-md-row gap-3 col">
-                <form action="{{ route('antrian.index') }}" method="GET" class="d-flex align-items-center gap-2">
-                    <label for="limit">Tampilkan</label>
-                    <select id="limit" name="limit" class="form-select w-auto mx-0 md:mx-2" onchange="this.form.submit()">
-                        @foreach([5, 10, 25, 50, 100] as $limit)
-                            <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
-                        @endforeach
-                    </select>
-                    <span>data per halaman</span>
-                </form>
-                <form action="{{ route('antrian.index') }}" method="GET" class="d-flex align-items-center gap-2">
-                    <select id="created_at" name="created_at" class="form-select w-full md:w-auto mx-0 md:mx-2" onchange="this.form.submit()">
-                        <option value="today" {{ request('created_at') == 'today' ? 'selected' : '' }}>Hari Ini</option>
-                        <option value="all" {{ request('created_at') == 'all' ? 'selected' : '' }}>Semua</option>
-                    </select>
-                </form>
-                <form action="{{ route('antrian.index') }}" method="GET" class="d-flex align-items-center gap-2">
-                    <select id="status" name="status" class="form-select w-full md:w-auto mx-0 md:mx-2" onchange="this.form.submit()">
-                        <option value="waiting" {{ request('status') == 'waiting' ? 'selected' : '' }}>Menunggu</option>
-                        <option value="served" {{ request('status') == 'served' ? 'selected' : '' }}>Dipanggil</option>
-                        <option value="finished" {{ request('status') == 'finished' ? 'selected' : '' }}>Selesai</option>
-                    </select>
-                </form>
-            </div>
-            <x-search-form-data :route="route('antrian.index')" />
-        </div>
+        <x-filtering 
+            :route="route('antrian.index')"
+            :showSearch="false"
+            :filters="[
+                [
+                    'type' => 'select',
+                    'name' => 'created_at',
+                    'placeholder' => 'Semua',
+                    'options' => [
+                        ['id' => 'today', 'name' => 'Hari ini'],
+                        ['id' => 'this_week', 'name' => 'Minggu ini'],
+                        ['id' => 'this_month', 'name' => 'Bulan ini'],
+                        ['id' => 'this_year', 'name' => 'Tahun ini'],
+                    ],
+                    'display_field' => 'name'
+                ],
+                [
+                    'type' => 'select',
+                    'name' => 'status',
+                    'placeholder' => 'Semua Status',
+                    'options' => [
+                        ['id' => 'waiting', 'name' => 'Menunggu'],
+                        ['id' => 'served', 'name' => 'Dipanggil'],
+                        ['id' => 'finished', 'name' => 'Selesai'],
+                    ],
+                    'display_field' => 'name'
+                ]
+            ]"
+        />
 
-        {{-- Datables --}}
-        <x-table :data="$queues">
-            <thead>
-                {{-- Mobile View --}}
-                <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Antrian</th>
-                </tr>
-
-                {{-- Desktop View --}}
-                <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No Antrian</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Loket Pelayanan</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Waktu Pelayanan</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">Waktu Selesai</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($queues as $item)
-                    {{-- Mobile View --}}
-                    <tr class="d-md-none d-table-row">
-                        <td class="whitespace-nowrap">
+        {{-- Datatables --}}
+        <x-datatable
+            id="antrianTable"
+            :data="$queues"
+            :columns="[
+                ['title' => 'No.', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Nomor Antrian', 'priority' => 1],
+                ['title' => 'Waktu Dipanggil', 'priority' => 2],
+                ['title' => 'Waktu Selesai'],
+                ['title' => 'Status'],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
+                ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
+            ]"
+            :ordering="true"
+            :responsive="true"
+        >
+            <x-slot:body>
+                @foreach($queues as $index => $item)
+                    <tr>
+                        <td class="text-center">
                             {{ $loop->iteration + ($queues->currentPage() - 1) * $queues->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">
-                            {{ $item->number }}
-                            <br />
-                            @if ($item->status === 'waiting')
+                        <td>{{ $item->number }}</td>
+                        <td>{{ $item->called_at }}</td>
+                        <td>{{ $item->finished_at }}</td>
+                        <td>
+                            @if($item->status === 'waiting')
                                 <span class="badge bg-warning">Menunggu</span>
-                            @elseif ($item->status === 'served')
+                            @elseif($item->status === 'served')
                                 <span class="badge bg-info">Dipanggil</span>
-                            @else
+                            @elseif($item->status === 'finished')
                                 <span class="badge bg-success">Selesai</span>
                             @endif
                         </td>
+                        <td></td>
                     </tr>
-
-                    {{-- Desktop View --}}
-                    <tr class="d-md-table-row d-none">
-                        <td class="whitespace-nowrap">
-                            {{ $item->number }}
-                        </td>
-                        <td class="whitespace-nowrap">
-                            @if ($item->counter)
-                                {{ $item->counter->name }}
-                            @endif
-                        </td>
-                        <td class="whitespace-nowrap">
-                            @if ($item->status === 'waiting')
-                                <span class="badge bg-warning">Menunggu</span>
-                            @elseif ($item->status === 'served')
-                                <span class="badge bg-info">Dipanggil</span>
-                            @else
-                                <span class="badge bg-success">Selesai</span>
-                            @endif
-                        </td>
-                        <td class="whitespace-nowrap">
-                            @if ($item->called_at)
-                                {{ \Carbon\Carbon::parse($item->called_at)->format('d F Y, H:i') }} WIB
-                            @endif
-                        </td>
-                        <td class="whitespace-nowrap">
-                            @if ($item->finished_at)
-                                {{ \Carbon\Carbon::parse($item->finished_at)->format('d F Y, H:i') }} WIB
-                            @endif
-                        </td>
-                    </tr>
-                @empty
-                    <tr class="d-md-none d-table-row">
-                        <td colspan="2" class="text-center text-muted py-4">Data antrian tidak tersedia.</td>
-                    </tr>
-                    <tr class="d-md-table-row d-none">
-                        <td colspan="6" class="text-center text-muted py-4">Data antrian tidak tersedia.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </x-table>
+                @endforeach
+            </x-slot:body>
+        </x-datatable>
     </div>
 
     {{-- Modal Array --}}

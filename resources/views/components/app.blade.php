@@ -38,14 +38,27 @@
     {{-- jQuery Core --}}
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 
-    <link href="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.4/datatables.min.css" rel="stylesheet" integrity="sha384-wCOnFm+5eFTFshsNmxMEjAg0Lzr8SZ076plN6EMeWa2MXSJVHfdFuWUix5uc/rr2" crossorigin="anonymous">
- 
-    <script src="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.4/datatables.min.js" integrity="sha384-Ntaqx3XQQQY/+R/Ga/RadT0sniT7Abp5GEzdlCYPZ6x98lObEYVegDox22NdQfdy" crossorigin="anonymous"></script>
+    {{-- DataTables (Bootstrap 5) + Responsive (no jQuery in bundle to avoid duplication) --}}
+    <link href="https://cdn.datatables.net/v/bs5/dt-2.3.4/r-3.0.3/datatables.min.css" rel="stylesheet" crossorigin="anonymous">
+    <script src="https://cdn.datatables.net/v/bs5/dt-2.3.4/r-3.0.3/datatables.min.js" crossorigin="anonymous"></script>
 
     @vite(['resources/js/app.js'])
 </head>
 
 <style>
+    /* DataTables Custom Styling */
+    .dataTables_wrapper .dataTables_paginate .paginate_button {
+        padding: 0;
+        margin: 0;
+        border: none;
+        background: none;
+    }
+    
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+        background: none;
+        border: none;
+    }
+
     select + .select2-container {
         width: 100% !important;
     }
@@ -307,5 +320,7 @@
     <script src="{{ asset('js/image-preview.js') }}"></script>
     <script src="{{ asset('js/validated-password.js') }}"></script>
     <script src="{{ asset('js/live-search.js') }}"></script>
+
+    @stack('scripts')
 </body>
 </html>

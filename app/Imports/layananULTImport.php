@@ -81,6 +81,7 @@ class LayananULTImport implements ToModel, WithHeadingRow
             'dokumen' => $dokumenFlag,
             'signature_menyerahkan' => $normalized['signature_menyerahkan'] ?? null,
             'signature_penerima' => $normalized['signature_penerima'] ?? null,
+            'tanggal_penyelesaian_pengaduan' => $isPengaduan ? ($normalized['tanggal_penyelesaian_pengaduan'] ?? null) : null,
             'deskripsi_layanan' => $isPengaduan ? null : ($normalized['deskripsi_layanan'] ?? null),
             'deskripsi_pengaduan' => $isPengaduan ? ($normalized['deskripsi_pengaduan'] ?? null) : null,
             'deskripsi_penyelesaian_pengaduan' => $isPengaduan ? ($normalized['deskripsi_penyelesaian_pengaduan'] ?? null) : null,

@@ -77,7 +77,7 @@ class PengusulController extends Controller
             'perihal' => 'required|string|max:255',
             'deskripsi' => 'required|string',
             'pelaksanaan' => 'required|string|in:daring,luring',
-            'tempat_pertemuan' => $request->input('pelaksanaan') === 'daring' ? 'required|max:100' : 'nullable',
+            'tempat_pertemuan' => 'required_if:pelaksanaan,luring|max:100',
         ], [
             'tanggal.required' => 'Tanggal masih kosong.',
             'perihal.required' => 'Perihal masih kosong.',
@@ -93,7 +93,7 @@ class PengusulController extends Controller
             'perihal' => $request->perihal,
             'deskripsi' => $request->deskripsi,
             'pelaksanaan' => $request->pelaksanaan,
-            'tempat_pertemuan' => $request->tempat_pertemuan ?? '-',
+            'tempat_pertemuan' => $request->tempat_pertemuan ?? null,
         ]);
 
         return redirect()->route('pengusul.pengajuan.draft')->with('success', 'Pengajuan berhasil dibuat.');
@@ -135,7 +135,7 @@ class PengusulController extends Controller
             'perihal' => 'required|string|max:255',
             'deskripsi' => 'required|string',
             'pelaksanaan' => 'required|string|in:daring,luring',
-            'tempat_pertemuan' => $request->input('pelaksanaan') === 'daring' ? 'required|max:100' : 'nullable',
+            'tempat_pertemuan' => 'required_if:pelaksanaan,luring|max:100',
         ], [
             'tanggal.required' => 'Tanggal masih kosong.',
             'perihal.required' => 'Perihal masih kosong.',
@@ -154,7 +154,7 @@ class PengusulController extends Controller
             'perihal' => $request->perihal,
             'deskripsi' => $request->deskripsi,
             'pelaksanaan' => $request->pelaksanaan,
-            'tempat_pertemuan' => $request->tempat_pertemuan ?? '-',
+            'tempat_pertemuan' => $request->tempat_pertemuan ?? null,
         ]);
 
         return redirect()->route('pengusul.pengajuan.draft')->with('success', 'Pengajuan berhasil diubah.');

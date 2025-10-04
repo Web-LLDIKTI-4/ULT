@@ -19,6 +19,12 @@ class AntrianController extends Controller
         // Filter by created_at, default is today
         if ($created_at === 'today') {
             $query->whereDate('created_at', now()->toDateString());
+        } elseif ($created_at === 'this_week') {
+            $query->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
+        } elseif ($created_at === 'this_month') {
+            $query->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year);
+        } elseif ($created_at === 'this_year') {
+            $query->whereYear('created_at', now()->year);
         }
 
         // Filter by status if provided

@@ -125,6 +125,12 @@
 
                 <!-- Alert -->
                 <x-alert />
+                {{-- @if ($errors->any())
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        {!! implode('<br>', $errors->all()) !!}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                @endif --}}
 
                 <!-- Form -->
                 {{ $slot }}
@@ -258,7 +264,7 @@
     </script>
 
     {{-- Custom --}}
-    <script src="{{ asset('js/visibility-password.js') }}"></script>
+    {{-- <script src="{{ asset('js/visibility-password.js') }}"></script> --}}
     <script src="{{ asset('js/validated-password.js') }}"></script>
 </body>
 

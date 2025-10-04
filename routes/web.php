@@ -56,6 +56,8 @@ Route::get('/', function () {
                 return redirect()->route('operator-pengaduan.index');
             case 4: // Operator ULT
                 return redirect()->route('operator-ult.index');
+            case 5: // KABAG
+                return redirect()->route('kabag.index');
             default:
                 return redirect()->route('pengusul.index');
         }

@@ -27,6 +27,8 @@ return new class extends Migration
             $table->text('signature_menyerahkan')->nullable();
             $table->text('signature_penerima')->nullable();
             $table->text('deskripsi_layanan')->nullable();
+            $table->date('tanggal_pengaduan')->nullable();
+            $table->date('tanggal_penyelesaian_pengaduan')->nullable();
             $table->text('deskripsi_pengaduan')->nullable();
             $table->text('deskripsi_penyelesaian_pengaduan')->nullable();
             $table->date('tanggal_tindaklanjut')->nullable();

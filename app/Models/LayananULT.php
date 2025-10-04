@@ -24,7 +24,9 @@ class LayananULT extends Model
         'dokumen',
         'signature_menyerahkan',
         'signature_penerima',
+        'tanggal_pengaduan',
         'deskripsi_layanan',
+        'tanggal_penyelesaian_pengaduan',
         'deskripsi_pengaduan',
         'deskripsi_penyelesaian_pengaduan',
         'tanggal_tindaklanjut',
@@ -54,6 +56,16 @@ class LayananULT extends Model
     public function tim_kerja()
     {
         return $this->belongsTo(TimKerja::class, 'timkerjaid');
+    }
+
+    public function status_pengaduan()
+    {
+        return $this->belongsTo(StatusPengaduan::class, 'statuspengaduanid');
+    }
+
+    public function status_tindaklanjut()
+    {
+        return $this->belongsTo(StatusTindakLanjut::class, 'statustindaklanjutid');
     }
 
     public function log_layanan_ult()

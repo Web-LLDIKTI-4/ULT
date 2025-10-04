@@ -11,20 +11,20 @@ class LayananULTController extends Controller
      */
     public function index(Request $request)
     {
-        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
+        $jenis_layanan = \App\Models\JenisLayanan::all();
 
         $limit = $request->get('limit', 5);
         $search = $request->get('query');
 
         if (auth()->user()->roles->id === 1  || auth()->user()->roles->id === 5) {
-            $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja','tanda_terima']);
+            $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja','tanda_terima']);
         } else {
-            $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja','tanda_terima'])
+            $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja','tanda_terima'])
                 ->where('userid', auth()->user()->id);
         }
-        
-        if ($request->filled('klasifikasi')) {
-            $layananULT->where('klasifikasilayananid', $request->klasifikasi);
+
+        if ($request->filled('jenislayananid')) {
+            $layananULT->where('jenislayananid', $request->jenislayananid);
         }
 
         if ($search) {
@@ -46,7 +46,7 @@ class LayananULTController extends Controller
 
         $layananULT = $layananULT->orderByDesc('created_at')->paginate($limit)->withQueryString();
 
-        return view('layanan-ult.index', compact('layananULT', 'klasifikasi_layanan'));
+        return view('layanan-ult.index', compact('layananULT', 'jenis_layanan'));
     }
 
     /**
@@ -79,18 +79,19 @@ class LayananULTController extends Controller
             'nama_instansi' => 'required|max:100',
 
             'statuspengaduanid' => 'nullable|required_if:jenislayananid,1|exists:status_pengaduan,id',
+            'tanggal_pengaduan' => 'nullable|required_if:jenislayananid,1|date',
             'deskripsi_layanan' => 'required_unless:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
 
             'deskripsi_penyelesaian_pengaduan' => 'nullable|required_if:statuspengaduanid,2',
             // 'tanggal_penyelesaian_pengaduan' is present in form but not in schema; keep optional and ignore
 
-            'statustindaklanjutid' => 'nullable|required_if:jenislayananid,1|exists:status_tindaklanjut,id',
-            'tanggal_tindaklanjut' => 'nullable|date',
-            'deskripsi_tindaklanjut' => 'nullable',
+            'statustindaklanjutid' => 'required_if:jenislayananid,1|exists:status_tindaklanjut,id',
+            'tanggal_tindaklanjut' => 'required_if:jenislayananid,1',
+            'deskripsi_tindaklanjut' => 'required_if:jenislayananid,1',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
-            'jumlah_berkas' => 'required_if:dokumen,YA|integer|min:1',
+            'jumlah_berkas' => 'required_if:dokumen,YA',
             'kelengkapan' => 'required_if:dokumen,YA|in:Lengkap,Tidak Lengkap',
             'kekurangan' => 'required_if:kelengkapan,Tidak Lengkap',
             'signature-menyerahkan' => 'required_if:dokumen,YA',
@@ -105,13 +106,17 @@ class LayananULTController extends Controller
             'nama.max' => 'Nama pelapor tidak boleh lebih dari 100 karakter.',
             'nama_instansi.required' => 'Asal / Nama PT / Nama Instansi harus diisi.',
             'nama_instansi.max' => 'Asal / Nama PT / Nama Instansi tidak boleh lebih dari 100 karakter.',
+            'deskripsi_layanan.required_unless' => 'Deskripsi layanan harus diisi untuk layanan selain Pengaduan.',
 
             'statuspengaduanid.required_if' => 'Status pengaduan harus dipilih untuk jenis layanan Pengaduan.',
-            'deskripsi_layanan.required_unless' => 'Deskripsi layanan harus diisi untuk layanan selain Pengaduan.',
+
+            'tanggal_pengaduan.required_if' => 'Tanggal pengaduan harus diisi untuk jenis layanan Pengaduan.',
             'deskripsi_pengaduan.required_if' => 'Deskripsi pengaduan harus diisi untuk jenis layanan Pengaduan.',
             'deskripsi_penyelesaian_pengaduan.required_if' => 'Deskripsi penyelesaian harus diisi saat status pengaduan ditutup.',
 
             'statustindaklanjutid.required_if' => 'Status tindak lanjut harus dipilih untuk pengaduan.',
+            'tanggal_tindaklanjut.required_if' => 'Tanggal tindak lanjut harus diisi untuk pengaduan.',
+            'deskripsi_tindaklanjut.required_if' => 'Deskripsi tindak lanjut harus diisi untuk pengaduan.',
 
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
             'jumlah_berkas.required_if' => 'Jumlah berkas harus diisi.',
@@ -142,8 +147,10 @@ class LayananULTController extends Controller
             'dokumen' => $dokumenFlag,
             'signature_menyerahkan' => $request->input('signature-menyerahkan'),
             'signature_penerima' => $request->input('signature-penerima'),
+            'tanggal_pengaduan' => $isPengaduan ? $request->tanggal_pengaduan : null,
             'deskripsi_layanan' => $isPengaduan ? null : ($request->deskripsi_layanan ?? null),
             'deskripsi_pengaduan' => $isPengaduan ? ($request->deskripsi_pengaduan ?? null) : null,
+            'tanggal_penyelesaian_pengaduan' => ($isPengaduan && (string)$statusId === '2') ? ($request->tanggal_penyelesaian_pengaduan ?? null) : null,
             'deskripsi_penyelesaian_pengaduan' => ($isPengaduan && (string)$statusId === '2') ? ($request->deskripsi_penyelesaian_pengaduan ?? null) : null,
             'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut ?: null,
             'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut ?: null,
@@ -166,7 +173,7 @@ class LayananULTController extends Controller
             ]);
         }
 
-        return back()->with('success', 'Layanan ULT berhasil ditambahkan.');
+        return redirect()->route('ult.index')->with('success', 'Layanan ULT berhasil ditambahkan.');
     }
 
     /**
@@ -211,8 +218,10 @@ class LayananULTController extends Controller
             'nama_instansi' => 'required|max:100',
 
             'statuspengaduanid' => 'nullable|required_if:jenislayananid,1|exists:status_pengaduan,id',
+            'tanggal_pengaduan' => 'nullable|required_if:jenislayananid,1|date',
             'deskripsi_layanan' => 'required_unless:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
+            // 'tanggal_penyelesaian_pengaduan' is present in form but not in schema; keep optional and ignore
             'deskripsi_penyelesaian_pengaduan' => 'nullable|required_if:statuspengaduanid,2',
 
             'statustindaklanjutid' => 'nullable|required_if:jenislayananid,1|exists:status_tindaklanjut,id',
@@ -220,7 +229,7 @@ class LayananULTController extends Controller
             'deskripsi_tindaklanjut' => 'nullable',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
-            'jumlah_berkas' => 'required_if:dokumen,YA|integer|min:1',
+            'jumlah_berkas' => 'required_if:dokumen,YA',
             'kelengkapan' => 'required_if:dokumen,YA|in:Lengkap,Tidak Lengkap',
             'kekurangan' => 'required_if:kelengkapan,Tidak Lengkap',
             'signature-menyerahkan' => 'nullable',
@@ -237,6 +246,7 @@ class LayananULTController extends Controller
             'nama_instansi.max' => 'Asal / Nama PT / Nama Instansi tidak boleh lebih dari 100 karakter.',
 
             'statuspengaduanid.required_if' => 'Status pengaduan harus dipilih untuk jenis layanan Pengaduan.',
+            'tanggal_pengaduan.required_if' => 'Tanggal pengaduan harus diisi untuk jenis layanan Pengaduan.',
             'deskripsi_layanan.required_unless' => 'Deskripsi layanan harus diisi untuk layanan selain Pengaduan.',
             'deskripsi_pengaduan.required_if' => 'Deskripsi pengaduan harus diisi untuk jenis layanan Pengaduan.',
             'deskripsi_penyelesaian_pengaduan.required_if' => 'Deskripsi penyelesaian harus diisi saat status pengaduan ditutup.',
@@ -271,8 +281,10 @@ class LayananULTController extends Controller
             'dokumen' => $dokumenFlag,
             'signature_menyerahkan' => $request->filled('signature-menyerahkan') ? $request->input('signature-menyerahkan') : $layananULT->signature_menyerahkan,
             'signature_penerima' => $request->filled('signature-penerima') ? $request->input('signature-penerima') : $layananULT->signature_penerima,
+            'tanggal_pengaduan' => $isPengaduan ? $request->tanggal_pengaduan : null,
             'deskripsi_layanan' => $isPengaduan ? null : ($request->deskripsi_layanan ?? null),
             'deskripsi_pengaduan' => $isPengaduan ? ($request->deskripsi_pengaduan ?? null) : null,
+            'tanggal_penyelesaian_pengaduan' => ($isPengaduan && (string)$statusId === '2') ? ($request->tanggal_penyelesaian_pengaduan ?? null) : null,
             'deskripsi_penyelesaian_pengaduan' => ($isPengaduan && (string)$statusId === '2') ? ($request->deskripsi_penyelesaian_pengaduan ?? null) : null,
             'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut ?: null,
             'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut ?: null,
@@ -308,7 +320,7 @@ class LayananULTController extends Controller
             'description' => 'telah diperbarui oleh ' . auth()->user()->name . '.',
         ]);
 
-        return back()->with('success', 'Layanan ULT berhasil diperbarui.');
+        return redirect()->route('ult.index')->with('success', 'Layanan ULT berhasil diperbarui.');
     }
 
     /**

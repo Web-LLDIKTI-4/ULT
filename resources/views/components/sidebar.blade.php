@@ -180,7 +180,7 @@
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('operator-ult.index') }}" :active="request()->routeIs('operator-ult.index')">
                             <i class="ti ti-layout-dashboard"></i>
-                            <p>Dashboard ULT</p>
+                            <p>Dashboard</p>
                         </x-sidebar-link>
                     </li>
                 @endif
