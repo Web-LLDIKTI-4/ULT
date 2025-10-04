@@ -12,63 +12,46 @@
                 <i class="ti ti-calendar"></i> Lihat Versi Kalendar
             </x-button>
         </div>
-        <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('jadwal-kegiatan.data') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
-                <label for="limit">Tampilkan</label>
-                <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
-                    @foreach([5, 10, 25, 50, 100] as $limit)
-                        <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
-                    @endforeach
-                </select>
-                <span>data per halaman</span>
-            </form>
-            <x-search-form-data :route="route('jadwal-kegiatan.data')" />
-        </div>
-        <!-- Data Table -->
-        <x-table :data="$jadwal_kegiatan">
-            <thead>
-                {{-- Mobile View --}}
-                <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Kegiatan</th>
-                </tr>
+        
+        {{-- Filtering --}}
+        <x-filtering :route="route('jadwal-kegiatan.index')" />
 
-                {{-- Desktop View --}}
-                <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Kegiatan</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">PJ Kegiatan</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lokasi</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($jadwal_kegiatan as $item)
-                    {{-- Mobile View --}}
-                    <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                        <td class="whitespace-nowrap text-center">
+        {{-- Datatable --}}
+        <x-datatable 
+            id="jadwalKegiatanTable" 
+            :data="$jadwal_kegiatan" 
+            :columns="[
+                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
+                ['title' => 'Nama Kegiatan', 'priority' => 3],
+                ['title' => 'PJ Kegiatan', 'priority' => 4],
+                ['title' => 'Lokasi', 'priority' => 5],
+                ['title' => 'Tanggal', 'priority' => 2],
+                ['title' => 'Keterangan', 'priority' => 6],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false, 'priority' => 7],
+                ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
+            ]"
+            :ordering="true" 
+            :responsive="true"
+        >
+            <x-slot:body>
+                @foreach ($jadwal_kegiatan as $item)
+                    <tr>
+                        <td class="text-center">
                             {{ $loop->iteration + ($jadwal_kegiatan->currentPage() - 1) * $jadwal_kegiatan->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
-                            <div> 
-                                {{ $item->nama_kegiatan }}
-                                <br />
-                                <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</span>
-                            </div>
-                            <i class="ti ti-chevron-down"></i>
-                        </td>
-                    </tr>
-                    <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
-                        <td colspan="2" class="whitespace-nowrap bg-light">
-                            <div class="d-flex justify-content-center gap-3">
-                                <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('jadwal-kegiatan.edit', $item->id) }}'">
+                        <td>{{ $item->nama_kegiatan }}</td>
+                        <td>{{ $item->pj_kegiatan->nama_pj }}</td>
+                        <td>{{ $item->lokasi }}</td>
+                        <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
+                        <td>{{ $item->keterangan }}</td>
+                        <td>
+                            <div class="d-flex gap-3 justify-content-start justify-content-md-center align-items-center">
+                                <x-button type="button" class="btn-info text-white" onclick="window.location.href='{{ route('jadwal-kegiatan.edit', $item->id) }}'">
                                     <i class="ti ti-pencil"></i>
                                 </x-button>
                                 <x-button 
                                     type="button" 
-                                    class="btn-danger col"  
+                                    class="btn-danger text-white"  
                                     data-bs-toggle="modal" 
                                     data-bs-target="#modalDataDelete{{ $item->id }}"
                                 >
@@ -76,44 +59,11 @@
                                 </x-button>
                             </div>
                         </td>
+                        <td></td> {{-- Kolom kosong untuk control icon --}}
                     </tr>
-
-                    {{-- Desktop View --}}
-                    <tr class="d-md-table-row d-none">
-                        <td class="whitespace-nowrap text-center">
-                            {{ $loop->iteration + ($jadwal_kegiatan->currentPage() - 1) * $jadwal_kegiatan->perPage() }}
-                        </td>
-                        <td class="whitespace-nowrap text-center">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
-                        <td class="whitespace-nowrap">{{ $item->nama_kegiatan }}</td>
-                        <td class="whitespace-nowrap">{{ $item->pj_kegiatan->nama_pj }}</td>
-                        <td class="whitespace-nowrap">{{ $item->lokasi }}</td>
-                        <td class="whitespace-nowrap">{{ $item->keterangan }}</td>
-                        <td colspan="2" class="whitespace-nowrap">
-                            <div class="d-flex justify-content-center gap-3">
-                                <x-button type="button" class="btn-info col" onclick="window.location.href='{{ route('jadwal-kegiatan.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
-                                </x-button>
-                                <x-button 
-                                    type="button" 
-                                    class="btn-danger col"  
-                                    data-bs-toggle="modal" 
-                                    data-bs-target="#modalDataDelete{{ $item->id }}"
-                                >
-                                    <i class="ti ti-trash"></i>
-                                </x-button>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr class="d-md-none d-table-row">
-                        <td colspan="2" class="text-center text-muted py-4">Data jadwal kegiatan tidak tersedia.</td>
-                    </tr>
-                    <tr class="d-md-table-row d-none">
-                        <td colspan="7" class="text-center text-muted py-4">Data jadwal kegiatan tidak tersedia.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </x-table>
+                @endforeach
+            </x-slot:body>
+        </x-datatable>
     </div>
 
     {{-- Modal Array --}}

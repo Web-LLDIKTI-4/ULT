@@ -108,15 +108,23 @@
                     <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
-                <x-button
-                    type="button"
-                    class="btn-danger"
-                    onclick="window.location.href='{{ route('users.index') }}'"
-                    id="cancelButton"
-                >
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
+                @if ($user->roles->id === 6)
+                    <x-button
+                        type="button"
+                        class="btn-danger"
+                        onclick="window.location.href='{{ route('users.pengusul') }}'">
+                        <i class="ti ti-arrow-left me-1"></i>
+                        Kembali
+                    </x-button>
+                @else
+                    <x-button
+                        type="button"
+                        class="btn-danger"
+                        onclick="window.location.href='{{ route('users.index') }}'">
+                        <i class="ti ti-arrow-left me-1"></i>
+                        Kembali
+                    </x-button>
+                @endif
             </div>
         </form>
     </div>

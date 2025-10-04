@@ -1,85 +1,102 @@
 <x-app>
-    <x-slot:title>Detail Pengajuan</x-slot:title>
+    <x-slot:title>Detail Pengajuan Audiensi</x-slot:title>
 
-    <div class="card p-3">
-        <div class="d-flex justify-content-between align-items-center mb-4">
-            <h5 class="mb-0 fw-bold" style="color:{{ $setting->theme_color }};">
-                {{ $pengajuan->perihal }}
-                <br />
-                <small class="text-muted fw-semibold">
-                    <i>{{ \Carbon\Carbon::parse($pengajuan->created_at)->format('d F Y, H:i') }} WIB</i>
-                </small>
-            </h5>
-
-            @if ($pengajuan->status === 'pending')
-                <span class="badge rounded-pill px-3 py-2 bg-warning text-white">
-                    <i class="ti ti-clock-hour-1"></i>
-                    Menunggu Verifikasi
-                </span>
-            @elseif($pengajuan->status === 'approved')
-                <span class="badge text-white border-0 rounded-pill px-3 py-2 bg-success">
-                    <i class="ti ti-check"></i>
-                    Disetujui
-                </span>
-            @elseif ($pengajuan->status === 'declined')
-                <span class="badge text-white border-0 rounded-pill px-3 py-2 bg-danger">
-                    <i class="ti ti-x"></i>
-                    Ditolak
-                </span>
-            @else
-                <span class="badge text-white border-0 rounded-pill px-3 py-2 bg-danger">
-                    <i class="ti ti-x"></i>
-                    Dibatalkan
-                </span>
+    <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col">
+        <table class="table table-borderless mb-4">
+            <tr>
+                <td class="fw-semibold" style="width: 300px;">Nama Pengusul</td>
+                <td style="width: 10px;">:</td>
+                <td>{{ $pengajuan->user->name }}</td>
+            </tr>
+            <tr>
+                <td class="fw-semibold" style="width: 300px;">Perihal</td>
+                <td style="width: 10px;">:</td>
+                <td>{{ $pengajuan->perihal }}</td>
+            </tr>
+            <tr>
+                <td class="fw-semibold" style="width: 300px;">Waktu Perencanaan</td>
+                <td style="width: 10px;">:</td>
+                <td>{{ \Carbon\Carbon::parse($pengajuan->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
+            </tr>
+            <tr>
+                <td class="fw-semibold" style="width: 200px;">Pelakasanaan</td>
+                <td style="width: 10px;">:</td>
+                <td>
+                    @if ($pengajuan->pelaksanaan === 'daring')
+                        <span class="badge rounded-pill px-3 py-2 bg-secondary text-white">
+                            Daring / Online
+                        </span>
+                    @elseif ($pengajuan->pelaksanaan === 'luring')
+                        <span class="badge rounded-pill px-3 py-2 bg-secondary text-white">
+                            Luring / Tatap Muka
+                        </span>
+                    @endif
+                </td>
+            </tr>
+            @if ($pengajuan->pelaksanaan === 'luring')
+                <tr>
+                    <td class="fw-semibold" style="width: 200px;">Tempat Pertemuan</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $pengajuan->tempat_pertemuan }}</td>
+                </tr>
             @endif
-        </div>
-        <div class="mb-2">
-            <span class="fw-semibold">Pengusul:</span> {{ $pengajuan->user->name ?? '-' }}
-        </div>
-        <div class="mb-2">
-            <span class="fw-semibold">Waktu dan Tempat:</span> 
-            {{ $pengajuan->pelaksanaan === 'daring' ? 'Meeting Online' : $pengajuan->tempat_pertemuan }}, 
-            {{ \Carbon\Carbon::parse($pengajuan->tanggal)->format('d F Y, H:i') }} WIB
-        </div>
-        <div class="mb-2">
-            <span class="fw-semibold">Pelaksanaan :</span> 
-            {{ $pengajuan->pelaksanaan === 'daring' ? 'Meeting Online' : 'Secara Tatap Muka' }}
-        </div>
-        @if ($pengajuan->pelaksanaan === 'luring')
-            <span class="fw-semibold">Tempat Pertemuan:</span> 
-            <div class="mb-2 bg-light p-3 rounded-3">
-                {!! format_text($pengajuan->tempat_pertemuan) ?? '-' !!}
-            </div>
-        @endif
-        <span class="fw-semibold">Deskripsi:</span> 
-        <div class="mb-2 bg-light p-3 rounded-3">
-            {!! format_text($pengajuan->deskripsi) ?? '-' !!}
-        </div>
-        @if ($pengajuan->status === 'declined' || $pengajuan->status === 'canceled')
-            <span class="fw-semibold">Catatan Penolakkan / Dibatalkan:</span> 
-            <div class="mb-2 bg-light p-3 rounded-3">
-                {!! format_text($pengajuan->catatan) ?? '-' !!}
-            </div>
-        @endif
-        @if ($pengajuan->status === 'approved' && $pengajuan->tempat_pertemuan === 'daring')
-            <hr />
+            <tr>
+                <td class="fw-semibold" style="width: 200px;">Status Usulan</td>
+                <td style="width: 10px;">:</td>
+                <td>
+                    @if ($pengajuan->status === 'pending')
+                        <span class="badge rounded-pill px-3 py-2 bg-warning text-white">
+                            <i class="ti ti-clock-hour-1"></i>
+                            Menunggu Verifikasi
+                        </span>
+                    @elseif($pengajuan->status === 'approved')
+                        <span class="badge text-white border-0 rounded-pill px-3 py-2 bg-success">
+                            <i class="ti ti-check"></i>
+                            Disetujui
+                        </span>
+                    @elseif ($pengajuan->status === 'declined')
+                        <span class="badge text-white border-0 rounded-pill px-3 py-2 bg-danger">
+                            <i class="ti ti-x"></i>
+                            Ditolak
+                        </span>
+                    @else
+                        <span class="badge text-white border-0 rounded-pill px-3 py-2 bg-danger">
+                            <i class="ti ti-x"></i>
+                            Dibatalkan
+                        </span>
+                    @endif
+                </td>
+            </tr>
+            <tr>
+                <td class="fw-semibold" style="width: 200px;">Deskripsi</td>
+                <td style="width: 10px;">:</td>
+                <td>{!! format_text($pengajuan->deskripsi) !!}</td>
+            </tr>
+        </table>
+        <div class="ms-auto d-flex gap-2">
+            @if ($pengajuan->pelaksanaan === 'daring' && $pengajuan->status === 'approved')
+                <x-button 
+                    type="button"
+                    onclick="window.location.href='{{ $pengajuan->link_meeting }}'" 
+                    class="btn-success text-white"
+                >
+                    <i class="ti ti-brand-zoom me-1"></i> Mulai Pertemuan
+                </x-button>
+            @endif
+            @if ($pengajuan->status === 'pending')
+                <x-button 
+                    type="button" 
+                    class="btn-primary" onclick="window.location.href='{{ route('pengajuan.edit', $pengajuan->id) }}'"
+                >
+                    <i class="ti ti-pencil me-"></i> Tindak Lanjuti Pengajuan
+                </x-button>
+            @endif
             <x-button 
-                type="button"
-                onclick="window.location.href='{{ route('meet.index', $pengajuan->id) }}'" 
-                class="btn-success text-white ms-auto d-block"
+                type="button" 
+                class="btn-danger" onclick="window.location.href='{{ route('pengajuan.index') }}'"
             >
-                <i class="ti ti-camera"></i> Mulai Pertemuan
+                <i class="ti ti-arrow-left me-"></i> Kembali
             </x-button>
-        @endif
-        @if ($pengajuan->status === 'pending' && auth()->user()->roles->id != 1)
-            <hr />
-            <x-button 
-                type="button"
-                onclick="window.location.href='{{ route('pengajuan.edit', $pengajuan->id) }}'" 
-                class="btn-primary text-white ms-auto d-block"
-            >
-                <i class="ti ti-pencil me-2"></i> Tindak Lanjut Audiensi
-            </x-button>
-        @endif
+        </div>
     </div>
 </x-app>

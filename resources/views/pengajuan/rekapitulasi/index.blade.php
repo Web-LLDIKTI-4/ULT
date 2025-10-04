@@ -40,87 +40,48 @@
                 </x-button>
             </div>
         @endif
-        <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('pengajuan.rekapitulasi') }}" method="GET" class="d-flex align-items-center gap-2 col-md-auto">
-                <label for="limit">Tampilkan</label>
-                <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
-                    @foreach([5, 10, 25, 50, 100] as $limit)
-                        <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
-                    @endforeach
-                </select>
-                <span>data per halaman</span>
-            </form>
-            <form action="{{ route('pengajuan.rekapitulasi') }}" method="GET" class="d-flex align-items-center gap-2 col-12 col-md-auto">
-                <select id="sort" name="sort" class="form-select col" onchange="this.form.submit()">
-                    <option value="newer">Terbaru</option>
-                    <option value="older">Terlama</option>
-                </select>
-            </form>
-            <x-search-form-data :route="route('pengajuan.rekapitulasi')" />
-        </div>
-        <!-- Data Table -->
-        <x-table :data="$pengajuan">
-            <thead>
-                {{-- Mobile View --}}
-                <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Pengajuan</th>
-                </tr>
+        <x-filtering 
+            :route="route('pengajuan.rekapitulasi')"
+            :filters="[
+                [
+                    'type' => 'select',
+                    'name' => 'sort',
+                    'placeholder' => 'Pilih Urutan',
+                    'options' => [
+                        ['id' => 'newer', 'name' => 'Terbaru'],
+                        ['id' => 'older', 'name' => 'Terlama'],
+                    ],
+                    'display_field' => 'name'
+                ]
+            ]"
+        />
 
-                {{-- Desktop View --}}
-                <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Pengusul</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Perihal</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Status</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($pengajuan as $item)
-                    {{-- Mobile View --}}
-                    <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                        <td class="whitespace-nowrap text-center">
+        <!-- Datatable -->
+        <x-datatable
+            id="rekapitulasiPengajuanTable"
+            :data="$pengajuan"
+            :columns="[
+                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
+                ['title' => 'Nama Pengusul', 'priority' => 2],
+                ['title' => 'Perihal', 'priority' => 3],
+                ['title' => 'Tanggal Perencanaan', 'priority' => 4],
+                ['title' => 'Status', 'priority' => 5],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false, 'priority' => 6],
+                ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px', 'priority' => 7],
+            ]"
+            :ordering="true"
+            :responsive="true"
+        >
+            <x-slot:body>
+                @foreach ($pengajuan as $item)
+                    <tr>
+                        <td class="text-center">
                             {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap">
-                            {{ $item->perihal }}
-                            <br />
-                            <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</span>
-                        </td>
-                    </tr>
-                    <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
-                        <td colspan="2" class="whitespace-nowrap bg-light">
-                            <div class="d-flex justify-content-center gap-3">
-                                <x-button type="button" class="btn-danger text-white" data-bs-toggle="modal" data-bs-target="#cancelPengajuanModal{{ $item->id }}">
-                                    <i class="ti ti-x" data-bs-toggle="tooltip" data-bs-placement="top" title="Batalkan Pengajuan"></i>
-                                </x-button>
-                                <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('pengajuan.show', $item->id) }}'">
-                                    <i class="ti ti-eye"></i>
-                                </x-button>
-                                @if (auth()->user()->roles->id != 1 && $item->status === 'approved' && $item->pelaksanaan === 'daring')
-                                    <a
-                                        target="_blank"
-                                        href="{{ $item->link_meeting }}"
-                                        class="btn btn-sm btn-success"
-                                    >
-                                        <i class="ti ti-brand-zoom"></i>
-                                    </a>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
-
-                    {{-- Desktop View --}}
-                    <tr class="d-md-table-row d-none">
-                        <td class="whitespace-nowrap text-center">
-                            {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
-                        </td>
-                        <td class="whitespace-nowrap">{{ $item->user->name }}</td>
-                        <td class="whitespace-nowrap text-center">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
-                        <td class="whitespace-nowrap">{{ $item->perihal }}</td>
-                        <td class="whitespace-nowrap text-center">
+                        <td>{{ $item->user->name }}</td>
+                        <td>{{ $item->perihal }}</td>
+                        <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
+                        <td>
                             @if ($item->status === 'approved')
                                 <span class="badge rounded-pill px-3 py-2 bg-success text-white">
                                     <i class="ti ti-check"></i>
@@ -128,44 +89,47 @@
                                 </span>
                             @endif
                         </td>
-                        <td colspan="2" class="whitespace-nowrap">
-                            <div class="d-flex justify-content-center gap-3 mt-3">
-                                @if(now()->lte(\Carbon\Carbon::parse($item->tanggal)))
-                                    <x-button type="button" class="btn-danger text-white" data-bs-toggle="modal" data-bs-target="#cancelPengajuanModal{{ $item->id }}">
-                                        <i class="ti ti-x" data-bs-toggle="tooltip" data-bs-placement="top" title="Batalkan Pengajuan"></i>
-                                    </x-button>
-                                @endif
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('pengajuan.show', $item->id) }}'">
-                                    <i class="ti ti-eye"></i>
+                        <td>
+                            <div class="d-flex gap-2 justify-content-start justify-content-md-center align-items-center">
+                                <x-button 
+                                    type="button" 
+                                    class="btn-danger text-white"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#cancelPengajuanModal{{ $item->id }}"
+                                >
+                                    <i class="ti ti-x" data-bs-toggle="tooltip" data-bs-title="Batalkan Rencana"></i>
                                 </x-button>
-                                @if (auth()->user()->roles->id != 1 && $item->status === 'approved' && $item->pelaksanaan === 'daring')
-                                    <a
-                                        target="_blank"
-                                        href="{{ $item->link_meeting }}"
-                                        class="btn btn-sm btn-success"
+                                @if ($item->pelaksanaan === 'daring' && $item->status === 'approved')
+                                    <x-button 
+                                        type="button"
+                                        onclick="window.location.href='{{ $item->link_meeting }}'" 
+                                        class="btn-success text-white"
+                                        data-bs-title="Mulai Meeting"
+                                        data-bs-toggle="tooltip"
                                     >
                                         <i class="ti ti-brand-zoom"></i>
-                                    </a>
+                                    </x-button>
                                 @endif
+                                <x-button 
+                                    type="button" 
+                                    class="btn-primary text-white"
+                                    onclick="window.location.href='{{ route('pengusul.pengajuan.edit', $item->id) }}'">
+                                    <i class="ti ti-pencil"></i>
+                                </x-button>
                             </div>
                         </td>
+                        <td></td> {{-- Kolom kosong untuk control icon --}}
                     </tr>
-                @empty
-                    <tr class="d-md-none d-table-row">
-                        <td colspan="2" class="text-center text-muted py-4">Data rekapitulasi pengajuan tidak tersedia.</td>
-                    </tr>
-                    <tr class="d-md-table-row d-none">
-                        <td colspan="7" class="text-center text-muted py-4">Data rekapitulasi pengajuan tidak tersedia.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </x-table>
+                @endforeach
+            </x-slot:body>
+        </x-datatable>
     </div>
     @foreach ($pengajuan as $item)
         <x-modal-cancel-pengajuan 
             id="cancelPengajuanModal{{ $item->id }}" 
             id_item="{{ $item->id }}"
-            title="Batalkan Pengajuan" 
+            perihal="{{ $item->perihal }}"
+            {{-- action route dinamis berdasarkan id item --}}
             action="{{ route('pengajuan.cancel', $item->id) }}"
         />
     @endforeach

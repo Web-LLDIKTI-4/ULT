@@ -38,54 +38,31 @@
                 </div>
             </div>
         @endif
-        <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('panduan.index') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
-                <label for="limit">Tampilkan</label>
-                <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
-                    @foreach([5, 10, 25, 50, 100] as $limit)
-                        <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
-                    @endforeach
-                </select>
-                <span>data per halaman</span>
-            </form>
-            <x-search-form-data 
-                :route="route('panduan.index')" 
-                placeholder="Cari panduan..."
-            />
-        </div>
-        <!-- Desktop Table -->
-        <x-table :data="$panduan">
-            <thead>
-                {{-- Mobile View --}}
-                <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul Panduan</th>
-                </tr>
-
-                {{-- Desktop View --}}
-                <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Judul Panduan</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($panduan as $item)
-                    {{-- Mobile View --}}
-                    <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                        <td class="whitespace-nowrap text-center">
+        
+        {{-- Filtering --}}
+        <x-filtering :route="route('panduan.index')" />
+        
+        {{-- Datatable --}}
+        <x-datatable 
+            :data="$panduan" 
+            :columns="[
+                ['title' => 'No.', 'orderable' => false, 'searchable' => false, 'priority' => 1],
+                ['title' => 'Judul Panduan', 'priority' => 2],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false, 'priority' => 3],
+                ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
+            ]"
+            :ordering="true" 
+            :responsive="true"
+        >
+            <x-slot:body>
+                @foreach ($panduan as $item)
+                    <tr>
+                        <td class="text-center">
                             {{ $loop->iteration + ($panduan->currentPage() - 1) * $panduan->perPage() }}
                         </td>
-                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
-                            {{ $item->judul }}
-                            <span>
-                                <i class="ti ti-chevron-down"></i>
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
-                        <td colspan="2" class="bg-light">
-                            <div class="d-flex justify-content-center align-items-center gap-3">
+                        <td>{{ $item->judul }}</td>
+                        <td>
+                            <div class="d-flex gap-3 justify-content-start justify-content-md-center align-items-center">
                                 <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('panduan.detail', $item->id) }}'">
                                     <i class="ti ti-eye"></i>
                                 </x-button>
@@ -105,46 +82,11 @@
                                 @endif
                             </div>
                         </td>
+                        <td></td> {{-- Kolom kosong untuk control icon --}}
                     </tr>
-
-                    {{-- Desktop View --}}
-                    <tr class="d-md-table-row d-none">
-                        <td class="whitespace-nowrap text-center">
-                            {{ $loop->iteration + ($panduan->currentPage() - 1) * $panduan->perPage() }}
-                        </td>
-                        <td class="whitespace-nowrap">{{ $item->judul }}</td>
-                        <td class="whitespace-nowrap text-center">
-                            <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('panduan.detail', $item->id) }}'">
-                                    <i class="ti ti-eye"></i>
-                                </x-button>
-
-                                @if (auth()->user()->roles->id === 1)
-                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('panduan.edit', $item->id) }}'">
-                                        <i class="ti ti-pencil"></i>
-                                    </x-button>
-                                    <x-button 
-                                        type="button" 
-                                        class="btn-danger" 
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#modalDelete{{ $item->id }}"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr class="d-md-none d-table-row">
-                        <td colspan="2" class="text-center text-muted py-4">Data panduan tidak tersedia.</td>
-                    </tr>
-                    <tr class="d-md-table-row d-none">
-                        <td colspan="3" class="text-center text-muted py-4">Data panduan tidak tersedia.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </x-table>
+                @endforeach
+            </x-slot:body>
+        </x-datatable>
     </div>
 
     {{-- Modal Array --}}

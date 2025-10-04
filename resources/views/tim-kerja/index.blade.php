@@ -13,83 +13,33 @@
                 <i class="ti ti-plus"></i> Tambah Data
             </x-button>
         </div>
-        <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('tim-kerja.index') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
-                <label for="limit">Tampilkan</label>
-                <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
-                    @foreach([5, 10, 25, 50, 100] as $limit)
-                        <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
-                    @endforeach
-                </select>
-                <span>data per halaman</span>
-            </form>
-            <x-search-form-data :route="route('tim-kerja.index')" />
-        </div>
-        <!-- Data Table -->
-        <x-table :data="$tim_kerja">
-            <thead>
-                {{-- Mobile View --}}
-                <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama PIC Tim Kerja</th>
-                </tr>
+        {{-- Filtering --}}
+        <x-filtering :route="route('tim-kerja.index')" />
 
-                {{-- Desktop View --}}
-                <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama PIC Tim Kerja</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($tim_kerja as $item)
-                    {{-- Mobile View --}}
-                    <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                        <td class="whitespace-nowrap text-center">
-                            {{ $loop->iteration + ($tim_kerja->currentPage() - 1) * $tim_kerja->perPage() }}
-                        </td>
-                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
-                            {{ $item->nama_tim }}
-                            <span>
-                                <i class="ti ti-chevron-down"></i>
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
-                        <td colspan="2" class="whitespace-nowrap bg-light">
-                            <div class="mt-2">
-                                <div class="d-flex justify-content-center gap-3">
-                                    <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('tim-kerja.edit', $item->id) }}'">
-                                        <i class="ti ti-pencil"></i>
-                                    </x-button>
-                                    
-                                    @if ($item->id > 5)
-                                        <x-button 
-                                            type="button" 
-                                            class="btn-danger"  
-                                            data-bs-toggle="modal" 
-                                            data-bs-target="#modalDataDelete{{ $item->id }}"
-                                        >
-                                            <i class="ti ti-trash"></i>
-                                        </x-button>
-                                    @endif
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-
-                    {{-- Desktop View --}}
-                    <tr class="d-md-table-row d-none">
-                        <td class="whitespace-nowrap text-center">
-                            {{ $loop->iteration + ($tim_kerja->currentPage() - 1) * $tim_kerja->perPage() }}
-                        </td>
-                        <td class="whitespace-nowrap">{{ $item->nama_tim }}</td>
-                        <td colspan="2" class="whitespace-nowrap">
-                            <div class="d-flex justify-content-center gap-3">
+        {{-- Datatable --}}
+        <x-datatable 
+            id="tableTimKerja"
+            :data="$tim_kerja"
+            :columns="[
+                ['title' => 'No', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Nama Tim'],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
+                ['title' => '', 'orderable' => false, 'searchable' => false],
+            ]"
+            :ordering="true"
+            :responsive="true"
+        >
+            <x-slot:body>
+                @foreach ($tim_kerja as $item)
+                    <tr>
+                        <td class="text-center">{{ $loop->iteration + ($tim_kerja->currentPage() - 1) * $tim_kerja->perPage() }}</td>
+                        <td>{{ $item->nama_tim }}</td>
+                        <td>
+                            <div class="d-flex justify-content-start justify-content-md-center gap-3">
                                 <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('tim-kerja.edit', $item->id) }}'">
                                     <i class="ti ti-pencil"></i>
                                 </x-button>
-                                
+
                                 @if ($item->id > 5)
                                     <x-button 
                                         type="button" 
@@ -102,17 +52,11 @@
                                 @endif
                             </div>
                         </td>
+                        <td></td> {{-- Empty cell for responsive control --}}
                     </tr>
-                @empty
-                    <tr class="d-md-none d-table-row">
-                        <td colspan="2" class="text-center text-muted py-4">Data tim kerja tidak tersedia.</td>
-                    </tr>
-                    <tr class="d-md-table-row d-none">
-                        <td colspan="3" class="text-center text-muted py-4">Data tim kerja tidak tersedia.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </x-table>
+                @endforeach
+            </x-slot:body>
+        </x-datatable>
     </div>
 
     {{-- Modal Array --}}

@@ -13,59 +13,34 @@
                 <i class="ti ti-plus"></i> Tambah Data
             </x-button>
         </div>
-        <div class="d-flex flex-column flex-md-row justify-content-between mb-3 gap-3">
-            <form action="{{ route('status-pengaduan.index') }}" method="GET" class="d-flex align-items-center gap-2 col-auto">
-                <label for="limit">Tampilkan</label>
-                <select id="limit" name="limit" class="form-select w-auto mx-2" onchange="this.form.submit()">
-                    @foreach([5, 10, 25, 50, 100] as $limit)
-                        <option value="{{ $limit }}" {{ request('limit', 5) == $limit ? 'selected' : '' }}>{{ $limit }}</option>
-                    @endforeach
-                </select>
-                <span>data per halaman</span>
-            </form>
-            <x-search-form-data 
-                :route="route('status-pengaduan.index')" 
-                placeholder="Cari status pengaduan..."
-            />
-        </div>
-        <!-- Data Table -->
-        <x-table :data="$status_pengaduan">
-            <thead>
-                {{-- Mobile View --}}
-                <tr class="d-md-none d-table-row">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Status Pengaduan</th>
-                </tr>
+        {{-- Filtering --}}
+        <x-filtering :route="route('status-pengaduan.index')" />
 
-                {{-- Desktop View --}}
-                <tr class="d-md-table-row d-none">
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">No.</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jenis Status Pengaduan</th>
-                    <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider" style="width: 10%;">Aksi</th>
-                </tr>
-            </thead>
-            <tbody>
-                @forelse ($status_pengaduan as $item)
-                    {{-- Mobile View --}}
-                    <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                        <td class="whitespace-nowrap">
-                            {{ $loop->iteration + ($status_pengaduan->currentPage() - 1) * $status_pengaduan->perPage() }}
-                        </td>
-                        <td class="whitespace-nowrap d-flex justify-content-between align-items-center">
-                            {{ $item->nama_status_pengaduan }}
-                            <span>
-                                <i class="ti ti-chevron-down"></i>
-                            </span>
-                        </td>
-                    </tr>
-                    <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
-                        <td colspan="2" class="whitespace-nowrap bg-light">
-                            <div class="d-flex justify-content-center gap-3">
+        {{-- Datatable --}}
+        <x-datatable 
+            id="tableStatusPengaduan"
+            :data="$status_pengaduan"
+            :columns="[
+                ['title' => 'No', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Nama Status Pengaduan'],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
+                ['title' => '', 'orderable' => false, 'searchable' => false],
+            ]"
+            :ordering="true"
+            :responsive="true"
+        >
+            <x-slot:body>
+                @foreach ($status_pengaduan as $item)
+                    <tr>
+                        <td class="text-center">{{ $loop->iteration + ($status_pengaduan->currentPage() - 1) * $status_pengaduan->perPage() }}</td>
+                        <td>{{ $item->nama_status_pengaduan }}</td>
+                        <td>
+                            <div class="d-flex justify-content-start justify-content-md-center gap-3">
                                 <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('status-pengaduan.edit', $item->id) }}'">
                                     <i class="ti ti-pencil"></i>
                                 </x-button>
-                                
-                                @if ($item->id > 2)
+
+                                @if ($item->id > 5)
                                     <x-button 
                                         type="button" 
                                         class="btn-danger"  
@@ -77,43 +52,11 @@
                                 @endif
                             </div>
                         </td>
+                        <td></td> {{-- Empty cell for responsive control --}}
                     </tr>
-
-                    {{-- Desktop View --}}
-                    <tr class="d-md-table-row d-none">
-                        <td class="whitespace-nowrap">
-                            {{ $loop->iteration + ($status_pengaduan->currentPage() - 1) * $status_pengaduan->perPage() }}
-                        </td>
-                        <td class="whitespace-nowrap">{{ $item->nama_status_pengaduan }}</td>
-                        <td colspan="2" class="whitespace-nowrap">
-                            <div class="d-flex justify-content-center gap-3">
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('status-pengaduan.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
-                                </x-button>
-                                
-                                @if ($item->id > 2)
-                                    <x-button 
-                                        type="button" 
-                                        class="btn-danger"  
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#modalDataDelete{{ $item->id }}"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
-                                @endif
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr class="d-md-none d-table-row">
-                        <td colspan="2" class="text-center text-muted py-4">Data status pengaduan tidak tersedia.</td>
-                    </tr>
-                    <tr class="d-md-table-row d-none">
-                        <td colspan="3" class="text-center text-muted py-4">Data status pengaduan tidak tersedia.</td>
-                    </tr>
-                @endforelse
-            </tbody>
-        </x-table>
+                @endforeach
+            </x-slot:body>
+        </x-datatable>
     </div>
 
     {{-- Modal Array --}}

@@ -49,8 +49,8 @@
             const statusColors = {
                 pending: (getComputedStyle(document.documentElement).getPropertyValue('--tblr-yellow').trim() || '#ffc108'),
                 approved: (getComputedStyle(document.documentElement).getPropertyValue('--tblr-green').trim() || '#32cf37'),
-                declined: (getComputedStyle(document.documentElement).getPropertyValue('--tblr-red').trim() || '#dc3545'),
-                canceled: (getComputedStyle(document.documentElement).getPropertyValue('--tblr-orange').trim() || '#fd7e14'),
+                declined: (getComputedStyle(document.documentElement).getPropertyValue('--tblr-orange').trim() || '#fd7e14'),
+                canceled: (getComputedStyle(document.documentElement).getPropertyValue('--tblr-red').trim() || '#dc3545'),
             };
 
             const chartColors = statusArr.map(status =>

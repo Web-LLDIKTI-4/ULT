@@ -110,11 +110,6 @@
                 @endforeach
             </x-slot:body>
         </x-datatable>
-
-        <!-- Pagination -->
-        <div class="d-flex justify-content-center mt-4">
-            {{ $pengaduan->appends(request()->query())->links() }}
-        </div>
     </div>
     
     <!-- Modal Array -->

@@ -12,7 +12,7 @@ class PengajuanAudiensiController extends Controller
      */
     public function index(Request $request) {
         $query = \App\Models\PengajuanAudiensi::with('user')
-            ->where('status', '!=', 'approved'); // tampilkan data selain status approved
+            ->whereNotIn('status', ['approved', 'draft']); // tampilkan data selain status approved dan draft
 
         if (request('query')) {
             $query->where(function($q) {
@@ -52,10 +52,6 @@ class PengajuanAudiensiController extends Controller
                 $q->where('perihal', 'like', '%' . request('query') . '%')
                   ->orWhere('deskripsi', 'like', '%' . request('query') . '%');
             });
-        }
-
-        if (request('status')) {
-            $query->where('status', request('status'));
         }
 
         if (request('sort')) {
@@ -156,7 +152,7 @@ class PengajuanAudiensiController extends Controller
             $message
         );
 
-        return back()->with('success', 'Pengajuan berhasil diperbarui.');
+        return redirect()->route('pengajuan.rekapitulasi')->with('success', 'Pengajuan berhasil diperbarui.');
     }
 
     public function pembatalan(Request $request, string $id)

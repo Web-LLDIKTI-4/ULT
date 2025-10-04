@@ -12,6 +12,8 @@ class UsersController extends Controller
      */
     public function index(Request $request)
     {
+        $roles = \App\Models\Role::all();
+
         $query = $request->query('query');
         $limit = $request->query('limit', 5);
         $role = $request->query('role');
@@ -27,7 +29,7 @@ class UsersController extends Controller
             })
             ->when($role, function($q) use ($role) {
                 $q->whereHas('roles', function($r) use ($role) {
-                    $r->where('jenis_role', $role);
+                    $r->where('id', $role);
                 });
             })
             ->when($status, function($q) use ($status) {
@@ -37,7 +39,7 @@ class UsersController extends Controller
             ->orderByDesc('created_at')
             ->paginate($limit);
 
-        return view('users.index', compact('users'));
+        return view('users.index', compact('users', 'roles'));
     }
 
     /**
