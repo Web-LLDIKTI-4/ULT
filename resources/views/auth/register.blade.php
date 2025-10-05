@@ -101,11 +101,11 @@
             id="registerButton"
             component_type="loading"
         >
-            <i class="fas fa-user-plus"></i>
+            <i class="ti ti-user-plus"></i>
             Register
         </x-button>
-        <small class="text-muted d-block text-center mt-3">
-            Sudah punya akun? <a href="{{ route('login') }}" class="text-decoration-none text-primary">Masuk</a>.
-        </small>
     </form>
+    <small class="text-muted d-block text-center mt-3">
+        Sudah punya akun? <a href="{{ route('login') }}" class="text-decoration-none text-primary">Masuk</a>.
+    </small>
 </x-app-login>

@@ -27,9 +27,6 @@
         href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
         rel="stylesheet">
 
-    {{-- Font Awesome CSS --}}
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-
     {{-- Page CSS --}}
     <link rel="stylesheet" href="{{ asset('css/page-auth.css') }}">
 
@@ -77,35 +74,35 @@
                             @if ($setting->link_facebook)
                                 <a href="{{ $setting->link_facebook }}" target="_blank" class="social-icon facebook"
                                     title="Facebook">
-                                    <i class="fab fa-facebook-f"></i>
+                                    <i class="ti ti-brand-facebook"></i>
                                 </a>
                             @endif
 
                             @if ($setting->link_x)
                                 <a href="{{ $setting->link_x }}" target="_blank" class="social-icon x"
                                     title="Twitter/X">
-                                    <i class="fa-brands fa-twitter"></i>
+                                    <i class="ti ti-brand-x"></i>
                                 </a>
                             @endif
 
                             @if ($setting->link_instagram)
                                 <a href="{{ $setting->link_instagram }}" target="_blank"
                                     class="social-icon instagram" title="Instagram">
-                                    <i class="fab fa-instagram"></i>
+                                    <i class="ti ti-brand-instagram"></i>
                                 </a>
                             @endif
 
                             @if ($setting->link_youtube)
                                 <a href="{{ $setting->link_youtube }}" target="_blank" class="social-icon youtube"
                                     title="YouTube">
-                                    <i class="fab fa-youtube"></i>
+                                    <i class="ti ti-brand-youtube"></i>
                                 </a>
                             @endif
 
                             @if ($setting->link_tiktok)
                                 <a href="{{ $setting->link_tiktok }}" target="_blank" class="social-icon tiktok"
                                     title="TikTok">
-                                    <i class="fab fa-tiktok"></i>
+                                    <i class="ti ti-brand-tiktok"></i>
                                 </a>
                             @endif
                         </div>

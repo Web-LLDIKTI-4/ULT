@@ -81,12 +81,12 @@
             theme_color="{{ $setting->theme_color }}"
             component_type="loading"
         >
-            <i class="fas fa-sign-in-alt"></i>
+            <i class="ti ti-login-2"></i>
             LOGIN
         </x-button>
     </form>
 
-    <small>
+    <small class="text-center d-block">
         Jika ingin mengajukan audiensi, silahkan <a href="{{ route('register.index') }}" class="text-decoration-none">Daftar disini</a>.
     </small>
 </x-app-login>
