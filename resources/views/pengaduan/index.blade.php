@@ -65,7 +65,7 @@
             :columns="[
                 ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
                 ['title' => 'Identitas Pelapor', 'priority' => 2],
-                ['title' => 'Asal / Nama Instansi / Nama PT', 'priority' => 3],
+                ['title' => 'Asal / Nama Instansi / Nama PT', 'priority' => 2],
                 ['title' => 'Tanggal Pengaduan', 'priority' => 4],
                 ['title' => 'Platform Pengaduan', 'priority' => 5],
                 ['title' => 'Status', 'priority' => 6],
