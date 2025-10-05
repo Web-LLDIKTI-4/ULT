@@ -292,7 +292,7 @@
 
                         return (
                             '<div class="row mb-2 text-sm">' +
-                                '<div class="col-4 text-muted fw-semibold text-end pe-2">' + col.title + '</div>' +
+                                '<div class="col-4 text-muted fw-semibold pe-2">' + col.title + '</div>' +
                                 '<div class="col-1 text-center px-1">:</div>' +
                                 '<div class="col-7 ps-2">' + value + '</div>' +
                             '</div>'
