@@ -42,8 +42,7 @@
         <div class="form-group captcha-row {{ $showNumericCaptcha ? 'show' : '' }}">
             <label class="form-label"><i class="ti ti-shield-check"></i> Kode Verifikasi</label>
             <div class="d-flex align-items-center mb-2">
-                <img src="{{ captcha_src('flat') }}" alt="captcha" id="captcha-img"
-                    style="height: 42px; border-radius: 6px; border: 1px solid #e5e7eb;">
+                <img src="{{ captcha_src('flat') }}" alt="captcha" id="captcha-img" style="height: 42px; border-radius: 6px; border: 1px solid #e5e7eb;">
                 <button type="button" class="btn btn-outline-secondary btn-sm ms-2" id="reload-captcha">
                     <i class="ti ti-refresh"></i>
                 </button>

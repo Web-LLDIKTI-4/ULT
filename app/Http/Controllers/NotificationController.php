@@ -61,4 +61,41 @@ class NotificationController extends Controller
 
         return response()->json(['success' => true]);
     }
+
+    /**
+     * Check for new notifications since last check (for polling)
+     */
+    public function checkNew(Request $request)
+    {
+        $timestamp = $request->get('timestamp');
+        
+        if (!$timestamp) {
+            return response()->json(['data' => []]);
+        }
+
+        // Convert timestamp ke Carbon date
+        $lastCheck = \Carbon\Carbon::createFromTimestamp($timestamp / 1000);
+        
+        // Get notifications yang lebih baru dari timestamp
+        $newNotifications = Notifications::where('userid', auth()->id())
+            ->where('created_at', '>', $lastCheck)
+            ->orderBy('created_at', 'desc')
+            ->get()
+            ->map(function ($notification) {
+                return [
+                    'id' => $notification->id,
+                    'title' => $notification->title,
+                    'message' => $notification->message,
+                    'route' => $notification->route,
+                    'is_read' => $notification->is_read,
+                    'created_at' => $notification->created_at->toISOString(),
+                ];
+            });
+
+        return response()->json([
+            'data' => $newNotifications,
+            'count' => $newNotifications->count(),
+            'timestamp' => now()->timestamp * 1000
+        ]);
+    }
 }

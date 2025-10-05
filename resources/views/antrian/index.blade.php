@@ -43,7 +43,6 @@
                 ['title' => 'Waktu Dipanggil', 'priority' => 2],
                 ['title' => 'Waktu Selesai'],
                 ['title' => 'Status'],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
             ]"
             :ordering="true"

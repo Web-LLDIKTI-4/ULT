@@ -65,8 +65,6 @@ Route::get('/', function () {
 })->name('index');
 
 Route::get('jadwal-kegiatan-tampil', [JadwalKegiatanController::class, 'tampil'])->name('jadwal-kegiatan.tampil');
-Route::get('panduan/{id}/detail', [LandingPageController::class, 'show'])->name('panduan.detail');
-// Route::get("test-print", [\App\Http\Controllers\PrintAntrianController::class, 'testPrint'])->name('test.print');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'login'])->name('login');
@@ -89,6 +87,7 @@ Route::middleware('guest')->group(function () {
 //  Route yang dapat diakses jika user sudah login
 Route::middleware('auth')->group(function () {
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
+    Route::get('/notifications/check-new', [\App\Http\Controllers\NotificationController::class, 'checkNew']);
     Route::get('/notifications/create', [\App\Http\Controllers\NotificationController::class, 'create']);
     Route::patch('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
     Route::patch('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);

@@ -64,56 +64,176 @@ document.addEventListener('DOMContentLoaded', function() {
     loadNotifications();
 
     const userId = '{{ auth()->id() }}' || null;
+    let notificationMethod = 'reverb'; // reverb atau polling
+    let pollingInterval = null;
+    let lastNotificationCheck = new Date().getTime();
+    let echoConnectionTimeout = null;
+    let isEchoConnected = false;
+    let hasPlayedSoundForLatestNotifications = false; // Flag untuk sound
     
     if (!userId) {
         console.warn('User ID not found');
         return;
     }
 
-    // console.log('User ID:', userId);
-
     function initializeEcho() {
-        if (typeof window.Echo !== 'undefined' && window.Echo) {
-            // console.log('Echo is ready!');
-            
-            const channelName = `user.${userId}`;
-            // console.log('Listening to channel:', channelName);
-            
-            // Listen ke event NewNotification dengan nama yang benar
-            window.Echo.channel(channelName)
-                .listen('.notification.new', (e) => { // Gunakan custom event name
-                    // console.log('🔔 New notification received:', e);
+        return new Promise((resolve, reject) => {
+            if (typeof window.Echo !== 'undefined' && window.Echo) {
+                const channelName = `user.${userId}`;
+                
+                // Set timeout untuk koneksi Echo
+                echoConnectionTimeout = setTimeout(() => {
+                    isEchoConnected = false;
+                    reject(new Error('Echo connection timeout'));
+                }, 5000); // 5 detik timeout
+                
+                try {
+                    const channel = window.Echo.channel(channelName);
                     
-                    // Update list secara realtime
-                    addNotificationToList(e);
-                    updateUnreadCount();
-                    updateBadgeCount();
+                    channel
+                        .listen('.notification.new', (e) => {
+                            // Update list secara realtime
+                            addNotificationToList(e);
+                            updateUnreadCount();
+                            updateBadgeCount();
+                            
+                            // Show browser notification
+                            showBrowserNotification(e.title, e.message);
+                        })
+                        .subscribed(() => {
+                            clearTimeout(echoConnectionTimeout);
+                            isEchoConnected = true;
+                            notificationMethod = 'reverb';
+                            resolve(true);
+                        })
+                        .error((error) => {
+                            clearTimeout(echoConnectionTimeout);
+                            isEchoConnected = false;
+                            reject(error);
+                        });
+                        
+                } catch (error) {
+                    clearTimeout(echoConnectionTimeout);
+                    reject(error);
+                }
+            } else {
+                reject(new Error('Echo not available'));
+            }
+        });
+    }
+
+    function startPolling() {
+        notificationMethod = 'polling';
+        
+        // Clear existing polling jika ada
+        if (pollingInterval) {
+            clearInterval(pollingInterval);
+        }
+        
+        // Polling setiap 30 detik
+        pollingInterval = setInterval(() => {
+            checkForNewNotifications();
+        }, 30000);
+        
+        // Check immediately saat pertama kali
+        checkForNewNotifications();
+    }
+
+    function checkForNewNotifications() {
+        fetch(`/notifications/check-new?timestamp=${lastNotificationCheck}`, {
+            method: 'GET',
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content')
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data && data.data && data.data.length > 0) {
+                // Check apakah ada notifikasi yang belum dibaca (is_read: false)
+                const unreadNotifications = data.data.filter(notification => !notification.is_read);
+                
+                // Play sound hanya jika ada notifikasi yang belum dibaca dan belum pernah play sound
+                if (unreadNotifications.length > 0 && !hasPlayedSoundForLatestNotifications) {
+                    playNotificationSound();
+                    hasPlayedSoundForLatestNotifications = true;
                     
-                    // Show browser notification
-                    showBrowserNotification(e.title, e.message);
-                })
-                // ATAU jika tidak menggunakan broadcastAs(), gunakan nama class:
-                // .listen('NewNotification', (e) => {
-                //     console.log('🔔 New notification received:', e);
-                //     addNotificationToList(e);
-                //     updateUnreadCount();
-                //     updateBadgeCount();
-                //     showBrowserNotification(e.title, e.message);
-                // })
-                // .subscribed(() => {
-                //     console.log('✅ Successfully subscribed to channel:', channelName);
-                // })
-                .error((error) => {
-                    console.error('Gagal memuat channel:', error);
+                    // Reset flag setelah 5 detik untuk notifikasi batch berikutnya
+                    setTimeout(() => {
+                        hasPlayedSoundForLatestNotifications = false;
+                    }, 5000);
+                }
+                
+                data.data.forEach(notification => {
+                    addNotificationToList(notification, false); // false = jangan play sound
+                    showBrowserNotification(notification.title, notification.message);
                 });
                 
-        } else {
-            // console.log('Waiting for Echo to load...');
-            setTimeout(initializeEcho, 100);
+                updateUnreadCount();
+                updateBadgeCount();
+            }
+            
+            // Update timestamp untuk polling berikutnya
+            lastNotificationCheck = new Date().getTime();
+        })
+        .catch(error => {
+            console.error('Polling error:', error);
+        });
+    }
+
+    // Initialize notification system dengan fallback
+    function initializeNotificationSystem() {
+        initializeEcho()
+            .then(() => {
+                // Jika berhasil connect ke Reverb, stop polling jika ada
+                if (pollingInterval) {
+                    clearInterval(pollingInterval);
+                    pollingInterval = null;
+                }
+            })
+            .catch((error) => {
+                startPolling();
+            });
+    }
+
+    // Start the notification system
+    initializeNotificationSystem();
+
+    // Reconnection logic untuk Reverb
+    function attemptReconnection() {
+        if (notificationMethod === 'polling' && !isEchoConnected) {
+            console.log('� Attempting to reconnect to Reverb...');
+            
+            initializeEcho()
+                .then(() => {
+                    console.log('✅ Reconnected to Reverb successfully');
+                    notificationMethod = 'reverb';
+                    // Stop polling karena Reverb sudah aktif
+                    if (pollingInterval) {
+                        clearInterval(pollingInterval);
+                        pollingInterval = null;
+                    }
+                })
+                .catch(() => {
+                    console.log('❌ Reconnection failed, continuing with polling');
+                });
         }
     }
 
-    initializeEcho();
+    // Coba reconnect setiap 2 menit jika menggunakan polling
+    setInterval(attemptReconnection, 120000);
+
+    // Monitor koneksi internet untuk switch back ke Reverb
+    window.addEventListener('online', () => {
+        setTimeout(attemptReconnection, 2000);
+    });
+
+    window.addEventListener('offline', () => {
+        if (pollingInterval) {
+            clearInterval(pollingInterval);
+            pollingInterval = null;
+        }
+    });
 
     // Event listeners
     document.getElementById('mark-all-read')?.addEventListener('click', function() {
@@ -151,9 +271,11 @@ document.addEventListener('DOMContentLoaded', function() {
     });
 });
 
-function addNotificationToList(notification) {
-    // Play notification sound
-    playNotificationSound();
+function addNotificationToList(notification, playSound = true) {
+    // Play notification sound hanya jika diminta
+    if (playSound) {
+        playNotificationSound();
+    }
 
     const container = document.getElementById('notification-list');
     if (!container) return;
@@ -188,7 +310,6 @@ function playNotificationSound() {
 }
 
 function loadNotifications() {
-    // console.log('Loading notifications...');
     fetch('/notifications', {
         method: 'GET',
         headers: {
@@ -198,7 +319,6 @@ function loadNotifications() {
     })
     .then(response => response.json())
     .then(data => {
-        // console.log('Notifications loaded:', data);
         if (data && data.data) {
             renderNotifications(data.data);
             updateUnreadCount();
