@@ -7,6 +7,13 @@
             <x-button 
                 type="button" 
                 class="btn-primary" 
+                onclick="window.location.href='{{ route('jadwal-kegiatan.tampil') }}'"
+            >
+                <i class="ti ti-table"></i> Tampilkan Versi Tabel
+            </x-button>
+            <x-button 
+                type="button" 
+                class="btn-primary" 
                 onclick="window.location.href='{{ route('jadwal-kegiatan.index') }}'"
             >
                 <i class="ti ti-calendar"></i> Lihat Versi Kalendar
@@ -38,7 +45,7 @@
                 @foreach ($jadwal_kegiatan as $item)
                     <tr>
                         <td class="text-center">
-                            {{ $loop->iteration + ($jadwal_kegiatan->currentPage() - 1) * $jadwal_kegiatan->perPage() }}
+                            {{ $loop->iteration }}
                         </td>
                         <td>{{ $item->nama_kegiatan }}</td>
                         <td>{{ $item->pj_kegiatan->nama_pj }}</td>

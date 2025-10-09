@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>Jadwal Kegiatan Hari Ini - {{ $setting->app_name }}</title>
-    <link rel="icon" type="image/x-icon" href="{{ safe_image_url($setting->logo, 'images', 'images/default/logo.png') }}">
+    <link rel="icon" type="image/x-icon" href="{{ safe_image_url($setting->favicon, 'images', 'images/default/favicon.ico') }}">
 
     {{-- Bootstrap CSS --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
@@ -30,69 +30,39 @@
         </button>
 
         <div class="mt-5 col" style="max-height: 100vh;">
-            <!-- Data Table -->
-            <x-table :data="$jadwal_kegiatan">
-                <thead>
-                    {{-- Mobile View --}}
-                    <tr class="d-md-none d-table-row">
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Data Kegiatan</th>
-                    </tr>
-
-                    {{-- Desktop View --}}
-                    <tr class="d-md-table-row d-none">
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-auto">No.</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Tanggal</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Kegiatan</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Lokasi</th>
-                        <th scope="col" class="text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Keterangan</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse ($jadwal_kegiatan as $item)
-                        {{-- Mobile View --}}
-                        <tr class="d-md-none d-table-row" data-bs-toggle="collapse" data-bs-target="#collapse-{{ $item->id }}" aria-expanded="false" aria-controls="collapse-{{ $item->id }}" style="cursor: pointer;">
-                            <td class="whitespace-nowrap text-center">
-                                {{ $loop->iteration + ($jadwal_kegiatan->currentPage() - 1) * $jadwal_kegiatan->perPage() }}
+            {{-- Datatable --}}
+            <x-datatable 
+                id="jadwalKegiatanTable" 
+                :data="$jadwal_kegiatan" 
+                paging="true"
+                :columns="[
+                    ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
+                    ['title' => 'Nama Kegiatan', 'priority' => 3],
+                    ['title' => 'PJ Kegiatan', 'priority' => 4],
+                    ['title' => 'Lokasi', 'priority' => 5],
+                    ['title' => 'Tanggal', 'priority' => 2],
+                    ['title' => 'Keterangan', 'priority' => 6],
+                    ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
+                ]"
+                :ordering="true" 
+                :responsive="true"
+            >
+                <x-slot:body>
+                    @foreach ($jadwal_kegiatan as $item)
+                        <tr>
+                            <td class="text-center">
+                                {{ $loop->iteration }}
                             </td>
-                            <td class="whitespace-nowrap">
-                                {{ $item->nama_kegiatan }}
-                                <br />
-                                <span class="badge bg-secondary">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</span>
-                            </td>
+                            <td>{{ $item->nama_kegiatan }}</td>
+                            <td>{{ $item->pj_kegiatan->nama_pj }}</td>
+                            <td>{{ $item->lokasi }}</td>
+                            <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
+                            <td>{{ $item->keterangan }}</td>
+                            <td></td> {{-- Kolom kosong untuk control icon --}}
                         </tr>
-                        <tr class="d-md-none collapse" id="collapse-{{ $item->id }}">
-                            <td colspan="2" class="whitespace-nowrap bg-light">
-                                <strong>Tanggal : </strong> {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB
-                                <br />
-                                <strong>Nama Kegiatan : </strong> {{ $item->nama_kegiatan }}
-                                <br />
-                                <strong>Lokasi : </strong> {{ $item->lokasi }}
-                                <br />
-                                <strong>Keterangan : </strong> {!! format_text($item->keterangan) !!}
-                            </td>
-                        </tr>
-
-                        {{-- Desktop View --}}
-                        <tr class="d-md-table-row d-none">
-                            <td class="whitespace-nowrap text-center">
-                                {{ $loop->iteration + ($jadwal_kegiatan->currentPage() - 1) * $jadwal_kegiatan->perPage() }}
-                            </td>
-                            <td class="whitespace-nowrap">{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
-                            <td class="whitespace-nowrap">{{ $item->nama_kegiatan }}</td>
-                            <td class="whitespace-nowrap">{{ $item->lokasi }}</td>
-                            <td class="whitespace-nowrap">{{ $item->keterangan }}</td>
-                        </tr>
-                    @empty
-                        <tr class="d-md-none d-table-row">
-                            <td colspan="2" class="text-center text-muted py-4">Data jadwal kegiatan tidak tersedia.</td>
-                        </tr>
-                        <tr class="d-md-table-row d-none">
-                            <td colspan="5" class="text-center text-muted py-4">Data jadwal kegiatan tidak tersedia.</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </x-table>
+                    @endforeach
+                </x-slot:body>
+            </x-datatable>
         </div>
     </div>
 </body>

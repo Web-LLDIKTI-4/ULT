@@ -26,30 +26,18 @@ class JadwalKegiatanController extends Controller
 
     public function showAll()
     {
-        $limit = request('limit', 5);
-        $query = request('query');
-
         $jadwal_kegiatan = \App\Models\JadwalKegiatan::with(['user', 'pj_kegiatan'])
-            ->where('userid', auth()->id())
-            ->when($query, function($q) use ($query) {
-            $q->where('nama_kegiatan', 'like', '%' . $query . '%')
-              ->orWhere('pj_kegiatan.nama_pj', 'like', '%' . $query . '%')
-              ->orWhere('lokasi', 'like', '%' . $query . '%')
-              ->orWhere('keterangan', 'like', '%' . $query . '%');
-            })
             ->orderByDesc('created_at')
-            ->paginate($limit);
+            ->get();
 
         return view('jadwal-kegiatan.data-jadwal-kegiatan.index', compact('jadwal_kegiatan'));
     }
 
     public function tampil()
     {
-        $limit = request('limit', 10);
-
         $jadwal_kegiatan = \App\Models\JadwalKegiatan::where('created_at', '>=', now()->startOfDay())
             ->where('created_at', '<=', now()->endOfDay())
-            ->paginate($limit);
+            ->get();
         return view('jadwal-kegiatan-tampil.index', compact('jadwal_kegiatan'));
     }
 
