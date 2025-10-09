@@ -1,7 +1,7 @@
 <x-app>
     <x-slot:title>Dashboard</x-slot:title>
 
-    @if (in_array(auth()->user()->roleid, [1, 3, 4, 7]))
+    @if (in_array(auth()->user()->roleid, [1, 3, 5, 7]))
         <div class="card p-3">
             <h1>DATA PENGADUAN <br /> UNIT LAYANAN TERPADU LLDIKTI WILAYAH IV</h1>
         </div>

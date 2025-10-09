@@ -106,6 +106,6 @@
         </x-button>
     </form>
     <small class="text-muted d-block text-center mt-3">
-        Sudah punya akun? <a href="{{ route('login') }}" class="text-decoration-none text-primary">Masuk</a>.
+        Sudah punya akun? <a href="{{ route('login') }}" class="text-decoration-none">Masuk</a>.
     </small>
 </x-app-login>

@@ -52,7 +52,7 @@
     </form>
     <!-- Link ke Halaman Login -->
     <div class="mt-3"></div>
-        <a href="{{ route('login') }}" class="text-decoration-none text-muted">
+        <a href="{{ route('login') }}" class="text-decoration-none">
             <i class="ti ti-arrow-left"></i> Kembali ke Halaman Login
         </a>
     </div>

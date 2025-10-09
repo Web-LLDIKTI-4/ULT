@@ -53,7 +53,7 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
 
         // Role restriction (role id 1 / 5 = admin level, others only own data)
         $roleId = $this->user->roles->id ?? null;
-        if (!in_array($roleId, [1,5])) {
+        if (!in_array($roleId, [1, 3, 5, 7])) {
             $query->where('userid', $this->user->id);
         }
 

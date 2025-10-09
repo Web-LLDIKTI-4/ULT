@@ -71,7 +71,7 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             ->orderByDesc('created_at');
 
         $roleId = $this->user->roles->id ?? null;
-        if (!in_array($roleId, [1,5])) {
+        if (!in_array($roleId, [1, 4, 5, 7])) {
             $query->where('userid', $this->user->id);
         }
 
