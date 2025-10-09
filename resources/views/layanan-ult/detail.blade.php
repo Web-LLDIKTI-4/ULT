@@ -6,6 +6,11 @@
         <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
             <table class="table table-borderless mb-4">
                 <tr>
+                    <td class="fw-semibold" style="width: 300px;">Jenis Layanan</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $layananULT->jenis_layanan->nama_layanan }}</td>
+                </tr>
+                <tr>
                     <td class="fw-semibold" style="width: 300px;">Nama Lengkap</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $layananULT->nama }}</td>
@@ -130,6 +135,11 @@
                         <td>{!! format_text($layananULT->deskripsi_layanan) !!}</td>
                     </tr>
                     <tr>
+                        <td class="fw-semibold" style="width: 300px;">Deskripsi Tindak Lanjut</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{!! format_text($layananULT->deskripsi_tindaklanjut) !!}</td>
+                    </tr>
+                    <tr>
                         <td class="fw-semibold" style="width: 300px;">Tanda Terima</td>
                         <td style="width: 10px;">:</td>
                         <td>
@@ -167,7 +177,7 @@
                 @endif
             </table>
             <div class="text-end">
-                @if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 4 || auth()->user()->roles->id === 5)
+                @if (in_array(auth()->user()->roles->id, [1, 4, 7]))
                     <x-button type="button" onclick="window.location.href='{{ route('ult.edit', $layananULT->id) }}'" class="btn btn-primary">
                         <i class="ti ti-pencil"></i> Edit
                     </x-button>

@@ -4,7 +4,7 @@
     <x-alert />
     
     <div class="card p-3">
-        @if (in_array(auth()->user()->roles->id, [1, 3, 5, 7]))
+        @if (in_array(auth()->user()->roles->id, [1, 3, 7]))
         <div class="d-flex justify-content-end gap-3 mb-5">
             {{-- OPERATOR PENGADUAN dan SUPERADMIN --}}
             <x-button 
@@ -110,7 +110,7 @@
                                 <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('pengaduan.detail', $item->id) }}'" title="Lihat Detail">
                                     <i class="ti ti-eye"></i>
                                 </button>
-                                @if (in_array(auth()->user()->roles->id, [1, 3, 5, 7]))
+                                @if (in_array(auth()->user()->roles->id, [1, 3, 7]))
                                     <button type="button" class="btn btn-primary btn-sm" onclick="window.location.href='{{ route('pengaduan.edit', $item->id) }}'" title="Edit">
                                         <i class="ti ti-pencil"></i>
                                     </button>

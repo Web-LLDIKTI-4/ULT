@@ -396,7 +396,7 @@ class LayananULTController extends Controller
         ]);
 
         $file = $request->file('file');
-        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\LayananULTImport, $file);
+        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\LayananULTImport(auth()->id()), $file);
 
         return back()->with('success', 'File berhasil diimpor.');
     }
