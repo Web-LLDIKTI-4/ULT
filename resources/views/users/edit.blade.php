@@ -10,7 +10,7 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="col">
                     <label for="name" class="form-label">Nama <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control" id="name" name="name" placeholder="Masukkan Nama Lengkap" value="{{ old('name', $user->name) }}">
+                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" placeholder="Masukkan Nama Lengkap" value="{{ old('name', $user->name) }}">
                     @error('name')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -19,21 +19,21 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="col">
                     <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control @if($errors->has('username')) is-invalid @endif" id="username" name="username" placeholder="Masukkan Username" value="{{ old('username', $user->username) }}">
+                    <input type="text" class="form-control @error('username') is-invalid @enderror" id="username" name="username" placeholder="Masukkan Username" value="{{ old('username', $user->username) }}">
                     @error('username')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col">
                     <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
-                    <input type="email" class="form-control @if($errors->has('email')) is-invalid @endif" id="email" name="email" placeholder="Masukkan Email" value="{{ old('email', $user->email) }}">
+                    <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" placeholder="Masukkan Email" value="{{ old('email', $user->email) }}">
                     @error('email')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col">
                     <label for="phone" class="form-label">Nomor Telepon <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control @if($errors->has('phone')) is-invalid @endif" id="phone" name="phone" placeholder="Masukkan Nomor Telepon" value="{{ old('phone', $user->phone) }}">
+                    <input type="text" class="form-control @error('phone') is-invalid @enderror" id="phone" name="phone" placeholder="Masukkan Nomor Telepon" value="{{ old('phone', $user->phone) }}">
                     @error('phone')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -42,12 +42,12 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="col">
                     <label for="role" class="form-label">Role <span class="text-danger">*</span></label>
-                    <select class="form-select @if($errors->has('role')) is-invalid @endif" id="role" name="role">
+                    <select class="form-select @error('role') is-invalid @enderror" id="role" name="role">
                         <option value="">Pilih Role</option>
                         @foreach($roles as $role)
-                            <option value="{{ $role->id }}" @if(old('role', $user->roleid) == $role->id) selected @endif>
-                                {{ $role->jenis_role }}
-                            </option>
+                            @if ($role->id > 1) <!-- Assuming role with id 1 is not selectable -->
+                                <option value="{{ $role->id }}" @if(old('role', $user->roleid) == $role->id) selected @endif>{{ $role->jenis_role }}</option>
+                            @endif
                         @endforeach
                     </select>
                     @error('role')
@@ -56,19 +56,22 @@
                 </div>
                 <div class="col">
                     <label for="status" class="form-label">Status Akun</label>
-                    <select class="form-select" id="status" name="status" value="{{ old('status') }}">
-                        <option value="inactive" @if(old('status')=='inactive') selected @endif>Tidak Aktif</option>
-                        <option value="active" @if(old('status')=='active') selected @endif>Aktif</option>
+                    <select class="form-select @error('status') is-invalid @enderror" id="status" name="status">
+                        <option value="inactive" @if(old('status', $user->status_account) == 'inactive') selected @endif>Tidak Aktif</option>
+                        <option value="active" @if(old('status', $user->status_account) == 'active') selected @endif>Aktif</option>
                     </select>
+                    @error('status')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
                 </div>
             </div>
             <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="passwordCheckbox" name="change_password">
+                <input class="form-check-input" type="checkbox" id="passwordCheckbox" name="change_password" {{ old('change_password') ? 'checked' : '' }}>
                 <label class="form-check-label" for="passwordCheckbox">
                     Ubah Password
                 </label>
             </div>
-            <div class="d-none password_fields">
+            <div class="password_fields" style="display: none;">
                 <div class="d-flex flex-column flex-md-row gap-3">
                     <div class="col">
                         <label for="form-password" class="form-label">Password <span class="text-danger">*</span></label>
@@ -129,12 +132,33 @@
         </form>
     </div>
     <script>
-        document.getElementById('passwordCheckbox').addEventListener('change', function() {
-            document.querySelector('.password_fields').classList.toggle('d-none', !this.checked);
-            if (!this.checked) {
-                document.getElementById('form-password').disabled = true;
-                document.getElementById('confirmPassword').disabled = true;
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordCheckbox = document.getElementById('passwordCheckbox');
+            const passwordFields = document.querySelector('.password_fields');
+            const passwordInput = document.getElementById('form-password');
+            const confirmPasswordInput = document.getElementById('confirmPassword');
+
+            // Function to toggle password fields
+            function togglePasswordFields() {
+                if (passwordCheckbox.checked) {
+                    passwordFields.style.display = 'block';
+                    passwordInput.disabled = false;
+                    confirmPasswordInput.disabled = false;
+                } else {
+                    passwordFields.style.display = 'none';
+                    passwordInput.disabled = true;
+                    confirmPasswordInput.disabled = true;
+                    // Clear password values when hiding
+                    passwordInput.value = '';
+                    confirmPasswordInput.value = '';
+                }
             }
+
+            // Initial state - check if checkbox is already checked (from old input or error state)
+            togglePasswordFields();
+
+            // Listen for checkbox changes
+            passwordCheckbox.addEventListener('change', togglePasswordFields);
         });
     </script>
 </x-app>

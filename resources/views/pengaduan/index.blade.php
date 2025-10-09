@@ -4,8 +4,8 @@
     <x-alert />
     
     <div class="card p-3">
-        {{-- OPERATOR PENGADUAN dan SUPERADMIN --}}
         <div class="d-flex justify-content-end gap-3 mb-5">
+            {{-- OPERATOR PENGADUAN dan SUPERADMIN --}}
             @if (auth()->user()->roleid === 3 || auth()->user()->roleid === 1)
                 <x-button 
                     type="button"
@@ -27,41 +27,58 @@
             @endif
 
             @if (auth()->user()->roleid === 3 || auth()->user()->roleid === 1 || auth()->user()->roleid === 5)
-                {{-- Tombol Export disinkronkan dengan filter aktif --}}
-                <x-button 
-                    type="button"
-                    class="btn-success"
-                    onclick="window.location.href='{{ request()->fullUrlWithQuery(['export' => 1, 'page' => null]) }}'">
-                    <i class="ti ti-file-export"></i> Export
-                </x-button>
+                <x-export-button 
+                    tableId="pengaduanTable" 
+                    exportUrl="{{ route('pengaduan.export') }}"
+                    :mappingData="[
+                        'platform' => [
+                            'collection' => $platform_pengaduan,
+                            'keyField' => 'id',
+                            'nameField' => 'nama_platform',
+                            'paramName' => 'platformid'
+                        ],
+                        'status' => [
+                            'collection' => $status_pengaduan,
+                            'keyField' => 'id', 
+                            'nameField' => 'nama_status_pengaduan',
+                            'paramName' => 'statuspengaduanid'
+                        ]
+                    ]" 
+                />
             @endif
         </div>
-        <x-filtering 
-            :route="route('pengaduan.index')"
-            :filters="[
-                [
-                    'type' => 'select',
-                    'name' => 'statuspengaduanid',
-                    'placeholder' => 'Semua Status Pengaduan',
-                    'options' => $status_pengaduan,
-                    'display_field' => 'nama_status_pengaduan',
-                    'class' => 'w-100 w-md-auto pe-5'
-                ],
-                [
-                    'type' => 'select',
-                    'name' => 'platformid',
-                    'placeholder' => 'Semua Platform Pengaduan',
-                    'options' => $platform_pengaduan,
-                    'display_field' => 'nama_platform',
-                    'class' => 'w-100 w-md-auto pe-5'
-                ]
-            ]"
-        />
 
         <!-- Datatable -->
         <x-datatable 
             id="pengaduanTable"
             :data="$pengaduan"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
+            :columnFilters="[
+                [
+                    'column' => 5, 
+                    'label' => 'Status Pengaduan', 
+                    'type' => 'select', 
+                    'width' => '3',
+                    'placeholder' => 'Semua Status Pengaduan',
+                    'options' => collect($status_pengaduan)->mapWithKeys(function($item) {
+                        return [$item->nama_status_pengaduan => ['display' => $item->nama_status_pengaduan]];
+                    })->toArray()
+                ],
+                [
+                    'column' => 4, 
+                    'label' => 'Platform Pengaduan', 
+                    'type' => 'select', 
+                    'width' => '4',
+                    'placeholder' => 'Semua Platform Pengaduan',
+                    'options' => collect($platform_pengaduan)->mapWithKeys(function($item) {
+                        return [$item->nama_platform => ['display' => $item->nama_platform]];
+                    })->toArray()
+                ]
+            ]"
             :columns="[
                 ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
                 ['title' => 'Identitas Pelapor', 'priority' => 2],
@@ -117,4 +134,5 @@
         <!-- Modal Delete Confirmation -->
         <x-modal-delete id="modalDeleteData{{ $item->id }}" url_route="{{ route('pengaduan.destroy', $item->id) }}" />
     @endforeach
+
 </x-app>

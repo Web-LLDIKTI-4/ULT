@@ -303,21 +303,23 @@ Route::middleware('auth')->group(function () {
         Route::delete('pengaduan/{id}/delete', [\App\Http\Controllers\PengaduanController::class, 'destroy'])->name('pengaduan.destroy');
 
         Route::post('pengaduan/import', [\App\Http\Controllers\PengaduanController::class, 'import'])->name('pengaduan.import');
+        Route::get('pengaduan/export', [\App\Http\Controllers\PengaduanController::class, 'export'])->name('pengaduan.export');
     });
 
     Route::middleware('permission:manage-ult')->group(function () {
-        Route::get('ult', [LayananULTController::class, 'index'])->name('ult.index');
+        Route::get('ult', [\App\Http\Controllers\LayananULTController::class, 'index'])->name('ult.index');
 
-        Route::get('ult/create', [LayananULTController::class, 'create'])->name('ult.create');
-        Route::post('ult/store', [LayananULTController::class, 'store'])->name('ult.store');
+        Route::get('ult/create', [\App\Http\Controllers\LayananULTController::class, 'create'])->name('ult.create');
+        Route::post('ult/store', [\App\Http\Controllers\LayananULTController::class, 'store'])->name('ult.store');
 
-        Route::get('ult/{id}/edit', [LayananULTController::class, 'edit'])->name('ult.edit');
-        Route::put('ult/{id}/update', [LayananULTController::class, 'update'])->name('ult.update');
+        Route::get('ult/{id}/edit', [\App\Http\Controllers\LayananULTController::class, 'edit'])->name('ult.edit');
+        Route::put('ult/{id}/update', [\App\Http\Controllers\LayananULTController::class, 'update'])->name('ult.update');
 
-        Route::get('ult/{id}/show', [LayananULTController::class, 'show'])->name('ult.detail');
-        Route::delete('ult/{id}/delete', [LayananULTController::class, 'destroy'])->name('ult.destroy');
+        Route::get('ult/{id}/show', [\App\Http\Controllers\LayananULTController::class, 'show'])->name('ult.detail');
+        Route::delete('ult/{id}/delete', [\App\Http\Controllers\LayananULTController::class, 'destroy'])->name('ult.destroy');
 
-        Route::post('ult/import', [LayananULTController::class, 'import'])->name('ult.import');
+        Route::post('ult/import', [\App\Http\Controllers\LayananULTController::class, 'import'])->name('ult.import');
+        Route::get('ult/export', [\App\Http\Controllers\LayananULTController::class, 'export'])->name('ult.export');
     });
 
     Route::middleware('permission:manage-antrian')->group(function () {

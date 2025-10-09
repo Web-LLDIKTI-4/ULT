@@ -33,35 +33,42 @@
                     />
             @endif
             @if (auth()->user()->roleid === 4 || auth()->user()->roleid === 1 || auth()->user()->roleid === 5)
-                <x-button 
-                    type="button"
-                    onclick="window.location.href='{{ request()->fullUrlWithQuery(['export' => 1, 'page' => null]) }}'"
-                    class="btn-success" 
-                >
-                    <i class="ti ti-file-export"></i> Export
-                </x-button>
+                <x-export-button 
+                    tableId="ultTable" 
+                    exportUrl="{{ route('ult.export') }}"
+                    :mappingData="[
+                        'jenis_layanan' => [
+                            'collection' => $jenis_layanan,
+                            'keyField' => 'id',
+                            'nameField' => 'nama_layanan',
+                            'paramName' => 'jenislayananid'
+                        ]
+                    ]" 
+                />
             @endif
             </div>
-        
-        {{-- Dynamic Filter Component --}}
-        <x-filtering 
-            :route="route('ult.index')"
-            :filters="[
-                [
-                    'type' => 'select',
-                    'name' => 'jenislayananid',
-                    'placeholder' => 'Semua Jenis Layanan',
-                    'options' => $jenis_layanan,
-                    'display_field' => 'nama_layanan',
-                    'class' => 'w-100 w-md-auto pe-5'
-                ]
-            ]"
-        />
         
         {{-- Datatables --}}
         <x-datatable
             id="ultTable"
             :data="$layananULT"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
+            :columnFilters="[
+                [
+                    'column' => 3,
+                    'label' => 'Jenis Layanan',
+                    'type' => 'select',
+                    'width' => '4',
+                    'placeholder' => 'Semua Jenis Layanan',
+                    'options' => collect($jenis_layanan)->mapWithKeys(function($item) {
+                        return [$item->nama_layanan => ['display' => $item->nama_layanan]];
+                    })->toArray()
+                ]
+            ]"
             :columns="[
                 ['title' => 'No.', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama', 'priority' => 1],
@@ -79,7 +86,7 @@
                 @foreach($layananULT as $index => $item)
                     <tr>
                         <td class="text-center">
-                            {{ $loop->iteration + ($layananULT->currentPage() - 1) * $layananULT->perPage() }}
+                            {{ $loop->iteration }}
                         </td>
                         <td>{{ $item->nama }}</td>
                         <td>{{ $item->nama_instansi }}</td>

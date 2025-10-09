@@ -20,15 +20,13 @@
             theme_color="{{ $setting->theme_color }}"
             component_type="loading"
         >
-            <i class="bi bi-envelope"></i> Kirim Ulang Link Verifikasi
+            <i class="ti ti-envelope"></i> Kirim Ulang Link Verifikasi
         </x-button>
-
-        <!-- Link ke Halaman Login -->
-        <div class="text-center mt-3"></div>
-            <a href="{{ route('login') }}" class="text-decoration-none text-muted text-primary">
-                <i class="ti ti-arrow-left"></i> Kembali ke Halaman Login
-            </a>
-        </div>
     </form>
-
+    <!-- Link ke Halaman Login -->
+    <div class="mt-3"></div>
+        <a href="{{ route('login') }}" class="text-decoration-none text-muted text-primary">
+            <i class="ti ti-arrow-left"></i> Kembali ke Halaman Login
+        </a>
+    </div>
 </x-app-login>

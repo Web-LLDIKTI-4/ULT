@@ -75,6 +75,9 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
         if (!empty($this->filters['klasifikasi'])) {
             $query->where('klasifikasilayananid', $this->filters['klasifikasi']);
         }
+        if (!empty($this->filters['jenislayananid'])) {
+            $query->where('jenislayananid', $this->filters['jenislayananid']);
+        }
         if (!empty($this->filters['query'])) {
             $search = $this->filters['query'];
             $query->where(function($q) use ($search) {

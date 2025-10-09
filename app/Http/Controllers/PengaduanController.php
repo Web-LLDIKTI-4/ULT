@@ -23,9 +23,6 @@ class PengaduanController extends Controller
         $platform_pengaduan = \App\Models\PlatformPengaduan::all();
         $status_pengaduan = \App\Models\StatusPengaduan::all();
 
-        $search = $request->get('query');
-        $limit = $request->get('limit', 5);
-
         if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 5) {
             $query = \App\Models\Pengaduan::with([
                 'user',
@@ -46,33 +43,9 @@ class PengaduanController extends Controller
             ])->where('userid', $userid);
         }
 
-        if (!empty($search)) {
-            $query->where(function($q) use ($search) {
-                $q->where('identitas_pelapor', 'like', "%{$search}%")
-                  ->orWhere('nama_instansi', 'like', "%{$search}%")
-                  ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
-            });
-        }
-        if (!empty($request->platformid)) {
-            $query->where('platformid', $request->platformid);
-        }
-        if (!empty($request->statuspengaduanid)) {
-            $query->where('statuspengaduanid', $request->statuspengaduanid);
-        }
-        if (!empty($request->statustindaklanjutid)) {
-            $query->where('statustindaklanjutid', $request->statustindaklanjutid);
-        }
-
-        // Jika diminta export
-        if ($request->boolean('export')) {
-            $filters = $request->only(['platformid','statuspengaduanid','statustindaklanjutid','query']);
-            return \Maatwebsite\Excel\Facades\Excel::download(
-                new \App\Exports\PengaduanExport(auth()->user(), $filters),
-                'pengaduan_' . date('Y-m-d-His') . '.xlsx'
-            );
-        }
-
-        $pengaduan = $query->orderByDesc('created_at')->paginate($limit);
+        // Untuk DataTable client-side, ambil semua data tanpa pagination
+        $pengaduan = $query->orderByDesc('created_at')->get();
+        
         return view('pengaduan.index', compact('platform_pengaduan',  'status_pengaduan', 'pengaduan'));
     }
 
@@ -559,5 +532,34 @@ class PengaduanController extends Controller
             $file->isDir() ? rmdir($file->getPathname()) : @unlink($file->getPathname());
         }
         @rmdir($path);
+    }
+
+    /**
+     * Export pengaduan data with filters
+     */
+    public function export(\Illuminate\Http\Request $request)
+    {
+        try {
+            $filters = $request->only(['platformid','statuspengaduanid','statustindaklanjutid','query']);
+            
+            // Debug logging
+            // \Log::info('Export pengaduan requested', [
+            //     'all_params' => $request->all(),
+            //     'filters' => $filters,
+            //     'user_id' => auth()->id(),
+            //     'user_role' => auth()->user()->roles->id ?? null
+            // ]);
+            
+            $filename = 'pengaduan_' . date('Y-m-d-His') . '.xlsx';
+            
+            return \Maatwebsite\Excel\Facades\Excel::download(
+                new \App\Exports\PengaduanExport(auth()->user(), $filters),
+                $filename
+            );
+            
+        } catch (\Exception $e) {
+            \Log::error('Export pengaduan error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Export gagal: ' . $e->getMessage());
+        }
     }
 }

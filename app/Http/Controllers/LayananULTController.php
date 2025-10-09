@@ -13,9 +13,6 @@ class LayananULTController extends Controller
     {
         $jenis_layanan = \App\Models\JenisLayanan::all();
 
-        $limit = $request->get('limit', 5);
-        $search = $request->get('query');
-
         if (auth()->user()->roles->id === 1  || auth()->user()->roles->id === 5) {
             $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja','tanda_terima']);
         } else {
@@ -23,28 +20,7 @@ class LayananULTController extends Controller
                 ->where('userid', auth()->user()->id);
         }
 
-        if ($request->filled('jenislayananid')) {
-            $layananULT->where('jenislayananid', $request->jenislayananid);
-        }
-
-        if ($search) {
-            $layananULT->where(function($q) use ($search) {
-                $q->where('nama', 'like', '%' . $search . '%')
-                  ->orWhere('deskripsi_layanan', 'like', '%' . $search . '%')
-                  ->orWhere('deskripsi_pengaduan', 'like', '%' . $search . '%');
-            });
-        }
-
-        // Jika diminta export
-        if ($request->boolean('export')) {
-            $filters = $request->only(['klasifikasi','query']);
-            return \Maatwebsite\Excel\Facades\Excel::download(
-                new \App\Exports\LayananULTExport(auth()->user(), $filters),
-                'layanan-ult_' . date('Y-m-d-His') . '.xlsx'
-            );
-        }
-
-        $layananULT = $layananULT->orderByDesc('created_at')->paginate($limit)->withQueryString();
+        $layananULT = $layananULT->orderByDesc('created_at')->get();
 
         return view('layanan-ult.index', compact('layananULT', 'jenis_layanan'));
     }
@@ -348,5 +324,22 @@ class LayananULTController extends Controller
         \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\LayananULTImport, $file);
 
         return back()->with('success', 'File berhasil diimpor.');
+    }
+
+    public function export(\Illuminate\Http\Request $request)
+    {
+        try {
+            $filters = $request->only(['jenislayananid','query']);
+            $filename = 'ult_' . date('Y-m-d-His') . '.xlsx';
+            
+            return \Maatwebsite\Excel\Facades\Excel::download(
+                new \App\Exports\LayananULTExport(auth()->user(), $filters),
+                $filename
+            );
+            
+        } catch (\Exception $e) {
+            \Log::error('Export error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Export gagal: ' . $e->getMessage());
+        }
     }
 }

@@ -90,16 +90,16 @@
             
             <div id="konsultasi-wrapper" class="{{ old('jenislayananid') === '1' ? 'd-none' : '' }}">
                 <div class="d-flex flex-column flex-md-row gap-3">
-                    <div class="col" id="konsultasi_deskripsi_tindaklanjut_div">
-                        <label for="konsultasi_deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut</label>
-                        <textarea class="form-control" id="konsultasi_deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('deskripsi_tindaklanjut') }}</textarea>
-                    </div>
                     <div class="col" id="deskripsi_layanan">
                         <label for="deskripsi_layanan" class="form-label">Deskripsi Layanan <span class="text-danger">*</span></label>
                         <textarea class="form-control @error('deskripsi_layanan') is-invalid @enderror" id="deskripsi_layanan" name="deskripsi_layanan" rows="4" placeholder="Deskripsi Layanan">{{ old('deskripsi_layanan') }}</textarea>
                         @error('deskripsi_layanan')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
+                    </div>
+                    <div class="col" id="konsultasi_deskripsi_tindaklanjut_div">
+                        <label for="konsultasi_deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut</label>
+                        <textarea class="form-control" id="konsultasi_deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('deskripsi_tindaklanjut') }}</textarea>
                     </div>
                 </div>
 

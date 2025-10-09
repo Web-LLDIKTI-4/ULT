@@ -25,6 +25,14 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
             ->map(fn($v)=> is_string($v) ? trim($v) : $v)
             ->reject(fn($v)=> $v === null || $v === '')
             ->toArray();
+            
+        // Debug logging
+        \Log::info('PengaduanExport initialized', [
+            'original_filters' => $filters,
+            'processed_filters' => $this->filters,
+            'user_id' => $user->id,
+            'user_role' => $user->roles->id ?? null
+        ]);
     }
 
     /**
@@ -56,10 +64,14 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
         if (!empty($this->filters['statuspengaduanid'])) {
             $query->where('statuspengaduanid', $this->filters['statuspengaduanid']);
         }
+        if (!empty($this->filters['statustindaklanjutid'])) {
+            $query->where('statustindaklanjutid', $this->filters['statustindaklanjutid']);
+        }
         if (!empty($this->filters['query'])) {
             $search = $this->filters['query'];
             $query->where(function($q) use ($search) {
                 $q->where('identitas_pelapor', 'like', "%{$search}%")
+                  ->orWhere('nama_instansi', 'like', "%{$search}%")
                   ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
             });
         }

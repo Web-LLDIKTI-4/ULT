@@ -7,7 +7,7 @@
             @csrf
             <div class="mb-3">
                 <label for="name" class="form-label">Nama <span class="text-danger">*</span></label>
-                <input type="text" class="form-control" id="name" name="name" placeholder="Masukkan Nama Lengkap" value="{{ old('name') }}">
+                <input type="text" class="form-control @error('name') is-invalid @enderror" id="name" name="name" placeholder="Masukkan Nama Lengkap" value="{{ old('name') }}">
                 @error('name')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -38,7 +38,7 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="role" class="form-label">Role <span class="text-danger">*</span></label>
-                    <select class="form-select @if($errors->has('role')) is-invalid @endif" id="role" name="role" placeholder="Masukkan Jenis Role" value="{{ old('role') }}">
+                    <select class="form-select @error('role') is-invalid @enderror" id="role" name="role" placeholder="Masukkan Jenis Role" value="{{ old('role') }}">
                         <option value="">Pilih Role</option>
                         @foreach($roles as $role)
                             @if ($role->id > 1) <!-- Assuming role with id 1 is not selectable -->
@@ -61,7 +61,7 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
                     <label for="form-password" class="form-label">Password <span class="text-danger">*</span></label>
-                    <input type="password" class="form-control" id="form-password" name="password" placeholder="Masukkan Password" oninput="validatePassword()">
+                    <input type="password" class="form-control @error('password') is-invalid @enderror" id="form-password" name="password" placeholder="Masukkan Password" oninput="validatePassword()">
                     @error('password')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -80,7 +80,7 @@
                 </div>
                 <div class="mb-3 col" >
                     <label for="password_confirmation" class="form-label">Konfirmasi Password <span class="text-danger">*</span></label>
-                    <input type="password" class="form-control @if($errors->has('password_confirmation')) is-invalid @endif" id="password_confirmation" name="password_confirmation" placeholder="Masukkan Konfirmasi Password" >
+                    <input type="password" class="form-control @error('password_confirmation') is-invalid @enderror" id="password_confirmation" name="password_confirmation" placeholder="Masukkan Konfirmasi Password" >
                     @error('password_confirmation')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror

@@ -85,54 +85,41 @@ class UsersController extends Controller
     {
         $request->validate([
             'name' => 'required|max:100',
+            'username' => 'required|min:3|unique:users,username',
             'email' => 'required|email|unique:users,email',
-            'phone' => 'required|max:15',
+            'phone' => 'required|max:15|unique:users,phone',
             'role' => 'required|exists:role,id',
-            'password' => 'required|min:8|confirmed',
+            'password' => 'required|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
             'password_confirmation' => 'required',
         ], [
             'name.required' => 'Nama tidak boleh kosong.',
+            'name.max' => 'Nama maksimal 100 karakter.',
+            'username.required' => 'Username tidak boleh kosong.',
+            'username.min' => 'Username minimal 3 karakter.',
+            'username.unique' => 'Username sudah terdaftar.',
             'email.required' => 'Email tidak boleh kosong.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
             'phone.required' => 'Nomor telepon tidak boleh kosong.',
             'phone.max' => 'Nomor telepon maksimal 15 karakter.',
+            'phone.unique' => 'Nomor telepon sudah terdaftar.',
             'role.required' => 'Role harus dipilih.',
+            'role.exists' => 'Role tidak valid.',
             'password.required' => 'Password tidak boleh kosong.',
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.regex' => 'Password harus mengandung setidaknya satu huruf besar, satu angka, dan satu karakter khusus.',
             'password_confirmation.required' => 'Konfirmasi password tidak boleh kosong.'
         ]);
 
-
-        $existingUser = \App\Models\User::where(function($query) use ($request) {
-            $query->where('username', $request->username)
-            ->orWhere('email', $request->email)
-            ->orWhere('phone', $request->phone);
-        })->first();
-
-        if ($existingUser) {
-            $errors = [];
-            if ($existingUser->username === $request->username) {
-                $errors['username'] = 'Username sudah tersedia!';
-            }
-            if ($existingUser->email === $request->email) {
-                $errors['email'] = 'Email sudah tersedia!';
-            }
-            if ($existingUser->phone === $request->phone) {
-                $errors['phone'] = 'Nomor telepon sudah tersedia!';
-            }
-            return back()->withErrors($errors)->withInput();
-        }
-
         // Proses pendaftaran pengguna
         $user = \App\Models\User::create([
-            'roleid' => $request->role, // Asumsikan 2 adalah ID untuk 'PENGGUNA'
+            'roleid' => $request->role,
             'name' => $request->name,
             'username' => $request->username,
             'email' => $request->email,
-            'phone' => $request->phone, // Tambahkan nomor telepon jika ada
-            'status_account' => $request->status, // Tambahkan status akun jika ada
+            'phone' => $request->phone,
+            'status_account' => $request->status ?? 'inactive',
             'password' => Hash::make($request->password)
         ]);
 
@@ -179,45 +166,39 @@ class UsersController extends Controller
     {
         $request->validate([
             'name' => 'required|max:100',
-            'username' => 'required|min:8',
-            'phone' => 'required|max:15',
+            'username' => 'required|min:3|unique:users,username,' . $id,
+            'email' => 'required|email|unique:users,email,' . $id,
+            'phone' => 'required|max:15|unique:users,phone,' . $id,
             'role' => 'required|exists:role,id'
         ], [
             'name.required' => 'Nama tidak boleh kosong.',
+            'name.max' => 'Nama maksimal 100 karakter.',
             'username.required' => 'Username tidak boleh kosong.',
-            'username.min' => 'Username minimal 8 karakter.',
+            'username.min' => 'Username minimal 3 karakter.',
+            'username.unique' => 'Username sudah terdaftar.',
             'email.required' => 'Email tidak boleh kosong.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
             'phone.required' => 'Nomor telepon tidak boleh kosong.',
             'phone.max' => 'Nomor telepon maksimal 15 karakter.',
-            'role.required' => 'Role harus dipilih.'
+            'phone.unique' => 'Nomor telepon sudah terdaftar.',
+            'role.required' => 'Role harus dipilih.',
+            'role.exists' => 'Role tidak valid.'
         ]);
-
-        // Cek apakah email atau phone sudah digunakan oleh user lain
-        $existingUser = \App\Models\User::where(function($query) use ($request, $id) {
-            $query->where('username', $request->username)
-                ->orWhere('email', $request->email)
-                ->orWhere('phone', $request->phone);
-        })->where('id', '!=', $id)->first();
-
-        // Jika ada user lain dengan email atau phone yang sama, tampilkan error
-        if ($existingUser) {
-            $errors = [];
-            if ($existingUser->username === $request->username) {
-                $errors['username'] = 'Username sudah tersedia!';
-            }
-            if ($existingUser->email === $request->email) {
-                $errors['email'] = 'Email sudah tersedia!';
-            }
-            if ($existingUser->phone === $request->phone) {
-                $errors['phone'] = 'Nomor telepon sudah tersedia!';
-            }
-            return back()->withErrors($errors)->withInput();
-        }
 
         $user = \App\Models\User::findOrFail($id);
 
+        // Data yang akan di-update
+        $updateData = [
+            'name' => $request->name,
+            'username' => $request->username,
+            'email' => $request->email,
+            'phone' => $request->phone,
+            'roleid' => $request->role,
+            'status_account' => $request->status
+        ];
+
+        // Jika ada request untuk ganti password
         if ($request->has('change_password') && $request->change_password) {
             $request->validate([
                 'password' => 'required|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
@@ -230,24 +211,10 @@ class UsersController extends Controller
                 'password_confirmation.required' => 'Konfirmasi password tidak boleh kosong.'
             ]);
 
-            $user->update([
-                'name' => $request->name,
-                'email' => $request->email,
-                'phone' => $request->phone,
-                'roleid' => $request->role,
-                'status_account' => $request->status,
-                'password' => Hash::make($request->password)
-            ]);
+            $updateData['password'] = Hash::make($request->password);
         }
 
-        $user->update([
-            'name' => $request->name,
-            'username' => $request->username,
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'roleid' => $request->role,
-            'status_account' => $request->status
-        ]);
+        $user->update($updateData);
 
         return back()->with('success', 'User berhasil diperbarui.');
     }
