@@ -2,24 +2,29 @@
     <x-slot:title>Riwayat Pengajuan Audiensi</x-slot:title>
 
     <div class="card p-3">
-        <x-filtering 
-            :route="route('pengusul.history.index')" 
-            :filters="[
-                [
-                    'type' => 'select',
-                    'name' => 'status',
-                    'placeholder' => 'Semua Status',
-                    'options' => [
-                        ['value' => 'pending', 'label' => 'Menunggu Verifikasi'],
-                        ['value' => 'approved', 'label' => 'Disetujui'],
-                        ['value' => 'declined', 'label' => 'Ditolak']
-                    ]
-                ]
-            ]"
-        />
         <!-- Data Table -->
         <x-datatable
             :data="$pengajuan"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
+            :columnFilters="[
+                [
+                    'column' => 3,
+                    'label' => 'Status',
+                    'type' => 'select',
+                    'width' => '3',
+                    'placeholder' => 'Semua Status',
+                    'options' => [
+                        ['value' => 'Menunggu Verifikasi', 'display' => 'Menunggu Verifikasi'],
+                        ['value' => 'Disetujui', 'display' => 'Disetujui'],
+                        ['value' => 'Ditolak', 'display' => 'Ditolak'],
+                        ['value' => 'Dibatalkan', 'display' => 'Dibatalkan'],
+                    ]
+                ]
+            ]"
             :columns="[
                 ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
                 ['title' => 'Perihal', 'priority' => 2],

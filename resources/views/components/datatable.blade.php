@@ -36,7 +36,8 @@
             <div class="col-auto">
                 <div class="d-flex align-items-center gap-2">
                     <span class="text-muted fw-medium">Tampilkan</span>
-                    <select class="form-select form-select-sm custom-length-select" id="customLength{{ $id }}">
+                    <select class="form-select form-select-sm custom-length-select" id="customLength{{ $id }}" style="width: 100px;">
+                        {{-- Opsi panjang halaman --}}
                         @foreach($lengthOptions as $option)
                             <option value="{{ $option }}" @if($option == $pageLength) selected @endif>{{ $option }}</option>
                         @endforeach
@@ -82,15 +83,29 @@
                                 data-type="select">
                             <option value="">{{ $filter['placeholder'] ?? 'Semua' }}</option>
                             @if(isset($filter['options']))
-                                @foreach($filter['options'] as $value => $option)
-                                    @if(is_array($option) && isset($option['value']) && isset($option['display']))
-                                        <option value="{{ $option['value'] }}">{{ $option['display'] }}</option>
-                                    @elseif(is_array($option) && isset($option['display']))
-                                        <option value="{{ $value }}">{{ $option['display'] }}</option>
+                                @foreach($filter['options'] as $key => $option)
+                                    @if(is_array($option))
+                                        {{-- Format: ['value' => 'val', 'label' => 'Label'] atau ['value' => 'val', 'name' => 'Name'] --}}
+                                        @if(isset($option['value']) && (isset($option['label']) || isset($option['name'])))
+                                            <option value="{{ $option['value'] }}">
+                                                {{ $option['label'] ?? $option['name'] ?? $option['display'] ?? $option['value'] }}
+                                            </option>
+                                        {{-- Format: ['value' => 'val', 'display' => 'Display'] --}}
+                                        @elseif(isset($option['value']) && isset($option['display']))
+                                            <option value="{{ $option['value'] }}">{{ $option['display'] }}</option>
+                                        {{-- Format: [key => ['display' => 'Display']] --}}
+                                        @elseif(isset($option['display']))
+                                            <option value="{{ $key }}">{{ $option['display'] }}</option>
+                                        {{-- Fallback untuk array dengan value sebagai key --}}
+                                        @else
+                                            <option value="{{ $key }}">{{ is_string($option) ? $option : $key }}</option>
+                                        @endif
                                     @elseif(is_string($option))
-                                        <option value="{{ $value }}">{{ $option }}</option>
+                                        {{-- Format: [key => 'string'] --}}
+                                        <option value="{{ $key }}">{{ $option }}</option>
                                     @else
-                                        <option value="{{ $value }}">{{ $value }}</option>
+                                        {{-- Fallback --}}
+                                        <option value="{{ $key }}">{{ $key }}</option>
                                     @endif
                                 @endforeach
                             @endif

@@ -3,40 +3,29 @@
 
     <x-alert />
     <div class="card p-3">
-        <x-filtering 
-            :route="route('antrian.index')"
-            :showSearch="false"
-            :filters="[
-                [
-                    'type' => 'select',
-                    'name' => 'created_at',
-                    'placeholder' => 'Semua',
-                    'options' => [
-                        ['id' => 'today', 'name' => 'Hari ini'],
-                        ['id' => 'this_week', 'name' => 'Minggu ini'],
-                        ['id' => 'this_month', 'name' => 'Bulan ini'],
-                        ['id' => 'this_year', 'name' => 'Tahun ini'],
-                    ],
-                    'display_field' => 'name'
-                ],
-                [
-                    'type' => 'select',
-                    'name' => 'status',
-                    'placeholder' => 'Semua Status',
-                    'options' => [
-                        ['id' => 'waiting', 'name' => 'Menunggu'],
-                        ['id' => 'served', 'name' => 'Dipanggil'],
-                        ['id' => 'finished', 'name' => 'Selesai'],
-                    ],
-                    'display_field' => 'name'
-                ]
-            ]"
-        />
-
         {{-- Datatables --}}
         <x-datatable
             id="antrianTable"
             :data="$queues"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
+            :columnFilters="[
+                [
+                    'column' => 2,
+                    'label' => 'Waktu Dipanggil',
+                    'type' => 'date',
+                    'placeholder' => 'Pilih Tanggal',
+                ],
+                [
+                    'column' => 3,
+                    'label' => 'Waktu Selesai',
+                    'type' => 'date',
+                    'placeholder' => 'Pilih Tanggal',
+                ]
+            ]"
             :columns="[
                 ['title' => 'No.', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nomor Antrian', 'priority' => 1],

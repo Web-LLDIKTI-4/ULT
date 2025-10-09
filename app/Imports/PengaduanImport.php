@@ -4,7 +4,7 @@ namespace App\Imports;
 
 use App\Models\Pengaduan;
 use App\Models\PlatformPengaduan;
-use App\Models\KategoriPelapor;
+use App\Models\KategoriTamu;
 use App\Models\KlasifikasiLayanan;
 use App\Models\StatusPengaduan;
 use App\Models\StatusTindakLanjut;
@@ -56,7 +56,7 @@ class PengaduanImport implements ToCollection, WithHeadingRow
             if ($row->filter(fn($v)=> !is_null($v) && $v !== '')->isEmpty()) continue; // skip baris kosong
             try {
                 $platformName    = trim((string)$this->col($row, ['platform','Platform']));
-                $kategoriName    = trim((string)$this->col($row, ['kategori_pelapor','kategori-pelapor','Kategori Pelapor']));
+                $kategoriName    = trim((string)$this->col($row, ['kategori_tamu','kategori-pelapor','Kategori Pelapor']));
                 $klasifikasiName = trim((string)$this->col($row, ['klasifikasi_layanan','klasifikasi-layanan','Klasifikasi Layanan']));
                 $statusPengName  = trim((string)$this->col($row, ['status_pengaduan','status-pengaduan','Status Pengaduan']));
                 $statusTLName    = trim((string)$this->col($row, ['status_tindaklanjut','status_tindak_lanjut','status-tindak-lanjut','Status Tindak Lanjut']));
@@ -81,7 +81,7 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                 // REQUIRED minimal (sesuai kebutuhan aplikasi)
                 $requiredMissing = [];
                 if ($platformName === '') $requiredMissing[] = 'Platform';
-                if ($kategoriName === '') $requiredMissing[] = 'Kategori Pelapor';
+                if ($kategoriName === '') $requiredMissing[] = 'Kategori Tamu';
                 if ($klasifikasiName === '') $requiredMissing[] = 'Klasifikasi Layanan';
                 if ($statusPengName === '') $requiredMissing[] = 'Status Pengaduan';
                 if ($statusTLName === '') $requiredMissing[] = 'Status Tindak Lanjut';
@@ -97,7 +97,7 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                 }
 
                 $platform    = PlatformPengaduan::firstOrCreate(['nama_platform' => $platformName]);
-                $kategori    = KategoriPelapor::firstOrCreate(['nama_kategori' => $kategoriName]);
+                $kategori    = KategoriTamu::firstOrCreate(['nama_kategori' => $kategoriName]);
                 $klasifikasi = KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => $klasifikasiName]);
                 $statusPeng  = StatusPengaduan::firstOrCreate(['nama_status_pengaduan' => $statusPengName]);
                 $statusTL    = StatusTindakLanjut::firstOrCreate(['nama_status_tindaklanjut' => $statusTLName]);
@@ -118,7 +118,7 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                 $pengaduan = Pengaduan::create([
                     'userid' => $userId,
                     'platformid' => $platform->id,
-                    'kategoripelaporid' => $kategori->id,
+                    'kategoritamuid' => $kategori->id,
                     'klasifikasilayananid' => $klasifikasi->id,
                     'statuspengaduanid' => $statusPeng->id,
                     'statustindaklanjutid' => $statusTL->id,

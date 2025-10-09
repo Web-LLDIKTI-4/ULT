@@ -40,7 +40,7 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             'No',
             'Pegawai',
             'Jenis Layanan',
-            'Kategori Pelapor',
+            'Kategori Tamu',
             'Klasifikasi Layanan',
             'Tim Kerja',
             'Tanggal Masuk',
@@ -48,12 +48,15 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             'Nama Instansi',
             'Deskripsi Layanan',
             'Status Pengaduan',
+            'Tanggal Pengaduan',
             'Tanggal Penyelesaian Pengaduan',
             'Deskripsi Pengaduan',
             'Deskripsi Penyelesaian Pengaduan',
             'Status Tindak Lanjut',
             'Tanggal Tindak Lanjut',
             'Deskripsi Tindak Lanjut',
+            'Bukti Dokumen',
+            'Daftar Nama File Bukti',
             'Ajukan Berkas',
             'Nama Berkas',
             'Jumlah Berkas',
@@ -64,7 +67,7 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
 
     public function collection()
     {
-        $query = LayananULT::with(['klasifikasi_layanan','tim_kerja','tanda_terima','user','jenis_layanan','kategori_pelapor'])
+        $query = LayananULT::with(['klasifikasi_layanan','tim_kerja','tanda_terima','user','jenis_layanan','kategori_tamu','bukti_tindaklanjut'])
             ->orderByDesc('created_at');
 
         $roleId = $this->user->roles->id ?? null;
@@ -96,6 +99,15 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
         $tanda = $row->tanda_terima; // bisa null
         $statusPengaduan = $row->statuspengaduanid ? ($this->statusPengaduanMap[$row->statuspengaduanid] ?? null) : null;
         $statusTindak = $row->statustindaklanjutid ? ($this->statusTindakMap[$row->statustindaklanjutid] ?? null) : null;
+        
+        // Format tanggal
+        $tglPengaduan = $row->tanggal_pengaduan ? \Carbon\Carbon::parse($row->tanggal_pengaduan)->format('Y-m-d') : null;
+        $tglPenyelesaian = $row->tanggal_penyelesaian_pengaduan ? \Carbon\Carbon::parse($row->tanggal_penyelesaian_pengaduan)->format('Y-m-d') : null;
+        $tglTindakLanjut = $row->tanggal_tindaklanjut ? \Carbon\Carbon::parse($row->tanggal_tindaklanjut)->format('Y-m-d') : null;
+        
+        // Bukti tindak lanjut files
+        $files = $row->bukti_tindaklanjut ? $row->bukti_tindaklanjut->pluck('file_name') : collect();
+        $buktiFlag = $files->isNotEmpty() ? 'ADA' : 'TIDAK';
 
         return [
             // 1 No
@@ -104,8 +116,8 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             optional($row->user)->name,
             // 3 Jenis Layanan
             optional($row->jenis_layanan)->nama_layanan,
-            // 4 Kategori Pelapor
-            optional($row->kategori_pelapor)->nama_kategori,
+            // 4 Kategori Tamu
+            optional($row->kategori_tamu)->nama_kategori,
             // 5 Klasifikasi Layanan
             optional($row->klasifikasi_layanan)->nama_klasifikasi,
             // 6 Tim Kerja
@@ -120,27 +132,33 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             $row->deskripsi_layanan,
             // 11 Status Pengaduan
             $statusPengaduan,
-            // 12 Tanggal Penyelesaian Pengaduan (tidak ada di schema, dibiarkan kosong)
-            $row->tanggal_penyelesaian_pengaduan,
-            // 13 Deskripsi Pengaduan
+            // 12 Tanggal Pengaduan
+            $tglPengaduan,
+            // 13 Tanggal Penyelesaian Pengaduan
+            $tglPenyelesaian,
+            // 14 Deskripsi Pengaduan
             $row->deskripsi_pengaduan,
-            // 14 Deskripsi Penyelesaian Pengaduan
+            // 15 Deskripsi Penyelesaian Pengaduan
             $row->deskripsi_penyelesaian_pengaduan,
-            // 15 Status Tindak Lanjut
+            // 16 Status Tindak Lanjut
             $statusTindak,
-            // 16 Tanggal Tindak Lanjut
-            $row->tanggal_tindaklanjut,
-            // 17 Deskripsi Tindak Lanjut
+            // 17 Tanggal Tindak Lanjut
+            $tglTindakLanjut,
+            // 18 Deskripsi Tindak Lanjut
             $row->deskripsi_tindaklanjut,
-            // 18 Ajukan Berkas
+            // 19 Bukti Dokumen
+            $buktiFlag,
+            // 20 Daftar Nama File Bukti
+            $files->implode(', '),
+            // 21 Ajukan Berkas
             $row->dokumen,
-            // 19 Nama Berkas
+            // 22 Nama Berkas
             optional($tanda)->nama_berkas,
-            // 20 Jumlah Berkas
+            // 23 Jumlah Berkas
             optional($tanda)->jumlah_berkas,
-            // 21 Kelengkapan
+            // 24 Kelengkapan
             optional($tanda)->kelengkapan,
-            // 22 Kekurangan Berkas
+            // 25 Kekurangan Berkas
             optional($tanda)->kekurangan,
         ];
     }
@@ -150,7 +168,7 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
         return [
             AfterSheet::class => function(AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $lastColumn = 'V'; // 22 columns A-V
+                $lastColumn = 'Y'; // 25 columns A-Y
                 $highestRow = $sheet->getHighestRow();
                 $headerRange = 'A1:' . $lastColumn . '1';
                 $sheet->getStyle($headerRange)->applyFromArray([

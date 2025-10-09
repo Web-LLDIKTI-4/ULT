@@ -8,37 +8,29 @@
     <x-alert />
     
     <div class="card p-3">
-        <x-filtering 
-            :route="route('pengajuan.index')"
-            :filters="[
-                [
-                    'type' => 'select',
-                    'name' => 'status',
-                    'placeholder' => 'Semua Status',
-                    'options' => [
-                        ['id' => 'pending', 'name' => 'Menunggu Verifikasi'],
-                        ['id' => 'declined', 'name' => 'Ditolak'],
-                        ['id' => 'canceled', 'name' => 'Dibatalkan'],
-                    ],
-                    'display_field' => 'name'
-                ],
-                [
-                    'type' => 'select',
-                    'name' => 'sort',
-                    'placeholder' => 'Pilih Urutan',
-                    'options' => [
-                        ['id' => 'newer', 'name' => 'Terbaru'],
-                        ['id' => 'older', 'name' => 'Terlama'],
-                    ],
-                    'display_field' => 'name'
-                ]
-            ]"
-        />
-
         <!-- Datatable -->
         <x-datatable
             id="rekapitulasiPengajuanTable"
             :data="$pengajuan"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
+            :columnFilters="[
+                [
+                    'column' => 5,
+                    'label' => 'Status',
+                    'type' => 'select',
+                    'width' => '3',
+                    'placeholder' => 'Semua Status',
+                    'options' => [
+                        ['value' => 'Menunggu Verifikasi', 'display' => 'Menunggu Verifikasi'],
+                        ['value' => 'Ditolak', 'display' => 'Ditolak'],
+                        ['value' => 'Dibatalkan', 'display' => 'Dibatalkan'],
+                    ]
+                ]
+            ]"
             :columns="[
                 ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
                 ['title' => 'Nama Pengusul', 'priority' => 2],

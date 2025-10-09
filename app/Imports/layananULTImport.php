@@ -8,104 +8,287 @@ use App\Models\User;
 use App\Models\KlasifikasiLayanan;
 use App\Models\TimKerja;
 use App\Models\JenisLayanan;
-use App\Models\KategoriPelapor;
+use App\Models\KategoriTamu;
+use App\Models\StatusPengaduan;
+use App\Models\StatusTindakLanjut;
+use App\Models\BuktiTindakLanjut;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use Maatwebsite\Excel\Concerns\ToModel;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Storage;
+use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Maatwebsite\Excel\Imports\HeadingRowFormatter;
+use Carbon\Carbon;
 
-// Pastikan heading default di-slug agar "Nama Instansi" => nama_instansi, dll.
-HeadingRowFormatter::default('slug');
-
-class LayananULTImport implements ToModel, WithHeadingRow
+class LayananULTImport implements ToCollection, WithHeadingRow
 {
-    public function model(array $row)
+    protected int $currentUserId;
+    protected array $errors = [];
+    public int $importedCount = 0;
+    protected array $extraFileDirs = []; // additional source directories for bukti files
+    protected array $fileIndex = []; // mapping normalized filename => full path
+    protected bool $fileIndexBuilt = false;
+
+    public function __construct(int $currentUserId, array $extraFileDirs = [])
     {
-        // Slug heading sudah dilakukan otomatis oleh HeadingRowFormatter
-        $normalized = collect($row)
-            ->mapWithKeys(function($v,$k){ return [strtolower(trim($k)) => is_string($v)? trim($v): $v]; })
-            ->all();
+        $this->currentUserId = $currentUserId;
+        // Normalisasi path (pastikan trailing slash dihilangkan)
+        $this->extraFileDirs = array_values(array_filter(array_map(function($p){
+            $p = rtrim((string)$p, "\\/ ");
+            return is_dir($p) ? $p : null;
+        }, $extraFileDirs)));
+    }
 
-        // Alias mapping dari header yang diberikan user ke key internal
-        $aliasMap = [
-            'no' => null, // diabaikan
-            'pegawai' => 'nama_akun_pegawai',
-            'jenis_layanan' => 'nama_jenis_layanan',
-            'ajukan_berkas' => 'dokumen',
-            'kekurangan_berkas' => 'kekurangan',
-            'tanggal' => 'tanggal_masuk',
-        ];
-        foreach ($aliasMap as $from => $to) {
-            if ($to === null) { unset($normalized[$from]); continue; }
-            if (!array_key_exists($to, $normalized) && array_key_exists($from, $normalized)) {
-                $normalized[$to] = $normalized[$from];
-            }
+    // Helper ambil nilai dengan beberapa kemungkinan nama kolom (underscore / dash / variasi)
+    protected function col($row, array $keys): mixed
+    {
+        foreach ($keys as $k) {
+            if (isset($row[$k])) return $row[$k];
         }
+        return null;
+    }
 
-        $user = User::where('name', $normalized['nama_akun_pegawai'] ?? null)->first();
-        if (!$user) { return null; }
+    public function collection(Collection $rows)
+    {
+        // Bangun indeks file sekali (rekursif) agar pencarian nama file lebih toleran (case-insensitive, trim, spasi dirapikan)
+        $this->buildFileIndex();
+        $rowNumber = 1; // heading = baris 1
+        foreach ($rows as $row) {
+            $rowNumber++;
+            if ($row->filter(fn($v)=> !is_null($v) && $v !== '')->isEmpty()) continue; // skip baris kosong
+            try {
+                $pegawaiName     = trim((string)$this->col($row, ['pegawai','nama_pegawai','nama-pegawai','Nama Pegawai']));
+                $jenisLayananName = trim((string)$this->col($row, ['jenis_layanan','jenis-layanan','Jenis Layanan']));
+                $kategoriName    = trim((string)$this->col($row, ['kategori_tamu','kategori-tamu','Kategori Tamu']));
+                $klasifikasiName = trim((string)$this->col($row, ['klasifikasi_layanan','klasifikasi-layanan','Klasifikasi Layanan']));
+                $statusPengName  = trim((string)$this->col($row, ['status_pengaduan','status-pengaduan','Status Pengaduan']));
+                $statusTLName    = trim((string)$this->col($row, ['status_tindak_lanjut','status-tindak-lanjut','Status Tindak Lanjut']));
+                $timKerjaName    = trim((string)$this->col($row, ['tim_kerja','pic_tim_kerja','pic-tim-kerja','Tim Kerja']));
+                $tanggalMasukRaw = $this->col($row, ['tanggal_masuk','tanggal-masuk','Tanggal Masuk']);
+                $nama            = $this->col($row, ['nama','Nama']);
+                $namaInstansi    = $this->col($row, ['nama_instansi','nama-instansi','Nama Instansi']);
+                $deskripsiLayanan = $this->col($row, ['deskripsi_layanan','deskripsi-layanan','Deskripsi Layanan']);
+                $deskripsiPeng   = $this->col($row, ['deskripsi_pengaduan','deskripsi-pengaduan','Deskripsi Pengaduan']);
+                $deskripsiPeny   = $this->col($row, ['deskripsi_penyelesaian_pengaduan','deskripsi-penyelesaian-pengaduan','Deskripsi Penyelesaian Pengaduan']);
+                $deskripsiTL     = $this->col($row, ['deskripsi_tindak_lanjut','deskripsi-tindak-lanjut','Deskripsi Tindak Lanjut']);
+                $buktiFlagRaw    = $this->col($row, ['bukti_dokumen','bukti-dokumen','Bukti Dokumen']);
+                $fileListRaw     = $this->col($row, ['daftar_nama_file_bukti','daftar-nama-file-bukti','Daftar Nama File Bukti']);
+                $ajukanBerkasRaw = $this->col($row, ['ajukan_berkas','ajukan-berkas','Ajukan Berkas']);
+                $namaBerkas      = $this->col($row, ['nama_berkas','nama-berkas','Nama Berkas']);
+                $jumlahBerkas    = $this->col($row, ['jumlah_berkas','jumlah-berkas','Jumlah Berkas']);
+                $kelengkapan     = $this->col($row, ['kelengkapan','Kelengkapan']);
+                $kekurangan      = $this->col($row, ['kekurangan_berkas','kekurangan-berkas','Kekurangan Berkas']);
+                $tglPengRaw      = $this->col($row, ['tanggal_pengaduan','tanggal-pengaduan','Tanggal Pengaduan']);
+                $tglTutupRaw     = $this->col($row, ['tanggal_penyelesaian_pengaduan','tanggal-penyelesaian-pengaduan','Tanggal Penyelesaian Pengaduan']);
+                $tglTLRaw        = $this->col($row, ['tanggal_tindak_lanjut','tanggal-tindak-lanjut','Tanggal Tindak Lanjut']);
 
-        // Resolve klasifikasi layanan (opsional di sheet lama)
-        $klasifikasiName = $normalized['klasifikasi_layanan'] ?? null;
-        $klasifikasi = $klasifikasiName ? KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => $klasifikasiName]) : null;
+                // REQUIRED minimal (sesuai kebutuhan aplikasi)
+                $requiredMissing = [];
+                if ($jenisLayananName === '') $requiredMissing[] = 'Jenis Layanan';
+                if ($kategoriName === '') $requiredMissing[] = 'Kategori Tamu';
+                if ($klasifikasiName === '') $requiredMissing[] = 'Klasifikasi Layanan';
+                if ($timKerjaName === '') $requiredMissing[] = 'Tim Kerja';
+                if ($nama === null || $nama === '') $requiredMissing[] = 'Nama';
+                if ($namaInstansi === null || $namaInstansi === '') $requiredMissing[] = 'Nama Instansi';
+                if ($requiredMissing) { $this->errors[] = "Baris {$rowNumber}: Kolom wajib tidak boleh kosong: " . implode(', ', $requiredMissing); continue; }
 
-        // Resolve jenis layanan (opsional), default ke Pengaduan bila tertulis 'Pengaduan'
-        $jenisName = $normalized['nama_jenis_layanan'] ?? null;
-        $jenis = $jenisName ? JenisLayanan::firstOrCreate(['nama_layanan' => $jenisName]) : null;
+                $userId = $this->currentUserId;
+                if ($pegawaiName !== '') {
+                    $user = User::where('name', $pegawaiName)->first();
+                    if (!$user) { $this->errors[] = "Baris {$rowNumber}: Nama Pegawai '{$pegawaiName}' tidak ditemukan."; continue; }
+                    $userId = $user->id;
+                }
 
-        // Resolve kategori pelapor (opsional)
-        $kategoriName = $normalized['kategori_pelapor'] ?? null;
-        $kategori = $kategoriName ? KategoriPelapor::firstOrCreate(['nama_kategori' => $kategoriName]) : null;
+                $jenisLayanan = JenisLayanan::firstOrCreate(['nama_layanan' => $jenisLayananName]);
+                $kategori    = KategoriTamu::firstOrCreate(['nama_kategori' => $kategoriName]);
+                $klasifikasi = KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => $klasifikasiName]);
+                $timKerja    = TimKerja::firstOrCreate(['nama_tim' => $timKerjaName]);
+                
+                // Status pengaduan dan tindak lanjut (optional untuk non-pengaduan)
+                $statusPeng = null;
+                $statusTL = null;
+                if ($statusPengName !== '') {
+                    $statusPeng = StatusPengaduan::firstOrCreate(['nama_status_pengaduan' => $statusPengName]);
+                }
+                if ($statusTLName !== '') {
+                    $statusTL = StatusTindakLanjut::firstOrCreate(['nama_status_tindaklanjut' => $statusTLName]);
+                }
 
-        $timName = $normalized['tim_kerja'] ?? null;
-        $timKerja = $timName ? TimKerja::firstOrCreate(['nama_tim' => $timName]) : null;
+                $tanggalMasuk = $this->parseDate($tanggalMasukRaw) ?: now()->format('Y-m-d');
+                $tglPengaduan = $this->parseDate($tglPengRaw);
+                $tglTutup     = $this->parseDate($tglTutupRaw);
+                $tglTL        = $this->parseDate($tglTLRaw);
 
-        $dokumenFlag = strtoupper($normalized['dokumen'] ?? '') === 'YA' ? 'YA' : 'TIDAK';
+                $buktiFlag = strtoupper(trim((string)($buktiFlagRaw ?? '')));
+                if ($buktiFlag === '') $buktiFlag = 'TIDAK';
+                if (!in_array($buktiFlag, ['ADA','TIDAK'])) { $this->errors[] = "Baris {$rowNumber}: Nilai 'Bukti Dokumen' tidak valid (ADA/TIDAK)."; continue; }
 
-        $isPengaduan = false;
-        if ($jenis && strcasecmp($jenis->nama_layanan, 'Pengaduan') === 0) {
-            $isPengaduan = true;
-        }
+                $ajukanBerkas = strtoupper(trim((string)($ajukanBerkasRaw ?? '')));
+                if ($ajukanBerkas === '') $ajukanBerkas = 'TIDAK';
+                if (!in_array($ajukanBerkas, ['YA','TIDAK'])) { $this->errors[] = "Baris {$rowNumber}: Nilai 'Ajukan Berkas' tidak valid (YA/TIDAK)."; continue; }
 
-        $layanan = new LayananULT([
-            'userid' => $user->id,
-            'jenislayananid' => $jenis?->id,
-            'kategoripelaporid' => $kategori?->id,
-            'klasifikasilayananid' => $klasifikasi?->id,
-            'timkerjaid' => $timKerja?->id,
-            'statuspengaduanid' => $isPengaduan ? ($normalized['status_pengaduan_id'] ?? null) : null,
-            'statustindaklanjutid' => $isPengaduan ? ($normalized['status_tindaklanjut_id'] ?? null) : null,
-            'tanggal_masuk' => $normalized['tanggal_masuk'] ?? now()->format('Y-m-d'),
-            'nama' => $normalized['nama'] ?? null,
-            'nama_instansi' => $normalized['nama_instansi'] ?? null,
-            'dokumen' => $dokumenFlag,
-            'signature_menyerahkan' => $normalized['signature_menyerahkan'] ?? null,
-            'signature_penerima' => $normalized['signature_penerima'] ?? null,
-            'tanggal_penyelesaian_pengaduan' => $isPengaduan ? ($normalized['tanggal_penyelesaian_pengaduan'] ?? null) : null,
-            'deskripsi_layanan' => $isPengaduan ? null : ($normalized['deskripsi_layanan'] ?? null),
-            'deskripsi_pengaduan' => $isPengaduan ? ($normalized['deskripsi_pengaduan'] ?? null) : null,
-            'deskripsi_penyelesaian_pengaduan' => $isPengaduan ? ($normalized['deskripsi_penyelesaian_pengaduan'] ?? null) : null,
-            'tanggal_tindaklanjut' => $normalized['tanggal_tindaklanjut'] ?? null,
-            'deskripsi_tindaklanjut' => $normalized['deskripsi_tindaklanjut'] ?? null,
-        ]);
-        $layanan->save();
+                // Jika flag ADA tapi list file kosong -> error
+                if ($buktiFlag === 'ADA' && (empty($fileListRaw))) {
+                    $this->errors[] = "Baris {$rowNumber}: Bukti Dokumen = ADA tetapi 'Daftar Nama File Bukti' kosong."; continue; }
 
-        if ($dokumenFlag === 'YA') {
-            $namaBerkas = $normalized['nama_berkas'] ?? null;
-            $jumlahBerkas = $normalized['jumlah_berkas'] ?? null;
-            $kelengkapan = $normalized['kelengkapan'] ?? null;
-            $kekurangan = $normalized['kekurangan'] ?? ($normalized['kekurangan_berkas'] ?? null);
-            if ($namaBerkas || $jumlahBerkas || $kelengkapan || $kekurangan) {
-                TandaTerima::create([
-                    'layananultid' => $layanan->id,
-                    'nama_berkas' => $namaBerkas,
-                    'jumlah_berkas' => is_numeric($jumlahBerkas) ? (int)$jumlahBerkas : null,
-                    'kelengkapan' => $kelengkapan,
-                    'kekurangan' => $kekurangan,
+                $layananULT = LayananULT::create([
+                    'userid' => $userId,
+                    'jenislayananid' => $jenisLayanan->id,
+                    'kategoritamuid' => $kategori->id,
+                    'klasifikasilayananid' => $klasifikasi->id,
+                    'statuspengaduanid' => $statusPeng ? $statusPeng->id : null,
+                    'statustindaklanjutid' => $statusTL ? $statusTL->id : null,
+                    'timkerjaid' => $timKerja->id,
+                    'tanggal_masuk' => $tanggalMasuk,
+                    'nama' => $nama,
+                    'nama_instansi' => $namaInstansi,
+                    'dokumen' => $ajukanBerkas,
+                    'tanggal_pengaduan' => $tglPengaduan,
+                    'deskripsi_layanan' => ($jenisLayanan->id != 1) ? $deskripsiLayanan : null,
+                    'deskripsi_pengaduan' => ($jenisLayanan->id == 1) ? $deskripsiPeng : null,
+                    'tanggal_penyelesaian_pengaduan' => $tglTutup,
+                    'deskripsi_penyelesaian_pengaduan' => $deskripsiPeny ?: null,
+                    'tanggal_tindaklanjut' => $tglTL,
+                    'deskripsi_tindaklanjut' => $deskripsiTL ?: null,
                 ]);
+                $this->importedCount++;
+
+                // Create tanda terima if ajukan berkas = YA
+                if ($ajukanBerkas === 'YA' && ($namaBerkas || $jumlahBerkas)) {
+                    TandaTerima::create([
+                        'layananultid' => $layananULT->id,
+                        'nama_berkas' => $namaBerkas ?: '',
+                        'jumlah_berkas' => is_numeric($jumlahBerkas) ? (int)$jumlahBerkas : 1,
+                        'kelengkapan' => $kelengkapan ?: 'Lengkap',
+                        'kekurangan' => $kekurangan ?: null,
+                    ]);
+                }
+
+                // File bukti tindak lanjut
+                if (!empty($fileListRaw)) {
+                    $names = array_filter(array_map('trim', preg_split('/[;,]+/', (string)$fileListRaw)));
+                    $foundCount = 0;
+                    foreach ($names as $fnOriginal) {
+                        if ($fnOriginal === '') continue;
+                        $fn = $this->sanitizeListedFileName($fnOriginal);
+                        if ($fn === '') continue;
+                        $normalized = $this->normalizeFileName($fn);
+                        $source = $this->fileIndex[$normalized] ?? null;
+
+                        // Jika tidak ketemu, coba fallback hapus spasi ganda & karakter kutip
+                        if (!$source) {
+                            $alt = $this->normalizeFileName(str_replace(['"', "'"], '', preg_replace('/\s+/', ' ', $fn)));
+                            if (isset($this->fileIndex[$alt])) { $source = $this->fileIndex[$alt]; $normalized = $alt; }
+                        }
+
+                        if (!$source) {
+                            // Cari sugesti mirip (berbagi prefix)
+                            $suggest = [];
+                            foreach ($this->fileIndex as $k=>$p) { if (str_contains($k, substr($normalized,0, min(3, strlen($normalized))))) { $suggest[] = $k; if (count($suggest)>=3) break; } }
+                            $msg = "Baris {$rowNumber}: File bukti '{$fnOriginal}' tidak ditemukan.";
+                            if ($suggest) $msg .= ' Contoh nama tersedia: ' . implode(', ', $suggest);
+                            $this->errors[] = $msg;
+                            continue;
+                        }
+
+                        // Perbaikan: hanya anggap sudah di target jika benar berada di storage public resmi
+                        $publicStoragePath1 = storage_path('app/public/dokumen-bukti-tindaklanjut');
+                        $publicStoragePath2 = public_path('storage/dokumen-bukti-tindaklanjut');
+                        $isAlreadyInTarget = str_starts_with($source, $publicStoragePath1) || str_starts_with($source, $publicStoragePath2);
+
+                        $finalName = $isAlreadyInTarget ? basename($source) : (Str::random(6) . '_' . basename($source));
+                        if (!$isAlreadyInTarget) {
+                            $dirTarget = 'dokumen-bukti-tindaklanjut';
+                            if (!Storage::disk('public')->exists($dirTarget)) {
+                                Storage::disk('public')->makeDirectory($dirTarget);
+                            }
+                            $target = $dirTarget . '/' . $finalName;
+                            try {
+                                Storage::disk('public')->put($target, file_get_contents($source));
+                            } catch (\Throwable $fe) {
+                                $this->errors[] = "Baris {$rowNumber}: Gagal salin file '{$fnOriginal}' => " . $fe->getMessage();
+                                continue;
+                            }
+                        }
+
+                        $exists = BuktiTindakLanjut::where('layananultid',$layananULT->id)->where('file_name',$finalName)->exists();
+                        if (!$exists) {
+                            BuktiTindakLanjut::create([
+                                'layananultid' => $layananULT->id,
+                                'pengaduanid' => null,
+                                'file_name' => $finalName
+                            ]);
+                        }
+                        $foundCount++;
+                    }
+                    if ($buktiFlag === 'ADA' && $foundCount === 0) {
+                        $this->errors[] = "Baris {$rowNumber}: Semua file bukti gagal / tidak ditemukan.";
+                    }
+                }
+            } catch (\Throwable $e) {
+                $this->errors[] = "Baris {$rowNumber}: " . $e->getMessage();
             }
         }
+        if ($this->errors) throw new \Exception("Terjadi kesalahan import:\n" . implode("\n", $this->errors));
+    }
 
-        return $layanan;
+    protected function buildFileIndex(): void
+    {
+        if ($this->fileIndexBuilt) return;
+        $dirs = array_merge($this->extraFileDirs, [
+            storage_path('app/import_bukti'),
+            storage_path('app/public/dokumen-bukti-tindaklanjut'),
+            public_path('storage/dokumen-bukti-tindaklanjut'),
+        ]);
+        $seen = [];
+        foreach ($dirs as $d) {
+            if (!$d || !is_dir($d)) continue;
+            $real = realpath($d);
+            if (!$real || isset($seen[$real])) continue;
+            $seen[$real] = true;
+            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($real, \FilesystemIterator::SKIP_DOTS));
+            foreach ($it as $file) {
+                if ($file->isDir()) continue;
+                $name = basename($file->getFilename());
+                $norm = $this->normalizeFileName($name);
+                if ($norm === '') continue;
+                // Simpan hanya pertama kali (prioritas direktori awal urutan)
+                if (!isset($this->fileIndex[$norm])) {
+                    $this->fileIndex[$norm] = $file->getPathname();
+                }
+            }
+        }
+        $this->fileIndexBuilt = true;
+    }
+
+    protected function normalizeFileName(string $name): string
+    {
+        $n = trim($name);
+        $n = preg_replace('/\s+/', ' ', $n);
+        return mb_strtolower($n);
+    }
+
+    protected function sanitizeListedFileName(string $name): string
+    {
+        // Hilangkan kutip & karakter kontrol
+        $n = trim($name, " \t\n\r\0\x0B\"' ");
+        $n = preg_replace('/\s+/', ' ', $n);
+        return $n;
+    }
+
+    protected function parseDate($value)
+    {
+        if ($value === null || $value === '') return null;
+        try {
+            if (is_numeric($value)) {
+                try { $dt = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value); if ($dt) return $dt->format('Y-m-d'); } catch (\Throwable) {}
+                try { return Carbon::createFromTimestamp((int)$value)->format('Y-m-d'); } catch (\Throwable) {}
+            }
+            $v = trim((string)$value); if ($v==='') return null;
+            foreach (['Y-m-d','d/m/Y','d-m-Y','Y/m/d','m/d/Y','d M Y','d M y','Y-m-d H:i:s'] as $fmt) {
+                try { return Carbon::createFromFormat($fmt, $v)->format('Y-m-d'); } catch (\Throwable) {}
+            }
+            return Carbon::parse($v)->format('Y-m-d');
+        } catch (\Throwable) { return null; }
     }
 }

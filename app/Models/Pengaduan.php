@@ -8,9 +8,9 @@ class Pengaduan extends Model
 {
     protected $table = 'pengaduan';
     protected $fillable = [
+        'id',
         'userid',
-        'platformid',
-        'kategoripelaporid',
+        'kategoritamuid',
         'klasifikasilayananid',
         'statuspengaduanid',
         'statustindaklanjutid',
@@ -43,8 +43,8 @@ class Pengaduan extends Model
         return $this->belongsTo(PlatformPengaduan::class, 'platformid');
     }
 
-    public function kategori_pelapor() {
-        return $this->belongsTo(KategoriPelapor::class, 'kategoripelaporid');
+    public function kategori_tamu() {
+        return $this->belongsTo(KategoriTamu::class, 'kategoritamuid');
     }
 
     public function klasifikasi_layanan() {

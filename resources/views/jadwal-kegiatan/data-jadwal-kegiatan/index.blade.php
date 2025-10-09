@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Kategori Pelapor</x-slot:title>
+    <x-slot:title>Kategori Tamu</x-slot:title>
 
     <x-alert />
     <div class="card p-3">
@@ -12,14 +12,15 @@
                 <i class="ti ti-calendar"></i> Lihat Versi Kalendar
             </x-button>
         </div>
-        
-        {{-- Filtering --}}
-        <x-filtering :route="route('jadwal-kegiatan.index')" />
 
         {{-- Datatable --}}
         <x-datatable 
             id="jadwalKegiatanTable" 
             :data="$jadwal_kegiatan" 
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
             :columns="[
                 ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
                 ['title' => 'Nama Kegiatan', 'priority' => 3],

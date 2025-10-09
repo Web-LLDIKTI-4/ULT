@@ -11,7 +11,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('kategori_pelapor', function (Blueprint $table) {
+        Schema::create('kategori_tamu', function (Blueprint $table) {
             $table->id();
             $table->string('nama_kategori', 50);
             $table->timestamps();
@@ -23,6 +23,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('kategori_pelapor');
+        Schema::dropIfExists('kategori_tamu');
     }
 };

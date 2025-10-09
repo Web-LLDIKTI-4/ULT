@@ -1,14 +1,14 @@
 <x-app>
-    <x-slot:title>Edit Kategori Pelapor</x-slot:title>
+    <x-slot:title>Edit Kategori Tamu</x-slot:title>
     
     <x-alert />
     <div class="card p-3">
-        <form action="{{ route('kategori-pelapor.update', $kategori_pelapor->id) }}" method="POST">
+        <form action="{{ route('kategori-tamu.update', $kategori_tamu->id) }}" method="POST">
             @csrf
             @method('PUT')
             <div class="mb-3">
                 <label for="nama_kategori" class="form-label">Nama Kategori <span class="text-danger">*</span></label>
-                <input type="text" class="form-control @if($errors->has('nama_kategori')) is-invalid @endif" id="nama_kategori" name="nama_kategori" value="{{ old('nama_kategori', $kategori_pelapor->nama_kategori) }}">
+                <input type="text" class="form-control @if($errors->has('nama_kategori')) is-invalid @endif" id="nama_kategori" name="nama_kategori" value="{{ old('nama_kategori', $kategori_tamu->nama_kategori) }}">
                 @if($errors->has('nama_kategori'))
                     <div class="invalid-feedback">
                         {{ $errors->first('nama_kategori') }}
@@ -18,7 +18,7 @@
             <div class="d-flex justify-content-end gap-3">
                 <x-button 
                     type="submit" 
-                    id="submitKategoriPelaporButton"
+                    id="submitKategoriTamuButton"
                     class="btn-primary ms-auto d-block" 
                     component_type="loading"
                 >
@@ -28,7 +28,7 @@
                 <x-button 
                     type="button" 
                     class=" btn-danger" 
-                    onclick="window.location.href='{{ route('kategori-pelapor.index') }}'"
+                    onclick="window.location.href='{{ route('kategori-tamu.index') }}'"
                 >
                     <i class="ti ti-arrow-left me-1"></i>
                     Kembali

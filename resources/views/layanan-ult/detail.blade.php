@@ -3,7 +3,7 @@
 
     <x-alert />
     <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
-        <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col">
+        <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
             <table class="table table-borderless mb-4">
                 <tr>
                     <td class="fw-semibold" style="width: 300px;">Nama Lengkap</td>
@@ -16,9 +16,9 @@
                     <td>{{ $layananULT->nama_instansi }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 200px;">Kategori Pelapor</td>
+                    <td class="fw-semibold" style="width: 200px;">Kategori Tamu</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ $layananULT->kategori_pelapor->nama_kategori }}</td>
+                    <td>{{ $layananULT->kategori_tamu->nama_kategori }}</td>
                 </tr>
                 <tr>
                     <td class="fw-semibold" style="width: 200px;">Klasifikasi Layanan</td>
@@ -75,87 +75,88 @@
                             <td>{!! format_text($layananULT->deskripsi_penyelesaian_pengaduan) !!}</td>
                         </tr>
                     @endif
-                    <tr>
-                        <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Tindak Lanjut</td>
-                    </tr>
-                    <tr>
-                        <td class="fw-semibold" style="width: 300px;">Status Tindak Lanjut</td>
-                        <td style="width: 10px;">:</td>
-                        <td>
-                            @if($layananULT->statustindaklanjutid == 1)
-                                <span class="badge bg-success">Sudah Ditindaklanjuti</span>
-                            @else
-                                <span class="badge bg-danger">Belum Ditindaklanjuti</span>
-                            @endif
-                        </td>
-                    </tr>
-                    <tr>
-                        <td class="fw-semibold" style="width: 300px;">Tanggal Tindak Lanjut</td>
-                        <td style="width: 10px;">:</td>
-                        <td>{{ $layananULT->tanggal_tindaklanjut ? \Carbon\Carbon::parse($layananULT->tanggal_tindaklanjut)->translatedFormat('d F Y') : '-' }}</td>
-                    </tr>
-                    @if ($layananULT->bukti_dokumen_tindaklanjut == 'ADA' && $layananULT->bukti_tindaklanjut->isNotEmpty())
+                    @if ($layananULT->statustindaklanjutid == 1)
                         <tr>
-                            <td class="fw-semibold" style="width: 300px; vertical-align: top;">Bukti Tindak Lanjut</td>
-                            <td style="width: 10px; vertical-align: top;">:</td>
-                            <td class="d-flex flex-column gap-2">
-                                {{-- List all files --}}
-                                @foreach ($layananULT->bukti_tindaklanjut as $file)
-                                    <x-button 
-                                        type="button" 
-                                        onclick="window.open('{{ asset('storage/dokumen-bukti-tindaklanjut/' . $file->file_name) }}', '_blank')" 
-                                        rel="noopener noreferrer"
-                                        class="btn btn-outline-primary"
-                                    >
-                                        Dokumen Bukti {{ $loop->iteration }}
-                                    </x-button>
-                                @endforeach
+                            <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Tindak Lanjut</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold" style="width: 300px;">Status Tindak Lanjut</td>
+                            <td style="width: 10px;">:</td>
+                            <td>
+                                @if($layananULT->statustindaklanjutid == 1)
+                                    <span class="badge bg-success">Sudah Ditindaklanjuti</span>
+                                @else
+                                    <span class="badge bg-danger">Belum Ditindaklanjuti</span>
+                                @endif
+                            </td>
+                        </tr>
+                        @php
+                            $files = $layananULT->bukti_tindaklanjut->where('layananultid', $layananULT->id);
+                        @endphp
+
+                        @if ($files->isNotEmpty())
+                            <tr>
+                                <td class="fw-semibold" style="width: 300px; vertical-align: top;">Bukti Tindak Lanjut</td>
+                                <td style="width: 10px; vertical-align: top;">:</td>
+                                <td class="d-flex flex-column gap-2">
+                                    @foreach ($files as $file)
+                                        <x-button 
+                                            type="button" 
+                                            onclick="window.open('{{ asset('storage/dokumen-bukti-tindaklanjut/' . $file->file_name) }}', '_blank')" 
+                                            rel="noopener noreferrer"
+                                            class="btn btn-outline-primary"
+                                        >
+                                            Dokumen Bukti {{ $loop->iteration }}
+                                        </x-button>
+                                    @endforeach
+                                </td>
+                            </tr>
+                        @endif
+                        <tr>
+                            <td class="fw-semibold" style="width: 300px;">Tanggal Tindak Lanjut</td>
+                            <td style="width: 10px;">:</td>
+                            <td>{{ $layananULT->tanggal_tindaklanjut ? \Carbon\Carbon::parse($layananULT->tanggal_tindaklanjut)->translatedFormat('d F Y') : '-' }}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold" style="width: 300px;">Deskripsi Tindak Lanjut</td>
+                            <td style="width: 10px;">:</td>
+                            <td>{!! format_text($layananULT->deskripsi_tindaklanjut) !!}</td>
+                        </tr>
+                    @endif
+                    @if ($layananULT->jenislayananid != 1)
+                        <tr>
+                            <td class="fw-semibold" style="width: 300px;">Deskripsi Layanan</td>
+                            <td style="width: 10px;">:</td>
+                            <td>{!! format_text($layananULT->deskripsi_layanan) !!}</td>
+                        </tr>
+                        <tr>
+                            <td class="fw-semibold" style="width: 300px;">Tanda Terima</td>
+                            <td style="width: 10px;">:</td>
+                            <td>
+                                @if($layananULT->dokumen == 'TIDAK')
+                                    <span class="badge bg-danger">{{ $layananULT->dokumen }}</span>
+                                @endif
+                                <br />
+                                @if ($layananULT->dokumen == 'YA' && $layananULT->tanda_terima->layananultid == $layananULT->id)
+                                    <div id="qrCodeContainer{{ $layananULT->id }}" class="d-flex flex-column align-items-center mt-2">
+                                        <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $layananULT->id)) }}&size=200x200" alt="QR Code" class="mb-3">
+                                        <x-button 
+                                            type="button" 
+                                            class="btn btn-outline-success"
+                                            onclick="window.open('{{ route('tanda-terima.download', $layananULT->id) }}', '_blank')"
+                                            rel="noopener noreferrer"
+                                        >
+                                            Unduh Tanda Terima
+                                        </x-button>
+                                    </div>
+                                @endif
                             </td>
                         </tr>
                     @endif
-                    <tr>
-                        <td class="fw-semibold" style="width: 300px; vertical-align: top;">Deskripsi Pengaduan</td>
-                        <td style="width: 10px; vertical-align: top;">:</td>
-                        <td style="white-space: pre-line;">{{ $layananULT->deskripsi_pengaduan }}</td>
-                    </tr>
-                @else 
-                    <tr>
-                        <td class="fw-semibold" style="width: 300px;">Deskripsi Tindak Lanjut</td>
-                        <td style="width: 10px;">:</td>
-                        <td>{!! format_text($layananULT->deskripsi_tindaklanjut) !!}</td>
-                    </tr>
-                    <tr>
-                        <td class="fw-semibold" style="width: 300px;">Deskripsi Layanan</td>
-                        <td style="width: 10px;">:</td>
-                        <td>{!! format_text($layananULT->deskripsi_layanan) !!}</td>
-                    </tr>
-                    <tr>
-                        <td class="fw-semibold" style="width: 300px;">Tanda Terima</td>
-                        <td style="width: 10px;">:</td>
-                        <td>
-                            @if($layananULT->dokumen == 'TIDAK')
-                                <span class="badge bg-danger">{{ $layananULT->dokumen }}</span>
-                            @endif
-                            <br />
-                            @if ($layananULT->dokumen == 'YA' && $layananULT->tanda_terima->layananultid == $layananULT->id)
-                                <div id="qrCodeContainer{{ $layananULT->id }}" class="d-flex flex-column align-items-center mt-2">
-                                    <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $layananULT->id)) }}&size=200x200" alt="QR Code" class="mb-3">
-                                    <x-button 
-                                        type="button" 
-                                        class="btn btn-outline-success"
-                                        onclick="window.open('{{ route('tanda-terima.download', $layananULT->id) }}', '_blank')"
-                                        rel="noopener noreferrer"
-                                    >
-                                        Unduh Tanda Terima
-                                    </x-button>
-                                </div>
-                            @endif
-                        </td>
-                    </tr>
                 @endif
             </table>
             <div class="text-end">
-                @if (auth()->user()->roles->id === 4 || auth()->user()->roles->id === 1)
+                @if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 4 || auth()->user()->roles->id === 5)
                     <x-button type="button" onclick="window.location.href='{{ route('ult.edit', $layananULT->id) }}'" class="btn btn-primary">
                         <i class="ti ti-pencil"></i> Edit
                     </x-button>

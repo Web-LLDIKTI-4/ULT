@@ -4,7 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 
-class KategoriPelaporController extends Controller
+class KategoriTamuController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -14,10 +14,10 @@ class KategoriPelaporController extends Controller
         $limit = request()->query('limit', 5);
         $query = request()->query('query');
 
-        $kategori_pelapor = \App\Models\KategoriPelapor::where('nama_kategori', 'like', "%$query%")
+        $kategori_tamu = \App\Models\KategoriTamu::where('nama_kategori', 'like', "%$query%")
             ->orderByDesc('created_at')
             ->paginate($limit);
-        return view('kategori-pelapor.index', compact('kategori_pelapor'));
+        return view('kategori-tamu.index', compact('kategori_tamu'));
     }
 
     /**
@@ -25,7 +25,7 @@ class KategoriPelaporController extends Controller
      */
     public function create()
     {
-        return view('kategori-pelapor.create');
+        return view('kategori-tamu.create');
     }
 
     /**
@@ -41,9 +41,9 @@ class KategoriPelaporController extends Controller
             'nama_kategori.max' => 'Nama kategori tidak boleh lebih dari 100 karakter.'
         ]);
 
-        \App\Models\KategoriPelapor::create($validated);
+        \App\Models\KategoriTamu::create($validated);
 
-        return back()->with('success', 'Kategori pelapor berhasil ditambahkan.');
+        return back()->with('success', 'Kategori tamu berhasil ditambahkan.');
     }
 
     /**
@@ -59,8 +59,8 @@ class KategoriPelaporController extends Controller
      */
     public function edit(string $id)
     {
-        $kategori_pelapor = \App\Models\KategoriPelapor::findOrFail($id);
-        return view('kategori-pelapor.edit', compact('kategori_pelapor'));
+        $kategori_tamu = \App\Models\KategoriTamu::findOrFail($id);
+        return view('kategori-tamu.edit', compact('kategori_tamu'));
     }
 
     /**
@@ -76,10 +76,10 @@ class KategoriPelaporController extends Controller
             'nama_kategori.max' => 'Nama kategori tidak boleh lebih dari 100 karakter.'
         ]);
 
-        $kategori_pelapor = \App\Models\KategoriPelapor::findOrFail($id);
-        $kategori_pelapor->update($validated);
+        $kategori_tamu = \App\Models\KategoriTamu::findOrFail($id);
+        $kategori_tamu->update($validated);
 
-        return back()->with('success', 'Kategori pelapor berhasil diperbarui.');
+        return back()->with('success', 'Kategori tamu berhasil diperbarui.');
     }
 
     /**
@@ -87,14 +87,14 @@ class KategoriPelaporController extends Controller
      */
     public function destroy(string $id)
     {
-        $kategori_pelapor = \App\Models\KategoriPelapor::findOrFail($id);
-        $kategori_pelapor->delete();
+        $kategori_tamu = \App\Models\KategoriTamu::findOrFail($id);
+        $kategori_tamu->delete();
 
-        return back()->with('success', 'Kategori pelapor berhasil dihapus.');
+        return back()->with('success', 'Kategori tamu berhasil dihapus.');
     }
 
     /**
-     * Import kategori pelapor from an Excel file.
+     * Import kategori tamu from an Excel file.
      */
     public function import(Request $request)
     {
@@ -107,16 +107,16 @@ class KategoriPelaporController extends Controller
         ]);
 
         $file = $request->file('file');
-        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\KategoriPelaporImport(), $file);
+        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\KategoriTamuImport(), $file);
 
         return back()->with('success', 'File berhasil diimpor.');
     }
 
     /**
-     * Export kategori pelapor to an Excel file.
+     * Export kategori tamu to an Excel file.
      */
     public function export()
     {
-        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\KategoriPelaporExport(), 'kategori-pelapor.xlsx');
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\KategoriTamuExport(), 'kategori-tamu.xlsx');
     }
 }

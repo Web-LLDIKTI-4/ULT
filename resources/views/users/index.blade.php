@@ -13,24 +13,22 @@
                 Tambah Data
             </x-button>
         </div>
-        {{-- Filtering --}}
-        <x-filtering 
-            :route="route('users.index')" 
-            :filters="[
-                [
-                    'type' => 'select',
-                    'name' => 'role',
-                    'placeholder' => 'Semua Role',
-                    'options' => $roles,
-                    'display_field' => 'jenis_role'
-                ],
-            ]"
-        />
 
         {{-- Datatable --}}
         <x-datatable
             id="tableUsers"
             :data="$users"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
+            :columnFilters="[
+                [
+                    'column' => 3, 
+                    'type' => 'select', 
+                    'options' => $roles->pluck('jenis_role')->toArray(), 'placeholder' => 'Semua Role'],
+            ]"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Pengguna'],

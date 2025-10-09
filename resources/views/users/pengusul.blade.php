@@ -13,13 +13,16 @@
                 Tambah Data
             </x-button>
         </div>
-        {{-- Filtering --}}
-        <x-filtering :route="route('users.pengusul')" />
 
         {{-- Datatable --}}
         <x-datatable
             id="tableUsers"
             :data="$users"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Pengguna'],

@@ -3,7 +3,7 @@
 
     <x-alert />
     <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
-        <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col">
+        <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
             <table class="table table-borderless mb-4">
                 <tr>
                     <td class="fw-semibold" style="width: 300px;">Platform Pengaduan</td>
@@ -21,9 +21,9 @@
                     <td>{{ $pengaduan->nama_instansi }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 200px;">Kategori Pelapor</td>
+                    <td class="fw-semibold" style="width: 200px;">Kategori Tamu</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ $pengaduan->kategori_pelapor->nama_kategori }}</td>
+                    <td>{{ $pengaduan->kategori_tamu->nama_kategori }}</td>
                 </tr>
                 <tr>
                     <td class="fw-semibold" style="width: 200px;">Klasifikasi Layanan</td>

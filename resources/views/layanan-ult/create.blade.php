@@ -4,8 +4,20 @@
     <x-alert />
 
     <div class="card p-3">
-        <form action="{{ route('ult.store') }}" method="POST" class="d-flex flex-column gap-3">
+        <form action="{{ route('ult.store') }}" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-3">
             @csrf
+            <div>
+                <label for="jenislayananid" class="form-label">Jenis Layanan <span class="text-danger">*</span></label>
+                <select class="form-select @error('jenislayananid') is-invalid @enderror" id="jenislayananid" name="jenislayananid">
+                    <option value="">Pilih Jenis Layanan</option>
+                    @foreach ($jenis_layanan as $item)
+                        <option value="{{ $item->id }}" {{ old('jenislayananid') == $item->id ? 'selected' : '' }}>{{ $item->nama_layanan }}</option>
+                    @endforeach
+                </select>
+                @error('jenislayananid')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
             <div>
                 <label for="nama" class="form-label">Nama Lengkap <span class="text-danger">*</span></label>
                 <input type="text" class="form-control @error('nama') is-invalid @enderror" id="nama" name="nama" placeholder="Masukkan nama lengkap" value="{{ old('nama') }}">
@@ -27,28 +39,16 @@
 
             <hr />
 
-            <div>
-                <label for="jenislayananid" class="form-label">Jenis Layanan <span class="text-danger">*</span></label>
-                <select class="form-select @error('jenislayananid') is-invalid @enderror" id="jenislayananid" name="jenislayananid">
-                    <option value="">Pilih Jenis Layanan</option>
-                    @foreach ($jenis_layanan as $item)
-                        <option value="{{ $item->id }}" {{ old('jenislayananid') == $item->id ? 'selected' : '' }}>{{ $item->nama_layanan }}</option>
-                    @endforeach
-                </select>
-                @error('jenislayananid')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-            </div>
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="col">
-                    <label for="kategoripelaporid" class="form-label">Kategori Pelapor <span class="text-danger">*</span></label>
-                    <select class="form-select select2-single @error('kategoripelaporid') is-invalid @enderror" id="kategoripelaporid" name="kategoripelaporid">
-                        <option value="">Pilih Kategori Pelapor</option>
-                        @foreach ($kategori_pelapor as $item)
-                            <option value="{{ $item->id }}" {{ old('kategoripelaporid') == $item->id ? 'selected' : '' }}>{{ $item->nama_kategori }}</option>
+                    <label for="kategoritamuid" class="form-label">Kategori Tamu <span class="text-danger">*</span></label>
+                    <select class="form-select select2-single @error('kategoritamuid') is-invalid @enderror" id="kategoritamuid" name="kategoritamuid">
+                        <option value="">Pilih Kategori Tamu</option>
+                        @foreach ($kategori_tamu as $item)
+                            <option value="{{ $item->id }}" {{ old('kategoritamuid') == $item->id ? 'selected' : '' }}>{{ $item->nama_kategori }}</option>
                         @endforeach
                     </select>
-                    @error('kategoripelaporid')
+                    @error('kategoritamuid')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
@@ -65,6 +65,25 @@
                     @enderror
                 </div>
                 <div class="col">
+                    <label for="tanggal_masuk" class="form-label">Tanggal Masuk <span class="text-danger">*</span></label>
+                    <input type="date" class="form-control @error('tanggal_masuk') is-invalid @enderror" id="tanggal_masuk" name="tanggal_masuk" value="{{ old('tanggal_masuk', now()->format('Y-m-d')) }}">
+                    @error('tanggal_masuk')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="d-flex flex-column gap-3">
+                <div class="col konsultasi-wrapper {{ old('jenislayananid') === '1' ? 'd-none' : '' }}" id="deskripsi_layanan">
+                    <label for="deskripsi_layanan" class="form-label">Deskripsi Layanan <span class="text-danger">*</span></label>
+                    <textarea class="form-control @error('deskripsi_layanan') is-invalid @enderror" id="deskripsi_layanan" name="deskripsi_layanan" rows="4" placeholder="Deskripsi Layanan">{{ old('deskripsi_layanan') }}</textarea>
+                    @error('deskripsi_layanan')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="col">
                     <label for="timkerjaid" class="form-label">PIC Tim Kerja <span class="text-danger">*</span></label>
                     <select class="form-select select2-single @error('timkerjaid') is-invalid @enderror" id="timkerjaid" name="timkerjaid">
                         <option value="">Pilih Tim Kerja</option>
@@ -76,34 +95,12 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
-            </div>
-
-            <hr />
-            
-            <div>
-                <label for="tanggal_masuk" class="form-label">Tanggal Masuk <span class="text-danger">*</span></label>
-                <input type="date" class="form-control @error('tanggal_masuk') is-invalid @enderror" id="tanggal_masuk" name="tanggal_masuk" value="{{ old('tanggal_masuk', now()->format('Y-m-d')) }}">
-                @error('tanggal_masuk')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-            </div>
-            
-            <div id="konsultasi-wrapper" class="{{ old('jenislayananid') === '1' ? 'd-none' : '' }}">
-                <div class="d-flex flex-column flex-md-row gap-3">
-                    <div class="col" id="deskripsi_layanan">
-                        <label for="deskripsi_layanan" class="form-label">Deskripsi Layanan <span class="text-danger">*</span></label>
-                        <textarea class="form-control @error('deskripsi_layanan') is-invalid @enderror" id="deskripsi_layanan" name="deskripsi_layanan" rows="4" placeholder="Deskripsi Layanan">{{ old('deskripsi_layanan') }}</textarea>
-                        @error('deskripsi_layanan')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
-                    </div>
-                    <div class="col" id="konsultasi_deskripsi_tindaklanjut_div">
-                        <label for="konsultasi_deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut</label>
-                        <textarea class="form-control" id="konsultasi_deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('deskripsi_tindaklanjut') }}</textarea>
-                    </div>
+                <div class="col konsultasi-wrapper {{ old('jenislayananid') === '1' ? 'd-none' : '' }}" id="konsultasi_deskripsi_tindaklanjut_div">
+                    <label for="konsultasi_deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut</label>
+                    <textarea class="form-control" id="konsultasi_deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('deskripsi_tindaklanjut') }}</textarea>
                 </div>
 
-                <div class="form-check">
+                <div class="form-check konsultasi-wrapper {{ old('jenislayananid') === '1' ? 'd-none' : '' }}">
                     <input class="form-check-input" name="dokumen" type="checkbox" value="YA" id="berkas" {{ old('dokumen') == 'YA' ? 'checked' : '' }}>
                     <label class="form-check-label" for="berkas">
                         Mengajukan Berkas
@@ -251,6 +248,28 @@
                         @enderror
                     </div>
                 </div>
+                <div class="d-flex flex-column gap-3">
+                    <div class="mb-3 form-check d-none" id="file_bukti_tindaklanjut_div">
+                        <input type="checkbox" class="form-check-input" id="file_bukti_tindaklanjut_form" name="file_bukti_tindaklanjut" value="1" {{ old('file_bukti_tindaklanjut') ? 'checked' : '' }}>
+                        <label for="file_bukti_tindaklanjut_form" class="form-check-label">Sertakan File Bukti Tindak Lanjut</label>
+                    </div>
+
+                    <div class="mb-3 d-none" id="bukti_tindaklanjut_file_div">
+                        <div id="multiple_bukti_tindaklanjut_file_wrapper">
+                            <label class="form-label">Bukti Tindak Lanjut <span class="text-danger">*</span></label>
+                            <div class="bukti-tindaklanjut-file-group mb-2 d-flex align-items-center gap-2">
+                                {{-- Perbaikan: sesuaikan nama field dengan controller (double underscore) dan hilangkan titik sebelum [] --}}
+                                <input type="file" class="form-control @error('bukti_tindaklanjut_file_list.0') is-invalid @enderror" name="bukti_tindaklanjut_file_list[]" placeholder="Masukkan file bukti tindak lanjut">
+                                <button type="button" class="btn btn-danger btn-sm d-none remove-bukti-tindaklanjut_file"><i class="ti ti-x"></i></button>
+                            </div>
+                            {{-- Perbaikan key error --}}
+                            @error('bukti_tindaklanjut_file_list.*')
+                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                            @enderror
+                        </div>
+                        <button type="button" class="btn btn-success btn-sm mb-3" id="add_bukti_tindaklanjut_file"><i class="ti ti-plus"></i> Tambah Bukti</button>
+                    </div>
+                </div>
                 <div class="col" id="deskripsi_tindaklanjut_div">
                     <label for="deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut <span class="text-danger">*</span></label>
                     <textarea class="form-control @error('deskripsi_tindaklanjut') is-invalid @enderror" id="deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('deskripsi_tindaklanjut') }}</textarea>
@@ -394,7 +413,7 @@
             }
 
             const jenisLayananSelect = document.getElementById('jenislayananid');
-            const konsultasiWrapper = document.getElementById('konsultasi-wrapper');
+            const konsultasiWrapper = document.querySelectorAll('.konsultasi-wrapper');
             const pengaduanWrapper = document.getElementById('pengaduan-wrapper');
 
             // Show/hide Tanggal/Deskripsi Penyelesaian ketika Status Pengaduan = 2
@@ -434,17 +453,20 @@
                 if (jenisLayananSelect.value === '1') {
                     // Show pengaduan-wrapper, hide konsultasi-wrapper
                     pengaduanWrapper.classList.remove('d-none');
-                    konsultasiWrapper.classList.add('d-none');
+                    konsultasiWrapper.forEach(wrapper => {
+                        wrapper.classList.add('d-none');
+                        setDisabledInside(wrapper, true);
+                        resetFields(wrapper);
+                    });
                     setDisabledInside(pengaduanWrapper, false);
-                    setDisabledInside(konsultasiWrapper, true);
-                    // Reset konsultasi fields when switching away
-                    resetFields(konsultasiWrapper);
                     updateStatusPengaduanVisibility();
                 } else {
                     // Show konsultasi-wrapper, hide pengaduan-wrapper (for any value other than '1')
-                    konsultasiWrapper.classList.remove('d-none');
+                    konsultasiWrapper.forEach(wrapper => {
+                        wrapper.classList.remove('d-none');
+                        setDisabledInside(wrapper, false);
+                    });
                     pengaduanWrapper.classList.add('d-none');
-                    setDisabledInside(konsultasiWrapper, false);
                     setDisabledInside(pengaduanWrapper, true);
                     // Reset pengaduan fields when switching away
                     resetFields(pengaduanWrapper);
@@ -460,6 +482,47 @@
                     updateStatusPengaduanVisibility();
                 });
                 updateStatusPengaduanVisibility();
+            }
+
+            // Show/hide File Bukti Tindak Lanjut ketika Status Tindak Lanjut = 1
+            const statusTindakLanjutSelect = document.getElementById('statustindaklanjutid');
+            const fileBuktiTindakLanjutDiv = document.getElementById('file_bukti_tindaklanjut_div');
+            const fileBuktiTindakLanjutCheckbox = document.getElementById('file_bukti_tindaklanjut_form');
+            const buktiTindakLanjutFileDiv = document.getElementById('bukti_tindaklanjut_file_div');
+
+            function updateStatusTindakLanjutVisibility() {
+                if (!statusTindakLanjutSelect || !fileBuktiTindakLanjutDiv) return;
+                
+                if (jenisLayananSelect.value === '1' && statusTindakLanjutSelect.value === '1') {
+                    fileBuktiTindakLanjutDiv.classList.remove('d-none');
+                } else {
+                    fileBuktiTindakLanjutDiv.classList.add('d-none');
+                    if (fileBuktiTindakLanjutCheckbox) fileBuktiTindakLanjutCheckbox.checked = false;
+                    if (buktiTindakLanjutFileDiv) buktiTindakLanjutFileDiv.classList.add('d-none');
+                }
+            }
+
+            function toggleBuktiTindakLanjutFile() {
+                if (!fileBuktiTindakLanjutCheckbox || !buktiTindakLanjutFileDiv) return;
+                
+                if (fileBuktiTindakLanjutCheckbox.checked) {
+                    buktiTindakLanjutFileDiv.classList.remove('d-none');
+                } else {
+                    buktiTindakLanjutFileDiv.classList.add('d-none');
+                    // Reset file inputs
+                    const fileInputs = buktiTindakLanjutFileDiv.querySelectorAll('input[type="file"]');
+                    fileInputs.forEach(input => input.value = '');
+                }
+            }
+
+            if (statusTindakLanjutSelect) {
+                statusTindakLanjutSelect.addEventListener('change', updateStatusTindakLanjutVisibility);
+                updateStatusTindakLanjutVisibility();
+            }
+
+            if (fileBuktiTindakLanjutCheckbox) {
+                fileBuktiTindakLanjutCheckbox.addEventListener('change', toggleBuktiTindakLanjutFile);
+                toggleBuktiTindakLanjutFile();
             }
 
             // Fungsi untuk menampilkan atau menyembunyikan bidang berkas
@@ -515,6 +578,55 @@
             // Inisialisasi tampilan awal
             toggleBerkasFields();
             toggleKekuranganBerkas();
+
+            // Handle multiple file inputs for bukti tindak lanjut
+            const addBuktiTindakLanjutFileBtn = document.getElementById('add_bukti_tindaklanjut_file');
+            const multipleBuktiTindakLanjutFileWrapper = document.getElementById('multiple_bukti_tindaklanjut_file_wrapper');
+
+            if (addBuktiTindakLanjutFileBtn && multipleBuktiTindakLanjutFileWrapper) {
+                addBuktiTindakLanjutFileBtn.addEventListener('click', function() {
+                    const fileGroups = multipleBuktiTindakLanjutFileWrapper.querySelectorAll('.bukti-tindaklanjut-file-group');
+                    const newIndex = fileGroups.length;
+                    
+                    const newFileGroup = document.createElement('div');
+                    newFileGroup.className = 'bukti-tindaklanjut-file-group mb-2 d-flex align-items-center gap-2';
+                    newFileGroup.innerHTML = `
+                        <input type="file" class="form-control" name="bukti_tindaklanjut_file_list[]" placeholder="Masukkan file bukti tindak lanjut">
+                        <button type="button" class="btn btn-danger btn-sm remove-bukti-tindaklanjut_file"><i class="ti ti-x"></i></button>
+                    `;
+                    
+                    multipleBuktiTindakLanjutFileWrapper.appendChild(newFileGroup);
+                    updateRemoveButtons();
+                });
+
+                // Handle remove file inputs
+                multipleBuktiTindakLanjutFileWrapper.addEventListener('click', function(e) {
+                    if (e.target.closest('.remove-bukti-tindaklanjut_file')) {
+                        const fileGroup = e.target.closest('.bukti-tindaklanjut-file-group');
+                        if (fileGroup) {
+                            fileGroup.remove();
+                            updateRemoveButtons();
+                        }
+                    }
+                });
+
+                function updateRemoveButtons() {
+                    const fileGroups = multipleBuktiTindakLanjutFileWrapper.querySelectorAll('.bukti-tindaklanjut-file-group');
+                    fileGroups.forEach((group, index) => {
+                        const removeBtn = group.querySelector('.remove-bukti-tindaklanjut_file');
+                        if (removeBtn) {
+                            if (fileGroups.length === 1) {
+                                removeBtn.classList.add('d-none');
+                            } else {
+                                removeBtn.classList.remove('d-none');
+                            }
+                        }
+                    });
+                }
+
+                // Initialize remove buttons
+                updateRemoveButtons();
+            }
         });
     </script>
 </x-app>

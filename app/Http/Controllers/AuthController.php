@@ -109,15 +109,12 @@ class AuthController extends Controller
             if ($user->roles && $user->roles->id) {
                 switch ($user->roles->id) {
                     case 1: // SUPERADMIN
-                        return redirect()->route('superadmin.index');
                     case 2: // Sekretaris
-                        return redirect()->route('sekretaris.index');
                     case 3: // Operator Layanan
-                        return redirect()->route('operator-pengaduan.index');
-                    case 4: // Operator ULT
-                        return redirect()->route('operator-ult.index');
-                    case 5: // Kabag
-                        return redirect()->route('kabag.index');
+                    case 4: // Admin Operator ULT
+                    case 5: // Operator ULT
+                    case 6: // Kabag
+                        return redirect()->route('dashboard.index');
                     default:
                         return redirect()->route('pengusul.index');
                 }

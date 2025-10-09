@@ -108,18 +108,18 @@
 
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="mb-3 col">
-                    <label for="kategoripelaporid" class="form-label">Kategori Pelapor <span class="text-danger">*</span></label>
-                    <select name="kategoripelaporid"
-                        class="form-select select2-single @error('kategoripelaporid') is-invalid @enderror" required>
-                        <option value="">- Pilih Kategori Pelapor -</option>
-                        @foreach ($kategori_pelapor as $data)
+                    <label for="kategoritamuid" class="form-label">Kategori Tamu <span class="text-danger">*</span></label>
+                    <select name="kategoritamuid"
+                        class="form-select select2-single @error('kategoritamuid') is-invalid @enderror" required>
+                        <option value="">- Pilih Kategori Tamu -</option>
+                        @foreach ($kategori_tamu as $data)
                             <option value="{{ $data->id }}"
-                                {{ old('kategoripelaporid') == $data->id ? 'selected' : '' }}>
+                                {{ old('kategoritamuid') == $data->id ? 'selected' : '' }}>
                                 {{ $data->nama_kategori }}
                             </option>
                         @endforeach
                     </select>
-                    @error('kategoripelaporid')
+                    @error('kategoritamuid')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>

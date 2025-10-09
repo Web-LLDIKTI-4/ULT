@@ -39,12 +39,15 @@
             </div>
         @endif
         
-        {{-- Filtering --}}
-        <x-filtering :route="route('panduan.index')" />
-        
         {{-- Datatable --}}
         <x-datatable 
+            id="panduanTable"
             :data="$panduan" 
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No.', 'orderable' => false, 'searchable' => false, 'priority' => 1],
                 ['title' => 'Judul Panduan', 'priority' => 2],

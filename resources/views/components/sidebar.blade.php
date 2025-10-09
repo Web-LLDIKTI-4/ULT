@@ -9,15 +9,17 @@
     <div class="sidebar-wrapper scrollbar scrollbar-inner">
         <div class="sidebar-content">
             <ul class="nav nav-primary">
-                {{-- SUPERADMIN --}}
-                @if (auth()->user()->roles && auth()->user()->hasPermission('superadmin'))
+                {{-- DASHBOARD --}}
+                @if (in_array(auth()->user()->roleid, [1, 2, 3, 4, 5, 6]))
                     <li class="nav-item">
-                        <x-sidebar-link href="{{ route('superadmin.index') }}" :active="request()->routeIs('superadmin.index')">
+                        <x-sidebar-link href="{{ route('dashboard.index') }}" :active="request()->routeIs('dashboard.index')">
                             <i class="ti ti-layout-dashboard"></i>
                             <p>Dashboard</p>
                         </x-sidebar-link>
                     </li>
                 @endif
+
+                {{-- SUPERADMIN --}}
                 @if (auth()->user()->roles && auth()->user()->hasPermission('superadmin'))
                     <li class="nav-section">
                         <span class="sidebar-mini-icon">
@@ -26,11 +28,11 @@
                         <h4 class="text-section">Manajemen Master Data</h4>
                     </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-kategori-pelapor'))
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-kategori-tamu'))
                     <li class="nav-item">
-                        <x-sidebar-link href="{{ route('kategori-pelapor.index') }}" :active="request()->routeIs('kategori-pelapor.*')">
+                        <x-sidebar-link href="{{ route('kategori-tamu.index') }}" :active="request()->routeIs('kategori-tamu.*')">
                             <i class="ti ti-category"></i>
-                            <p>Kategori Pelapor</p>
+                            <p>Kategori Tamu</p>
                         </x-sidebar-link>
                     </li>
                 @endif
@@ -131,25 +133,7 @@
                     </li>
                 @endif
 
-                {{-- KABAG --}}
-                @if (auth()->user()->roles && auth()->user()->hasPermission('kabag'))
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('kabag.index') }}" :active="request()->routeIs('kabag.index')">
-                            <i class="ti ti-layout-dashboard"></i>
-                            <p>Dashboard</p>
-                        </x-sidebar-link>
-                    </li>
-                @endif
-
                 {{-- OPERATOR PENGADUAN --}}
-                @if (auth()->user()->roles && auth()->user()->hasPermission('operator-pengaduan'))
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('operator-pengaduan.index') }}" :active="request()->routeIs('operator-pengaduan.index')">
-                            <i class="ti ti-layout-dashboard"></i>
-                            <p>Dashboard</p>
-                        </x-sidebar-link>
-                    </li>
-                @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-pengaduan'))
                     <li class="nav-section">
                         <span class="sidebar-mini-icon">
@@ -176,14 +160,6 @@
                 @endif
                 
                 {{-- OPERATOR LAYANAN ULT --}}
-                @if (auth()->user()->roles && auth()->user()->hasPermission('operator-ult'))
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('operator-ult.index') }}" :active="request()->routeIs('operator-ult.index')">
-                            <i class="ti ti-layout-dashboard"></i>
-                            <p>Dashboard</p>
-                        </x-sidebar-link>
-                    </li>
-                @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-ult'))
                     <li class="nav-section">
                         <span class="sidebar-mini-icon">
@@ -246,14 +222,6 @@
                 @endif
                 
                 {{-- SEKRETARIS PIMPINAN --}}
-                @if (auth()->user()->roles && auth()->user()->hasPermission('sekretaris-pimpinan'))
-                    <li class="nav-item">
-                        <x-sidebar-link href="{{ route('sekretaris.index') }}" :active="request()->routeIs('sekretaris.index')">
-                            <i class="ti ti-layout-dashboard"></i>
-                            <p>Dashboard</p>
-                        </x-sidebar-link>
-                    </li>
-                @endif
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-pengajuan'))
                     <li class="nav-section">
                         <span class="sidebar-mini-icon">

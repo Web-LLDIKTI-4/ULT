@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('userid')->constrained('users')->onDelete('cascade');
             $table->foreignId('platformid')->constrained('platform_pengaduan')->onDelete('cascade');
-            $table->foreignId('kategoripelaporid')->constrained('kategori_pelapor')->onDelete('cascade');
+            $table->foreignId('kategoritamuid')->constrained('kategori_tamu')->onDelete('cascade');
             $table->foreignId('klasifikasilayananid')->constrained('klasifikasi_layanan')->onDelete('cascade');
             $table->foreignId('statuspengaduanid')->constrained('status_pengaduan')->onDelete('cascade');
             $table->foreignId('statustindaklanjutid')->constrained('status_tindaklanjut')->onDelete('cascade');

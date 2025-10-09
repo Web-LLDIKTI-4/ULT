@@ -31,35 +31,22 @@
                         label="Pilih file Excel/CSV"
                         template_link="{{ asset('templates/template_pengajuan.xlsx') }}"
                     />
-                <x-button 
-                    type="button"
-                    onclick="window.location.href='{{ request()->fullUrlWithQuery(['export' => 1, 'page' => null]) }}'"
-                    class="btn-success" 
-                >
-                    <i class="ti ti-file-export"></i> Export
-                </x-button>
+                <x-export-button 
+                    tableId="rekapitulasiPengajuanTable"
+                    exportUrl="{{ route('pengajuan.export') }}"
+                />
             </div>
         @endif
-        <x-filtering 
-            :route="route('pengajuan.rekapitulasi')"
-            :filters="[
-                [
-                    'type' => 'select',
-                    'name' => 'sort',
-                    'placeholder' => 'Pilih Urutan',
-                    'options' => [
-                        ['id' => 'newer', 'name' => 'Terbaru'],
-                        ['id' => 'older', 'name' => 'Terlama'],
-                    ],
-                    'display_field' => 'name'
-                ]
-            ]"
-        />
 
         <!-- Datatable -->
         <x-datatable
             id="rekapitulasiPengajuanTable"
             :data="$pengajuan"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
                 ['title' => 'Nama Pengusul', 'priority' => 2],

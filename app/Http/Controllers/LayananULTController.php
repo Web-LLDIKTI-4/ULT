@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class LayananULTController extends Controller
 {
@@ -13,10 +14,10 @@ class LayananULTController extends Controller
     {
         $jenis_layanan = \App\Models\JenisLayanan::all();
 
-        if (auth()->user()->roles->id === 1  || auth()->user()->roles->id === 5) {
-            $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja','tanda_terima']);
+        if (auth()->user()->roles->id === 1  || auth()->user()->roles->id === 4 || auth()->user()->roles->id === 6) {
+            $layananULT = \App\Models\LayananULT::with(['bukti_tindaklanjut', 'jenis_layanan', 'klasifikasi_layanan', 'tim_kerja','tanda_terima']);
         } else {
-            $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja','tanda_terima'])
+            $layananULT = \App\Models\LayananULT::with(['bukti_tindaklanjut', 'jenis_layanan', 'klasifikasi_layanan', 'tim_kerja','tanda_terima'])
                 ->where('userid', auth()->user()->id);
         }
 
@@ -33,11 +34,11 @@ class LayananULTController extends Controller
         $status_pengaduan = \App\Models\StatusPengaduan::all();
         $status_tindaklanjut = \App\Models\StatusTindakLanjut::all();
         $jenis_layanan = \App\Models\JenisLayanan::all();
-        $kategori_pelapor = \App\Models\KategoriPelapor::all();
+        $kategori_tamu = \App\Models\KategoriTamu::all();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
         $tim_kerja = \App\Models\TimKerja::all();
 
-        return view('layanan-ult.create', compact('status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_pelapor', 'klasifikasi_layanan', 'tim_kerja'));
+        return view('layanan-ult.create', compact('status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'tim_kerja'));
     }
 
     /**
@@ -47,7 +48,7 @@ class LayananULTController extends Controller
     {
         $request->validate([
             'jenislayananid' => 'required|exists:jenis_layanan,id',
-            'kategoripelaporid' => 'required|exists:kategori_pelapor,id',
+            'kategoritamuid' => 'required|exists:kategori_tamu,id',
             'klasifikasilayananid' => 'required|exists:klasifikasi_layanan,id',
             'timkerjaid' => 'required|exists:tim_kerja,id',
             'tanggal_masuk' => 'required|date',
@@ -65,6 +66,7 @@ class LayananULTController extends Controller
             'statustindaklanjutid' => 'required_if:jenislayananid,1|exists:status_tindaklanjut,id',
             'tanggal_tindaklanjut' => 'required_if:jenislayananid,1',
             'deskripsi_tindaklanjut' => 'required_if:jenislayananid,1',
+            'bukti_tindaklanjut_file_list.*' => 'required_if:file_bukti_tindaklanjut,1|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
@@ -74,7 +76,7 @@ class LayananULTController extends Controller
             'signature-penerima' => 'required_if:dokumen,YA',
         ], [
             'jenislayananid.required' => 'Jenis layanan harus dipilih.',
-            'kategoripelaporid.required' => 'Kategori pelapor harus dipilih.',
+            'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
             'klasifikasilayananid.required' => 'Klasifikasi layanan harus dipilih.',
             'timkerjaid.required' => 'Tim kerja harus dipilih.',
             'tanggal_masuk.required' => 'Tanggal harus diisi.',
@@ -94,6 +96,11 @@ class LayananULTController extends Controller
             'tanggal_tindaklanjut.required_if' => 'Tanggal tindak lanjut harus diisi untuk pengaduan.',
             'deskripsi_tindaklanjut.required_if' => 'Deskripsi tindak lanjut harus diisi untuk pengaduan.',
 
+            'bukti_tindaklanjut_file_list.*.required_if' => 'File bukti tindak lanjut harus diunggah jika menyertakan.',
+            'bukti_tindaklanjut_file_list.*.file' => 'File bukti tindak lanjut harus berupa file.',
+            'bukti_tindaklanjut_file_list.*.mimes' => 'File bukti tindak lanjut harus berformat: jpg, jpeg, png, pdf, doc, docx.',
+            'bukti_tindaklanjut_file_list.*.max' => 'Ukuran file bukti tindak lanjut maksimal 5MB.',
+
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
             'jumlah_berkas.required_if' => 'Jumlah berkas harus diisi.',
             'jumlah_berkas.integer' => 'Jumlah berkas harus berupa angka.',
@@ -112,7 +119,7 @@ class LayananULTController extends Controller
         $layananULT = \App\Models\LayananULT::create([
             'userid' => auth()->user()->id,
             'jenislayananid' => $request->jenislayananid,
-            'kategoripelaporid' => $request->kategoripelaporid,
+            'kategoritamuid' => $request->kategoritamuid,
             'klasifikasilayananid' => $request->klasifikasilayananid,
             'timkerjaid' => $request->timkerjaid,
             'statuspengaduanid' => $isPengaduan ? $statusId : null,
@@ -149,6 +156,22 @@ class LayananULTController extends Controller
             ]);
         }
 
+        // Handle bukti tindak lanjut file uploads for pengaduan with status tindaklanjut = 1
+        if ($isPengaduan && (string)$request->statustindaklanjutid === '1' && $request->has('file_bukti_tindaklanjut') && $request->hasFile('bukti_tindaklanjut_file_list')) {
+            foreach ($request->file('bukti_tindaklanjut_file_list') as $file) {
+                if ($file && $file->isValid()) {
+                    $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                    $file->storeAs('dokumen-bukti-tindaklanjut', $fileName, 'public');
+                    
+                    \App\Models\BuktiTindakLanjut::create([
+                        'layananultid' => $layananULT->id,
+                        'pengaduanid' => null,
+                        'file_name' => $fileName,
+                    ]);
+                }
+            }
+        }
+
         return redirect()->route('ult.index')->with('success', 'Layanan ULT berhasil ditambahkan.');
     }
 
@@ -157,7 +180,7 @@ class LayananULTController extends Controller
      */
     public function show(string $id)
     {
-        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja', 'tanda_terima', 'jenis_layanan', 'kategori_pelapor'])->findOrFail($id);
+        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja', 'tanda_terima', 'jenis_layanan', 'kategori_tamu', 'bukti_tindaklanjut'])->findOrFail($id);
         $logs = \App\Models\LogLayananULT::where('layananultid', $layananULT->id)
             ->orderByDesc('created_at')
             ->get();
@@ -169,14 +192,14 @@ class LayananULTController extends Controller
      */
     public function edit(string $id)
     {
-        $layananULT = \App\Models\LayananULT::with('tanda_terima')->findOrFail($id);
+        $layananULT = \App\Models\LayananULT::with(['tanda_terima', 'bukti_tindaklanjut'])->findOrFail($id);
         $status_pengaduan = \App\Models\StatusPengaduan::all();
         $status_tindaklanjut = \App\Models\StatusTindakLanjut::all();
         $jenis_layanan = \App\Models\JenisLayanan::all();
-        $kategori_pelapor = \App\Models\KategoriPelapor::all();
+        $kategori_tamu = \App\Models\KategoriTamu::all();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
         $tim_kerja = \App\Models\TimKerja::all();
-        return view('layanan-ult.edit', compact('layananULT', 'status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_pelapor', 'klasifikasi_layanan', 'tim_kerja'));
+        return view('layanan-ult.edit', compact('layananULT', 'status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'tim_kerja'));
     }
 
     /**
@@ -186,7 +209,7 @@ class LayananULTController extends Controller
     {
         $request->validate([
             'jenislayananid' => 'required|exists:jenis_layanan,id',
-            'kategoripelaporid' => 'required|exists:kategori_pelapor,id',
+            'kategoritamuid' => 'required|exists:kategori_tamu,id',
             'klasifikasilayananid' => 'required|exists:klasifikasi_layanan,id',
             'timkerjaid' => 'required|exists:tim_kerja,id',
             'tanggal_masuk' => 'required|date',
@@ -204,6 +227,10 @@ class LayananULTController extends Controller
             'tanggal_tindaklanjut' => 'nullable|date',
             'deskripsi_tindaklanjut' => 'nullable',
 
+            'bukti_tindaklanjut_file_list.*' => 'nullable|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
+            'delete_bukti_ids' => 'nullable|array',
+            'delete_bukti_ids.*' => 'exists:bukti_tindaklanjut,id',
+
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
             'kelengkapan' => 'required_if:dokumen,YA|in:Lengkap,Tidak Lengkap',
@@ -212,7 +239,7 @@ class LayananULTController extends Controller
             'signature-penerima' => 'nullable',
         ], [
             'jenislayananid.required' => 'Jenis layanan harus dipilih.',
-            'kategoripelaporid.required' => 'Kategori pelapor harus dipilih.',
+            'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
             'klasifikasilayananid.required' => 'Klasifikasi layanan harus dipilih.',
             'timkerjaid.required' => 'Tim kerja harus dipilih.',
             'tanggal_masuk.required' => 'Tanggal harus diisi.',
@@ -228,6 +255,9 @@ class LayananULTController extends Controller
             'deskripsi_penyelesaian_pengaduan.required_if' => 'Deskripsi penyelesaian harus diisi saat status pengaduan ditutup.',
 
             'statustindaklanjutid.required_if' => 'Status tindak lanjut harus dipilih untuk pengaduan.',
+
+            'bukti_tindaklanjut_file_list.*.mimes' => 'File bukti tindak lanjut harus berformat: jpg, jpeg, png, pdf, doc, docx.',
+            'bukti_tindaklanjut_file_list.*.max' => 'Ukuran file bukti tindak lanjut maksimal 5MB.',
 
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
             'jumlah_berkas.required_if' => 'Jumlah berkas harus diisi.',
@@ -246,7 +276,7 @@ class LayananULTController extends Controller
 
         $layananULT->update([
             'jenislayananid' => $request->jenislayananid,
-            'kategoripelaporid' => $request->kategoripelaporid,
+            'kategoritamuid' => $request->kategoritamuid,
             'klasifikasilayananid' => $request->klasifikasilayananid,
             'timkerjaid' => $request->timkerjaid,
             'statuspengaduanid' => $isPengaduan ? $statusId : null,
@@ -286,6 +316,44 @@ class LayananULTController extends Controller
         } else {
             if ($layananULT->tanda_terima) {
                 $layananULT->tanda_terima->delete();
+            }
+        }
+
+        // Handle bukti tindak lanjut file uploads for pengaduan with status tindaklanjut = 1
+        if ($isPengaduan && (string)$request->statustindaklanjutid === '1') {
+            // Hapus file yang dicentang untuk dihapus
+            $deleteIds = array_filter((array)$request->input('delete_bukti_ids', []), fn($v)=>is_numeric($v));
+            if ($deleteIds) {
+                $filesToDelete = \App\Models\BuktiTindakLanjut::where('layananultid', $layananULT->id)
+                    ->whereIn('id', $deleteIds)
+                    ->get();
+                foreach ($filesToDelete as $f) {
+                    Storage::disk('public')->delete('dokumen-bukti-tindaklanjut/' . $f->file_name);
+                    $f->delete();
+                }
+            }
+
+            // Upload file baru jika ada
+            if ($request->has('file_bukti_tindaklanjut') && $request->hasFile('bukti_tindaklanjut_file_list')) {
+                foreach ($request->file('bukti_tindaklanjut_file_list') as $file) {
+                    if ($file && $file->isValid()) {
+                        $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
+                        $file->storeAs('dokumen-bukti-tindaklanjut', $fileName, 'public');
+                        
+                        \App\Models\BuktiTindakLanjut::create([
+                            'layananultid' => $layananULT->id,
+                            'pengaduanid' => null,
+                            'file_name' => $fileName,
+                        ]);
+                    }
+                }
+            }
+        } else {
+            // Jika status tindak lanjut bukan '1', hapus semua file bukti yang ada
+            $existingFiles = \App\Models\BuktiTindakLanjut::where('layananultid', $layananULT->id)->get();
+            foreach ($existingFiles as $bukti) {
+                Storage::disk('public')->delete('dokumen-bukti-tindaklanjut/' . $bukti->file_name);
+                $bukti->delete();
             }
         }
 
@@ -340,6 +408,41 @@ class LayananULTController extends Controller
         } catch (\Exception $e) {
             \Log::error('Export error: ' . $e->getMessage());
             return redirect()->back()->with('error', 'Export gagal: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Delete specific bukti tindak lanjut file
+     */
+    public function deleteBuktiTindakLanjut($id)
+    {
+        try {
+            $buktiTindakLanjut = \App\Models\BuktiTindakLanjut::findOrFail($id);
+            
+            // Check authorization - only allow if user owns the layanan or is admin
+            $layananULT = \App\Models\LayananULT::find($buktiTindakLanjut->layananultid);
+            $pengaduan = \App\Models\Pengaduan::find($buktiTindakLanjut->pengaduanid);
+            
+            if (auth()->user()->roles->id !== 1 && auth()->user()->roles->id !== 5) {
+                // Check if user owns the layanan or pengaduan
+                if (($layananULT && $layananULT->userid !== auth()->user()->id) || 
+                    ($pengaduan && $pengaduan->userid !== auth()->user()->id)) {
+                    return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
+                }
+            }
+            
+            // Delete the file from storage
+            if ($buktiTindakLanjut->file_name) {
+                Storage::disk('public')->delete('dokumen-bukti-tindaklanjut/' . $buktiTindakLanjut->file_name);
+            }
+            
+            // Delete the record
+            $buktiTindakLanjut->delete();
+            
+            return response()->json(['success' => true, 'message' => 'Bukti tindak lanjut berhasil dihapus']);
+            
+        } catch (\Exception $e) {
+            return response()->json(['success' => false, 'message' => 'Error: ' . $e->getMessage()], 500);
         }
     }
 }

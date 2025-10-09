@@ -6,7 +6,7 @@
     <div class="card p-3">
         <div class="d-flex justify-content-end gap-3 mb-5">
             {{-- OPERATOR PENGADUAN dan SUPERADMIN --}}
-            @if (auth()->user()->roleid === 3 || auth()->user()->roleid === 1)
+            @if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 3 || auth()->user()->roles->id === 4 || auth()->user()->roles->id === 6)
                 <x-button 
                     type="button"
                     class="btn btn-primary"
@@ -26,7 +26,7 @@
                 />
             @endif
 
-            @if (auth()->user()->roleid === 3 || auth()->user()->roleid === 1 || auth()->user()->roleid === 5)
+            @if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 3 || auth()->user()->roles->id === 4 || auth()->user()->roles->id === 6)
                 <x-export-button 
                     tableId="pengaduanTable" 
                     exportUrl="{{ route('pengaduan.export') }}"
@@ -112,7 +112,7 @@
                                 <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('pengaduan.detail', $item->id) }}'" title="Lihat Detail">
                                     <i class="ti ti-eye"></i>
                                 </button>
-                                @if (auth()->user()->roleid === 3 || auth()->user()->roleid === 1)
+                                @if (auth()->user()->roleid === 1  || auth()->user()->roleid === 3 || auth()->user()->roleid === 4 || auth()->user()->roleid === 6)
                                     <button type="button" class="btn btn-primary btn-sm" onclick="window.location.href='{{ route('pengaduan.edit', $item->id) }}'" title="Edit">
                                         <i class="ti ti-pencil"></i>
                                     </button>

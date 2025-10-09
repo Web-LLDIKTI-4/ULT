@@ -13,7 +13,7 @@ class LayananULT extends Model
     protected $fillable = [
         'userid',
         'jenislayananid',
-        'kategoripelaporid',
+        'kategoritamuid',
         'klasifikasilayananid',
         'timkerjaid',
         'statuspengaduanid',
@@ -43,9 +43,9 @@ class LayananULT extends Model
         return $this->belongsTo(JenisLayanan::class, 'jenislayananid');
     }
 
-    public function kategori_pelapor()
+    public function kategori_tamu()
     {
-        return $this->belongsTo(KategoriPelapor::class, 'kategoripelaporid');
+        return $this->belongsTo(KategoriTamu::class, 'kategoritamuid');
     }
 
     public function klasifikasi_layanan()
@@ -75,5 +75,9 @@ class LayananULT extends Model
 
     public function tanda_terima() {
         return $this->hasOne(TandaTerima::class, 'layananultid');
+    }
+
+    public function bukti_tindaklanjut() {
+        return $this->hasMany(BuktiTindakLanjut::class, 'layananultid');
     }
 }

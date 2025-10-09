@@ -26,7 +26,7 @@ class PengaduanController extends Controller
         if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 5) {
             $query = \App\Models\Pengaduan::with([
                 'user',
-                'kategori_pelapor',
+                'kategori_tamu',
                 'klasifikasi_layanan',
                 'status_tindak_lanjut',
                 'status_pengaduan',
@@ -35,7 +35,7 @@ class PengaduanController extends Controller
         } else {
             $query = \App\Models\Pengaduan::with([
                 'user',
-                'kategori_pelapor',
+                'kategori_tamu',
                 'klasifikasi_layanan',
                 'status_tindak_lanjut',
                 'status_pengaduan',
@@ -55,13 +55,13 @@ class PengaduanController extends Controller
     public function create()
     {
         $platform_pengaduan = \App\Models\PlatformPengaduan::all();
-        $kategori_pelapor = \App\Models\KategoriPelapor::all();
+        $kategori_tamu = \App\Models\KategoriTamu::all();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
         $status_tindaklanjut = \App\Models\StatusTindakLanjut::all();
         $status_pengaduan = \App\Models\StatusPengaduan::all();
         $tim_kerja = \App\Models\TimKerja::all();
 
-        return view('pengaduan.create', compact('platform_pengaduan', 'kategori_pelapor', 'klasifikasi_layanan', 'status_tindaklanjut', 'tim_kerja', 'status_pengaduan'));
+        return view('pengaduan.create', compact('platform_pengaduan', 'kategori_tamu', 'klasifikasi_layanan', 'status_tindaklanjut', 'tim_kerja', 'status_pengaduan'));
     }
 
     /**
@@ -72,7 +72,7 @@ class PengaduanController extends Controller
         // Validation disesuaikan: deskripsi_tindaklanjut tetap visible dan opsional
         $request->validate([
             'platformid' => 'required|exists:platform_pengaduan,id',
-            'kategoripelaporid' => 'required|exists:kategori_pelapor,id',
+            'kategoritamuid' => 'required|exists:kategori_tamu,id',
             'klasifikasilayananid' => 'required|exists:klasifikasi_layanan,id',
             'statuspengaduanid' => 'required|exists:status_pengaduan,id',
             'statustindaklanjutid' => 'required|exists:status_tindaklanjut,id',
@@ -97,7 +97,7 @@ class PengaduanController extends Controller
             'nomor_agenda' => 'required_if:platformid,5|max:100',
         ], [
             'platformid.required' => 'Platform harus dipilih.',
-            'kategoripelaporid.required' => 'Kategori pelapor harus dipilih.',
+            'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
             'klasifikasilayananid.required' => 'Klasifikasi layanan harus dipilih.',
             'statuspengaduanid.required' => 'Status pengaduan harus dipilih.',
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
@@ -131,7 +131,7 @@ class PengaduanController extends Controller
         $pengaduan = Pengaduan::create([
             'userid' => auth()->id(),
             'platformid' => $request->platformid,
-            'kategoripelaporid' => $request->kategoripelaporid,
+            'kategoritamuid' => $request->kategoritamuid,
             'klasifikasilayananid' => $request->klasifikasilayananid,
             'statuspengaduanid' => $request->statuspengaduanid,
             'statustindaklanjutid' => $request->statustindaklanjutid,
@@ -186,7 +186,7 @@ class PengaduanController extends Controller
     {
         $pengaduan = \App\Models\Pengaduan::with([
             'user',
-            'kategori_pelapor',
+            'kategori_tamu',
             'klasifikasi_layanan',
             'status_tindak_lanjut', // fixed wrong 'status_layanan'
             'status_pengaduan',
@@ -205,13 +205,13 @@ class PengaduanController extends Controller
     {
         $pengaduan = \App\Models\Pengaduan::findOrFail($id);
         $platform_pengaduan = \App\Models\PlatformPengaduan::all();
-        $kategori_pelapor = \App\Models\KategoriPelapor::all();
+        $kategori_tamu = \App\Models\KategoriTamu::all();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
         $status_tindaklanjut = \App\Models\StatusTindakLanjut::all();
         $tim_kerja = \App\Models\TimKerja::all();
         $status_pengaduan = \App\Models\StatusPengaduan::all();
 
-        return view('pengaduan.edit', compact('pengaduan', 'platform_pengaduan', 'kategori_pelapor', 'klasifikasi_layanan', 'status_tindaklanjut', 'tim_kerja', 'status_pengaduan'));
+        return view('pengaduan.edit', compact('pengaduan', 'platform_pengaduan', 'kategori_tamu', 'klasifikasi_layanan', 'status_tindaklanjut', 'tim_kerja', 'status_pengaduan'));
     }
 
     /**
@@ -224,7 +224,7 @@ class PengaduanController extends Controller
         // Validasi disesuaikan dengan create: tanggal_tindaklanjut required, deskripsi_tindaklanjut required
         $request->validate([
             'platformid' => 'required|exists:platform_pengaduan,id',
-            'kategoripelaporid' => 'required|exists:kategori_pelapor,id',
+            'kategoritamuid' => 'required|exists:kategori_tamu,id',
             'klasifikasilayananid' => 'required|exists:klasifikasi_layanan,id',
             'statuspengaduanid' => 'required|exists:status_pengaduan,id',
             'statustindaklanjutid' => 'required|exists:status_tindaklanjut,id',
@@ -248,7 +248,7 @@ class PengaduanController extends Controller
             'nomor_agenda' => 'required_if:platformid,5|max:100',
         ], [
             'platformid.required' => 'Platform harus dipilih.',
-            'kategoripelaporid.required' => 'Kategori pelapor harus dipilih.',
+            'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
             'klasifikasilayananid.required' => 'Klasifikasi layanan harus dipilih.',
             'statuspengaduanid.required' => 'Status pengaduan harus dipilih.',
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
@@ -281,7 +281,7 @@ class PengaduanController extends Controller
         $pengaduan->update([
             // userid tidak diubah karena user pembuat tidak boleh berubah
             'platformid' => $request->platformid,
-            'kategoripelaporid' => $request->kategoripelaporid,
+            'kategoritamuid' => $request->kategoritamuid,
             'klasifikasilayananid' => $request->klasifikasilayananid,
             'statuspengaduanid' => $request->statuspengaduanid,
             'statustindaklanjutid' => $request->statustindaklanjutid,
@@ -465,7 +465,7 @@ class PengaduanController extends Controller
             $search = $request->get('query');
             $query = \App\Models\Pengaduan::with([
                 'user',
-                'kategori_pelapor',
+                'kategori_tamu',
                 'klasifikasi_layanan',
                 'status_tindak_lanjut',
                 'status_pengaduan',

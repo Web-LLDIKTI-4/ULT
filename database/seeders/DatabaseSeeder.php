@@ -42,8 +42,8 @@ class DatabaseSeeder extends Seeder
         $permRoles = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Roles', 'group_name' => 'manage-roles'], []
         );
-        $permKategoriPelapor = Permissions::firstOrCreate(
-            ['permission_name' => 'Manajemen Kategori Pelapor', 'group_name' => 'manage-kategori-pelapor'], []
+        $permKategoriTamu = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Kategori Tamu', 'group_name' => 'manage-kategori-tamu'], []
         );
         $permPlatformPengaduan = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Platform Pengaduan', 'group_name' => 'manage-platform-pengaduan'], []
@@ -105,7 +105,7 @@ class DatabaseSeeder extends Seeder
             $permRoles->id, 
             $permKlasifikasiLayanan->id,
             $permJenisLayanan->id,
-            $permKategoriPelapor->id, 
+            $permKategoriTamu->id, 
             $permPlatformPengaduan->id,
             $permStatusTindaklanjut->id, 
             $permStatusPengaduan->id,
@@ -132,18 +132,24 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // ID 4
+        $roleAdminOperatorULT = Role::firstOrCreate(['jenis_role' => 'ADMIN OPERATOR PENGADUAN DAN ULT'], []);
+        $roleAdminOperatorULT->permissions()->syncWithoutDetaching([
+            $permHalamanOperatorPengaduan->id, $permPengaduan->id, $permHalamanOperatorULT->id, $permULT->id
+        ]);
+
+        // ID 5
         $roleOperatorULT = Role::firstOrCreate(['jenis_role' => 'OPERATOR ULT'], []);
         $roleOperatorULT->permissions()->syncWithoutDetaching([
             $permHalamanOperatorULT->id, $permULT->id, $permAntrian->id
         ]);
 
-        // ID 5
+        // ID 6
         $roleKabag = Role::firstOrCreate(['jenis_role' => 'KEPALA BAGIAN'], []);
         $roleKabag->permissions()->syncWithoutDetaching([
             $permHalamanKabag->id, $permULT->id, $permPengaduan->id
         ]);
 
-        // ID 6
+        // ID 7
         $rolePengusul = Role::firstOrCreate(['jenis_role' => 'PENGUSUL'], []);
         $rolePengusul->permissions()->syncWithoutDetaching([$permHalamanPengusul->id]);
 
@@ -173,14 +179,27 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // Operator Layanan
+        // Admin Operator Pengaduan dan ULT
+        $user = User::firstOrCreate(
+            ['email' => 'operatorpengaduandanult@mail.com'],
+            [
+                'roleid' => $roleAdminOperatorULT->id,
+                'name' => 'Operator Pengaduan dan ULT',
+                'username' => 'operatorpengaduandanult',
+                'phone' => '6281234567892',
+                'password' => Hash::make('123'),
+                'status_account' => null,
+            ]
+        );
+
+        // Operator Pengaduan
         $user = User::firstOrCreate(
             ['email' => 'op@mail.com'],
             [
                 'roleid' => $roleOperator->id,
                 'name' => 'Operator Pengaduan',
                 'username' => 'operatorpengaduan',
-                'phone' => '6281234567892',
+                'phone' => '6281234567893',
                 'password' => Hash::make('123'),
                 'status_account' => null,
             ]
@@ -193,7 +212,7 @@ class DatabaseSeeder extends Seeder
                 'roleid' => $roleOperatorULT->id,
                 'name' => 'Operator ULT',
                 'username' => 'operatorult',
-                'phone' => '6281234567893',
+                'phone' => '6281234567894',
                 'password' => Hash::make('123'),
                 'status_account' => null,
             ]
@@ -206,7 +225,7 @@ class DatabaseSeeder extends Seeder
                 'roleid' => $roleSekretaris->id,
                 'name' => 'Sekretaris',
                 'username' => 'sekretaris',
-                'phone' => '6281234567894',
+                'phone' => '6281234567895',
                 'password' => Hash::make('123'),
                 'status_account' => null,
             ]
@@ -219,7 +238,7 @@ class DatabaseSeeder extends Seeder
                 'roleid' => $rolePengusul->id,
                 'name' => 'Pengusul',
                 'username' => 'pengusul',
-                'phone' => '6281234567895',
+                'phone' => '6281234567896',
                 'password' => Hash::make('123'),
                 'status_account' => 'active',
             ]
@@ -230,7 +249,12 @@ class DatabaseSeeder extends Seeder
             [
                 'app_name' => 'Sistem Penerima Layanan Tamu',
                 'instansi' => 'LLDIKTI Wilayah IV',
-                'theme_color' => '#1570e8'
+                'theme_color' => '#1570e8',
+                'link_tiktok' => 'https://www.tiktok.com/@lldiktiwilayah4',
+                'link_x' => 'https://x.com/lldiktiwilayah4?s=09',
+                'link_instagram' => 'https://www.instagram.com/lldiktiwilayah4?utm_medium=copy_link',
+                'link_facebook' => 'https://www.facebook.com/lldiktiwilayah4/?tsid=0.24115179413463506&source=result',
+                'link_youtube' => 'https://www.youtube.com/c/LLDIKTIWILAYAH4',
             ]
         );
 
@@ -241,12 +265,12 @@ class DatabaseSeeder extends Seeder
         \App\Models\PlatformPengaduan::firstOrCreate(['nama_platform' => 'Lapor']);
         \App\Models\PlatformPengaduan::firstOrCreate(['nama_platform' => '4Empat']);
 
-        // Kategori Pelapor
-        \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Umum']);
-        \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Mahasiswa']);
-        \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Dosen']);
-        \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Yayasan']);
-        \App\Models\KategoriPelapor::firstOrCreate(['nama_kategori' => 'Lembaga']);
+        // Kategori Tamu
+        \App\Models\KategoriTamu::firstOrCreate(['nama_kategori' => 'Umum']);
+        \App\Models\KategoriTamu::firstOrCreate(['nama_kategori' => 'Mahasiswa']);
+        \App\Models\KategoriTamu::firstOrCreate(['nama_kategori' => 'Dosen']);
+        \App\Models\KategoriTamu::firstOrCreate(['nama_kategori' => 'Yayasan']);
+        \App\Models\KategoriTamu::firstOrCreate(['nama_kategori' => 'Lembaga']);
 
         // Klasifikasi Layanan
         \App\Models\KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => 'Konflik Jabatan']);

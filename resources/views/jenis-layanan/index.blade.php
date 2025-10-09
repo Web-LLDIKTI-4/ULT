@@ -12,13 +12,16 @@
                 <i class="ti ti-plus"></i> Tambah Data
             </x-button>
         </div>
-        {{-- Filtering --}}
-        <x-filtering :route="route('jenis-layanan.index')" />
         
         {{-- Datatable --}}
         <x-datatable 
             id="tableJenisLayanan"
             :data="$jenis_layanan"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Jenis Layanan'],

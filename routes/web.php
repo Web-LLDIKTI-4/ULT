@@ -22,7 +22,7 @@ use App\Http\Controllers\JadwalKegiatanController;
 use App\Http\Controllers\PJKegiatanController;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\UsersController;
-use App\Http\Controllers\KategoriPelaporController;
+use App\Http\Controllers\KategoriTamuController;
 use App\Http\Controllers\KlasifikasiLayananController;
 use App\Http\Controllers\StatusLayananController;
 use App\Http\Controllers\TimKerjaController;
@@ -49,15 +49,12 @@ Route::get('/', function () {
     if ($user->roles && $user->roles->id) {
         switch ($user->roles->id) {
             case 1: // SUPERADMIN
-                return redirect()->route('superadmin.index');
             case 2: // Sekretaris
-                return redirect()->route('sekretaris.index');
             case 3: // Operator pengaduan
-                return redirect()->route('operator-pengaduan.index');
-            case 4: // Operator ULT
-                return redirect()->route('operator-ult.index');
-            case 5: // KABAG
-                return redirect()->route('kabag.index');
+            case 4: // Admin Operator ULT
+            case 5: // Operator ULT
+            case 6: // KABAG
+                return redirect()->route('dashboard.index');
             default:
                 return redirect()->route('pengusul.index');
         }
@@ -86,6 +83,8 @@ Route::middleware('guest')->group(function () {
 
 //  Route yang dapat diakses jika user sudah login
 Route::middleware('auth')->group(function () {
+    Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard.index');
+
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
     Route::get('/notifications/check-new', [\App\Http\Controllers\NotificationController::class, 'checkNew']);
     Route::get('/notifications/create', [\App\Http\Controllers\NotificationController::class, 'create']);
@@ -180,30 +179,30 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:manage-pengajuan')->group(function () {
-        Route::get('pengajuan', [PengajuanAudiensiController::class, 'index'])->name('pengajuan.index');
-        Route::get('pengajuan/rekapitulasi', [PengajuanAudiensiController::class, 'rekapPengajuan'])->name('pengajuan.rekapitulasi');
-        Route::get('pengajuan/{id}/show', [PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
+        Route::get('pengajuan', [\App\Http\Controllers\PengajuanAudiensiController::class, 'index'])->name('pengajuan.index');
+        Route::get('pengajuan/rekapitulasi', [\App\Http\Controllers\PengajuanAudiensiController::class, 'rekapPengajuan'])->name('pengajuan.rekapitulasi');
+        Route::get('pengajuan/{id}/show', [\App\Http\Controllers\PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
 
-        Route::get('pengajuan/{id}/edit', [PengajuanAudiensiController::class, 'edit'])->name('pengajuan.edit');
-        Route::put('pengajuan/{id}/update', [PengajuanAudiensiController::class, 'update'])->name('pengajuan.update');
+        Route::get('pengajuan/{id}/edit', [\App\Http\Controllers\PengajuanAudiensiController::class, 'edit'])->name('pengajuan.edit');
+        Route::put('pengajuan/{id}/update', [\App\Http\Controllers\PengajuanAudiensiController::class, 'update'])->name('pengajuan.update');
 
-        Route::get('pengajuan/export', [PengajuanAudiensiController::class, 'export'])->name('pengajuan.export');
-        Route::post('pengajuan/import', [PengajuanAudiensiController::class, 'import'])->name('pengajuan.import');
+        Route::post('pengajuan/import', [\App\Http\Controllers\PengajuanAudiensiController::class, 'import'])->name('pengajuan.import');
+        Route::get('pengajuan/export', [\App\Http\Controllers\PengajuanAudiensiController::class, 'export'])->name('pengajuan.export');
     });
 
-    Route::middleware('permission:manage-kategori-pelapor')->group(function () {
-        Route::get('kategori-pelapor', [KategoriPelaporController::class, 'index'])->name('kategori-pelapor.index');
+    Route::middleware('permission:manage-kategori-tamu')->group(function () {
+        Route::get('kategori-tamu', [KategoriTamuController::class, 'index'])->name('kategori-tamu.index');
 
-        Route::get('kategori-pelapor/create', [KategoriPelaporController::class, 'create'])->name('kategori-pelapor.create');
-        Route::post('kategori-pelapor/store', [KategoriPelaporController::class, 'store'])->name('kategori-pelapor.store');
+        Route::get('kategori-tamu/create', [KategoriTamuController::class, 'create'])->name('kategori-tamu.create');
+        Route::post('kategori-tamu/store', [KategoriTamuController::class, 'store'])->name('kategori-tamu.store');
 
-        Route::get('kategori-pelapor/{id}/edit', [KategoriPelaporController::class, 'edit'])->name('kategori-pelapor.edit');
-        Route::put('kategori-pelapor/{id}/update', [KategoriPelaporController::class, 'update'])->name('kategori-pelapor.update');
+        Route::get('kategori-tamu/{id}/edit', [KategoriTamuController::class, 'edit'])->name('kategori-tamu.edit');
+        Route::put('kategori-tamu/{id}/update', [KategoriTamuController::class, 'update'])->name('kategori-tamu.update');
 
-        Route::delete('kategori-pelapor/{id}/delete', [KategoriPelaporController::class, 'destroy'])->name('kategori-pelapor.destroy');
+        Route::delete('kategori-tamu/{id}/delete', [KategoriTamuController::class, 'destroy'])->name('kategori-tamu.destroy');
 
-        Route::post('kategori-pelapor/import', [KategoriPelaporController::class, 'import'])->name('kategori-pelapor.import');
-        Route::get('kategori-pelapor/export', [KategoriPelaporController::class, 'export'])->name('kategori-pelapor.export');
+        Route::post('kategori-tamu/import', [KategoriTamuController::class, 'import'])->name('kategori-tamu.import');
+        Route::get('kategori-tamu/export', [KategoriTamuController::class, 'export'])->name('kategori-tamu.export');
     });
 
     Route::middleware('permission:manage-platform-pengaduan')->group(function () {
@@ -317,6 +316,9 @@ Route::middleware('auth')->group(function () {
 
         Route::get('ult/{id}/show', [\App\Http\Controllers\LayananULTController::class, 'show'])->name('ult.detail');
         Route::delete('ult/{id}/delete', [\App\Http\Controllers\LayananULTController::class, 'destroy'])->name('ult.destroy');
+        
+        // Route untuk menghapus bukti tindak lanjut individual
+        Route::delete('ult/bukti-tindaklanjut/{id}', [\App\Http\Controllers\LayananULTController::class, 'deleteBuktiTindakLanjut'])->name('ult.deleteBuktiTindakLanjut');
 
         Route::post('ult/import', [\App\Http\Controllers\LayananULTController::class, 'import'])->name('ult.import');
         Route::get('ult/export', [\App\Http\Controllers\LayananULTController::class, 'export'])->name('ult.export');

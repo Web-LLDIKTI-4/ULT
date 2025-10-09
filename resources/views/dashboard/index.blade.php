@@ -1,72 +1,78 @@
 <x-app>
     <x-slot:title>Dashboard</x-slot:title>
 
-    <div class="card p-3">
-        <h1>DATA PENGADUAN <br /> UNIT LAYANAN TERPADU LLDIKTI WILAYAH IV</h1>
-    </div>
-    <div class="card p-3">
-        <h5 class="text-muted text-center mb-3">Total Data Pengaduan Per Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
-        <div id="chart-line-total-pengaduan"></div>
-    </div>
-    <div class="card p-3">
-        <h5 class="text-muted text-center mb-3">Total Data Pengaduan Per Platform Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
-        <div id="chart-line-total-pengaduan-per-platform"></div>
-    </div>
-
-    <div class="d-flex flex-column flex-md-row gap-3">
-        <div class="card p-3 col">
-            <h5 class="text-muted text-center mb-3">Total Status Pengaduan</h5>
-            <div id="chart-pie-status-pengaduan"></div>
-        </div>
-        <div class="card p-3 col">
-            <h5 class="text-muted text-center mb-3">Status Tindaklanjut Pengaduan</h5>
-            <div id="chart-pie-status-tindaklanjut"></div>
-        </div>
-    </div>
-    <div class="card p-3">
-        <h5 class="text-muted text-center mb-3">5 Kategori Pelapor Terbanyak</h5>
-        <div id="chart-bar-top-kategori-pelapor"></div>
-    </div>
-
-    <div class="card p-3">
-        <h1>DATA LAYANAN TAMU <br /> UNIT LAYANAN TERPADU LLDIKTI WILAYAH IV</h1>
-    </div>
-    <div class="card p-3">
-        <h5 class="text-muted text-center mb-3">Jumlah Total Layanan Per Bulan Tahun {{ date('Y') }}</h5>
-        <div id="chart-line-total-layanan-per-bulan"></div>
-    </div>
-
-    <div class="d-flex flex-column flex-md-row gap-3">
-        <div class="card p-3 col">
-            <h5 class="text-muted text-center mb-3">5 Jenis Layanan Terbanyak</h5>
-            <div id="chart-bar-top-jenis-layanan"></div>
-        </div>
-        <div class="card p-3 col">
-            <h5 class="text-muted text-center mb-3">Total Layanan Berdasarkan Tim Kerja</h5>
-            <div id="chart-bar-timkerja"></div>
-        </div>
-    </div>
-
-    <div class="card p-3">
-        <h1>DATA PENGAJUAN AUDIENSI <br /> UNIT LAYANAN TERPADU LLDIKTI WILAYAH IV</h1>
-    </div>
-    <div class="card p-3 col">
-        <h5 class="text-muted text-center">Total Pengajuan Audiensi Tiap Bulan Tahun {{ date('Y') }}</h5>
-        <div id="chart-line-total-every-month-this-year" class="position-relative"></div>
-    </div>
-    <div class="d-flex flex-column flex-md-row gap-3">
-        <div class="card p-3 col">
-            <h5 class="text-muted text-center">Jumlah Data Pengajuan Audiensi Per Status Tahun {{ date('Y') }}</h5>
-            <div id="chart-line-count-every-status-every-months-this-year" class="position-relative"></div>
-        </div>
-        
+    @if (in_array(auth()->user()->roleid, [1, 3, 4, 6]))
         <div class="card p-3">
-            <h5 class="text-muted text-center">Jumlah Pengajuan Audiensi Per Status Bulan {{ date('F Y') }}</h5>
-            <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
-                <div id="chart-pie-count-every-status-every-months-this-year" class="position-relative"></div>
+            <h1>DATA PENGADUAN <br /> UNIT LAYANAN TERPADU LLDIKTI WILAYAH IV</h1>
+        </div>
+        <div class="card p-3">
+            <h5 class="text-muted text-center mb-3">Total Data Pengaduan Per Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
+            <div id="chart-line-total-pengaduan"></div>
+        </div>
+        <div class="card p-3">
+            <h5 class="text-muted text-center mb-3">Total Data Pengaduan Per Platform Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
+            <div id="chart-line-total-pengaduan-per-platform"></div>
+        </div>
+
+        <div class="d-flex flex-column flex-md-row gap-3">
+            <div class="card p-3 col">
+                <h5 class="text-muted text-center mb-3">Total Status Pengaduan</h5>
+                <div id="chart-pie-status-pengaduan"></div>
+            </div>
+            <div class="card p-3 col">
+                <h5 class="text-muted text-center mb-3">Status Tindaklanjut Pengaduan</h5>
+                <div id="chart-pie-status-tindaklanjut"></div>
             </div>
         </div>
-    </div>
+        <div class="card p-3">
+            <h5 class="text-muted text-center mb-3">5 Kategori Tamu Terbanyak</h5>
+            <div id="chart-bar-top-kategori-pelapor"></div>
+        </div>
+    @endif
+
+    @if (in_array(auth()->user()->roleid, [1, 4, 5, 6]))
+        <div class="card p-3">
+            <h1>DATA LAYANAN TAMU <br /> UNIT LAYANAN TERPADU LLDIKTI WILAYAH IV</h1>
+        </div>
+        <div class="card p-3">
+            <h5 class="text-muted text-center mb-3">Jumlah Total Layanan Per Bulan Tahun {{ date('Y') }}</h5>
+            <div id="chart-line-total-layanan-per-bulan"></div>
+        </div>
+
+        <div class="d-flex flex-column flex-md-row gap-3">
+            <div class="card p-3 col">
+                <h5 class="text-muted text-center mb-3">5 Jenis Layanan Terbanyak</h5>
+                <div id="chart-bar-top-jenis-layanan"></div>
+            </div>
+            <div class="card p-3 col">
+                <h5 class="text-muted text-center mb-3">Total Layanan Berdasarkan Tim Kerja</h5>
+                <div id="chart-bar-timkerja"></div>
+            </div>
+        </div>
+    @endif
+
+    @if (in_array(auth()->user()->roleid, [1, 2]))
+        <div class="card p-3">
+            <h1>DATA PENGAJUAN AUDIENSI <br /> UNIT LAYANAN TERPADU LLDIKTI WILAYAH IV</h1>
+        </div>
+        <div class="card p-3 col">
+            <h5 class="text-muted text-center">Total Pengajuan Audiensi Tiap Bulan Tahun {{ date('Y') }}</h5>
+            <div id="chart-line-total-every-month-this-year" class="position-relative"></div>
+        </div>
+        <div class="d-flex flex-column flex-md-row gap-3">
+            <div class="card p-3 col">
+                <h5 class="text-muted text-center">Jumlah Data Pengajuan Audiensi Per Status Tahun {{ date('Y') }}</h5>
+                <div id="chart-line-count-every-status-every-months-this-year" class="position-relative"></div>
+            </div>
+            
+            <div class="card p-3">
+                <h5 class="text-muted text-center">Jumlah Pengajuan Audiensi Per Status Bulan {{ date('F Y') }}</h5>
+                <div class="d-flex align-items-center justify-content-center" style="height: 100%;">
+                    <div id="chart-pie-count-every-status-every-months-this-year" class="position-relative"></div>
+                </div>
+            </div>
+        </div>
+    @endif
 
     <style>
         #chart-line-total-pengaduan,
@@ -172,8 +178,8 @@
                 }).render();
             }
 
-            // Bar chart kategori pelapor 5 terbanyak
-            const topKategori = @json($kategori_pelapor ?? []);
+            // Bar chart kategori tamu 5 terbanyak
+            const topKategori = @json($kategori_tamu ?? []);
             const kategoriLabels = topKategori.map(item => item.nama_kategori);
             const kategoriData = topKategori.map(item => item.jumlah);
             window.ApexCharts && (new ApexCharts(document.getElementById('chart-bar-top-kategori-pelapor'), {

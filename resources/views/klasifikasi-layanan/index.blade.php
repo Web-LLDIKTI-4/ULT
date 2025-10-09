@@ -14,13 +14,15 @@
             </x-button>
         </div>
         
-        {{-- Filtering --}}
-        <x-filtering :route="route('klasifikasi-layanan.index')" />
-        
         {{-- Datatable --}}
         <x-datatable 
             id="tableKlasifikasiLayanan"
             :data="$klasifikasi_layanan"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Klasifikasi'],

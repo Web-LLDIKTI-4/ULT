@@ -12,62 +12,18 @@ class PengajuanAudiensiController extends Controller
      */
     public function index(Request $request) {
         $query = \App\Models\PengajuanAudiensi::with('user')
-            ->whereNotIn('status', ['approved', 'draft']); // tampilkan data selain status approved dan draft
+            ->whereNotIn('status', ['approved']); 
 
-        if (request('query')) {
-            $query->where(function($q) {
-                $q->where('perihal', 'like', '%' . request('query') . '%')
-                  ->orWhere('deskripsi', 'like', '%' . request('query') . '%');
-            });
-        }
-
-        if (request('status')) {
-            $query->where('status', request('status'));
-        }
-
-        if (request('sort')) {
-            $query->orderBy('created_at', request('sort') === 'newer' ? 'desc' : 'asc');
-        }
-
-        // Jika diminta export
-        if ($request->boolean('export')) {
-            $filters = $request->only(['sort','query','status']);
-            return \Maatwebsite\Excel\Facades\Excel::download(
-                new \App\Exports\PengajuanExport($filters, 'non_approved'),
-                'pengajuan-audiensi__' . date('Y-m-d-His') . '.xlsx'
-            );
-        }
-
-        $pengajuan = $query->paginate(request('limit', 5));
+        $pengajuan = $query->orderBy('created_at', 'desc')->get();
 
         return view('pengajuan.index', compact('pengajuan'));
     }
 
     public function rekapPengajuan(Request $request) {
         $query = \App\Models\PengajuanAudiensi::with('user')
-            ->where('status', '=', 'approved'); // tampilkan data dengan status approved
+            ->where('status', '=', 'approved'); 
 
-        if (request('query')) {
-            $query->where(function($q) {
-                $q->where('perihal', 'like', '%' . request('query') . '%')
-                  ->orWhere('deskripsi', 'like', '%' . request('query') . '%');
-            });
-        }
-
-        if (request('sort')) {
-            $query->orderBy('created_at', request('sort') === 'newer' ? 'desc' : 'asc');
-        }
-
-        // Jika diminta export
-        if ($request->boolean('export')) {
-            $filters = $request->only(['sort','query','status']);
-            return \Maatwebsite\Excel\Facades\Excel::download(
-                new \App\Exports\PengajuanExport($filters, 'approved'),
-                'rekap-pengajuan-audiensi__' . date('Y-m-d-His') . '.xlsx'
-            );
-        }
-
-        $pengajuan = $query->paginate(request('limit', 5));
+        $pengajuan = $query->orderBy('created_at', 'desc')->get();
 
         return view('pengajuan.rekapitulasi.index', compact('pengajuan'));
     }
@@ -220,8 +176,20 @@ class PengajuanAudiensiController extends Controller
     /**
      * Export pengajuan data to Excel.
      */
-    public function export()
+    public function export(\Illuminate\Http\Request $request)
     {
-        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\PengajuanExport, 'pengajuan.xlsx');
-    }   
+        try {
+            $filters = $request->only(['query']);
+            $filename = 'pengajuan_audiensi_' . date('Y-m-d-His') . '.xlsx';
+            
+            return \Maatwebsite\Excel\Facades\Excel::download(
+                new \App\Exports\PengajuanExport($filters, auth()->user()),
+                $filename
+            );
+            
+        } catch (\Exception $e) {
+            \Log::error('Export error: ' . $e->getMessage());
+            return redirect()->back()->with('error', 'Export gagal: ' . $e->getMessage());
+        }
+    }
 }

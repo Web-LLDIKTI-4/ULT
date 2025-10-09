@@ -2,11 +2,14 @@
     <x-slot:title>Pengajuan Audiensi</x-slot:title>
 
     <div class="card p-3">
-        <x-filtering :route="route('pengusul.pengajuan.draft')" />
-
         <!-- Data Table -->
         <x-datatable
             :data="$pengajuan"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
                 ['title' => 'Perihal', 'priority' => 2],

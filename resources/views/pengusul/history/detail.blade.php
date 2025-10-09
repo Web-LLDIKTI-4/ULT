@@ -1,7 +1,7 @@
 <x-app>
     <x-slot:title>Detail Pengajuan Audiensi</x-slot:title>
 
-    <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col">
+    <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
         <table class="table table-borderless mb-4">
             <tr>
                 <td class="fw-semibold" style="width: 300px;">Nama Pengusul</td>

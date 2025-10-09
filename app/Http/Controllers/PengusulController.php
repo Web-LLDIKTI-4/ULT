@@ -19,17 +19,8 @@ class PengusulController extends Controller
 
     public function draft() {
         $query = \App\Models\PengajuanAudiensi::where('userid', auth()->id())
-            ->where('status', 'draft'); // Hanya tampilkan status draft
-
-        if ($search = request('query')) {
-            $query->where(function($q) use ($search) {
-                $q->where('perihal', 'like', "%{$search}%")
-                  ->orWhere('deskripsi', 'like', "%{$search}%");
-            });
-        }
-
-        $limit = request('limit', 5);
-        $pengajuan = $query->orderBy('created_at', 'desc')->paginate($limit);
+            ->where('status', 'draft'); 
+        $pengajuan = $query->orderBy('created_at', 'desc')->get();
 
         return view('pengusul.draft.index', compact('pengajuan'));
     }
@@ -40,21 +31,8 @@ class PengusulController extends Controller
     public function history()
     {
         $query = \App\Models\PengajuanAudiensi::where('userid', auth()->id())
-            ->where('status', '!=', 'draft'); // Hanya tampilkan selain status draft
-
-        if ($search = request('query')) {
-            $query->where(function($q) use ($search) {
-            $q->where('perihal', 'like', "%{$search}%")
-              ->orWhere('deskripsi', 'like', "%{$search}%");
-            });
-        }
-
-        if (request()->has('status') && in_array(request('status'), ['pending', 'approved', 'declined'])) {
-            $query->where('status', request('status'));
-        }
-
-        $limit = request('limit', 5);
-        $pengajuan = $query->orderBy('created_at', 'desc')->paginate($limit);
+            ->where('status', '!=', 'draft'); 
+        $pengajuan = $query->orderBy('created_at', 'desc')->get();
 
         return view('pengusul.history.index', compact('pengajuan'));
     }

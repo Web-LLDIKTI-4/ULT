@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Kategori Pelapor</x-slot:title>
+    <x-slot:title>Kategori Tamu</x-slot:title>
 
     <x-alert />
     
@@ -8,19 +8,21 @@
             <x-button 
                 type="button" 
                 class="btn-primary text-white" 
-                onclick="window.location.href='{{ route('kategori-pelapor.create') }}'"
+                onclick="window.location.href='{{ route('kategori-tamu.create') }}'"
             >
                 <i class="ti ti-plus"></i> Tambah Data
             </x-button>
         </div>
-        
-        {{-- Filtering --}}
-        <x-filtering :route="route('kategori-pelapor.index')" />
 
         {{-- Datatable --}}
         <x-datatable 
-            id="tableKategoriPelapor"
-            :data="$kategori_pelapor"
+            id="tableKategoriTamu"
+            :data="$kategori_tamu"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Kategori'],
@@ -31,13 +33,13 @@
             :responsive="true"
         >
             <x-slot:body>
-                @foreach ($kategori_pelapor as $item)
+                @foreach ($kategori_tamu as $item)
                     <tr>
-                        <td class="text-center">{{ $loop->iteration + ($kategori_pelapor->currentPage() - 1) * $kategori_pelapor->perPage() }}</td>
+                        <td class="text-center">{{ $loop->iteration + ($kategori_tamu->currentPage() - 1) * $kategori_tamu->perPage() }}</td>
                         <td>{{ $item->nama_kategori }}</td>
                         <td>
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('kategori-pelapor.edit', $item->id) }}'">
+                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('kategori-tamu.edit', $item->id) }}'">
                                     <i class="ti ti-pencil"></i>
                                 </x-button>
                                 
@@ -61,7 +63,7 @@
     </div>
 
     {{-- Modal Array --}}
-    @foreach ($kategori_pelapor as $item)
-        <x-modal-delete id="modalDataDelete{{ $item->id }}" url_route="{{ route('kategori-pelapor.destroy', $item->id) }}" />
+    @foreach ($kategori_tamu as $item)
+        <x-modal-delete id="modalDataDelete{{ $item->id }}" url_route="{{ route('kategori-tamu.destroy', $item->id) }}" />
     @endforeach
 </x-app>

@@ -42,7 +42,7 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
     {
         $query = Pengaduan::with([
             'platform_pengaduan',
-            'kategori_pelapor',
+            'kategori_tamu',
             'klasifikasi_layanan',
             'status_pengaduan',
             'status_tindak_lanjut',
@@ -85,7 +85,7 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
             'No', // new numbering column
             'Nama Pegawai',
             'Platform',
-            'Kategori Pelapor',
+            'Kategori Tamu',
             'Klasifikasi Layanan',
             'Status Pengaduan',
             'Status Tindak Lanjut',
@@ -115,7 +115,7 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
             $this->rowNumber,
             optional($row->user)->name,
             optional($row->platform_pengaduan)->nama_platform,
-            optional($row->kategori_pelapor)->nama_kategori,
+            optional($row->kategori_tamu)->nama_kategori,
             optional($row->klasifikasi_layanan)->nama_klasifikasi,
             optional($row->status_pengaduan)->nama_status_pengaduan,
             optional($row->status_tindak_lanjut)->nama_status_tindaklanjut,
