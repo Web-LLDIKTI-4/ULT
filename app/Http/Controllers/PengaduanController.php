@@ -23,7 +23,7 @@ class PengaduanController extends Controller
         $platform_pengaduan = \App\Models\PlatformPengaduan::all();
         $status_pengaduan = \App\Models\StatusPengaduan::all();
 
-        if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 5) {
+        if (in_array(auth()->user()->roles->id, [1, 3, 5, 7])) {
             $query = \App\Models\Pengaduan::with([
                 'user',
                 'kategori_tamu',
@@ -541,14 +541,6 @@ class PengaduanController extends Controller
     {
         try {
             $filters = $request->only(['platformid','statuspengaduanid','statustindaklanjutid','query']);
-            
-            // Debug logging
-            // \Log::info('Export pengaduan requested', [
-            //     'all_params' => $request->all(),
-            //     'filters' => $filters,
-            //     'user_id' => auth()->id(),
-            //     'user_role' => auth()->user()->roles->id ?? null
-            // ]);
             
             $filename = 'pengaduan_' . date('Y-m-d-His') . '.xlsx';
             

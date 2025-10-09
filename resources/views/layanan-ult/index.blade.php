@@ -13,8 +13,8 @@
     @enderror
     <div class="card p-3">
         {{-- OPERATOR ULT dan SUPERADMIN --}}
-        <div class="d-flex flex-column flex-md-row justify-content-end gap-3 mb-5">
-            @if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 4 || auth()->user()->roles->id === 5)
+        @if (in_array(auth()->user()->roles->id, [1, 4, 5, 7]))
+            <div class="d-flex flex-column flex-md-row justify-content-end gap-3 mb-5">
                 <x-button 
                     type="button"
                     class="btn-primary"
@@ -31,9 +31,7 @@
                     label="Pilih file Excel/CSV"
                     template_link="{{ asset('templates/template_layanan-ult.xlsx') }}"
                     />
-            @endif
 
-            @if (auth()->user()->roleid === 1 || auth()->user()->roleid === 4 || auth()->user()->roleid === 5 || auth()->user()->roleid === 6)
                 <x-export-button 
                     tableId="ultTable" 
                     exportUrl="{{ route('ult.export') }}"
@@ -46,8 +44,8 @@
                         ]
                     ]" 
                 />
-            @endif
             </div>
+        @endif
         
         {{-- Datatables --}}
         <x-datatable
@@ -120,7 +118,7 @@
                                 <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('ult.detail', $item->id) }}'" title="Lihat Detail">
                                     <i class="ti ti-eye"></i>
                                 </button>
-                                @if (auth()->user()->roleid === 1 || auth()->user()->roleid === 4 || auth()->user()->roleid === 5)
+                                @if (in_array(auth()->user()->roles->id, [1, 4, 5, 7]))
                                     <button type="button" class="btn btn-primary btn-sm" onclick="window.location.href='{{ route('ult.edit', $item->id) }}'" title="Edit">
                                         <i class="ti ti-pencil"></i>
                                     </button>

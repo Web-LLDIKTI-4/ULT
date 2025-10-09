@@ -202,11 +202,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // Reconnection logic untuk Reverb
     function attemptReconnection() {
         if (notificationMethod === 'polling' && !isEchoConnected) {
-            console.log('� Attempting to reconnect to Reverb...');
             
             initializeEcho()
                 .then(() => {
-                    console.log('✅ Reconnected to Reverb successfully');
                     notificationMethod = 'reverb';
                     // Stop polling karena Reverb sudah aktif
                     if (pollingInterval) {
@@ -215,7 +213,7 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
                 })
                 .catch(() => {
-                    console.log('❌ Reconnection failed, continuing with polling');
+                    // Reconnection failed, continuing with polling
                 });
         }
     }

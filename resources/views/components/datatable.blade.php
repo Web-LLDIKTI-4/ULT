@@ -895,10 +895,6 @@
             const dt = $table.DataTable(dtOptions);
             const $wrapper = $table.closest('.datatable-wrapper');
             
-            console.log('DataTable initialized successfully');
-            console.log('Table info:', dt.page.info());
-            console.log('Total records:', dt.data().length);
-            
             @if ($customSearch)
             // Custom search functionality
             const customSearchInput = document.getElementById('customSearch{{ $id }}');
@@ -948,14 +944,12 @@
             if (customLengthSelect) {
                 customLengthSelect.addEventListener('change', function() {
                     const newLength = parseInt(this.value);
-                    console.log('Changing page length to:', newLength);
                     dt.page.len(newLength).draw();
                     setTimeout(updateCustomPagination, 100);
                 });
 
                 // Set initial value
                 customLengthSelect.value = {{ $pageLength }};
-                console.log('Initial page length set to:', customLengthSelect.value);
             }
             @endif
             
@@ -974,15 +968,12 @@
                 const customInfo = document.getElementById('datatableInfo{{ $id }}');
                 const customPagination = document.getElementById('customPagination{{ $id }}');
 
-                console.log('Updating pagination:', info); // Debug log
-
                 // Update info
                 if (customInfo) {
                     if (info.recordsTotal === 0) {
                         customInfo.innerHTML = 'Tidak ada data yang tersedia';
                     } else {
                         customInfo.innerHTML = `Menampilkan ${info.start + 1} sampai ${info.end} dari ${info.recordsTotal} data`;
-                        console.log(`Info: Showing ${info.start + 1} to ${info.end} of ${info.recordsTotal} total records`);
                     }
                 }
 
@@ -997,11 +988,8 @@
                     const currentPage = info.page + 1;
                     const totalPages = info.pages;
 
-                    console.log('Current page:', currentPage, 'Total pages:', totalPages); // Debug log
-
                     // Base button styles using actual theme color values
                     const themeColor = '{{ $themeColor }}' || '#0d6efd';
-                    console.log('Using theme color:', themeColor); // Debug log
                     const baseStyle = 'display: inline-flex; align-items: center; justify-content: center; padding: 8px 12px; margin: 0 2px; font-size: 14px; font-weight: 500; text-decoration: none; border-radius: 8px; transition: all 0.2s ease-in-out; cursor: pointer; min-width: 40px; min-height: 36px; text-align: center; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,0.08);';
                     const activeStyle = `${baseStyle} background: ${themeColor}; border: 1px solid ${themeColor}; color: #ffffff; font-weight: 600; box-shadow: 0 3px 10px ${themeColor}40;`;
                     const disabledStyle = `${baseStyle} background: #f8f9fa; border: 1px solid #e9ecef; color: #adb5bd; cursor: not-allowed; opacity: 0.6;`;
@@ -1059,7 +1047,6 @@
                     }
 
                     customPagination.innerHTML = paginationHTML;
-                    console.log('Pagination HTML set:', paginationHTML); // Debug log
 
                     // Add click handlers
                     customPagination.querySelectorAll('.pagination-btn:not(.disabled)').forEach(btn => {
@@ -1075,26 +1062,22 @@
 
             // Update pagination on draw
             $table.on('draw.dt', function() {
-                console.log('Table drawn, page info:', dt.page.info());
                 updateCustomPagination();
             });
 
             // Update pagination on initialization
             $table.on('init.dt', function() {
-                console.log('Table initialized, page info:', dt.page.info());
                 setTimeout(updateCustomPagination, 100);
             });
 
             // Initial pagination update with delay to ensure DataTable is ready
             setTimeout(function() {
-                console.log('Force pagination update, page info:', dt.page.info());
                 updateCustomPagination();
             }, 200);
             
             // Show loading on initialization for client-side tables
             @unless($ajax || $serverSide)
             setTimeout(function() {
-                console.log('Client-side table ready, page info:', dt.page.info());
                 updateCustomPagination();
             }, 100);
             @endunless
@@ -1135,7 +1118,7 @@
             
             // Custom events
             $table.on('draw.dt', function() {
-                console.log('DataTable redrawn');
+                // Table redrawn
             });
             
             // Show processing on search/sort

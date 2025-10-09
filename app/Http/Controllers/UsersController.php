@@ -14,30 +14,10 @@ class UsersController extends Controller
     {
         $roles = \App\Models\Role::all();
 
-        $query = $request->query('query');
-        $limit = $request->query('limit', 5);
-        $role = $request->query('role');
-        $status = $request->query('status');
-
         $users = \App\Models\User::with('roles')
-            ->when($query, function($q) use ($query) {
-                $q->where(function($sub) use ($query) {
-                    $sub->where('username', 'like', '%' . $query . '%')
-                        ->orwhere('name', 'like', '%' . $query . '%')
-                        ->orWhere('email', 'like', '%' . $query . '%');
-                });
-            })
-            ->when($role, function($q) use ($role) {
-                $q->whereHas('roles', function($r) use ($role) {
-                    $r->where('id', $role);
-                });
-            })
-            ->when($status, function($q) use ($status) {
-                $q->where('status_account', $status);
-            })
             ->where('roleid', '!=', 6) // Exclude users with roleid 6 (PENGUSUL)
             ->orderByDesc('created_at')
-            ->paginate($limit);
+            ->get();
 
         return view('users.index', compact('users', 'roles'));
     }
@@ -47,24 +27,10 @@ class UsersController extends Controller
      */
     public function pengusul(Request $request)
     {
-        $query = $request->query('query');
-        $limit = $request->query('limit', 5);
-        $status = $request->query('status');
-
         $users = \App\Models\User::with('roles')
-            ->when($query, function($q) use ($query) {
-                $q->where(function($sub) use ($query) {
-                    $sub->where('username', 'like', '%' . $query . '%')
-                        ->orWhere('name', 'like', '%' . $query . '%')
-                        ->orWhere('email', 'like', '%' . $query . '%');
-                });
-            })
-            ->when($status, function($q) use ($status) {
-                $q->where('status_account', $status);
-            })
-            ->where('roleid', 6) // Ambil hanya pengguna dengan roleid 6 (PENGUSUL)
+            ->where('roleid', 7) // Ambil hanya pengguna dengan roleid 7 (PENGUSUL)
             ->orderByDesc('created_at')
-            ->paginate($limit);
+            ->get();
 
         return view('users.pengusul', compact('users'));
     }

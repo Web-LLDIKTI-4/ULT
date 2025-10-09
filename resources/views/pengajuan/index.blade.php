@@ -19,7 +19,7 @@
             themeColor="{{ $setting->theme_color }}"
             :columnFilters="[
                 [
-                    'column' => 5,
+                    'column' => 4,
                     'label' => 'Status',
                     'type' => 'select',
                     'width' => '3',

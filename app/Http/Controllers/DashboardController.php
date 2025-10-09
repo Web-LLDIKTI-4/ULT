@@ -10,8 +10,8 @@ class DashboardController extends Controller
     {
         // Check user role untuk filtering data
         $currentUser = auth()->user();
-        $isAdminOrSuperAdmin = in_array($currentUser->roleid, [1, 4, 6]); // 1: SUPERADMIN, 4: ADMIN OPERATOR PENGADUAN DAN ULT, 6: KABAG
-        
+        $isAdminOrSuperAdmin = in_array($currentUser->roleid, [1, 5, 7]); // 1: SUPERADMIN, 5: KABAG, 7: ADMIN OPERATOR PENGADUAN DAN ULT
+
         // Data pengaduan bulanan (line chart)
         $pengaduanQuery = \App\Models\Pengaduan::selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
             ->whereYear('created_at', date('Y'));

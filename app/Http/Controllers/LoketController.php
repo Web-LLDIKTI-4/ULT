@@ -8,9 +8,6 @@ class LoketController extends Controller
 {
     public function index(Request $request)
     {
-        $limit = $request->query('limit', 5);
-        $search = $request->query('search');
-        
         if (auth()->user()->roleid == 1) {
             $lokets = \App\Models\Counter::with([
                 'user',
@@ -19,10 +16,7 @@ class LoketController extends Controller
                     ->orderBy('id', 'asc');
                 }
             ])
-            ->when($search, function ($query) use ($search) {
-                $query->where('name', 'like', "%{$search}%");
-            })
-            ->paginate($limit);
+            ->get();
         } else {
             $lokets = \App\Models\Counter::with([
                 'user',
@@ -32,10 +26,7 @@ class LoketController extends Controller
                 }
             ])
             ->where('userid', auth()->id())
-            ->when($search, function ($query) use ($search) {
-                $query->where('name', 'like', "%{$search}%");
-            })
-            ->paginate($limit);
+            ->get();
         }
 
         foreach ($lokets as $loket) {
@@ -50,7 +41,7 @@ class LoketController extends Controller
 
     public function create()
     {
-        $operators = \App\Models\User::where('roleid', 4)->get();
+        $operators = \App\Models\User::where('roleid', 5)->get();
         return view('antrian.loket.create', compact('operators'));
     }
 
@@ -85,9 +76,9 @@ class LoketController extends Controller
 
     public function edit($id)
     {
-        $operator = \App\Models\User::where('status_account', 'active')->get();
+        $operators = \App\Models\User::where('roleid', 5)->get();
         $loket = \App\Models\Counter::findOrFail($id);
-        return view('antrian.loket.edit', compact('loket', 'services'));
+        return view('antrian.loket.edit', compact('loket', 'operators'));
     }
 
     public function update(Request $request, $id)
@@ -97,8 +88,8 @@ class LoketController extends Controller
             'name' => 'required|string|max:255',
             'is_active' => 'boolean',
         ], [
-            'userid.required' => 'Operator wajib dipilih.',
-            'userid.exists' => 'Operator yang dipilih tidak valid.',
+            'userid.required' => 'Operator harus dipilih.',
+            'userid.exists' => 'Operator tidak valid.',
             'name.required' => 'Nama loket wajib diisi.',
             'name.string' => 'Nama loket harus berupa string.',
             'name.max' => 'Nama loket tidak boleh melebihi 255 karakter.',
@@ -106,6 +97,15 @@ class LoketController extends Controller
         ]);
 
         $loket = \App\Models\Counter::findOrFail($id);
+        
+        // Cek apakah operator sudah memiliki loket lain (kecuali loket yang sedang diedit)
+        $hasLoket = \App\Models\Counter::where('userid', $request->userid)
+            ->where('id', '!=', $id)
+            ->first();
+        if ($hasLoket) {
+            return back()->with('error', 'Operator sudah memiliki loket antrian. Silakan pilih operator lain.');
+        }
+
         $loket->update([
             'userid' => $request->userid,
             'name' => $request->name,

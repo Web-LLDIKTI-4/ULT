@@ -26,8 +26,14 @@
             :columnFilters="[
                 [
                     'column' => 3, 
+                    'label' => 'Jenis Role', 
                     'type' => 'select', 
-                    'options' => $roles->pluck('jenis_role')->toArray(), 'placeholder' => 'Semua Role'],
+                    'width' => '3',
+                    'placeholder' => 'Semua Role',
+                    'options' => collect($roles)->mapWithKeys(function($item) {
+                        return [$item->jenis_role => ['display' => $item->jenis_role]];
+                    })->toArray()
+                ]
             ]"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
@@ -43,7 +49,7 @@
             <x-slot:body>
                 @foreach ($users as $item)
                     <tr>
-                        <td class="text-center">{{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}</td>
+                        <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->name }}</td>
                         <td>{{ $item->email }}</td>
                         <td>{{ $item->roles->jenis_role }}</td>

@@ -31,7 +31,6 @@
                     document.exitFullscreen();
                     fullscreenButton.innerHTML = '<i class="ti ti-maximize"></i>';
                 }
-                console.log('Fullscreen toggled');
             });
 
             cetakForm.addEventListener('submit', function (e) {
@@ -53,7 +52,7 @@
                     // alert('Cetak berhasil!');
                 })
                 .catch(error => {
-                    console.log(error.message)
+                    // Error handling
                     // alert('Terjadi kesalahan saat mencetak!');
                 })
                 .finally(() => {

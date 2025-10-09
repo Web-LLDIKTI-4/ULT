@@ -113,7 +113,7 @@ class AuthController extends Controller
                     case 3: // Operator Layanan
                     case 4: // Admin Operator ULT
                     case 5: // Operator ULT
-                    case 6: // Kabag
+                    case 7: // Kabag
                         return redirect()->route('dashboard.index');
                     default:
                         return redirect()->route('pengusul.index');

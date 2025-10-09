@@ -42,7 +42,6 @@ class SimpleExportManager {
         $('.column-filter').each(function() {
             const column = $(this).data('column');
             const value = $(this).val();
-            console.log(`Column ${column}: ${value}`);
             
             if (value) {
                 // Check if there's a mapping for this column
@@ -54,12 +53,8 @@ class SimpleExportManager {
                         const mappingName = prop.replace('Mapping', '');
                         const paramName = window[mappingName + 'ParamName'];
                         
-                        console.log(`Checking mapping: ${prop}, paramName: ${paramName}`);
-                        console.log(`Mapping data:`, window[prop]);
-                        
                         if (window[prop][value]) {
                             const mappedId = window[prop][value];
-                            console.log(`Found mapping: ${value} -> ${mappedId}`);
                             if (paramName) {
                                 params.append(paramName, mappedId);
                                 mapped = true;
@@ -71,13 +66,10 @@ class SimpleExportManager {
                 
                 // If no mapping found, use default column parameter
                 if (!mapped) {
-                    console.log(`No mapping found for column ${column}, using default parameter`);
                     params.append(`column_${column}`, value);
                 }
             }
         });
-
-        console.log('Final export URL:', `${this.exportUrl}?${params.toString()}`);
         window.location.href = `${this.exportUrl}?${params.toString()}`;
     }
 

@@ -37,7 +37,7 @@
             <x-slot:body>
                 @foreach ($users as $item)
                     <tr>
-                        <td class="text-center">{{ $loop->iteration + ($users->currentPage() - 1) * $users->perPage() }}</td>
+                        <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->name }}</td>
                         <td>{{ $item->email }}</td>
                         <td>

@@ -10,6 +10,7 @@ class Pengaduan extends Model
     protected $fillable = [
         'id',
         'userid',
+        'platformid',
         'kategoritamuid',
         'klasifikasilayananid',
         'statuspengaduanid',

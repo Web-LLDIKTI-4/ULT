@@ -132,28 +132,28 @@ class DatabaseSeeder extends Seeder
         ]);
 
         // ID 4
-        $roleAdminOperatorULT = Role::firstOrCreate(['jenis_role' => 'ADMIN OPERATOR PENGADUAN DAN ULT'], []);
-        $roleAdminOperatorULT->permissions()->syncWithoutDetaching([
-            $permHalamanOperatorPengaduan->id, $permPengaduan->id, $permHalamanOperatorULT->id, $permULT->id
-        ]);
-
-        // ID 5
         $roleOperatorULT = Role::firstOrCreate(['jenis_role' => 'OPERATOR ULT'], []);
         $roleOperatorULT->permissions()->syncWithoutDetaching([
             $permHalamanOperatorULT->id, $permULT->id, $permAntrian->id
         ]);
 
-        // ID 6
+        // ID 5
         $roleKabag = Role::firstOrCreate(['jenis_role' => 'KEPALA BAGIAN'], []);
         $roleKabag->permissions()->syncWithoutDetaching([
             $permHalamanKabag->id, $permULT->id, $permPengaduan->id
         ]);
 
-        // ID 7
+        // ID 6
         $rolePengusul = Role::firstOrCreate(['jenis_role' => 'PENGUSUL'], []);
         $rolePengusul->permissions()->syncWithoutDetaching([$permHalamanPengusul->id]);
 
-// Superadmin
+        // ID 7
+        $roleAdminOperatorULT = Role::firstOrCreate(['jenis_role' => 'ADMIN OPERATOR PENGADUAN DAN ULT'], []);
+        $roleAdminOperatorULT->permissions()->syncWithoutDetaching([
+            $permHalamanOperatorPengaduan->id, $permPengaduan->id, $permHalamanOperatorULT->id, $permULT->id
+        ]);
+
+        // Superadmin
         $user = User::firstOrCreate(
             ['email' => 'superadmin@mail.com'],
             [

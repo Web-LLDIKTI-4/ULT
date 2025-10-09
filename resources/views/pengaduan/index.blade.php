@@ -4,49 +4,47 @@
     <x-alert />
     
     <div class="card p-3">
+        @if (in_array(auth()->user()->roles->id, [1, 3, 5, 7]))
         <div class="d-flex justify-content-end gap-3 mb-5">
             {{-- OPERATOR PENGADUAN dan SUPERADMIN --}}
-            @if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 3 || auth()->user()->roles->id === 4 || auth()->user()->roles->id === 6)
-                <x-button 
-                    type="button"
-                    class="btn btn-primary"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalFileImport"
-                >
-                    <i class="ti ti-file-import"></i> Import
-                </x-button>
-                <x-modal-file-import 
-                    action="{{ route('pengaduan.import') }}" 
-                    id="modalFileImport" 
-                    title="Import Data Pengaduan" 
-                    accept=".xlsx,.xls,.zip" 
-                    label="Pilih file Excel/ZIP"
-                    template_link_zip="{{ asset('templates/template_pengaduan_zip.zip') }}"
-                    template_link="{{ asset('templates/template_pengaduan.xlsx') }}"
-                />
-            @endif
-
-            @if (auth()->user()->roles->id === 1 || auth()->user()->roles->id === 3 || auth()->user()->roles->id === 4 || auth()->user()->roles->id === 6)
-                <x-export-button 
-                    tableId="pengaduanTable" 
-                    exportUrl="{{ route('pengaduan.export') }}"
-                    :mappingData="[
-                        'platform' => [
-                            'collection' => $platform_pengaduan,
-                            'keyField' => 'id',
-                            'nameField' => 'nama_platform',
-                            'paramName' => 'platformid'
-                        ],
-                        'status' => [
-                            'collection' => $status_pengaduan,
-                            'keyField' => 'id', 
-                            'nameField' => 'nama_status_pengaduan',
-                            'paramName' => 'statuspengaduanid'
-                        ]
-                    ]" 
-                />
-            @endif
+            <x-button 
+                type="button"
+                class="btn btn-primary"
+                data-bs-toggle="modal"
+                data-bs-target="#modalFileImport"
+            >
+                <i class="ti ti-file-import"></i> Import
+            </x-button>
+            <x-modal-file-import 
+                action="{{ route('pengaduan.import') }}" 
+                id="modalFileImport" 
+                title="Import Data Pengaduan" 
+                accept=".xlsx,.xls,.zip" 
+                label="Pilih file Excel/ZIP"
+                template_link_zip="{{ asset('templates/template_pengaduan_zip.zip') }}"
+                template_link="{{ asset('templates/template_pengaduan.xlsx') }}"
+            />
+        
+            <x-export-button 
+                tableId="pengaduanTable" 
+                exportUrl="{{ route('pengaduan.export') }}"
+                :mappingData="[
+                    'platform' => [
+                        'collection' => $platform_pengaduan,
+                        'keyField' => 'id',
+                        'nameField' => 'nama_platform',
+                        'paramName' => 'platformid'
+                    ],
+                    'status' => [
+                        'collection' => $status_pengaduan,
+                        'keyField' => 'id', 
+                        'nameField' => 'nama_status_pengaduan',
+                        'paramName' => 'statuspengaduanid'
+                    ]
+                ]" 
+            />
         </div>
+        @endif
 
         <!-- Datatable -->
         <x-datatable 
@@ -112,7 +110,7 @@
                                 <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('pengaduan.detail', $item->id) }}'" title="Lihat Detail">
                                     <i class="ti ti-eye"></i>
                                 </button>
-                                @if (auth()->user()->roleid === 1  || auth()->user()->roleid === 3 || auth()->user()->roleid === 4 || auth()->user()->roleid === 6)
+                                @if (in_array(auth()->user()->roles->id, [1, 3, 5, 7]))
                                     <button type="button" class="btn btn-primary btn-sm" onclick="window.location.href='{{ route('pengaduan.edit', $item->id) }}'" title="Edit">
                                         <i class="ti ti-pencil"></i>
                                     </button>

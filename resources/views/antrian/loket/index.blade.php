@@ -13,27 +13,17 @@
                     Tambah Data
                 </x-button>
             </div>
-            <x-filtering 
-                :route="route('antrian.loket.index')"
-                :showSearch="false"
-                :filters="[
-                    [
-                        'type' => 'select',
-                        'name' => 'status',
-                        'placeholder' => 'Semua Status',
-                        'options' => [
-                            ['id' => 'active', 'name' => 'Aktif'],
-                            ['id' => 'inactive', 'name' => 'Tidak Aktif'],
-                        ],
-                        'display_field' => 'name'
-                    ]
-                ]"
-            />
         @endif
 
         {{-- Datables --}}
         <x-datatable 
+            id="loketTable"
             :data="$lokets"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No.', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Loket', 'priority' => 1],
@@ -49,12 +39,13 @@
             <x-slot:body>
                 @foreach ($lokets as $item)
                     <tr class="d-md-table-row d-none">
-                        <td class="text-center">{{ $item->name }}</td>
-                        <td class="text-center">{{ $item->user->name }}</td>
-                        <td class="text-center">
+                        <td class="text-center">{{ $loop->iteration }}</td>
+                        <td>{{ $item->name }}</td>
+                        <td>{{ $item->user->name }}</td>
+                        <td>
                             {{ $item->servingQueue->number ?? 'Tidak Ada Antrian' }}
                         </td>
-                        <td class="text-center">
+                        <td>
                             @if ($item->is_active)
                                 @if ($item->servingQueue)
                                     <span class="badge bg-success">Sedang Melayani</span>

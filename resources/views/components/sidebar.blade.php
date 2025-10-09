@@ -10,7 +10,7 @@
         <div class="sidebar-content">
             <ul class="nav nav-primary">
                 {{-- DASHBOARD --}}
-                @if (in_array(auth()->user()->roleid, [1, 2, 3, 4, 5, 6]))
+                @if (in_array(auth()->user()->roleid, [1, 2, 3, 4, 5, 7]))
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('dashboard.index') }}" :active="request()->routeIs('dashboard.index')">
                             <i class="ti ti-layout-dashboard"></i>

@@ -53,7 +53,7 @@ Route::get('/', function () {
             case 3: // Operator pengaduan
             case 4: // Admin Operator ULT
             case 5: // Operator ULT
-            case 6: // KABAG
+            case 7: // KABAG
                 return redirect()->route('dashboard.index');
             default:
                 return redirect()->route('pengusul.index');

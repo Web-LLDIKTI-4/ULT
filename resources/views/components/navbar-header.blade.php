@@ -2,7 +2,7 @@
     <div class="container-fluid">
         <ul class="navbar-nav topbar-nav ms-md-auto align-items-center">
             {{-- <li class="nav-item dropdown hidden-caret align-self-center mt=3 me-3">
-                <button onclick="fetch('/notifications/create').then((res)=>res.json()).then((data)=>console.log(data))">Kirim Notifikasi</button>
+                <button onclick="fetch('/notifications/create').then((res)=>res.json()).then((data)=>alert('Notifikasi dikirim'))">Kirim Notifikasi</button>
             </li> --}}
             @if (auth()->user()->roles->jenis_role && in_array(auth()->user()->roles->id, [1, 2, 6]))
                 <li class="nav-item dropdown hidden-caret me-3">
