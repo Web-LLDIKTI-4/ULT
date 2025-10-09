@@ -373,7 +373,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('permission:sekretaris-pimpinan')->group(function () {
         Route::get('sekretaris', [SekretarisController::class, 'index'])->name('sekretaris.index');
-        Route::get('sekretaris/pengajuan/{id}', [PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
+        // Route::get('sekretaris/pengajuan/{id}', [PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
         Route::put('sekretaris/pengajuan/{id}/cancel', [PengajuanAudiensiController::class, 'pembatalan'])->name('pengajuan.cancel');
     });
 
