@@ -62,6 +62,8 @@ Route::get('/', function () {
 })->name('index');
 
 Route::get('jadwal-kegiatan-tampil', [JadwalKegiatanController::class, 'tampil'])->name('jadwal-kegiatan.tampil');
+Route::get('layanan-ult/qrcode/{id}/show', [LayananULTController::class, 'showQRCode'])->name('layanan-ult.qrcode.show');
+Route::get('tanda-terima/{id}/download', [TandaTerimaController::class, 'show'])->name('tanda-terima.download');
 
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'login'])->name('login');
@@ -100,8 +102,6 @@ Route::middleware('auth')->group(function () {
 
     Route::get('panduan', [PanduanController::class, 'index'])->name('panduan.index');
     Route::get('panduan/{id}/show', [PanduanController::class, 'show'])->name('panduan.detail');
-
-    Route::get('tanda-terima/{id}/download', [TandaTerimaController::class, 'show'])->name('tanda-terima.download');
     
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 

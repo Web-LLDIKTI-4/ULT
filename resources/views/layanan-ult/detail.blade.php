@@ -123,36 +123,47 @@
                             <td>{!! format_text($layananULT->deskripsi_tindaklanjut) !!}</td>
                         </tr>
                     @endif
-                    @if ($layananULT->jenislayananid != 1)
-                        <tr>
-                            <td class="fw-semibold" style="width: 300px;">Deskripsi Layanan</td>
-                            <td style="width: 10px;">:</td>
-                            <td>{!! format_text($layananULT->deskripsi_layanan) !!}</td>
-                        </tr>
-                        <tr>
-                            <td class="fw-semibold" style="width: 300px;">Tanda Terima</td>
-                            <td style="width: 10px;">:</td>
-                            <td>
-                                @if($layananULT->dokumen == 'TIDAK')
-                                    <span class="badge bg-danger">{{ $layananULT->dokumen }}</span>
-                                @endif
-                                <br />
-                                @if ($layananULT->dokumen == 'YA' && $layananULT->tanda_terima->layananultid == $layananULT->id)
-                                    <div id="qrCodeContainer{{ $layananULT->id }}" class="d-flex flex-column align-items-center mt-2">
-                                        <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $layananULT->id)) }}&size=200x200" alt="QR Code" class="mb-3">
+                @else
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Deskripsi Layanan</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{!! format_text($layananULT->deskripsi_layanan) !!}</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Tanda Terima</td>
+                        <td style="width: 10px;">:</td>
+                        <td>
+                            @if($layananULT->dokumen == 'TIDAK')
+                                <span class="badge bg-danger">{{ $layananULT->dokumen }}</span>
+                            @endif
+                            <br />
+                            @if ($layananULT->dokumen == 'YA' && $layananULT->tanda_terima->layananultid == $layananULT->id)
+                                <div id="qrCodeContainer{{ $layananULT->id }}" class="d-flex flex-column align-items-center mt-2">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $layananULT->id)) }}&size=200x200" alt="QR Code" class="mb-3">
+                                    <div class="d-flex flex-column flex-md-row align-items-center mt-2 gap-2">
                                         <x-button 
                                             type="button" 
-                                            class="btn btn-outline-success"
+                                            class="btn btn-outline-secondary col"
+                                            onclick="window.open('{{ route('layanan-ult.qrcode.show', $layananULT->id) }}', '_blank')"
+                                            rel="noopener noreferrer"
+                                        >
+                                            <i class="ti ti-qrcode me-1"></i>
+                                            Lihat QR Code
+                                        </x-button>
+                                        <x-button 
+                                            type="button" 
+                                            class="btn btn-outline-success col"
                                             onclick="window.open('{{ route('tanda-terima.download', $layananULT->id) }}', '_blank')"
                                             rel="noopener noreferrer"
                                         >
+                                            <i class="ti ti-download me-1"></i>
                                             Unduh Tanda Terima
                                         </x-button>
                                     </div>
-                                @endif
-                            </td>
-                        </tr>
-                    @endif
+                                </div>
+                            @endif
+                        </td>
+                    </tr>
                 @endif
             </table>
             <div class="text-end">

@@ -26,6 +26,13 @@ class LayananULTController extends Controller
         return view('layanan-ult.index', compact('layananULT', 'jenis_layanan'));
     }
 
+    public function showQRCode($id)
+    {
+        $layananULT = \App\Models\LayananULT::with('tanda_terima')->findOrFail($id);
+
+        return view('layanan-ult.qrcode-tampil-tanda-terima', compact('layananULT'));
+    }
+
     /**
      * Show the form for creating a new resource.
      */
