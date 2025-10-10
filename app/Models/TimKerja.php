@@ -20,6 +20,6 @@ class TimKerja extends Model
     }
 
     public function layanan_ult() {
-        return $this->hasMany(LayananULT::class, 'timkerjaid');
+        return $this->belongsToMany(LayananULT::class, 'layanan_ult_tim_kerja', 'timkerjaid', 'layananultid');
     }
 }

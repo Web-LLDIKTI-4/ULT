@@ -27,8 +27,10 @@
                     action="{{ route('ult.import') }}" 
                     id="modalFileImport" 
                     title="Import Data Layanan ULT" 
-                    accept=".xlsx,.xls,.csv" 
-                    label="Pilih file Excel/CSV"
+                    accept=".xlsx,.xls,.csv,.zip" 
+                    label="Pilih file Excel/CSV/ZIP"
+                    note="Untuk import dengan file, gunakan format ZIP yang berisi file Excel dan folder 'file-penyelesaian-pengaduan'"
+                    template_link_zip="{{ asset('templates/template_layanan-ult.zip') }}"
                     template_link="{{ asset('templates/template_layanan-ult.xlsx') }}"
                     />
 
@@ -70,8 +72,8 @@
             ]"
             :columns="[
                 ['title' => 'No.', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama', 'priority' => 1],
-                ['title' => 'Asal / Nama Instansi / Nama PT', 'priority' => 2],
+                ['title' => 'Nama Tamu', 'priority' => 1],
+                ['title' => 'Asal Tamu', 'priority' => 2],
                 ['title' => 'Jenis Layanan'],
                 ['title' => 'Tanggal Masuk'],
                 ['title' => 'Dokumen'],
@@ -88,7 +90,7 @@
                             {{ $loop->iteration }}
                         </td>
                         <td>{{ $item->nama }}</td>
-                        <td>{{ $item->nama_instansi }}</td>
+                        <td>{{ $item->asal }}</td>
                         <td>{{ $item->jenis_layanan->nama_layanan }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal_masuk)->translatedFormat('d F Y') }} WIB</td>
                         <td class="text-left text-md-center">
@@ -145,7 +147,7 @@
             <div class="modal-dialog modal-dialog-centered">
                 <div class="modal-content">
                     <div class="modal-header mb-3">
-                        <h5 class="modal-title" id="modalQRCodeLabel{{ $item->id }}">QR Code</h5>
+                        <h5 class="modal-title" id="modalQRCodeLabel{{ $item->id }}">Tanda Terima Dokumen</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div class="modal-body d-flex flex-column justify-content-center align-items-center" style="height: 300px;">
@@ -153,7 +155,7 @@
                         <div id="qrCodeContainer{{ $item->id }}" class="text-center mb-1">
                             <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $item->id)) }}&size=200x200" alt="QR Code" class="mb-3">
                         </div>
-                        <p class="text-center fs-6">Scan QR code untuk membuka dokumen tanda terima dalam bentuk PDF.</p>
+                        <p class="text-center fs-6">Scan QR code untuk melihat tanda terima penerimaan berkas dalam bentuk PDF.</p>
                     </div>
                 </div>
             </div>

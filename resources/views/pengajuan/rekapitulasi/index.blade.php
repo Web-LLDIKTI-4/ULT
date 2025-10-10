@@ -63,7 +63,7 @@
                 @foreach ($pengajuan as $item)
                     <tr>
                         <td class="text-center">
-                            {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
+                            {{ $loop->iteration }}
                         </td>
                         <td>{{ $item->user->name }}</td>
                         <td>{{ $item->perihal }}</td>

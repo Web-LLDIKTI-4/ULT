@@ -43,20 +43,17 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             'Kategori Tamu',
             'Klasifikasi Layanan',
             'Tim Kerja',
-            'Tanggal Masuk',
+            'Tanggal',
             'Nama',
-            'Nama Instansi',
+            'Asal',
             'Deskripsi Layanan',
             'Status Pengaduan',
-            'Tanggal Pengaduan',
             'Tanggal Penyelesaian Pengaduan',
             'Deskripsi Pengaduan',
             'Deskripsi Penyelesaian Pengaduan',
             'Status Tindak Lanjut',
-            'Tanggal Tindak Lanjut',
             'Deskripsi Tindak Lanjut',
-            'Bukti Dokumen',
-            'Daftar Nama File Bukti',
+            'File Penyelesaian Pengaduan',
             'Ajukan Berkas',
             'Nama Berkas',
             'Jumlah Berkas',
@@ -67,24 +64,25 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
 
     public function collection()
     {
-        $query = LayananULT::with(['klasifikasi_layanan','tim_kerja','tanda_terima','user','jenis_layanan','kategori_tamu','bukti_tindaklanjut'])
+        $query = LayananULT::with(['klasifikasi_layanan','tim_kerja','tanda_terima','user','jenis_layanan','kategori_tamu','file_penyelesaian_list'])
             ->orderByDesc('created_at');
 
         $roleId = $this->user->roles->id ?? null;
-        if (!in_array($roleId, [1, 4, 5, 7])) {
+        if (!in_array($roleId, [1, 5, 7])) {
             $query->where('userid', $this->user->id);
         }
 
-        if (!empty($this->filters['klasifikasi'])) {
-            $query->where('klasifikasilayananid', $this->filters['klasifikasi']);
-        }
+        // Filter by jenis layanan
         if (!empty($this->filters['jenislayananid'])) {
             $query->where('jenislayananid', $this->filters['jenislayananid']);
         }
+        
+        // Search query
         if (!empty($this->filters['query'])) {
             $search = $this->filters['query'];
             $query->where(function($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
+                  ->orWhere('asal', 'like', "%{$search}%")
                   ->orWhere('deskripsi_layanan', 'like', "%{$search}%")
                   ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
             });
@@ -97,17 +95,19 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
     {
         $this->rowNumber++;
         $tanda = $row->tanda_terima; // bisa null
+        
+        // Format tanggal - gunakan field yang benar
+        $tanggal = $row->tanggal ? \Carbon\Carbon::parse($row->tanggal)->format('d-m-Y') : null;
         $statusPengaduan = $row->statuspengaduanid ? ($this->statusPengaduanMap[$row->statuspengaduanid] ?? null) : null;
         $statusTindak = $row->statustindaklanjutid ? ($this->statusTindakMap[$row->statustindaklanjutid] ?? null) : null;
+        $tglPenyelesaian = $row->tanggal_penyelesaian_pengaduan ? \Carbon\Carbon::parse($row->tanggal_penyelesaian_pengaduan)->format('d-m-Y') : null;
         
-        // Format tanggal
-        $tglPengaduan = $row->tanggal_pengaduan ? \Carbon\Carbon::parse($row->tanggal_pengaduan)->format('Y-m-d') : null;
-        $tglPenyelesaian = $row->tanggal_penyelesaian_pengaduan ? \Carbon\Carbon::parse($row->tanggal_penyelesaian_pengaduan)->format('Y-m-d') : null;
-        $tglTindakLanjut = $row->tanggal_tindaklanjut ? \Carbon\Carbon::parse($row->tanggal_tindaklanjut)->format('Y-m-d') : null;
+        // Handle many-to-many relationships
+        $klasifikasiNames = $row->klasifikasi_layanan->pluck('nama_klasifikasi')->implode(', ');
+        $timKerjaNames = $row->tim_kerja->pluck('nama_tim')->implode(', ');
         
-        // Bukti tindak lanjut files
-        $files = $row->bukti_tindaklanjut ? $row->bukti_tindaklanjut->pluck('file_name') : collect();
-        $buktiFlag = $files->isNotEmpty() ? 'ADA' : 'TIDAK';
+        // File penyelesaian dari relasi yang benar
+        $filePenyelesaian = $row->file_penyelesaian_list ? $row->file_penyelesaian_list->pluck('nama_file') : collect();
 
         return [
             // 1 No
@@ -118,48 +118,42 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             optional($row->jenis_layanan)->nama_layanan,
             // 4 Kategori Tamu
             optional($row->kategori_tamu)->nama_kategori,
-            // 5 Klasifikasi Layanan
-            optional($row->klasifikasi_layanan)->nama_klasifikasi,
-            // 6 Tim Kerja
-            optional($row->tim_kerja)->nama_tim,
-            // 7 Tanggal Masuk
-            $row->tanggal_masuk,
+            // 5 Klasifikasi Layanan (many-to-many)
+            $klasifikasiNames,
+            // 6 Tim Kerja (many-to-many)
+            $timKerjaNames,
+            // 7 Tanggal
+            $tanggal,
             // 8 Nama
             $row->nama,
-            // 9 Nama Instansi
-            $row->nama_instansi,
+            // 9 Asal
+            $row->asal,
             // 10 Deskripsi Layanan
             $row->deskripsi_layanan,
             // 11 Status Pengaduan
             $statusPengaduan,
-            // 12 Tanggal Pengaduan
-            $tglPengaduan,
-            // 13 Tanggal Penyelesaian Pengaduan
+            // 12 Tanggal Penyelesaian Pengaduan
             $tglPenyelesaian,
-            // 14 Deskripsi Pengaduan
+            // 13 Deskripsi Pengaduan
             $row->deskripsi_pengaduan,
-            // 15 Deskripsi Penyelesaian Pengaduan
+            // 14 Deskripsi Penyelesaian Pengaduan
             $row->deskripsi_penyelesaian_pengaduan,
-            // 16 Status Tindak Lanjut
+            // 15 Status Tindak Lanjut
             $statusTindak,
-            // 17 Tanggal Tindak Lanjut
-            $tglTindakLanjut,
-            // 18 Deskripsi Tindak Lanjut
+            // 16 Deskripsi Tindak Lanjut
             $row->deskripsi_tindaklanjut,
-            // 19 Bukti Dokumen
-            $buktiFlag,
-            // 20 Daftar Nama File Bukti
-            $files->implode(', '),
-            // 21 Ajukan Berkas
+            // 17 File Bukti Penyelesaian Pengaduan
+            $filePenyelesaian->implode(', '),
+            // 19 Ajukan Berkas
             $row->dokumen,
-            // 22 Nama Berkas
-            optional($tanda)->nama_berkas,
-            // 23 Jumlah Berkas
-            optional($tanda)->jumlah_berkas,
-            // 24 Kelengkapan
-            optional($tanda)->kelengkapan,
-            // 25 Kekurangan Berkas
-            optional($tanda)->kekurangan,
+            // 20 Nama Berkas - dari layanan_ult langsung
+            $row->nama_berkas,
+            // 21 Jumlah Berkas - dari layanan_ult langsung
+            $row->jumlah_berkas,
+            // 22 Kelengkapan - dari layanan_ult langsung
+            $row->kelengkapan,
+            // 23 Kekurangan Berkas - dari layanan_ult langsung
+            $row->kekurangan,
         ];
     }
 
@@ -168,7 +162,7 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
         return [
             AfterSheet::class => function(AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $lastColumn = 'Y'; // 25 columns A-Y
+                $lastColumn = 'V'; // 25 columns A-Y
                 $highestRow = $sheet->getHighestRow();
                 $headerRange = 'A1:' . $lastColumn . '1';
                 $sheet->getStyle($headerRange)->applyFromArray([

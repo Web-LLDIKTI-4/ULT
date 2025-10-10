@@ -23,6 +23,6 @@ class KlasifikasiLayanan extends Model
     }
 
     public function layanan_ult() {
-        return $this->hasMany(LayananULT::class, 'klasifikasilayananid');
+        return $this->belongsToMany(LayananULT::class, 'layanan_ult_klasifikasi_layanan', 'klasifikasilayananid', 'layananultid');
     }
 }

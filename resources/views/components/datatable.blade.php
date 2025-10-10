@@ -755,7 +755,7 @@
             lengthChange: {{ $lengthChange ? 'true' : 'false' }},
             autoWidth: {{ $autoWidth ? 'true' : 'false' }},
             dom: '{{ $domString }}',
-            processing: false,
+            processing: true,
             @if($serverSide)
             serverSide: true,
             @endif

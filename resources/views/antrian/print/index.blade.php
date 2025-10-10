@@ -13,6 +13,7 @@
         </div>
         <form action="{{ route('antrian.print.struk') }}" method="POST" class="d-flex flex-column flex-md-row gap-3 align-items-center" id="cetakForm">
             @csrf
+            @method('POST')
             <x-button type="submit" id="cetakButton" class="btn btn-primary" component_type="loading">Cetak</x-button>
         </form>
     </div>

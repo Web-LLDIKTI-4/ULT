@@ -10,7 +10,6 @@ class BuktiTindakLanjut extends Model
     protected $table = 'bukti_tindaklanjut';
     protected $fillable = [
         'pengaduanid',
-        'layananultid',
         'file_name'
     ];
 
@@ -29,9 +28,5 @@ class BuktiTindakLanjut extends Model
 
     public function pengaduan() {
         return $this->belongsTo(Pengaduan::class, 'pengaduanid');
-    }
-
-    public function layanan_ult() {
-        return $this->belongsTo(LayananULT::class, 'layananultid');
     }
 }

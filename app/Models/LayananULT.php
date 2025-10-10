@@ -14,23 +14,32 @@ class LayananULT extends Model
         'userid',
         'jenislayananid',
         'kategoritamuid',
-        'klasifikasilayananid',
-        'timkerjaid',
         'statuspengaduanid',
         'statustindaklanjutid',
-        'tanggal_masuk',
+        'tanggal',
         'nama',
-        'nama_instansi',
+        'asal',
         'dokumen',
+        'nama_berkas',
+        'jumlah_berkas',
+        'kelengkapan',
+        'kekurangan',
         'signature_menyerahkan',
         'signature_penerima',
-        'tanggal_pengaduan',
         'deskripsi_layanan',
+        'tanggal_pengaduan',
         'tanggal_penyelesaian_pengaduan',
+        'tanggal_tindaklanjut',
         'deskripsi_pengaduan',
         'deskripsi_penyelesaian_pengaduan',
-        'tanggal_tindaklanjut',
         'deskripsi_tindaklanjut',
+    ];
+
+    protected $casts = [
+        'tanggal' => 'date',
+        'tanggal_pengaduan' => 'date',
+        'tanggal_penyelesaian_pengaduan' => 'date',
+        'tanggal_tindaklanjut' => 'date',
     ];  
 
     public function user()
@@ -50,12 +59,23 @@ class LayananULT extends Model
 
     public function klasifikasi_layanan()
     {
-        return $this->belongsTo(KlasifikasiLayanan::class, 'klasifikasilayananid');
+        return $this->belongsToMany(KlasifikasiLayanan::class, 'layanan_ult_klasifikasi_layanan', 'layananultid', 'klasifikasilayananid');
     }
 
     public function tim_kerja()
     {
-        return $this->belongsTo(TimKerja::class, 'timkerjaid');
+        return $this->belongsToMany(TimKerja::class, 'layanan_ult_tim_kerja', 'layananultid', 'timkerjaid');
+    }
+
+    public function file_penyelesaian()
+    {
+        return $this->hasMany(LayananUltFilePenyelesaian::class, 'layananultid');
+    }
+
+    // Alias untuk file_penyelesaian_list (digunakan untuk file penyelesaian pengaduan)
+    public function file_penyelesaian_list()
+    {
+        return $this->hasMany(LayananUltFilePenyelesaian::class, 'layananultid');
     }
 
     public function status_pengaduan()
@@ -75,9 +95,5 @@ class LayananULT extends Model
 
     public function tanda_terima() {
         return $this->hasOne(TandaTerima::class, 'layananultid');
-    }
-
-    public function bukti_tindaklanjut() {
-        return $this->hasMany(BuktiTindakLanjut::class, 'layananultid');
     }
 }

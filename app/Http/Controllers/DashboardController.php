@@ -93,8 +93,8 @@ class DashboardController extends Controller
             ->toArray();
 
         // Data layanan ULT per bulan (line chart)
-        $layananULTQuery = \App\Models\LayananULT::selectRaw('MONTH(tanggal_masuk) as bulan, COUNT(*) as jumlah')
-            ->whereYear('tanggal_masuk', date('Y'));
+        $layananULTQuery = \App\Models\LayananULT::selectRaw('MONTH(tanggal) as bulan, COUNT(*) as jumlah')
+            ->whereYear('tanggal', date('Y'));
         
         if (!$isAdminOrSuperAdmin) {
             $layananULTQuery->where('userid', $currentUser->id);
@@ -109,36 +109,51 @@ class DashboardController extends Controller
             $dataPerBulanArr[] = $dataPerBulan[$i] ?? 0;
         }
 
-        // Top 5 jenis layanan (bar chart)
-        $topKlasifikasiQuery = \App\Models\LayananULT::select('klasifikasilayananid')
-            ->selectRaw('COUNT(*) as total')
-            ->with('klasifikasi_layanan');
+        // Top 5 jenis layanan (bar chart) - menggunakan relasi many-to-many
+        $topKlasifikasiData = [];
+        $klasifikasiLayanan = \App\Models\KlasifikasiLayanan::with(['layanan_ult' => function($query) use ($isAdminOrSuperAdmin, $currentUser) {
+            if (!$isAdminOrSuperAdmin) {
+                $query->where('userid', $currentUser->id);
+            }
+        }])->get();
         
-        if (!$isAdminOrSuperAdmin) {
-            $topKlasifikasiQuery->where('userid', $currentUser->id);
+        foreach ($klasifikasiLayanan as $klasifikasi) {
+            $count = $klasifikasi->layanan_ult->count();
+            if ($count > 0) {
+                $topKlasifikasiData[] = (object)[
+                    'klasifikasi_layanan' => (object)[
+                        'nama_klasifikasi' => $klasifikasi->nama_klasifikasi
+                    ],
+                    'total' => $count
+                ];
+            }
         }
         
-        $topKlasifikasi = $topKlasifikasiQuery->groupBy('klasifikasilayananid')
-            ->orderByDesc('total')
-            ->limit(5)
-            ->get();
+        // Sort by total dan ambil top 5
+        usort($topKlasifikasiData, function($a, $b) {
+            return $b->total - $a->total;
+        });
+        $topKlasifikasi = array_slice($topKlasifikasiData, 0, 5);
 
-        // Bar chart layanan per tim kerja
-        $timkerjaQuery = \App\Models\LayananULT::select('timkerjaid')
-            ->selectRaw('COUNT(*) as jumlah')
-            ->with('tim_kerja');
+        // Bar chart layanan per tim kerja - menggunakan relasi many-to-many
+        $timkerjaData = [];
+        $timKerja = \App\Models\TimKerja::with(['layanan_ult' => function($query) use ($isAdminOrSuperAdmin, $currentUser) {
+            if (!$isAdminOrSuperAdmin) {
+                $query->where('userid', $currentUser->id);
+            }
+        }])->get();
         
-        if (!$isAdminOrSuperAdmin) {
-            $timkerjaQuery->where('userid', $currentUser->id);
+        foreach ($timKerja as $tim) {
+            $count = $tim->layanan_ult->count();
+            if ($count > 0) {
+                $timkerjaData[] = [
+                    'nama_tim' => $tim->nama_tim,
+                    'jumlah' => $count
+                ];
+            }
         }
         
-        $timkerja_chart = $timkerjaQuery->groupBy('timkerjaid')
-            ->get()
-            ->map(fn($item) => [
-                'nama_tim' => $item->tim_kerja->nama_tim ?? '-',
-                'jumlah' => $item->jumlah
-            ])
-            ->toArray();
+        $timkerja_chart = $timkerjaData;
 
         // Data pengajuan audiensi (untuk chart pengajuan)
         $pengajuanQuery = \App\Models\PengajuanAudiensi::select('status', 'created_at')

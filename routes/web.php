@@ -335,7 +335,7 @@ Route::middleware('auth')->group(function () {
 
         // Print Antrian
         Route::get('antrian/print', [\App\Http\Controllers\PrintAntrianController::class, 'index'])->name('antrian.print.index');
-        Route::post('antrian/print/struk', [\App\Http\Controllers\PrintAntrianController::class, 'printStruk'])->name('antrian.print.struk');
+        Route::match(['GET', 'POST'], 'antrian/print/struk', [\App\Http\Controllers\PrintAntrianController::class, 'printStruk'])->name('antrian.print.struk');
 
         // Loket
         Route::get('antrian/loket', [LoketController::class, 'index'])->name('antrian.loket.index');
@@ -408,9 +408,22 @@ Route::middleware('auth')->group(function () {
     Route::get('backup', [App\Http\Controllers\BackupController::class, 'index'])->name('backup.index');
     Route::post('backup/create', [App\Http\Controllers\BackupController::class, 'create'])->name('backup.create');
     Route::get('backup/download/{filename}', [App\Http\Controllers\BackupController::class, 'download'])->name('backup.download');
+    Route::get('backup/extract/{filename}', [App\Http\Controllers\BackupController::class, 'extract'])->name('backup.extract');
     Route::delete('backup/{filename}', [App\Http\Controllers\BackupController::class, 'destroy'])->name('backup.destroy');
 });
 
 Route::get('captcha/reload', function(){
     return response()->json(['captcha' => captcha_src('default') . '?' . rand()]);
 })->name('captcha.reload');
+
+// API Routes untuk komponen select-multiple
+Route::middleware('auth')->group(function () {
+    Route::get('/api/select-data/users', [\App\Http\Controllers\Api\SelectDataController::class, 'getUsers'])->name('api.select-data.users');
+    Route::get('/api/select-data/categories', [\App\Http\Controllers\Api\SelectDataController::class, 'getCategories'])->name('api.select-data.categories');
+    Route::get('/api/select-data/dynamic', [\App\Http\Controllers\Api\SelectDataController::class, 'getDynamicData'])->name('api.select-data.dynamic');
+});
+
+// Demo route untuk testing komponen select-multiple
+Route::get('/demo/select-multiple', function () {
+    return view('components.select-multiple-demo');
+})->name('demo.select-multiple')->middleware('auth');

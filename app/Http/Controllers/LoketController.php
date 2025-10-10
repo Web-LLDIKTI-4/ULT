@@ -41,7 +41,7 @@ class LoketController extends Controller
 
     public function create()
     {
-        $operators = \App\Models\User::where('roleid', 5)->get();
+        $operators = \App\Models\User::where('roleid', 4)->get();
         return view('antrian.loket.create', compact('operators'));
     }
 
