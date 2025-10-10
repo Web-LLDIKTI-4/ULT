@@ -40,7 +40,7 @@
                 @foreach ($pengajuan as $item)
                     <tr>
                         <td class="text-center">
-                            {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
+                            {{ $loop->iteration }}
                         </td>
                         <td>{{ $item->perihal }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>

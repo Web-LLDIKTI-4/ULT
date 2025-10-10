@@ -401,6 +401,14 @@ Route::middleware('auth')->group(function () {
             'unread_count' => auth()->user()->notifications()->where('is_read', false)->count(),
         ]);
     })->middleware('auth')->name('notifications.unread_count');
+
+    // Backup Database Routes (hanya untuk superadmin)
+    // Route::middleware('role:')->group(function () {
+    // });
+    Route::get('backup', [App\Http\Controllers\BackupController::class, 'index'])->name('backup.index');
+    Route::post('backup/create', [App\Http\Controllers\BackupController::class, 'create'])->name('backup.create');
+    Route::get('backup/download/{filename}', [App\Http\Controllers\BackupController::class, 'download'])->name('backup.download');
+    Route::delete('backup/{filename}', [App\Http\Controllers\BackupController::class, 'destroy'])->name('backup.destroy');
 });
 
 Route::get('captcha/reload', function(){

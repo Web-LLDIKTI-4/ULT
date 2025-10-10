@@ -34,7 +34,6 @@
             <x-datatable 
                 id="jadwalKegiatanTable" 
                 :data="$jadwal_kegiatan" 
-                paging="true"
                 :columns="[
                     ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
                     ['title' => 'Nama Kegiatan', 'priority' => 3],

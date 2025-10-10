@@ -303,6 +303,22 @@
                     </li>
                 @endif
 
+                {{-- BACKUP DATABASE (SUPERADMIN ONLY) --}}
+                @if (auth()->user()->roles && auth()->user()->roles->id == 1)
+                    <li class="nav-section">
+                        <span class="sidebar-mini-icon">
+                            <i class="ti ti-dots fs-5"></i>
+                        </span>
+                        <h4 class="text-section">Sistem</h4>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('backup.index') }}" :active="request()->routeIs('backup.*')">
+                            <i class="ti ti-database-export"></i>
+                            <p>Backup Database</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+
                 {{-- PANDUAN APLIKASI --}}
                 <li class="nav-section">
                     <span class="sidebar-mini-icon">
