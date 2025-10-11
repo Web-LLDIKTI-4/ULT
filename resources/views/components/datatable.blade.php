@@ -1102,6 +1102,18 @@
                     }
                 }
                 
+                // Handle date filter - convert Y-m-d to m/d/Y format
+                if (filterType === 'date' && value) {
+                    const dateObj = new Date(value);
+                    if (!isNaN(dateObj.getTime())) {
+                        // Convert to m/d/Y format to match table data
+                        const month = (dateObj.getMonth() + 1).toString();
+                        const day = dateObj.getDate().toString();
+                        const year = dateObj.getFullYear().toString();
+                        value = `${month}/${day}/${year}`;
+                    }
+                }
+                
                 if (filterType === 'daterange') {
                     // Custom regex for date range
                     dt.column(columnIndex).search(value, true, false).draw();

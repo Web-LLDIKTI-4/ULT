@@ -204,12 +204,12 @@
                                 <p>Loket</p>
                             </x-sidebar-link>
                         </li>
-                        <li class="nav-item">
+                        {{-- <li class="nav-item">
                             <x-sidebar-link href="{{ route('antrian.print.index') }}" :active="request()->routeIs('antrian.print.index')">
                                 <i class="ti ti-printer"></i>
                                 <p>Cetak Antrian</p>
                             </x-sidebar-link>
-                        </li>
+                        </li> --}}
                     @endif
                     @if (auth()->user()->roles->id == 1 && auth()->user()->hasPermission('manage-antrian'))
                         <li class="nav-item">

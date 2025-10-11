@@ -12,26 +12,13 @@
             :length-options="[5, 10, 25, 50, 100]"
             paging="true"
             themeColor="{{ $setting->theme_color }}"
-            :columnFilters="[
-                [
-                    'column' => 2,
-                    'label' => 'Waktu Dipanggil',
-                    'type' => 'date',
-                    'placeholder' => 'Pilih Tanggal',
-                ],
-                [
-                    'column' => 3,
-                    'label' => 'Waktu Selesai',
-                    'type' => 'date',
-                    'placeholder' => 'Pilih Tanggal',
-                ]
-            ]"
             :columns="[
                 ['title' => 'No.', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nomor Antrian', 'priority' => 1],
                 ['title' => 'Waktu Dipanggil', 'priority' => 2],
                 ['title' => 'Waktu Selesai'],
                 ['title' => 'Status'],
+                ['title' => 'Dibuat Pada Tanggal'],
                 ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
             ]"
             :ordering="true"
@@ -41,20 +28,21 @@
                 @foreach($queues as $index => $item)
                     <tr>
                         <td class="text-center">
-                            {{ $loop->iteration + ($queues->currentPage() - 1) * $queues->perPage() }}
+                            {{ $loop->iteration }}
                         </td>
                         <td>{{ $item->number }}</td>
-                        <td>{{ $item->called_at }}</td>
-                        <td>{{ $item->finished_at }}</td>
-                        <td>
+                        <td>{{ $item->called_at ? \Carbon\Carbon::parse($item->called_at)->translatedFormat('d F Y, H:i') . ' WIB' : '' }}</td>
+                        <td>{{ $item->finished_at ? \Carbon\Carbon::parse($item->finished_at)->translatedFormat('d F Y, H:i') . ' WIB' : '' }}</td>
+                        <td class="text-center">
                             @if($item->status === 'waiting')
-                                <span class="badge bg-warning">Menunggu</span>
+                            <span class="badge bg-warning">Menunggu</span>
                             @elseif($item->status === 'served')
-                                <span class="badge bg-info">Dipanggil</span>
+                            <span class="badge bg-info">Dipanggil</span>
                             @elseif($item->status === 'finished')
-                                <span class="badge bg-success">Selesai</span>
+                            <span class="badge bg-success">Selesai</span>
                             @endif
                         </td>
+                        <td>{{ \Carbon\Carbon::parse($item->created_at)->translatedFormat('d F Y, H:i') }} WIB</td>
                         <td></td>
                     </tr>
                 @endforeach
@@ -63,10 +51,10 @@
     </div>
 
     {{-- Modal Array --}}
-    @foreach ($queues as $item)
+    {{-- @foreach ($queues as $item)
         <x-modal-delete 
             id="modalDataDelete{{ $item->id }}" 
             url_route="{{ route('antrian.destroy', $item->id) }}" 
         />
-    @endforeach
+    @endforeach --}}
 </x-app>

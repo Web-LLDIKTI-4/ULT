@@ -65,6 +65,13 @@ Route::get('jadwal-kegiatan-tampil', [JadwalKegiatanController::class, 'tampil']
 Route::get('layanan-ult/qrcode/{id}/show', [LayananULTController::class, 'showQRCode'])->name('layanan-ult.qrcode.show');
 Route::get('tanda-terima/{id}/download', [TandaTerimaController::class, 'show'])->name('tanda-terima.download');
 
+// Print Antrian
+Route::get('antrian/print', [\App\Http\Controllers\PrintAntrianController::class, 'index'])->name('antrian.print.index');
+Route::match(['GET', 'POST'], 'antrian/print/struk', [\App\Http\Controllers\PrintAntrianController::class, 'printStruk'])->name('antrian.print.struk');
+
+// Ruang Tunggu
+Route::get('antrian/ruang-tunggu', [\App\Http\Controllers\RuangTungguController::class, 'index'])->name('antrian.ruang-tunggu.index');
+
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'login'])->name('login');
     Route::post('login', [AuthController::class, 'authenticate'])->name('login.authenticate');
@@ -329,13 +336,6 @@ Route::middleware('auth')->group(function () {
         Route::get('antrian', [AntrianController::class, 'index'])->name('antrian.index');
         Route::get('antrian/status/{id}', [\App\Http\Controllers\AntrianController::class, 'status'])->name('antrian.status');
         Route::delete('antrian/{id}/delete', [AntrianController::class, 'destroy'])->name('antrian.destroy');
-
-        // Ruang Tunggu
-        // Route::get('antrian/ruang-tunggu', [\App\Http\Controllers\RuangTungguController::class, 'index'])->name('antrian.ruang-tunggu.index');
-
-        // Print Antrian
-        Route::get('antrian/print', [\App\Http\Controllers\PrintAntrianController::class, 'index'])->name('antrian.print.index');
-        Route::match(['GET', 'POST'], 'antrian/print/struk', [\App\Http\Controllers\PrintAntrianController::class, 'printStruk'])->name('antrian.print.struk');
 
         // Loket
         Route::get('antrian/loket', [LoketController::class, 'index'])->name('antrian.loket.index');

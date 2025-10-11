@@ -167,20 +167,6 @@
     color: #dc3545;
 }
 
-.multi-select-arrow {
-    margin-left: 10px;
-    width: 0;
-    height: 0;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 4px solid #6c757d;
-    transition: transform 0.2s ease;
-}
-
-.multi-select-dropdown.open .multi-select-arrow {
-    transform: rotate(180deg);
-}
-
 .multi-select-dropdown-menu {
     position: absolute;
     top: 100%;

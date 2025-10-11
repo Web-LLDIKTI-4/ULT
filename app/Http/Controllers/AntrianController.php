@@ -10,35 +10,10 @@ class AntrianController extends Controller
 {
     public function index(Request $request)
     {
-        $limit = $request->input('limit', 5);
-        $created_at = $request->input('created_at', 'today'); // Default to 'today'
-        $status = $request->input('status');
+        $query = \App\Models\Queue::whereDate('created_at', now()->toDateString())
+            ->orderBy('created_at', 'desc');
 
-        $query = \App\Models\Queue::query();
-
-        // Filter by created_at, default is today
-        if ($created_at === 'today') {
-            $query->whereDate('created_at', now()->toDateString());
-        } elseif ($created_at === 'this_week') {
-            $query->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()]);
-        } elseif ($created_at === 'this_month') {
-            $query->whereMonth('created_at', now()->month)->whereYear('created_at', now()->year);
-        } elseif ($created_at === 'this_year') {
-            $query->whereYear('created_at', now()->year);
-        }
-
-        // Filter by status if provided
-        if ($status) {
-            $query->where('status', $status);
-        } else {
-            // Default: show only these statuses
-            $query->whereIn('status', ['waiting', 'served', 'finished']);
-        }
-
-        // Always order by created_at ascending, then by status
-        $query->orderBy('created_at', 'asc')->orderByRaw("FIELD(status, 'waiting')");
-
-        $queues = $query->paginate($limit);
+        $queues = $query->get();
 
         return view('antrian.index', compact('queues'));
     }

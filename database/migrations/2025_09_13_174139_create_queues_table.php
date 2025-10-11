@@ -16,8 +16,8 @@ return new class extends Migration
             $table->foreignId('counterid')->nullable()->constrained('counters')->onDelete('set null');
             $table->string('number');
             $table->string('status')->default('waiting');
-            $table->timestamp('called_at')->nullable();
-            $table->timestamp('finished_at')->nullable();
+            $table->timestamp('called_at')->nullable()->default(null);
+            $table->timestamp('finished_at')->nullable()->default(null);
             $table->timestamps();
         });
     }
