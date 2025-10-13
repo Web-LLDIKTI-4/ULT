@@ -43,7 +43,7 @@
                                     <i class="ti ti-pencil"></i>
                                 </x-button>
 
-                                @if ($item->id > 6)
+                                @if ($item->id > 7)
                                     <x-button
                                         type="button"
                                         class="btn-danger"
