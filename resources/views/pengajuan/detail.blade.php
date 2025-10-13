@@ -88,14 +88,14 @@
                     type="button" 
                     class="btn-primary" onclick="window.location.href='{{ route('pengajuan.edit', $pengajuan->id) }}'"
                 >
-                    <i class="ti ti-pencil me-"></i> Tindak Lanjuti Pengajuan
+                    <i class="ti ti-pencil me-1"></i> Tindak Lanjuti Pengajuan
                 </x-button>
             @endif
             <x-button 
                 type="button" 
                 class="btn-danger" onclick="window.location.href='{{ route('pengajuan.index') }}'"
             >
-                <i class="ti ti-arrow-left me-"></i> Kembali
+                <i class="ti ti-arrow-left me-1"></i> Kembali
             </x-button>
         </div>
     </div>

@@ -1,41 +1,33 @@
 <?php
-use App\Http\Controllers\SettingsController;
 
-use App\Http\Controllers\PengusulController;
-
+use App\Http\Controllers\AntrianController;
 use App\Http\Controllers\AuthController;
-use App\Http\Controllers\RegisterController;
-use App\Http\Controllers\ForgotPasswordController;
-
-use App\Http\Controllers\PanduanController;
-use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ChangePasswordController;
-use App\Http\Controllers\PermissionsController;
+use App\Http\Controllers\ForgotPasswordController;
 use App\Http\Controllers\JadwalKegiatanController;
-use App\Http\Controllers\PJKegiatanController;
-use App\Http\Controllers\RoleController;
-use App\Http\Controllers\UsersController;
 use App\Http\Controllers\KategoriTamuController;
 use App\Http\Controllers\KlasifikasiLayananController;
-use App\Http\Controllers\StatusLayananController;
-use App\Http\Controllers\TimKerjaController;
-use App\Http\Controllers\PengajuanAudiensiController;
-use App\Http\Controllers\LayananController;
 use App\Http\Controllers\LayananULTController;
-use App\Http\Controllers\TandaTerimaController;
-use App\Http\Controllers\AntrianController;
 use App\Http\Controllers\LoketController;
+use App\Http\Controllers\PanduanController;
+use App\Http\Controllers\PengajuanAudiensiController;
+use App\Http\Controllers\PengusulController;
+use App\Http\Controllers\PermissionsController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\RegisterController;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\ServicesController;
-
+use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\TandaTerimaController;
+use App\Http\Controllers\TimKerjaController;
+use App\Http\Controllers\UsersController;
 use Illuminate\Support\Facades\Route;
-use Maatwebsite\Excel\Facades\Excel;
-use Illuminate\Http\Request;
 
 //  Route yang dapat diakses jika user belum login
 Route::get('/', function () {
     $user = auth()->user();
     // Jika user memiliki role
-    if (!$user) {
+    if (! $user) {
         return redirect()->route('login');
     }
 
@@ -68,7 +60,7 @@ Route::get('antrian/ruang-tunggu', [\App\Http\Controllers\RuangTungguController:
 Route::middleware('guest')->group(function () {
     Route::get('login', [AuthController::class, 'login'])->name('login');
     Route::post('login', [AuthController::class, 'authenticate'])->name('login.authenticate');
-    
+
     Route::get('register', [RegisterController::class, 'index'])->name('register.index');
     Route::post('register', [RegisterController::class, 'store'])->name('register.store');
 
@@ -102,9 +94,8 @@ Route::middleware('auth')->group(function () {
 
     Route::get('panduan', [PanduanController::class, 'index'])->name('panduan.index');
     Route::get('panduan/{id}/show', [PanduanController::class, 'show'])->name('panduan.detail');
-    
-    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
+    Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
     // Gunakan middleware permission untuk group
     Route::middleware('permission:manage-settings')->group(function () {
@@ -180,7 +171,7 @@ Route::middleware('auth')->group(function () {
 
     Route::middleware('permission:manage-pengajuan')->group(function () {
         Route::get('pengajuan', [\App\Http\Controllers\PengajuanAudiensiController::class, 'index'])->name('pengajuan.index');
-        Route::get('pengajuan/rekapitulasi', [\App\Http\Controllers\PengajuanAudiensiController::class, 'rekapPengajuan'])->name('pengajuan.rekapitulasi');
+        // Route::get('pengajuan/rekapitulasi', [\App\Http\Controllers\PengajuanAudiensiController::class, 'rekapPengajuan'])->name('pengajuan.rekapitulasi');
         Route::get('pengajuan/{id}/show', [\App\Http\Controllers\PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
 
         Route::get('pengajuan/{id}/edit', [\App\Http\Controllers\PengajuanAudiensiController::class, 'edit'])->name('pengajuan.edit');
@@ -316,7 +307,7 @@ Route::middleware('auth')->group(function () {
 
         Route::get('ult/{id}/show', [\App\Http\Controllers\LayananULTController::class, 'show'])->name('ult.detail');
         Route::delete('ult/{id}/delete', [\App\Http\Controllers\LayananULTController::class, 'destroy'])->name('ult.destroy');
-        
+
         // Route untuk menghapus bukti tindak lanjut individual
         Route::delete('ult/bukti-tindaklanjut/{id}', [\App\Http\Controllers\LayananULTController::class, 'deleteBuktiTindakLanjut'])->name('ult.deleteBuktiTindakLanjut');
 
@@ -353,7 +344,17 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permission:sekretaris-pimpinan')->group(function () {
         // Route::get('sekretaris', [SekretarisController::class, 'index'])->name('sekretaris.index');
         // Route::get('sekretaris/pengajuan/{id}', [PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
-        Route::put('sekretaris/pengajuan/{id}/cancel', [PengajuanAudiensiController::class, 'pembatalan'])->name('pengajuan.cancel');
+        // Route::put('sekretaris/pengajuan/{id}/cancel', [\App\Http\Controllers\PengajuanAudiensiController::class, 'pembatalan'])->name('pengajuan.cancel');
+        
+        Route::get('sekretaris/rekapitulasi-audiensi', [\App\Http\Controllers\SekretarisController::class, 'rekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi');
+        Route::get('sekretaris/rekapitulasi-audiensi/create', [\App\Http\Controllers\SekretarisController::class, 'createRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.create');
+        Route::post('sekretaris/rekapitulasi-audiensi/store', [\App\Http\Controllers\SekretarisController::class, 'storeRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.store');
+        Route::get('sekretaris/rekapitulasi-audiensi/{id}/show', [\App\Http\Controllers\SekretarisController::class, 'showRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.show');
+        Route::get('sekretaris/rekapitulasi-audiensi/{id}/edit', [\App\Http\Controllers\SekretarisController::class, 'editRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.edit');
+        Route::put('sekretaris/rekapitulasi-audiensi/{id}/update', [\App\Http\Controllers\SekretarisController::class, 'updateRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.update');
+        Route::delete('sekretaris/rekapitulasi-audiensi/{id}/delete', [\App\Http\Controllers\SekretarisController::class, 'destroyRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.destroy');
+        Route::post('sekretaris/rekapitulasi-audiensi/import', [\App\Http\Controllers\SekretarisController::class, 'importRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.import');
+        Route::get('sekretaris/rekapitulasi-audiensi/export', [\App\Http\Controllers\SekretarisController::class, 'exportRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.export');
     });
 
     Route::middleware('permission:pengusul')->group(function () {
@@ -391,6 +392,6 @@ Route::middleware('auth')->group(function () {
     Route::delete('backup/{filename}', [App\Http\Controllers\BackupController::class, 'destroy'])->name('backup.destroy');
 });
 
-Route::get('captcha/reload', function(){
-    return response()->json(['captcha' => captcha_src('default') . '?' . rand()]);
+Route::get('captcha/reload', function () {
+    return response()->json(['captcha' => captcha_src('default').'?'.rand()]);
 })->name('captcha.reload');

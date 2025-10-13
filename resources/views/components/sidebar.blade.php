@@ -238,11 +238,19 @@
                     </x-sidebar-link>
                 </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-pengajuan'))
+                @if (auth()->user()->roles && auth()->user()->hasPermission('sekretaris-pimpinan'))
                     <li class="nav-item">
-                        <x-sidebar-link href="{{ route('pengajuan.rekapitulasi') }}" :active="request()->routeIs('pengajuan.rekapitulasi')">
+                        <x-sidebar-link href="{{ route('sekretaris.rekapitulasi-audiensi') }}" :active="request()->routeIs('sekretaris.rekapitulasi-audiensi')">
                             <i class="ti ti-calendar-time"></i>
                             <p>Data Audiensi</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+                @if (auth()->user()->roles && auth()->user()->hasPermission('sekretaris-pimpinan'))
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('sekretaris.rekapitulasi-audiensi.create') }}" :active="request()->routeIs('sekretaris.rekapitulasi-audiensi.create')">
+                            <i class="ti ti-database-plus"></i>
+                            <p>Tambah Data</p>
                         </x-sidebar-link>
                     </li>
                 @endif

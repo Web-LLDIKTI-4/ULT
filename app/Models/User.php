@@ -100,4 +100,8 @@ class User extends Authenticatable
     {
         $this->notify(new EmailVerificationNotification);
     }
+
+    public function rekap_audiensi() {
+        return $this->hasMany(RekapitulasiAudiensi::class, 'userid');
+    }
 }

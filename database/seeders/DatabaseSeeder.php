@@ -122,7 +122,7 @@ class DatabaseSeeder extends Seeder
         // ID 2
         $roleSekretaris = Role::firstOrCreate(['jenis_role' => 'SEKRETARIS'], []);
         $roleSekretaris->permissions()->syncWithoutDetaching([
-            $permHalamanSekretaris->id, $permPengajuan->id, $permJadwalKegiatan->id
+            $permHalamanSekretaris->id, $permJadwalKegiatan->id
         ]);
 
         // ID 3

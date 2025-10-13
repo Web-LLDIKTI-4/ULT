@@ -287,14 +287,43 @@
                         <div class="sign-box sign-box-left">
                             @if(!empty($tanda_terima->layananULT->signature_menyerahkan))
                                 @php
-                                    $imgPath = public_path(str_replace(url('/'), '', $tanda_terima->layananULT->signature_menyerahkan));
+                                    $signature = $tanda_terima->layananULT->signature_menyerahkan;
                                     $isSquare = false;
-                                    if (file_exists($imgPath)) {
-                                        [$w, $h] = getimagesize($imgPath);
-                                        $isSquare = ($w == $h);
+                                    
+                                    // Cek apakah base64 atau path file
+                                    if (str_starts_with($signature, 'data:image')) {
+                                        // Jika base64, extract dan cek dimensi
+                                        try {
+                                            preg_match('/data:image\/(\w+);base64,(.*)/', $signature, $matches);
+                                            if (isset($matches[2])) {
+                                                $imageData = base64_decode($matches[2]);
+                                                $image = imagecreatefromstring($imageData);
+                                                if ($image !== false) {
+                                                    $w = imagesx($image);
+                                                    $h = imagesy($image);
+                                                    $isSquare = ($w == $h);
+                                                    imagedestroy($image);
+                                                }
+                                            }
+                                        } catch (\Exception $e) {
+                                            \Log::warning('Error checking base64 image dimensions: ' . $e->getMessage());
+                                        }
+                                    } else {
+                                        // Jika path file biasa
+                                        $imgPath = public_path(str_replace(url('/'), '', $signature));
+                                        if (file_exists($imgPath)) {
+                                            try {
+                                                [$w, $h] = getimagesize($imgPath);
+                                                $isSquare = ($w == $h);
+                                            } catch (\Exception $e) {
+                                                \Log::warning('Error checking file image dimensions: ' . $e->getMessage());
+                                            }
+                                        }
                                     }
                                 @endphp
-                                <img class="sign-img {{ $isSquare ? 'sign-img-not-square' : 'sign-img-square' }}" src="{{ $tanda_terima->layananULT->signature_menyerahkan }}" alt="TTD Menyerahkan">
+                                <img class="sign-img {{ $isSquare ? 'sign-img-not-square' : 'sign-img-square' }}" 
+                                    src="{{ $signature }}" 
+                                    alt="TTD Menyerahkan">
                             @endif
                         </div>
                     </td>
@@ -305,14 +334,43 @@
                             @endif
                             @if(!empty($tanda_terima->layananULT->signature_penerima))
                                 @php
-                                    $imgPath2 = public_path(str_replace(url('/'), '', $tanda_terima->layananULT->signature_penerima));
+                                    $signature2 = $tanda_terima->layananULT->signature_penerima;
                                     $isSquare2 = false;
-                                    if (file_exists($imgPath2)) {
-                                        [$w2, $h2] = getimagesize($imgPath2);
-                                        $isSquare2 = ($w2 == $h2);
+                                    
+                                    // Cek apakah base64 atau path file
+                                    if (str_starts_with($signature2, 'data:image')) {
+                                        // Jika base64, extract dan cek dimensi
+                                        try {
+                                            preg_match('/data:image\/(\w+);base64,(.*)/', $signature2, $matches);
+                                            if (isset($matches[2])) {
+                                                $imageData = base64_decode($matches[2]);
+                                                $image = imagecreatefromstring($imageData);
+                                                if ($image !== false) {
+                                                    $w2 = imagesx($image);
+                                                    $h2 = imagesy($image);
+                                                    $isSquare2 = ($w2 == $h2);
+                                                    imagedestroy($image);
+                                                }
+                                            }
+                                        } catch (\Exception $e) {
+                                            \Log::warning('Error checking base64 image dimensions: ' . $e->getMessage());
+                                        }
+                                    } else {
+                                        // Jika path file biasa
+                                        $imgPath2 = public_path(str_replace(url('/'), '', $signature2));
+                                        if (file_exists($imgPath2)) {
+                                            try {
+                                                [$w2, $h2] = getimagesize($imgPath2);
+                                                $isSquare2 = ($w2 == $h2);
+                                            } catch (\Exception $e) {
+                                                \Log::warning('Error checking file image dimensions: ' . $e->getMessage());
+                                            }
+                                        }
                                     }
                                 @endphp
-                                <img class="sign-img {{ $isSquare2 ? 'sign-img-right-not-square' : 'sign-img-right-square' }}" src="{{ $tanda_terima->layananULT->signature_penerima }}" alt="TTD Penerima">
+                                <img class="sign-img {{ $isSquare2 ? 'sign-img-right-not-square' : 'sign-img-right-square' }}" 
+                                    src="{{ $signature2 }}" 
+                                    alt="TTD Penerima">
                             @endif
                         </div>
                     </td>

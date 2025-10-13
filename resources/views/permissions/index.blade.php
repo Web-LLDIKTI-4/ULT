@@ -2,9 +2,6 @@
     <x-slot:title>Akses Route Tersedia</x-slot:title>
 
     <div class="card p-3 rounded">
-        {{-- Filtering --}}
-        <x-filtering :route="route('permissions.index')" />
-
         {{-- Datatable --}}
         <x-datatable 
             id="tablePermissions"

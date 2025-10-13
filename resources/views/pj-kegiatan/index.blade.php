@@ -13,9 +13,6 @@
                 <i class="ti ti-plus"></i> Tambah Data
             </x-button>
         </div>
-        
-        {{-- Filtering --}}
-        <x-filtering :route="route('penanggung-jawab-kegiatan.index')" />
 
         {{-- Datatable --}}
         <x-datatable 
