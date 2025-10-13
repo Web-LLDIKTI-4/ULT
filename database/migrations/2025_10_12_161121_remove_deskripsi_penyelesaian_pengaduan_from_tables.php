@@ -11,15 +11,25 @@ return new class extends Migration
      */
     public function up(): void
     {
-        // Remove deskripsi_penyelesaian_pengaduan from pengaduan table
-        Schema::table('pengaduan', function (Blueprint $table) {
-            $table->dropColumn('deskripsi_penyelesaian_pengaduan');
-        });
+        // Remove deskripsi_penyelesaian_pengaduan from pengaduan table if exists
+        if (Schema::hasColumn('pengaduan', 'deskripsi_penyelesaian_pengaduan')) {
+            Schema::table('pengaduan', function (Blueprint $table) {
+                $table->dropColumn('deskripsi_penyelesaian_pengaduan');
+            });
+        }
 
-        // Remove deskripsi_penyelesaian_pengaduan from layanan_ult table
+        // Remove deskripsi_penyelesaian_pengaduan and tanggal_tindaklanjut from layanan_ult table if exist
         Schema::table('layanan_ult', function (Blueprint $table) {
-            $table->dropColumn('deskripsi_penyelesaian_pengaduan');
-            $table->dropColumn('tanggal_tindaklanjut');
+            $dropCols = [];
+            if (Schema::hasColumn('layanan_ult', 'deskripsi_penyelesaian_pengaduan')) {
+                $dropCols[] = 'deskripsi_penyelesaian_pengaduan';
+            }
+            if (Schema::hasColumn('layanan_ult', 'tanggal_tindaklanjut')) {
+                $dropCols[] = 'tanggal_tindaklanjut';
+            }
+            if (count($dropCols)) {
+                $table->dropColumn($dropCols);
+            }
         });
     }
 
