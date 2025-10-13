@@ -64,6 +64,7 @@ class TandaTerimaController extends Controller
             'defaultStempel'    => $defaultStempel,
             'stempelImage'      => $stempelImage,
         ]);
-        return $pdf->stream('tanda_terima_' . $tanda_terima->nomor_surat . '.pdf');
+        $filename = strtolower(str_replace(' ', '', $tanda_terima->layananULT->nama)) . '_' . \Carbon\Carbon::parse($tanda_terima->layananULT->tanggal)->translatedFormat('d-m-Y') . '.pdf';
+        return $pdf->stream($filename);
     }
 }

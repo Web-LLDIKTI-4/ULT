@@ -113,11 +113,6 @@
                             <td>{{ \Carbon\Carbon::parse($layananULT->tanggal)->diffInDays($layananULT->tanggal_penyelesaian_pengaduan) }} hari</td>
                         </tr>
                         <tr>
-                            <td class="fw-semibold" style="width: 300px;">Deskripsi Penyelesaian Pengaduan</td>
-                            <td style="width: 10px;">:</td>
-                            <td>{!! format_text($layananULT->deskripsi_penyelesaian_pengaduan) !!}</td>
-                        </tr>
-                        <tr>
                             <td class="fw-semibold" style="width: 300px;">Bukti Penyelesaian Pengaduan</td>
                             <td style="width: 10px;">:</td>
                             <td>

@@ -72,7 +72,6 @@ class LayananULTController extends Controller
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
 
             'tanggal_penyelesaian_pengaduan' => 'nullable|required_if:statuspengaduanid,2|date',
-            'deskripsi_penyelesaian_pengaduan' => 'nullable|required_if:statuspengaduanid,2',
 
             'statustindaklanjutid' => 'nullable|exists:status_tindaklanjut,id',
             'deskripsi_tindaklanjut' => 'nullable|string',
@@ -100,7 +99,6 @@ class LayananULTController extends Controller
             'statuspengaduanid.required_if' => 'Status pengaduan harus dipilih untuk jenis layanan Pengaduan.',
             'deskripsi_pengaduan.required_if' => 'Deskripsi pengaduan harus diisi untuk jenis layanan Pengaduan.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian harus diisi saat status pengaduan selesai.',
-            'deskripsi_penyelesaian_pengaduan.required_if' => 'Deskripsi penyelesaian harus diisi saat status pengaduan selesai.',
 
             'file_penyelesaian_list.*.file' => 'File penyelesaian harus berupa file.',
             'file_penyelesaian_list.*.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx.',
@@ -135,7 +133,6 @@ class LayananULTController extends Controller
             'deskripsi_pengaduan' => $isPengaduan ? ($request->deskripsi_pengaduan ?? null) : null,
             'statuspengaduanid' => $isPengaduan ? $statusId : null,
             'tanggal_penyelesaian_pengaduan' => ($isPengaduan && (string)$statusId === '2') ? ($request->tanggal_penyelesaian_pengaduan ?? null) : null,
-            'deskripsi_penyelesaian_pengaduan' => ($isPengaduan && (string)$statusId === '2') ? ($request->deskripsi_penyelesaian_pengaduan ?? null) : null,
             'dokumen' => $dokumenFlag,
             'nama_berkas' => $dokumenFlag === 'YA' ? $request->nama_berkas : null,
             'jumlah_berkas' => $dokumenFlag === 'YA' ? $request->jumlah_berkas : null,
@@ -161,7 +158,7 @@ class LayananULTController extends Controller
                 if ($file->isValid()) {
                     $originalName = $file->getClientOriginalName();
                     $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                    $filePath = $file->storeAs('file-penyelesaian-pengaduan', $fileName, 'public');
+                    $filePath = $file->storeAs('dokumen-penyelesaian-pengaduan', $fileName, 'public');
                     
                     \App\Models\LayananUltFilePenyelesaian::create([
                         'layananultid' => $layananULT->id,
@@ -259,12 +256,12 @@ class LayananULTController extends Controller
             'deskripsi_layanan' => 'required_unless:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
             'tanggal_penyelesaian_pengaduan' => 'nullable|required_if:statuspengaduanid,2|date',
-            'deskripsi_penyelesaian_pengaduan' => 'nullable|required_if:statuspengaduanid,2',
 
             'statustindaklanjutid' => 'nullable|exists:status_tindaklanjut,id',
             'deskripsi_tindaklanjut' => 'nullable|string',
 
             'file_penyelesaian_list.*' => 'nullable|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
+            'delete_penyelesaian_ids.*' => 'nullable|exists:layanan_ult_file_penyelesaian,id',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA|integer|min:1',
@@ -287,7 +284,6 @@ class LayananULTController extends Controller
             'deskripsi_layanan.required_unless' => 'Deskripsi layanan harus diisi untuk layanan selain Pengaduan.',
             'deskripsi_pengaduan.required_if' => 'Deskripsi pengaduan harus diisi untuk jenis layanan Pengaduan.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian harus diisi saat status pengaduan selesai.',
-            'deskripsi_penyelesaian_pengaduan.required_if' => 'Deskripsi penyelesaian harus diisi saat status pengaduan selesai.',
 
             'file_penyelesaian_list.*.file' => 'File penyelesaian harus berupa file.',
             'file_penyelesaian_list.*.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx.',
@@ -330,7 +326,6 @@ class LayananULTController extends Controller
             'deskripsi_layanan' => $isPengaduan ? null : ($request->deskripsi_layanan ?? null),
             'deskripsi_pengaduan' => $isPengaduan ? ($request->deskripsi_pengaduan ?? null) : null,
             'tanggal_penyelesaian_pengaduan' => ($isPengaduan && (string)$statusId === '2') ? ($request->tanggal_penyelesaian_pengaduan ?? null) : null,
-            'deskripsi_penyelesaian_pengaduan' => ($isPengaduan && (string)$statusId === '2') ? ($request->deskripsi_penyelesaian_pengaduan ?? null) : null,
             'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut ?: null,
         ]);
 
@@ -344,13 +339,32 @@ class LayananULTController extends Controller
             $layananULT->tim_kerja()->sync($request->tim_kerja);
         }
 
+        // Handle deletion of existing penyelesaian files
+        if ($request->has('delete_penyelesaian_ids') && is_array($request->delete_penyelesaian_ids)) {
+            foreach ($request->delete_penyelesaian_ids as $fileId) {
+                $file = \App\Models\LayananUltFilePenyelesaian::where('id', $fileId)
+                    ->where('layananultid', $layananULT->id)
+                    ->first();
+                
+                if ($file) {
+                    // Delete physical file
+                    if (Storage::disk('public')->exists($file->path_file)) {
+                        Storage::disk('public')->delete($file->path_file);
+                    }
+                    
+                    // Delete database record
+                    $file->delete();
+                }
+            }
+        }
+
         // Handle file uploads for penyelesaian
         if ($request->hasFile('file_penyelesaian_list')) {
             foreach ($request->file('file_penyelesaian_list') as $file) {
                 if ($file->isValid()) {
                     $originalName = $file->getClientOriginalName();
                     $fileName = time() . '_' . uniqid() . '.' . $file->getClientOriginalExtension();
-                    $filePath = $file->storeAs('file-penyelesaian-pengaduan', $fileName, 'public');
+                    $filePath = $file->storeAs('dokumen-penyelesaian-pengaduan', $fileName, 'public');
                     
                     \App\Models\LayananUltFilePenyelesaian::create([
                         'layananultid' => $layananULT->id,
@@ -482,7 +496,7 @@ class LayananULTController extends Controller
                 $fileDirs = [];
                 $rii2 = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($basePath, \FilesystemIterator::SKIP_DOTS));
                 foreach ($rii2 as $f) {
-                    if ($f->isDir() && strtolower($f->getFilename()) === 'file-penyelesaian-pengaduan') {
+                    if ($f->isDir() && strtolower($f->getFilename()) === 'dokumen-penyelesaian-pengaduan') {
                         $fileDirs[] = $f->getPathname();
                     }
                 }

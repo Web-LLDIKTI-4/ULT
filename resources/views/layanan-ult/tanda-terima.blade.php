@@ -81,12 +81,14 @@
             width: 100%;
             table-layout: fixed;
             margin-top: 8px;
+            position: relative;
         }
 
         .sign-table td {
             width: 50%;
             vertical-align: top;
             padding: 0;
+            position: relative;
         }
 
         .sign-table td.left {
@@ -99,59 +101,72 @@
             padding-right: 0;
         }
 
-        .sign-title {
+        /* .sign-title {
             font-weight: bold;
-        }
+        } */
 
         .sign-box {
-            position: relative;
+            position: absolute;
             width: 260px;
             height: 120px;
         }
 
         .sign-box-left {
-            margin: 0 auto 0 0;
+            left: 0;
+            top: 0;
         }
 
         .sign-box-right {
-            margin: 0 0 0 auto;
+            right: 0;
+            top: 0;
         }
 
         .sign-stamp {
             position: absolute;
-            left: 40px;
+            left: 30px;
             top: -10px;
             max-height: 140px;
-            z-index: 1;
+            z-index: 2;
             opacity: .75;
         }
 
         .sign-stamp-right {
             left: auto;
-            right: 0;
+            right: 30px;
         }
 
         .sign-img {
             position: absolute;
-            left: 0;
-            top: -5px;
-            max-height: 140px;
-            z-index: 2;
+            left: -50px;
+            top: -50px;
+            width: 500px;
+            height: auto;
+            z-index: 1;
+            object-fit: cover;
+            object-position: center center;
         }
 
         .sign-img-right {
             left: auto;
-            right: -50;
+            top: -50px;
+            right: -200px;
         }
 
         .sign-name {
-            margin-top: 6px;
-            display: inline-block;
+            margin-top: 100px;
+            display: block;
             min-width: 260px;
+            position: absolute;
+            left: 0;
         }
 
         .sign-name-right {
             text-align: right;
+            right: 0;
+            left: auto;
+        }
+        .width-titik-2 {
+            width: 5%;
         }
     </style>
 </head>
@@ -194,7 +209,7 @@
         <div class="content">
             <table>
                 <tr>
-                    <td class="judul" colspan="3">TANDA TERIMA BERKAS/DOKUMEN</td>
+                    <td class="judul" colspan="3">TANDA TERIMA BERKAS/DOKUMEN <br> DI UNIT LAYANAN TERPADU {{ $setting->instansi }}</td>
                 </tr>
             </table>
 
@@ -202,44 +217,51 @@
             <table class="data-table">
                 <tr>
                     <td class="label">Telah Diterima Dari</td>
-                    <td>: {{ $setting->instansi }}</td>
+                    <td class="width-titik-2">:</td>
+                    <td>{{ $tanda_terima->layananULT->nama }}</td>
                 </tr>
                 <tr>
                     <td class="label">Nama Penerima</td>
-                    <td>: {{ $tanda_terima->layananULT->nama }}</td>
+                    <td class="width-titik-2">:</td>
+                    <td>{{ $tanda_terima->layananULT->user->name }}</td>
                 </tr>
                 <tr>
                     <td class="label">Tanggal Terima</td>
-                    <td>: {{ $tanda_terima->layananULT->tanggal_masuk }}</td>
+                    <td class="width-titik-2">:</td>
+                    <td>{{ \Carbon\Carbon::parse($tanda_terima->layananULT->tanggal)->translatedFormat('d F Y') }}</td>
                 </tr>
                 <tr>
                     <td class="label">Nama Berkas</td>
-                    <td>: {{ $tanda_terima->nama_berkas }}</td>
+                    <td class="width-titik-2">:</td>
+                    <td>{{ $tanda_terima->nama_berkas }}</td>
                 </tr>
                 <tr>
                     <td class="label">Jumlah Berkas</td>
-                    <td>: {{ $tanda_terima->jumlah_berkas }}</td>
+                    <td class="width-titik-2">:</td>
+                    <td>{{ $tanda_terima->jumlah_berkas }}</td>
                 </tr>
                 <tr>
                     <td class="label">Kelengkapan</td>
-                    <td>: {{ $tanda_terima->kelengkapan }}</td>
+                    <td class="width-titik-2">:</td>
+                    <td>{{ $tanda_terima->kelengkapan }}</td>
                 </tr>
                 <tr>
                     <td class="label">Kekurangan</td>
-                    <td>: {!! format_text($tanda_terima->kekurangan) ?: '-' !!}</td>
+                    <td class="width-titik-2">:</td>
+                    <td>{!! format_text($tanda_terima->kekurangan) ?: '-' !!}</td>
                 </tr>
             </table>
 
             <br>
             <div style="text-align: right;">
-                <b>Bandung, {{ now()->locale('id')->translatedFormat('d F Y') }}</b>
+                Bandung, {{ now()->locale('id')->translatedFormat('d F Y') }}
             </div>
             
             <!-- Tabel tanda tangan simetris -->
             <table class="sign-table">
                 <tr>
                     <td class="left"><span class="sign-title">Yang menyerahkan,</span></td>
-                    <td class="right"><span class="sign-title">Nama Penerima</span></td>
+                    <td class="right"><span class="sign-title">Penerima</span></td>
                 </tr>
                 <tr>
                     <td class="left">

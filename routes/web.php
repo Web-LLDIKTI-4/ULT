@@ -1,13 +1,6 @@
 <?php
 use App\Http\Controllers\SettingsController;
 
-use App\Http\Controllers\LandingPageController;
-
-use App\Http\Controllers\SuperAdminController;
-use App\Http\Controllers\OperatorController;
-use App\Http\Controllers\OperatorULTController;
-use App\Http\Controllers\KabagController;
-use App\Http\Controllers\SekretarisController;
 use App\Http\Controllers\PengusulController;
 
 use App\Http\Controllers\AuthController;
@@ -51,9 +44,9 @@ Route::get('/', function () {
             case 1: // SUPERADMIN
             case 2: // Sekretaris
             case 3: // Operator pengaduan
-            case 4: // Admin Operator ULT
-            case 5: // Operator ULT
-            case 7: // KABAG
+            case 4: // Operator ULT
+            case 5: // KABAG
+            case 7: // Admin Operator Pengaduan dan ULT
                 return redirect()->route('dashboard.index');
             default:
                 return redirect()->route('pengusul.index');
@@ -357,22 +350,8 @@ Route::middleware('auth')->group(function () {
         Route::delete('antrian/services/{id}/delete', [ServicesController::class, 'destroy'])->name('antrian.services.destroy');
     });
 
-    Route::middleware('permission:superadmin')->group(function () {
-        Route::get('superadmin', [SuperAdminController::class, 'index'])->name('superadmin.index');
-    });
-
-    Route::middleware('permission:operator-pengaduan')->group(function () {
-        Route::get('operator-pengaduan', [OperatorController::class, 'index'])->name('operator-pengaduan.index');
-    });
-    Route::middleware('permission:operator-ult')->group(function () {
-        Route::get('operator-ult', [OperatorULTController::class, 'index'])->name('operator-ult.index');
-    });
-    Route::middleware('permission:kabag')->group(function () {
-        Route::get('kabag', [KabagController::class, 'index'])->name('kabag.index');
-    });
-
     Route::middleware('permission:sekretaris-pimpinan')->group(function () {
-        Route::get('sekretaris', [SekretarisController::class, 'index'])->name('sekretaris.index');
+        // Route::get('sekretaris', [SekretarisController::class, 'index'])->name('sekretaris.index');
         // Route::get('sekretaris/pengajuan/{id}', [PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
         Route::put('sekretaris/pengajuan/{id}/cancel', [PengajuanAudiensiController::class, 'pembatalan'])->name('pengajuan.cancel');
     });
@@ -415,15 +394,3 @@ Route::middleware('auth')->group(function () {
 Route::get('captcha/reload', function(){
     return response()->json(['captcha' => captcha_src('default') . '?' . rand()]);
 })->name('captcha.reload');
-
-// API Routes untuk komponen select-multiple
-Route::middleware('auth')->group(function () {
-    Route::get('/api/select-data/users', [\App\Http\Controllers\Api\SelectDataController::class, 'getUsers'])->name('api.select-data.users');
-    Route::get('/api/select-data/categories', [\App\Http\Controllers\Api\SelectDataController::class, 'getCategories'])->name('api.select-data.categories');
-    Route::get('/api/select-data/dynamic', [\App\Http\Controllers\Api\SelectDataController::class, 'getDynamicData'])->name('api.select-data.dynamic');
-});
-
-// Demo route untuk testing komponen select-multiple
-Route::get('/demo/select-multiple', function () {
-    return view('components.select-multiple-demo');
-})->name('demo.select-multiple')->middleware('auth');

@@ -11,6 +11,7 @@ use App\Models\StatusTindakLanjut;
 use App\Models\TimKerja;
 use App\Models\User;
 use App\Models\BuktiTindakLanjut;
+use App\Models\PengaduanFilePenyelesaian;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
@@ -56,25 +57,23 @@ class PengaduanImport implements ToCollection, WithHeadingRow
             if ($row->filter(fn($v)=> !is_null($v) && $v !== '')->isEmpty()) continue; // skip baris kosong
             try {
                 $platformName    = trim((string)$this->col($row, ['platform','Platform']));
-                $kategoriName    = trim((string)$this->col($row, ['kategori_tamu','kategori-pelapor','Kategori Pelapor']));
+                $kategoriName    = trim((string)$this->col($row, ['kategori_tamu','kategori-tamu','Kategori Tamu']));
                 $klasifikasiName = trim((string)$this->col($row, ['klasifikasi_layanan','klasifikasi-layanan','Klasifikasi Layanan']));
                 $statusPengName  = trim((string)$this->col($row, ['status_pengaduan','status-pengaduan','Status Pengaduan']));
-                $statusTLName    = trim((string)$this->col($row, ['status_tindaklanjut','status_tindak_lanjut','status-tindak-lanjut','Status Tindak Lanjut']));
-                $timKerjaName    = trim((string)$this->col($row, ['tim_kerja','pic_tim_kerja','pic-tim-kerja','PIC Tim Kerja']));
+                $statusTLName    = trim((string)$this->col($row, ['status_tindak_lanjut','status-tindak-lanjut','Status Tindak Lanjut']));
+                $timKerjaName    = trim((string)$this->col($row, ['pic_tim_kerja','pic-tim-kerja','PIC Tim Kerja','tim_kerja']));
                 $pegawaiName     = trim((string)$this->col($row, ['nama_pegawai','nama-pegawai','Nama Pegawai']));
                 $identitasPelapor= $this->col($row, ['identitas_pelapor','identitas-pelapor','Identitas Pelapor']);
-                $namaInstansi    = $this->col($row, ['nama_instansi','nama-instansi','Nama Instansi']);
+                $namaInstansi    = $this->col($row, ['asal','Asal','nama_instansi','nama-instansi','Nama Instansi']);
                 $nomorAgenda     = $this->col($row, ['nomor_agenda','nomor-agenda','Nomor Agenda']);
-                $deskripsiTL     = $this->col($row, ['deskripsi_tindak_lanjut','deskripsi_tindak_lanjut','deskripsi-tindak-lanjut','Deskripsi Tindak Lanjut']);
-                $deskripsiPeng   = $this->col($row, ['deskripsi','deskripsi_pengaduan','deskripsi-pengaduan','Deskripsi Pengaduan']);
-                $deskripsiPeny   = $this->col($row, ['deskripsi_penyelesaian_pengaduan','deskripsi-penyelesaian-pengaduan','Deskripsi Penyelesaian Pengaduan']);
-                $buktiFlagRaw    = $this->col($row, ['bukti_dokumen','bukti-dokumen','Bukti Dokumen']);
-                $fileListRaw     = $this->col($row, ['daftar_nama_file_bukti','daftar-nama-file-bukti','Daftar Nama File Bukti']);
+                $deskripsiTL     = $this->col($row, ['deskripsi_tindak_lanjut','deskripsi-tindak-lanjut','Deskripsi Tindak Lanjut']);
+                $deskripsiPeng   = $this->col($row, ['deskripsi_pengaduan','deskripsi-pengaduan','Deskripsi Pengaduan']);
+                $buktiFlagRaw    = $this->col($row, ['bukti_dokumen_tindak_lanjut','bukti-dokumen-tindak-lanjut','Bukti Dokumen Tindak Lanjut','bukti_dokumen','bukti-dokumen']);
+                $fileListRaw     = $this->col($row, ['daftar_nama_file_tindak_lanjut','daftar-nama-file-tindak-lanjut','Daftar Nama File Tindak Lanjut','daftar_nama_file_bukti','daftar-nama-file-bukti']);
+                $filePenyelesaianRaw = $this->col($row, ['daftar_nama_file_penyelesaian_pengaduan','daftar-nama-file-penyelesaian-pengaduan','Daftar Nama File Penyelesaian Pengaduan']);
                 $tglPengRaw      = $this->col($row, ['tanggal_pengaduan','tanggal-pengaduan','Tanggal Pengaduan']);
                 $tglTutupRaw     = $this->col($row, [
-                    'tanggal_penyelesaian_pengaduan','tanggal-penyelesaian-pengaduan','Tanggal Penyelesaian Pengaduan',
-                    // legacy alias
-                    'tanggal_pengaduan_tertutup','tanggal-pengaduan-tertutup','Tanggal Pengaduan Tertutup'
+                    'tanggal_penyelesaian_pengaduan','tanggal-penyelesaian-pengaduan','Tanggal Penyelesaian Pengaduan'
                 ]);
                 $tglTLRaw        = $this->col($row, ['tanggal_tindak_lanjut','tanggal-tindak-lanjut','Tanggal Tindak Lanjut']);
 
@@ -98,10 +97,24 @@ class PengaduanImport implements ToCollection, WithHeadingRow
 
                 $platform    = PlatformPengaduan::firstOrCreate(['nama_platform' => $platformName]);
                 $kategori    = KategoriTamu::firstOrCreate(['nama_kategori' => $kategoriName]);
-                $klasifikasi = KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => $klasifikasiName]);
                 $statusPeng  = StatusPengaduan::firstOrCreate(['nama_status_pengaduan' => $statusPengName]);
                 $statusTL    = StatusTindakLanjut::firstOrCreate(['nama_status_tindaklanjut' => $statusTLName]);
-                $timKerja    = TimKerja::firstOrCreate(['nama_tim' => $timKerjaName]);
+
+                // Handle multiple klasifikasi layanan (separated by comma)
+                $klasifikasiIds = [];
+                $klasifikasiNames = array_filter(array_map('trim', explode(',', $klasifikasiName)));
+                foreach ($klasifikasiNames as $singleKlasifikasi) {
+                    $klasifikasi = KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => $singleKlasifikasi]);
+                    $klasifikasiIds[] = $klasifikasi->id;
+                }
+
+                // Handle multiple PIC tim kerja (separated by comma)
+                $timKerjaIds = [];
+                $timKerjaNames = array_filter(array_map('trim', explode(',', $timKerjaName)));
+                foreach ($timKerjaNames as $singleTimKerja) {
+                    $timKerja = TimKerja::firstOrCreate(['nama_tim' => $singleTimKerja]);
+                    $timKerjaIds[] = $timKerja->id;
+                }
 
                 $tglPengaduan = $this->parseDate($tglPengRaw);
                 $tglTutup     = $this->parseDate($tglTutupRaw);
@@ -119,10 +132,8 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                     'userid' => $userId,
                     'platformid' => $platform->id,
                     'kategoritamuid' => $kategori->id,
-                    'klasifikasilayananid' => $klasifikasi->id,
                     'statuspengaduanid' => $statusPeng->id,
                     'statustindaklanjutid' => $statusTL->id,
-                    'timkerjaid' => $timKerja->id,
                     'tanggal_pengaduan' => $tglPengaduan,
                     'identitas_pelapor' => $identitasPelapor ?: null,
                     'nama_instansi' => $namaInstansi ?: null,
@@ -132,8 +143,18 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                     'bukti_dokumen_tindaklanjut' => $buktiFlag,
                     'deskripsi_tindaklanjut' => $deskripsiTL ?: null,
                     'deskripsi_pengaduan' => $deskripsiPeng,
-                    'deskripsi_penyelesaian_pengaduan' => $deskripsiPeny ?: null,
                 ]);
+
+                // Attach multiple klasifikasi layanan
+                if (!empty($klasifikasiIds)) {
+                    $pengaduan->klasifikasi_layanan()->sync($klasifikasiIds);
+                }
+
+                // Attach multiple tim kerja
+                if (!empty($timKerjaIds)) {
+                    $pengaduan->tim_kerja()->sync($timKerjaIds);
+                }
+
                 $this->importedCount++;
 
                 // File bukti
@@ -194,6 +215,58 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                         $this->errors[] = "Baris {$rowNumber}: Semua file bukti gagal / tidak ditemukan, flag diubah ke TIDAK.";
                     }
                 }
+
+                // File penyelesaian pengaduan
+                if (!empty($filePenyelesaianRaw)) {
+                    $names = array_filter(array_map('trim', preg_split('/[;,]+/', (string)$filePenyelesaianRaw)));
+                    foreach ($names as $fnOriginal) {
+                        if ($fnOriginal === '') continue;
+                        $fn = $this->sanitizeListedFileName($fnOriginal);
+                        if ($fn === '') continue;
+                        $normalized = $this->normalizeFileName($fn);
+                        
+                        // Cari file dengan prefix folder penyelesaian
+                        $source = $this->fileIndex['dokumen-penyelesaian-pengaduan/' . $normalized] 
+                               ?? $this->fileIndex[$normalized] 
+                               ?? null;
+
+                        if (!$source) {
+                            $this->errors[] = "Baris {$rowNumber}: File penyelesaian '{$fnOriginal}' tidak ditemukan.";
+                            continue;
+                        }
+
+                        $publicStoragePath1 = storage_path('app/public/dokumen-penyelesaian-pengaduan');
+                        $publicStoragePath2 = public_path('storage/dokumen-penyelesaian-pengaduan');
+                        $isAlreadyInTarget = str_starts_with($source, $publicStoragePath1) || str_starts_with($source, $publicStoragePath2);
+
+                        $finalName = $isAlreadyInTarget ? basename($source) : (Str::random(6) . '_' . basename($source));
+                        if (!$isAlreadyInTarget) {
+                            $dirTarget = 'dokumen-penyelesaian-pengaduan';
+                            if (!Storage::disk('public')->exists($dirTarget)) {
+                                Storage::disk('public')->makeDirectory($dirTarget);
+                            }
+                            $target = $dirTarget . '/' . $finalName;
+                            try {
+                                Storage::disk('public')->put($target, file_get_contents($source));
+                            } catch (\Throwable $fe) {
+                                $this->errors[] = "Baris {$rowNumber}: Gagal salin file penyelesaian '{$fnOriginal}' => " . $fe->getMessage();
+                                continue;
+                            }
+                        }
+
+                        // Gunakan model PengaduanFilePenyelesaian
+                        $exists = \App\Models\PengaduanFilePenyelesaian::where('pengaduanid',$pengaduan->id)->where('nama_file',$finalName)->exists();
+                        if (!$exists) {
+                            \App\Models\PengaduanFilePenyelesaian::create([
+                                'pengaduanid' => $pengaduan->id,
+                                'nama_file' => $finalName,
+                                'path_file' => $target ?? "dokumen-penyelesaian-pengaduan/{$finalName}",
+                                'ukuran_file' => filesize($source),
+                                'tipe_file' => pathinfo($source, PATHINFO_EXTENSION)
+                            ]);
+                        }
+                    }
+                }
             } catch (\Throwable $e) {
                 $this->errors[] = "Baris {$rowNumber}: " . $e->getMessage();
             }
@@ -208,6 +281,8 @@ class PengaduanImport implements ToCollection, WithHeadingRow
             storage_path('app/import_bukti'),
             storage_path('app/public/dokumen-bukti-tindaklanjut'),
             public_path('storage/dokumen-bukti-tindaklanjut'),
+            storage_path('app/public/dokumen-penyelesaian-pengaduan'),
+            public_path('storage/dokumen-penyelesaian-pengaduan'),
         ]);
         $seen = [];
         foreach ($dirs as $d) {
@@ -221,7 +296,13 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                 $name = basename($file->getFilename());
                 $norm = $this->normalizeFileName($name);
                 if ($norm === '') continue;
-                // Simpan hanya pertama kali (prioritas direktori awal urutan)
+                // Simpan dengan prefix folder untuk membedakan tipe file
+                $folderName = basename(dirname($file->getPathname()));
+                $key = $folderName . '/' . $norm; // prefix dengan nama folder
+                if (!isset($this->fileIndex[$key])) {
+                    $this->fileIndex[$key] = $file->getPathname();
+                }
+                // Juga simpan tanpa prefix untuk backward compatibility
                 if (!isset($this->fileIndex[$norm])) {
                     $this->fileIndex[$norm] = $file->getPathname();
                 }

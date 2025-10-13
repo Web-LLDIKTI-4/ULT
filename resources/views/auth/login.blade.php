@@ -68,10 +68,10 @@
                 <label for="remember" class="checkbox-label">Ingat Saya</label>
             </div>
 
-            <!-- Link Lupa Password -->
+            {{-- <!-- Link Lupa Password -->
             <div>
                 <a href="{{ route('forgot-password.index') }}" class="text-decoration-none">Lupa Password?</a>
-            </div>
+            </div> --}}
         </div>
 
         <x-button 
@@ -86,7 +86,7 @@
         </x-button>
     </form>
 
-    <small class="text-center d-block">
+    {{-- <small class="text-center d-block">
         Jika ingin mengajukan audiensi, silahkan <a href="{{ route('register.index') }}" class="text-decoration-none">Daftar disini</a>.
-    </small>
+    </small> --}}
 </x-app-login>

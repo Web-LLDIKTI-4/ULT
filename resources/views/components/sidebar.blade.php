@@ -150,7 +150,7 @@
                         </x-sidebar-link>
                     </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('operator-pengaduan'))
+                @if (auth()->user()->roles && auth()->user()->hasPermission('operator-pengaduan') && auth()->user()->roleid != 7)
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('pengaduan.create') }}" :active="request()->routeIs('pengaduan.create')">
                             <i class="ti ti-database-plus"></i>
@@ -176,7 +176,7 @@
                         </x-sidebar-link>
                     </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('operator-ult'))
+                @if (auth()->user()->roles && auth()->user()->hasPermission('operator-ult') && auth()->user()->roleid != 7)
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('ult.create') }}" :active="request()->routeIs('ult.create')">
                             <i class="ti ti-database-plus"></i>

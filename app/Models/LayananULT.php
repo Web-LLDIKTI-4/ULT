@@ -29,9 +29,7 @@ class LayananULT extends Model
         'deskripsi_layanan',
         'tanggal_pengaduan',
         'tanggal_penyelesaian_pengaduan',
-        'tanggal_tindaklanjut',
         'deskripsi_pengaduan',
-        'deskripsi_penyelesaian_pengaduan',
         'deskripsi_tindaklanjut',
     ];
 
@@ -39,7 +37,6 @@ class LayananULT extends Model
         'tanggal' => 'date',
         'tanggal_pengaduan' => 'date',
         'tanggal_penyelesaian_pengaduan' => 'date',
-        'tanggal_tindaklanjut' => 'date',
     ];  
 
     public function user()

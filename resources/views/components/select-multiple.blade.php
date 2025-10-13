@@ -18,7 +18,8 @@
 @php
     $componentId = $id ?: 'multi-select-' . uniqid();
     $selectedValues = is_array($selected) ? $selected : (is_string($selected) ? explode(',', $selected) : []);
-    $hasError = $errors->has($name);
+    $hasError = $errors->has($name) || $errors->has($name . '.*');
+    $errorMessage = $errors->first($name) ?: $errors->first($name . '.*');
 @endphp
 
 <div class="{{ $wrapperClass }}">
@@ -81,7 +82,7 @@
     <div id="{{ $componentId }}_hidden"></div>
 
     @if($hasError)
-        <div class="invalid-feedback" data-server-error>{{ $errors->first($name) }}</div>
+        <div class="invalid-feedback d-block" data-server-error>{{ $errorMessage }}</div>
     @endif
 </div>
 

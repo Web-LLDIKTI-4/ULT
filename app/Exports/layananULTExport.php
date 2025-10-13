@@ -50,7 +50,6 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             'Status Pengaduan',
             'Tanggal Penyelesaian Pengaduan',
             'Deskripsi Pengaduan',
-            'Deskripsi Penyelesaian Pengaduan',
             'Status Tindak Lanjut',
             'Deskripsi Tindak Lanjut',
             'File Penyelesaian Pengaduan',
@@ -136,13 +135,11 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             $tglPenyelesaian,
             // 13 Deskripsi Pengaduan
             $row->deskripsi_pengaduan,
-            // 14 Deskripsi Penyelesaian Pengaduan
-            $row->deskripsi_penyelesaian_pengaduan,
-            // 15 Status Tindak Lanjut
+            // 14 Status Tindak Lanjut
             $statusTindak,
-            // 16 Deskripsi Tindak Lanjut
+            // 15 Deskripsi Tindak Lanjut
             $row->deskripsi_tindaklanjut,
-            // 17 File Bukti Penyelesaian Pengaduan
+            // 16 File Bukti Penyelesaian Pengaduan
             $filePenyelesaian->implode(', '),
             // 19 Ajukan Berkas
             $row->dokumen,

@@ -69,24 +69,28 @@ class PengaduanController extends Controller
      */
     public function store(Request $request)
     {
-        // Validation disesuaikan: deskripsi_tindaklanjut tetap visible dan opsional
+        // Validation disesuaikan untuk struktur baru
         $request->validate([
             'platformid' => 'required|exists:platform_pengaduan,id',
             'kategoritamuid' => 'required|exists:kategori_tamu,id',
-            'klasifikasilayananid' => 'required|exists:klasifikasi_layanan,id',
+            'klasifikasi_layanan' => 'required|array|min:1',
+            'klasifikasi_layanan.*' => 'exists:klasifikasi_layanan,id',
             'statuspengaduanid' => 'required|exists:status_pengaduan,id',
             'statustindaklanjutid' => 'required|exists:status_tindaklanjut,id',
-            'timkerjaid' => 'required|exists:tim_kerja,id',
+            'timkerjaid' => 'required|array|min:1',
+            'timkerjaid.*' => 'exists:tim_kerja,id',
             'nama_instansi' => 'required|max:100',
             'tanggal_pengaduan' => 'required|date',
             'deskripsi_pengaduan' => 'required',
-            'deskripsi_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
             'tanggal_tindaklanjut' => 'required',
             'deskripsi_tindaklanjut' => 'required',
-            'file_bukti_tindaklanjut' => 'nullable',
-            'bukti_tindaklanjut_file_list' => 'required_if:file_bukti_tindaklanjut,1|array',
+            'sertakan_bukti_tindaklanjut' => 'nullable|boolean',
+            'bukti_tindaklanjut_file_list' => 'required_if:sertakan_bukti_tindaklanjut,1|array',
             'bukti_tindaklanjut_file_list.*' => 'file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
+            'sertakan_file_penyelesaian' => 'nullable|boolean',
+            'file_penyelesaian_list' => 'required_if:sertakan_file_penyelesaian,1|array',
+            'file_penyelesaian_list.*' => 'file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
             // identitas pelapor
             'identitas_pelapor_instagram' => 'required_if:platformid,1|max:100',
             'identitas_pelapor_whatsapp' => 'required_if:platformid,2|max:100',
@@ -98,22 +102,24 @@ class PengaduanController extends Controller
         ], [
             'platformid.required' => 'Platform harus dipilih.',
             'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
-            'klasifikasilayananid.required' => 'Klasifikasi layanan harus dipilih.',
+            'klasifikasi_layanan.required' => 'Klasifikasi layanan harus dipilih.',
+            'klasifikasi_layanan.min' => 'Minimal pilih satu klasifikasi layanan.',
             'statuspengaduanid.required' => 'Status pengaduan harus dipilih.',
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
             'timkerjaid.required' => 'Tim kerja harus dipilih.',
+            'timkerjaid.min' => 'Minimal pilih satu tim kerja.',
             'nama_instansi.required' => 'Nama instansi harus diisi.',
             'tanggal_pengaduan.required' => 'Tanggal pengaduan harus diisi.',
             'deskripsi_pengaduan.required' => 'Deskripsi pengaduan harus diisi.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
-            'deskripsi_penyelesaian_pengaduan.required_if' => 'Deskripsi penyelesaian pengaduan harus diisi.',
             'tanggal_tindaklanjut.required' => 'Tanggal tindak lanjut harus diisi.',
             'deskripsi_tindaklanjut.required' => 'Deskripsi tindak lanjut harus diisi.',
             'bukti_tindaklanjut_file_list.required_if' => 'Minimal satu file bukti tindak lanjut harus diunggah.',
-            'bukti_tindaklanjut_file_list.array' => 'Format bukti tindak lanjut tidak valid.',
-            'bukti_tindaklanjut_file_list.*.file' => 'Setiap bukti harus berupa file.',
             'bukti_tindaklanjut_file_list.*.max' => 'Ukuran file maksimal 10MB.',
-            'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xls, xlsx, zip.',
+            'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung.',
+            'file_penyelesaian_list.required_if' => 'Minimal satu file penyelesaian harus diunggah.',
+            'file_penyelesaian_list.*.max' => 'Ukuran file maksimal 10MB.',
+            'file_penyelesaian_list.*.mimes' => 'Format file tidak didukung.',
             'nomor_agenda.required_if' => 'Nomor agenda harus diisi untuk platform ini.',
         ]);
 
@@ -126,16 +132,15 @@ class PengaduanController extends Controller
         ];
         $identitas = $identitasMap[$request->platformid] ?? $request->identitas_pelapor_lainnya;
 
-        $buktiDokumenFlag = $request->boolean('file_bukti_tindaklanjut') ? 'ADA' : 'TIDAK';
+        $buktiDokumenFlag = $request->boolean('sertakan_bukti_tindaklanjut') ? 'ADA' : 'TIDAK';
 
+        // Create pengaduan record
         $pengaduan = Pengaduan::create([
             'userid' => auth()->id(),
             'platformid' => $request->platformid,
             'kategoritamuid' => $request->kategoritamuid,
-            'klasifikasilayananid' => $request->klasifikasilayananid,
             'statuspengaduanid' => $request->statuspengaduanid,
             'statustindaklanjutid' => $request->statustindaklanjutid,
-            'timkerjaid' => $request->timkerjaid,
             'tanggal_pengaduan' => $request->tanggal_pengaduan,
             'identitas_pelapor' => $identitas,
             'nama_instansi' => $request->nama_instansi,
@@ -145,14 +150,23 @@ class PengaduanController extends Controller
             'bukti_dokumen_tindaklanjut' => $request->statustindaklanjutid == '1' ? $buktiDokumenFlag : 'TIDAK',
             'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut,
             'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
-            'deskripsi_penyelesaian_pengaduan' => $request->statuspengaduanid == '2' ? $request->deskripsi_penyelesaian_pengaduan : null,
         ]);
 
-        if ($request->boolean('file_bukti_tindaklanjut') && $request->hasFile('bukti_tindaklanjut_file_list')) {
+        // Attach klasifikasi layanan (many-to-many)
+        if ($request->has('klasifikasi_layanan')) {
+            $pengaduan->klasifikasi_layanan()->attach($request->klasifikasi_layanan);
+        }
+
+        // Attach tim kerja (many-to-many)
+        if ($request->has('timkerjaid')) {
+            $pengaduan->tim_kerja()->attach($request->timkerjaid);
+        }
+
+        // Handle bukti tindak lanjut files
+        if ($request->boolean('sertakan_bukti_tindaklanjut') && $request->hasFile('bukti_tindaklanjut_file_list')) {
             foreach ($request->file('bukti_tindaklanjut_file_list') as $file) {
                 if (!$file) continue;
 
-                // Simpan file (tetap di dalam folder) dan ambil hanya nama file + ekstensi
                 $storedPath = $file->store('dokumen-bukti-tindaklanjut', 'public');
                 BuktiTindakLanjut::create([
                     'pengaduanid' => $pengaduan->id,
@@ -161,15 +175,36 @@ class PengaduanController extends Controller
             }
         }
 
+        // Handle file penyelesaian
+        if ($request->boolean('sertakan_file_penyelesaian') && $request->hasFile('file_penyelesaian_list')) {
+            foreach ($request->file('file_penyelesaian_list') as $file) {
+                if (!$file) continue;
+
+                $originalName = $file->getClientOriginalName();
+                $storedPath = $file->store('dokumen-penyelesaian-pengaduan', 'public');
+                
+                \App\Models\PengaduanFilePenyelesaian::create([
+                    'pengaduanid' => $pengaduan->id,
+                    'nama_file' => $originalName,
+                    'path_file' => $storedPath,
+                    'ukuran_file' => $file->getSize(),
+                    'tipe_file' => $file->getClientMimeType(),
+                ]);
+            }
+        }
+
+        // Send notification if pengaduan is closed
         if ($pengaduan->statuspengaduanid == '2') {
+            $klasifikasiNames = $pengaduan->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
             NewNotification::dispatch(
                 1, // user dengan role 1 SUPERADMIN
                 '/pengaduan/' . $pengaduan->id . '/show',
                 'Pengaduan Telah Ditutup', 
-                'Pengaduan terkait ' . $pengaduan->klasifikasi_layanan->nama_klasifikasi . ' telah ditutup.'
+                'Pengaduan terkait ' . $klasifikasiNames . ' telah ditutup.'
             );
         }
 
+        // Log the activity
         LogPengaduan::create([
             'pengaduanid' => $pengaduan->id,
             'activity' => 'created',
@@ -188,10 +223,11 @@ class PengaduanController extends Controller
             'user',
             'kategori_tamu',
             'klasifikasi_layanan',
-            'status_tindak_lanjut', // fixed wrong 'status_layanan'
+            'status_tindak_lanjut',
             'status_pengaduan',
             'tim_kerja',
-            'bukti_tindaklanjut'
+            'bukti_tindaklanjut',
+            'file_penyelesaian'
         ])->findOrFail($id);
         $logs = \App\Models\LogPengaduan::where('pengaduanid', $id)->orderByDesc('created_at')->get();
 
@@ -210,8 +246,9 @@ class PengaduanController extends Controller
         $status_tindaklanjut = \App\Models\StatusTindakLanjut::all();
         $tim_kerja = \App\Models\TimKerja::all();
         $status_pengaduan = \App\Models\StatusPengaduan::all();
+        $setting = \App\Models\Settings::first();
 
-        return view('pengaduan.edit', compact('pengaduan', 'platform_pengaduan', 'kategori_tamu', 'klasifikasi_layanan', 'status_tindaklanjut', 'tim_kerja', 'status_pengaduan'));
+        return view('pengaduan.edit', compact('pengaduan', 'platform_pengaduan', 'kategori_tamu', 'klasifikasi_layanan', 'status_tindaklanjut', 'tim_kerja', 'status_pengaduan', 'setting'));
     }
 
     /**
@@ -225,20 +262,28 @@ class PengaduanController extends Controller
         $request->validate([
             'platformid' => 'required|exists:platform_pengaduan,id',
             'kategoritamuid' => 'required|exists:kategori_tamu,id',
-            'klasifikasilayananid' => 'required|exists:klasifikasi_layanan,id',
+            'klasifikasi_layanan' => 'required|array|min:1',
+            'klasifikasi_layanan.*' => 'exists:klasifikasi_layanan,id',
             'statuspengaduanid' => 'required|exists:status_pengaduan,id',
             'statustindaklanjutid' => 'required|exists:status_tindaklanjut,id',
-            'timkerjaid' => 'required|exists:tim_kerja,id',
+            'timkerjaid' => 'required|array|min:1',
+            'timkerjaid.*' => 'exists:tim_kerja,id',
             'nama_instansi' => 'required|max:100',
             'tanggal_pengaduan' => 'required|date',
             'deskripsi_pengaduan' => 'required',
-            'deskripsi_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
             'tanggal_tindaklanjut' => 'required',
             'deskripsi_tindaklanjut' => 'required',
-            'file_bukti_tindaklanjut' => 'nullable',
+            'sertakan_bukti_tindaklanjut' => 'boolean',
             'bukti_tindaklanjut_file_list' => 'array',
             'bukti_tindaklanjut_file_list.*' => 'file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx',
+            'delete_bukti_ids' => 'array',
+            'delete_bukti_ids.*' => 'numeric',
+            'sertakan_file_penyelesaian' => 'boolean',
+            'file_penyelesaian_list' => 'nullable|array',
+            'file_penyelesaian_list.*' => 'file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx',
+            'delete_file_penyelesaian_ids' => 'array',
+            'delete_file_penyelesaian_ids.*' => 'numeric',
             'identitas_pelapor_instagram' => 'required_if:platformid,1|max:100',
             'identitas_pelapor_whatsapp' => 'required_if:platformid,2|max:100',
             'identitas_pelapor_email' => 'required_if:platformid,3|max:100|email',
@@ -249,21 +294,24 @@ class PengaduanController extends Controller
         ], [
             'platformid.required' => 'Platform harus dipilih.',
             'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
-            'klasifikasilayananid.required' => 'Klasifikasi layanan harus dipilih.',
+            'klasifikasi_layanan.required' => 'Klasifikasi layanan harus dipilih.',
+            'klasifikasi_layanan.min' => 'Minimal pilih satu klasifikasi layanan.',
             'statuspengaduanid.required' => 'Status pengaduan harus dipilih.',
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
             'timkerjaid.required' => 'Tim kerja harus dipilih.',
+            'timkerjaid.min' => 'Minimal pilih satu tim kerja.',
             'nama_instansi.required' => 'Nama instansi harus diisi.',
             'tanggal_pengaduan.required' => 'Tanggal pengaduan harus diisi.',
             'deskripsi_pengaduan.required' => 'Deskripsi pengaduan harus diisi.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
-            'deskripsi_penyelesaian_pengaduan.required_if' => 'Deskripsi penyelesaian pengaduan harus diisi.',
             'tanggal_tindaklanjut.required' => 'Tanggal tindak lanjut harus diisi.',
             'deskripsi_tindaklanjut.required' => 'Deskripsi tindak lanjut harus diisi.',
             'bukti_tindaklanjut_file_list.array' => 'Format bukti tindak lanjut tidak valid.',
             'bukti_tindaklanjut_file_list.*.file' => 'Setiap bukti harus berupa file.',
             'bukti_tindaklanjut_file_list.*.max' => 'Ukuran file maksimal 10MB.',
             'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung.',
+            'file_penyelesaian_list.*.max' => 'Ukuran file maksimal 10MB.',
+            'file_penyelesaian_list.*.mimes' => 'Format file tidak didukung.',
             'nomor_agenda.required_if' => 'Nomor agenda harus diisi untuk platform ini.',
         ]);
 
@@ -276,16 +324,14 @@ class PengaduanController extends Controller
         ];
         $identitas = $identitasMap[$request->platformid] ?? $request->identitas_pelapor_lainnya;
 
-        $buktiDokumenFlag = $request->boolean('file_bukti_tindaklanjut') ? 'ADA' : 'TIDAK';
+        $buktiDokumenFlag = $request->boolean('sertakan_bukti_tindaklanjut') ? 'ADA' : 'TIDAK';
 
         $pengaduan->update([
             // userid tidak diubah karena user pembuat tidak boleh berubah
             'platformid' => $request->platformid,
             'kategoritamuid' => $request->kategoritamuid,
-            'klasifikasilayananid' => $request->klasifikasilayananid,
             'statuspengaduanid' => $request->statuspengaduanid,
             'statustindaklanjutid' => $request->statustindaklanjutid,
-            'timkerjaid' => $request->timkerjaid,
             'tanggal_pengaduan' => $request->tanggal_pengaduan,
             'identitas_pelapor' => $identitas,
             'nama_instansi' => $request->nama_instansi,
@@ -295,8 +341,17 @@ class PengaduanController extends Controller
             'bukti_dokumen_tindaklanjut' => $request->statustindaklanjutid == '1' ? $buktiDokumenFlag : 'TIDAK',
             'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut,
             'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
-            'deskripsi_penyelesaian_pengaduan' => $request->statuspengaduanid == '2' ? $request->deskripsi_penyelesaian_pengaduan : null,
         ]);
+
+        // Update klasifikasi layanan (many-to-many)
+        if ($request->has('klasifikasi_layanan')) {
+            $pengaduan->klasifikasi_layanan()->sync($request->klasifikasi_layanan);
+        }
+
+        // Update tim kerja (many-to-many)
+        if ($request->has('timkerjaid')) {
+            $pengaduan->tim_kerja()->sync($request->timkerjaid);
+        }
 
         // Hapus file dicentang
         $deleteIds = array_filter((array)$request->input('delete_bukti_ids', []), fn($v)=>is_numeric($v));
@@ -320,7 +375,7 @@ class PengaduanController extends Controller
         }
 
         // Upload file baru jika ada (hanya jika status = '1')
-        if ($request->statustindaklanjutid == '1' && $request->boolean('file_bukti_tindaklanjut') && $request->hasFile('bukti_tindaklanjut_file_list')) {
+        if ($request->statustindaklanjutid == '1' && $request->boolean('sertakan_bukti_tindaklanjut') && $request->hasFile('bukti_tindaklanjut_file_list')) {
             foreach ($request->file('bukti_tindaklanjut_file_list') as $file) {
                 if (!$file) continue;
                 $stored = $file->store('dokumen-bukti-tindaklanjut', 'public');
@@ -331,17 +386,48 @@ class PengaduanController extends Controller
             }
         }
 
+        // Handle file penyelesaian update
+        $deletePenyelesaianIds = array_filter((array)$request->input('delete_file_penyelesaian_ids', []), fn($v)=>is_numeric($v));
+        if ($deletePenyelesaianIds) {
+            $filesToDelete = \App\Models\PengaduanFilePenyelesaian::where('pengaduanid', $pengaduan->id)
+                ->whereIn('id', $deletePenyelesaianIds)
+                ->get();
+            foreach ($filesToDelete as $f) {
+                Storage::delete($f->path_file);
+                $f->delete();
+            }
+        }
+
+        // Upload file penyelesaian baru jika ada
+        if ($request->boolean('sertakan_file_penyelesaian') && $request->hasFile('file_penyelesaian_list')) {
+            foreach ($request->file('file_penyelesaian_list') as $file) {
+                if (!$file) continue;
+
+                $originalName = $file->getClientOriginalName();
+                $storedPath = $file->store('dokumen-penyelesaian-pengaduan', 'public');
+                
+                \App\Models\PengaduanFilePenyelesaian::create([
+                    'pengaduanid' => $pengaduan->id,
+                    'nama_file' => $originalName,
+                    'path_file' => $storedPath,
+                    'ukuran_file' => $file->getSize(),
+                    'tipe_file' => $file->getClientMimeType(),
+                ]);
+            }
+        }
+
         // Re-calc flag bukti_dokumen_tindaklanjut
         $hasFiles = BuktiTindakLanjut::where('pengaduanid', $pengaduan->id)->exists();
         $finalFlag = ($request->statustindaklanjutid == '1' && $hasFiles) ? 'ADA' : 'TIDAK';
         $pengaduan->update(['bukti_dokumen_tindaklanjut' => $finalFlag]);
 
         if ($pengaduan->statuspengaduanid == '2') {
+            $klasifikasiNames = $pengaduan->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
             NewNotification::dispatch(
                 1,
                 '/pengaduan/' . $pengaduan->id . '/show',
                 'Pengaduan Telah Ditutup', 
-                'Pengaduan terkait ' . $pengaduan->klasifikasi_layanan->nama_klasifikasi . ' telah ditutup.'
+                'Pengaduan terkait ' . $klasifikasiNames . ' telah ditutup.'
             );
         }
 
@@ -359,7 +445,7 @@ class PengaduanController extends Controller
      */
     public function destroy(string $id)
     {
-        $pengaduan = \App\Models\Pengaduan::with('bukti_tindaklanjut')->findOrFail($id);
+        $pengaduan = \App\Models\Pengaduan::with(['bukti_tindaklanjut', 'file_penyelesaian'])->findOrFail($id);
 
         // Hapus dulu semua file bukti sebelum (atau kalau ada FK cascade) pengaduan dihapus
         foreach ($pengaduan->bukti_tindaklanjut as $bukti) {
@@ -368,6 +454,14 @@ class PengaduanController extends Controller
                 Storage::disk('public')->delete($path);
             }
             $bukti->delete();
+        }
+
+        // Hapus file penyelesaian
+        foreach ($pengaduan->file_penyelesaian as $file) {
+            if (Storage::exists($file->path_file)) {
+                Storage::delete($file->path_file);
+            }
+            $file->delete();
         }
 
         // (Opsional) hapus log terkait
@@ -435,12 +529,15 @@ class PengaduanController extends Controller
                     throw new \Exception('Tidak ditemukan file Excel di dalam ZIP.');
                 }
 
-                // Kumpulkan direktori dokumen-bukti-tindaklanjut (bisa lebih dari satu jika nested)
+                // Kumpulkan direktori dokumen-bukti-tindaklanjut dan dokumen-penyelesaian-pengaduan
                 $buktiDirs = [];
                 $rii2 = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($basePath, \FilesystemIterator::SKIP_DOTS));
                 foreach ($rii2 as $f) {
-                    if ($f->isDir() && strtolower($f->getFilename()) === 'dokumen-bukti-tindaklanjut') {
-                        $buktiDirs[] = $f->getPathname();
+                    if ($f->isDir()) {
+                        $folderName = strtolower($f->getFilename());
+                        if (in_array($folderName, ['dokumen-bukti-tindaklanjut', 'dokumen-penyelesaian-pengaduan'])) {
+                            $buktiDirs[] = $f->getPathname();
+                        }
                     }
                 }
                 // Jika tidak ada folder khusus, tetap tambahkan root agar masih bisa cocok jika user taruh file di root

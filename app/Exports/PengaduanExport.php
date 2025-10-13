@@ -48,12 +48,13 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
             'status_tindak_lanjut',
             'tim_kerja',
             'bukti_tindaklanjut',
+            'file_penyelesaian', // tambahkan relasi file penyelesaian
             'user' // load user untuk nama pegawai
         ])->orderByDesc('created_at');
 
         // Role restriction (role id 1 / 5 = admin level, others only own data)
         $roleId = $this->user->roles->id ?? null;
-        if (!in_array($roleId, [1, 3, 5, 7])) {
+        if (!in_array($roleId, [1, 5, 7])) {
             $query->where('userid', $this->user->id);
         }
 
@@ -82,25 +83,25 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
     public function headings(): array
     {
         return [
-            'No', // new numbering column
+            'No',
             'Nama Pegawai',
             'Platform',
+            'Identitas Pelapor',
+            'Nomor Agenda',
+            'Asal',
             'Kategori Tamu',
             'Klasifikasi Layanan',
-            'Status Pengaduan',
-            'Status Tindak Lanjut',
-            'PIC Tim Kerja',
             'Tanggal Pengaduan',
-            'Identitas Pelapor',
-            'Nama Instansi',
-            'Nomor Agenda',
+            'PIC Tim Kerja',
+            'Status Pengaduan',
+            'Deskripsi Pengaduan',
             'Tanggal Penyelesaian Pengaduan',
+            'Status Tindak Lanjut',
             'Tanggal Tindak Lanjut',
             'Deskripsi Tindak Lanjut',
-            'Bukti Dokumen',
-            'Daftar Nama File Bukti',
-            'Deskripsi Pengaduan',
-            'Deskripsi Penyelesaian Pengaduan'
+            'Bukti Dokumen Tindak Lanjut',
+            'Daftar Nama File Tindak Lanjut',
+            'Daftar Nama File Penyelesaian Pengaduan',
         ];
     }
 
@@ -108,29 +109,45 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
     {
         $this->rowNumber++; // increment counter for each row
         $tglPengaduan = $row->tanggal_pengaduan ? $row->tanggal_pengaduan->format('Y-m-d') : null;
-        $tglTutup = $row->tanggal_penyelesaian_pengaduan ? $row->tanggal_penyelesaian_pengaduan->format('Y-m-d') : null;
+        $tglPenyelesaian = $row->tanggal_penyelesaian_pengaduan ? $row->tanggal_penyelesaian_pengaduan->format('Y-m-d') : null;
         $tglTL = $row->tanggal_tindaklanjut ? $row->tanggal_tindaklanjut->format('Y-m-d') : null;
         $files = $row->bukti_tindaklanjut ? $row->bukti_tindaklanjut->pluck('file_name') : collect();
+        
+        // Handle multiple klasifikasi layanan (separated by comma)
+        $klasifikasiLayanan = $row->klasifikasi_layanan 
+            ? $row->klasifikasi_layanan->pluck('nama_klasifikasi')->implode(', ')
+            : '';
+            
+        // Handle multiple PIC tim kerja (separated by comma)
+        $picTimKerja = $row->tim_kerja 
+            ? $row->tim_kerja->pluck('nama_tim')->implode(', ')
+            : '';
+        
+        // Handle file penyelesaian pengaduan
+        $filePenyelesaian = $row->file_penyelesaian 
+            ? $row->file_penyelesaian->pluck('nama_file')->implode(', ')
+            : '';
+        
         return [
             $this->rowNumber,
             optional($row->user)->name,
             optional($row->platform_pengaduan)->nama_platform,
-            optional($row->kategori_tamu)->nama_kategori,
-            optional($row->klasifikasi_layanan)->nama_klasifikasi,
-            optional($row->status_pengaduan)->nama_status_pengaduan,
-            optional($row->status_tindak_lanjut)->nama_status_tindaklanjut,
-            optional($row->tim_kerja)->nama_tim,
-            $tglPengaduan,
             $row->identitas_pelapor,
-            $row->nama_instansi,
             $row->nomor_agenda,
-            $tglTutup,
+            $row->nama_instansi, // Asal
+            optional($row->kategori_tamu)->nama_kategori,
+            $klasifikasiLayanan,
+            $tglPengaduan,
+            $picTimKerja,
+            optional($row->status_pengaduan)->nama_status_pengaduan,
+            $row->deskripsi_pengaduan,
+            $tglPenyelesaian,
+            optional($row->status_tindak_lanjut)->nama_status_tindaklanjut,
             $tglTL,
             $row->deskripsi_tindaklanjut,
             $row->bukti_dokumen_tindaklanjut,
             $files->implode(', '),
-            $row->deskripsi_pengaduan,
-            $row->deskripsi_penyelesaian_pengaduan
+            $filePenyelesaian
         ];
     }
 

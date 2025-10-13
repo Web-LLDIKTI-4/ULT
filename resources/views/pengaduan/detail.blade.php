@@ -15,6 +15,13 @@
                     <td style="width: 10px;">:</td>
                     <td>{{ $pengaduan->identitas_pelapor }}</td>
                 </tr>
+                @if ($pengaduan->nomor_agenda)
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Nomor Agenda</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{{ $pengaduan->nomor_agenda }}</td>
+                    </tr>
+                @endif
                 <tr>
                     <td class="fw-semibold" style="width: 300px;">Asal / Nama Instansi / Nama PT</td>
                     <td style="width: 10px;">:</td>
@@ -28,13 +35,67 @@
                 <tr>
                     <td class="fw-semibold" style="width: 200px;">Klasifikasi Layanan</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ $pengaduan->klasifikasi_layanan->nama_klasifikasi }}</td>
+                    <td>
+                        @if($pengaduan->klasifikasi_layanan->isNotEmpty())
+                            @foreach($pengaduan->klasifikasi_layanan as $item)
+                                <span class="badge bg-primary me-1">{{ $item->nama_klasifikasi }}</span>
+                            @endforeach
+                        @else
+                            -
+                        @endif
+                    </td>
                 </tr>
                 <tr>
                     <td class="fw-semibold" style="width: 200px;">PIC Tim Kerja</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ $pengaduan->tim_kerja->nama_tim }}</td>
+                    <td>
+                        @if($pengaduan->tim_kerja->isNotEmpty())
+                            @foreach($pengaduan->tim_kerja as $item)
+                                <span class="badge bg-primary me-1">{{ $item->nama_tim }}</span>
+                            @endforeach
+                        @else
+                            -
+                        @endif
+                    </td>
                 </tr>
+                <tr>
+                    <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Tindak Lanjut</td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Status Tindak Lanjut</td>
+                    <td style="width: 10px;">:</td>
+                    <td>
+                        @if($pengaduan->statustindaklanjutid == 1)
+                            <span class="badge bg-success">Sudah Ditindaklanjuti</span>
+                        @else
+                            <span class="badge bg-danger">Belum Ditindaklanjuti</span>
+                        @endif
+                    </td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Tanggal Tindak Lanjut</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $pengaduan->tanggal_tindaklanjut ? \Carbon\Carbon::parse($pengaduan->tanggal_tindaklanjut)->translatedFormat('d F Y') : '-' }}</td>
+                </tr>
+                @if ($pengaduan->bukti_dokumen_tindaklanjut == 'ADA' && $pengaduan->bukti_tindaklanjut->isNotEmpty())
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px; vertical-align: top;">Bukti Tindak Lanjut</td>
+                        <td style="width: 10px; vertical-align: top;">:</td>
+                        <td class="d-flex flex-column gap-2">
+                            {{-- List all files --}}
+                            @foreach ($pengaduan->bukti_tindaklanjut as $file)
+                                <x-button 
+                                    type="button" 
+                                    onclick="window.open('{{ asset('storage/dokumen-bukti-tindaklanjut/' . $file->file_name) }}', '_blank')" 
+                                    rel="noopener noreferrer"
+                                    class="btn btn-outline-primary"
+                                >
+                                    Dokumen Bukti Tindak Lanjut {{ $loop->iteration }}
+                                </x-button>
+                            @endforeach
+                        </td>
+                    </tr>
+                @endif
                 <tr>
                     <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Pengaduan</td>
                 </tr>
@@ -71,59 +132,27 @@
                     <td style="width: 10px;">:</td>
                     <td>{!! format_text($pengaduan->deskripsi_pengaduan) !!}</td>
                 </tr>
-                @if ($pengaduan->statuspengaduanid == 2)
-                    <tr>
-                        <td class="fw-semibold" style="width: 300px;">Deskripsi Penyelesaian Pengaduan</td>
-                        <td style="width: 10px;">:</td>
-                        <td>{!! format_text($pengaduan->deskripsi_penyelesaian_pengaduan) !!}</td>
-                    </tr>
-                @endif
                 <tr>
-                    <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Tindak Lanjut</td>
-                </tr>
-                <tr>
-                    <td class="fw-semibold" style="width: 300px;">Status Tindak Lanjut</td>
+                    <td class="fw-semibold" style="width: 300px;">Bukti Penyelesaian Pengaduan</td>
                     <td style="width: 10px;">:</td>
                     <td>
-                        @if($pengaduan->statustindaklanjutid == 1)
-                            <span class="badge bg-success">Sudah Ditindaklanjuti</span>
+                        @if($pengaduan->file_penyelesaian->isNotEmpty())
+                            <div class="d-flex flex-column gap-2">
+                                @foreach($pengaduan->file_penyelesaian as $file)
+                                    <a href="{{ asset('storage/' . $file->path_file) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                        Dokumen Penyelesaian Pengaduan {{ $loop->iteration }}
+                                    </a>
+                                @endforeach
+                            </div>
                         @else
-                            <span class="badge bg-danger">Belum Ditindaklanjuti</span>
+                            <span class="text-muted">Tidak ada file penyelesaian</span>
                         @endif
                     </td>
                 </tr>
-                <tr>
-                    <td class="fw-semibold" style="width: 300px;">Tanggal Tindak Lanjut</td>
-                    <td style="width: 10px;">:</td>
-                    <td>{{ $pengaduan->tanggal_tindaklanjut ? \Carbon\Carbon::parse($pengaduan->tanggal_tindaklanjut)->translatedFormat('d F Y') : '-' }}</td>
-                </tr>
-                @if ($pengaduan->bukti_dokumen_tindaklanjut == 'ADA' && $pengaduan->bukti_tindaklanjut->isNotEmpty())
-                    <tr>
-                        <td class="fw-semibold" style="width: 300px; vertical-align: top;">Bukti Tindak Lanjut</td>
-                        <td style="width: 10px; vertical-align: top;">:</td>
-                        <td class="d-flex flex-column gap-2">
-                            {{-- List all files --}}
-                            @foreach ($pengaduan->bukti_tindaklanjut as $file)
-                                <x-button 
-                                    type="button" 
-                                    onclick="window.open('{{ asset('storage/dokumen-bukti-tindaklanjut/' . $file->file_name) }}', '_blank')" 
-                                    rel="noopener noreferrer"
-                                    class="btn btn-outline-primary"
-                                >
-                                    Dokumen Bukti {{ $loop->iteration }}
-                                </x-button>
-                            @endforeach
-                        </td>
-                    </tr>
-                @endif
-                <tr>
-                    <td class="fw-semibold" style="width: 300px; vertical-align: top;">Deskripsi Pengaduan</td>
-                    <td style="width: 10px; vertical-align: top;">:</td>
-                    <td style="white-space: pre-line;">{{ $pengaduan->deskripsi_pengaduan }}</td>
-                </tr>
             </table>
             <div class="text-end">
-                @if (auth()->user()->roles->id === 3 || auth()->user()->roles->id === 1)
+                @if (in_array(auth()->user()->roles->id, [1, 3, 7]))
+                    {{-- Show edit button if status is Buka or Ditolak and user is admin --}}
                     <x-button type="button" onclick="window.location.href='{{ route('pengaduan.edit', $pengaduan->id) }}'" class="btn btn-primary">
                         <i class="ti ti-pencil"></i> Edit
                     </x-button>

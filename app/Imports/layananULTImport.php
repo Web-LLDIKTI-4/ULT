@@ -70,7 +70,6 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                 $deskripsiLayanan = $this->col($row, ['deskripsi_layanan','deskripsi-layanan','Deskripsi Layanan']);
                 $deskripsiPeng   = $this->col($row, ['deskripsi_pengaduan','deskripsi-pengaduan','Deskripsi Pengaduan']);
                 $tglTutupRaw     = $this->col($row, ['tanggal_penyelesaian_pengaduan','tanggal-penyelesaian-pengaduan','Tanggal Penyelesaian Pengaduan']);
-                $deskripsiPeny   = $this->col($row, ['deskripsi_penyelesaian_pengaduan','deskripsi-penyelesaian-pengaduan','Deskripsi Penyelesaian Pengaduan']);
                 $deskripsiTL     = $this->col($row, ['deskripsi_tindak_lanjut','deskripsi-tindak-lanjut','Deskripsi Tindak Lanjut']);
                 $buktiFlagRaw    = $this->col($row, ['bukti_dokumen','bukti-dokumen','Bukti Dokumen']);
                 $fileListRaw     = $this->col($row, ['file_penyelesaian_pengaduan','daftar_nama_file_bukti','daftar-nama-file-bukti','File Penyelesaian Pengaduan']);
@@ -157,7 +156,6 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                     'deskripsi_layanan' => ($jenisLayanan->id != 1) ? $deskripsiLayanan : null,
                     'deskripsi_pengaduan' => ($jenisLayanan->id == 1) ? $deskripsiPeng : null,
                     'tanggal_penyelesaian_pengaduan' => $tglTutup,
-                    'deskripsi_penyelesaian_pengaduan' => $deskripsiPeny ?: null,
                     'deskripsi_tindaklanjut' => $deskripsiTL ?: null,
                     'dokumen' => $ajukanBerkas,
                     'nama_berkas' => $ajukanBerkas === 'YA' ? $namaBerkas : null,
@@ -222,13 +220,13 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                         }
 
                         // Perbaikan: hanya anggap sudah di target jika benar berada di storage public resmi
-                        $publicStoragePath1 = storage_path('app/public/file-penyelesaian-pengaduan');
-                        $publicStoragePath2 = public_path('storage/file-penyelesaian-pengaduan');
+                        $publicStoragePath1 = storage_path('app/public/dokumen-penyelesaian-pengaduan');
+                        $publicStoragePath2 = public_path('storage/dokumen-penyelesaian-pengaduan');
                         $isAlreadyInTarget = str_starts_with($source, $publicStoragePath1) || str_starts_with($source, $publicStoragePath2);
 
                         $finalName = $isAlreadyInTarget ? basename($source) : (Str::random(6) . '_' . basename($source));
                         if (!$isAlreadyInTarget) {
-                            $dirTarget = 'file-penyelesaian-pengaduan';
+                            $dirTarget = 'dokumen-penyelesaian-pengaduan';
                             if (!Storage::disk('public')->exists($dirTarget)) {
                                 Storage::disk('public')->makeDirectory($dirTarget);
                             }
@@ -269,8 +267,8 @@ class LayananULTImport implements ToCollection, WithHeadingRow
         if ($this->fileIndexBuilt) return;
         $dirs = array_merge($this->extraFileDirs, [
             storage_path('app/import_bukti'),
-            storage_path('app/public/file-penyelesaian-pengaduan'),
-            public_path('storage/file-penyelesaian-pengaduan'),
+            storage_path('app/public/dokumen-penyelesaian-pengaduan'),
+            public_path('storage/dokumen-penyelesaian-pengaduan'),
         ]);
         $seen = [];
         foreach ($dirs as $d) {

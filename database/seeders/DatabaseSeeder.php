@@ -148,7 +148,7 @@ class DatabaseSeeder extends Seeder
         $rolePengusul->permissions()->syncWithoutDetaching([$permHalamanPengusul->id]);
 
         // ID 7
-        $roleAdminOperatorULT = Role::firstOrCreate(['jenis_role' => 'ADMIN OPERATOR PENGADUAN DAN ULT'], []);
+        $roleAdminOperatorULT = Role::firstOrCreate(['jenis_role' => 'ADMIN PENGADUAN ULT'], []);
         $roleAdminOperatorULT->permissions()->syncWithoutDetaching([
             $permHalamanOperatorPengaduan->id, $permPengaduan->id, $permHalamanOperatorULT->id, $permULT->id
         ]);

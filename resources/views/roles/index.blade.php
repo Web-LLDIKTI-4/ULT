@@ -13,8 +13,6 @@
                 Tambah Data
             </x-button>
         </div>
-        {{-- Filtering --}}
-        <x-filtering :route="route('roles.index')" />
 
         {{-- Datatable --}}
         <x-datatable

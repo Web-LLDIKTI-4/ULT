@@ -75,7 +75,7 @@
                 ['title' => 'Nama Tamu', 'priority' => 1],
                 ['title' => 'Asal Tamu', 'priority' => 2],
                 ['title' => 'Jenis Layanan'],
-                ['title' => 'Tanggal Masuk'],
+                ['title' => 'Tanggal'],
                 ['title' => 'Dokumen'],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],

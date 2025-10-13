@@ -46,23 +46,26 @@ class AuthController extends Controller
             ]);
         } else {
             // Saat fallback tidak aktif, wajibkan token reCAPTCHA v3
-            $request->validate([
-                'g-recaptcha-response' => 'required'
-            ], [
-                'g-recaptcha-response.required' => 'Verifikasi CAPTCHA wajib diisi.'
-            ]);
+            $recaptchaDisabled = env('RECAPTCHA_DISABLE', false);
+            
+            if (!$recaptchaDisabled) {
+                $request->validate([
+                    'g-recaptcha-response' => 'required'
+                ], [
+                    'g-recaptcha-response.required' => 'Verifikasi CAPTCHA wajib diisi.'
+                ]);
 
-            $backInput = $request->only('username');
-            $token    = $request->input('g-recaptcha-response');
-            $secret   = config('services.recaptcha.secret_key');
-            $minScore = config('recaptcha.minimum_score', 0.3);
-            $debug    = config('app.debug') || env('RECAPTCHA_DEBUG', false);
+                $backInput = $request->only('username');
+                $token    = $request->input('g-recaptcha-response');
+                $secret   = config('services.recaptcha.secret_key');
+                $minScore = config('recaptcha.minimum_score', 0.3);
+                $debug    = config('app.debug') || env('RECAPTCHA_DEBUG', false);
 
-            if (!$token || !$secret) {
-                session(['recaptcha_fail_count' => session('recaptcha_fail_count', 0) + 1]);
-                if (session('recaptcha_fail_count') >= 2) session(['captcha_fallback' => true]);
-                return back()->with('error', (!$token ? 'Token CAPTCHA tidak ditemukan.' : 'Konfigurasi CAPTCHA belum lengkap.'))->withInput($backInput);
-            }
+                if (!$token || !$secret) {
+                    session(['recaptcha_fail_count' => session('recaptcha_fail_count', 0) + 1]);
+                    if (session('recaptcha_fail_count') >= 2) session(['captcha_fallback' => true]);
+                    return back()->with('error', (!$token ? 'Token CAPTCHA tidak ditemukan.' : 'Konfigurasi CAPTCHA belum lengkap.'))->withInput($backInput);
+                }
 
             try {
                 $resp = Http::asForm()->post('https://www.google.com/recaptcha/api/siteverify', [
@@ -77,11 +80,43 @@ class AuthController extends Controller
                     return back()->with('error', 'Verifikasi CAPTCHA gagal.')->withInput($backInput);
                 }
                 $data  = $resp->json();
-                if ($debug) Log::info('reCAPTCHA response', $data);
-                if (empty($data['success']) || ($data['action'] ?? '') !== 'login' || (isset($data['score']) && $data['score'] < $minScore)) {
+                if ($debug) {
+                    Log::info('reCAPTCHA response', [
+                        'data' => $data,
+                        'success' => $data['success'] ?? false,
+                        'action' => $data['action'] ?? 'tidak ada',
+                        'score' => $data['score'] ?? 'tidak ada',
+                        'min_score' => $minScore,
+                        'errors' => $data['error-codes'] ?? []
+                    ]);
+                }
+                
+                // Debug: Cek kondisi satu per satu
+                $success = !empty($data['success']);
+                $actionMatch = ($data['action'] ?? '') === 'login';
+                $scoreOk = !isset($data['score']) || $data['score'] >= $minScore;
+                
+                if ($debug) {
+                    Log::info('reCAPTCHA validation check', [
+                        'success' => $success,
+                        'action_match' => $actionMatch,
+                        'score_ok' => $scoreOk,
+                        'final_result' => $success && $actionMatch && $scoreOk
+                    ]);
+                }
+                
+                if (!$success || !$actionMatch || !$scoreOk) {
                     session(['recaptcha_fail_count' => session('recaptcha_fail_count', 0) + 1]);
                     if (session('recaptcha_fail_count') >= 2) session(['captcha_fallback' => true]);
-                    return back()->with('error', 'Verifikasi CAPTCHA gagal.')->withInput($backInput);
+                    
+                    $errorMsg = 'Verifikasi CAPTCHA gagal.';
+                    if ($debug) {
+                        if (!$success) $errorMsg .= ' (Success: false)';
+                        if (!$actionMatch) $errorMsg .= ' (Action tidak cocok)';
+                        if (!$scoreOk) $errorMsg .= ' (Score terlalu rendah: ' . ($data['score'] ?? 'N/A') . ')';
+                    }
+                    
+                    return back()->with('error', $errorMsg)->withInput($backInput);
                 }
             } catch (\Throwable $e) {
                 if ($debug) Log::error('reCAPTCHA exception', ['message' => $e->getMessage()]);
@@ -89,6 +124,7 @@ class AuthController extends Controller
                 if (session('recaptcha_fail_count') >= 2) session(['captcha_fallback' => true]);
                 return back()->with('error', 'Gagal memverifikasi CAPTCHA.')->withInput($backInput);
             }
+            } // Penutup untuk if (!$recaptchaDisabled)
         }
 
         // Ambil user berdasarkan username
@@ -111,9 +147,9 @@ class AuthController extends Controller
                     case 1: // SUPERADMIN
                     case 2: // Sekretaris
                     case 3: // Operator Layanan
-                    case 4: // Admin Operator ULT
-                    case 5: // Operator ULT
-                    case 7: // Kabag
+                    case 4: // Operator ULT
+                    case 5: // KABAG
+                    case 7: // Admin Operator Pengaduan dan ULT
                         return redirect()->route('dashboard.index');
                     default:
                         return redirect()->route('pengusul.index');

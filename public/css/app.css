@@ -582,3 +582,24 @@ select.select2-hidden-accessible.is-invalid+.select2 .select2-selection {
         max-height: 250px;
     }
 }
+
+/* Custom card header backgrounds */
+.bg-light-info {
+    background-color: rgba(13, 110, 253, 0.1) !important;
+    border-bottom: 1px solid rgba(13, 110, 253, 0.2);
+}
+
+.bg-light-success {
+    background-color: rgba(25, 135, 84, 0.1) !important;
+    border-bottom: 1px solid rgba(25, 135, 84, 0.2);
+}
+
+.bg-light-warning {
+    background-color: rgba(255, 193, 7, 0.1) !important;
+    border-bottom: 1px solid rgba(255, 193, 7, 0.2);
+}
+
+.bg-light-danger {
+    background-color: rgba(220, 53, 69, 0.1) !important;
+    border-bottom: 1px solid rgba(220, 53, 69, 0.2);
+}

@@ -2,309 +2,326 @@
     <x-slot:title>Tambah Data</x-slot:title>
                 
     <x-alert />
-    <div class="card">
-        <div class="card-body">
-            <form action="{{ route('ult.store') }}" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-4">
-                @csrf
-                
-                {{-- ===== INFORMASI DASAR ===== --}}
-                <div>
-                    <div class="d-flex flex-column flex-md-row gap-3">
-                        <div class="col">
-                            <label for="jenislayananid" class="form-label">Jenis Layanan <span class="text-danger">*</span></label>
-                            <select class="form-select select2-single @error('jenislayananid') is-invalid @enderror" id="jenislayananid" name="jenislayananid">
-                                <option value="">Pilih Jenis Layanan</option>
-                                @foreach ($jenis_layanan as $item)
-                                    <option value="{{ $item->id }}" {{ old('jenislayananid') == $item->id ? 'selected' : '' }}>{{ $item->nama_layanan }}</option>
-                                @endforeach
-                            </select>
-                            @error('jenislayananid')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        <div class="col">
-                            <label for="kategoritamuid" class="form-label">Kategori Tamu <span class="text-danger">*</span></label>
-                            <select class="form-select select2-single @error('kategoritamuid') is-invalid @enderror" id="kategoritamuid" name="kategoritamuid">
-                                <option value="">Pilih Kategori Tamu</option>
-                                @foreach ($kategori_tamu as $item)
-                                    <option value="{{ $item->id }}" {{ old('kategoritamuid') == $item->id ? 'selected' : '' }}>{{ $item->nama_kategori }}</option>
-                                @endforeach
-                            </select>
-                            @error('kategoritamuid')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
+    <div class="card p-3">
+        <form action="{{ route('ult.store') }}" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-4">
+            @csrf
+            
+            {{-- ===== INFORMASI DASAR ===== --}}
+            <div>
+                <div class="d-flex flex-column flex-md-row gap-3">
+                    <div class="col">
+                        <label for="jenislayananid" class="form-label">Jenis Layanan <span class="text-danger">*</span></label>
+                        <select class="form-select select2-single @error('jenislayananid') is-invalid @enderror" id="jenislayananid" name="jenislayananid">
+                            <option value="">Pilih Jenis Layanan</option>
+                            @foreach ($jenis_layanan as $item)
+                                <option value="{{ $item->id }}" {{ old('jenislayananid') == $item->id ? 'selected' : '' }}>{{ $item->nama_layanan }}</option>
+                            @endforeach
+                        </select>
+                        @error('jenislayananid')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
-                    <div class="d-flex flex-column flex-md-row gap-3 mt-3">
+                    <div class="col">
+                        <label for="kategoritamuid" class="form-label">Kategori Tamu <span class="text-danger">*</span></label>
+                        <select class="form-select select2-single @error('kategoritamuid') is-invalid @enderror" id="kategoritamuid" name="kategoritamuid">
+                            <option value="">Pilih Kategori Tamu</option>
+                            @foreach ($kategori_tamu as $item)
+                                <option value="{{ $item->id }}" {{ old('kategoritamuid') == $item->id ? 'selected' : '' }}>{{ $item->nama_kategori }}</option>
+                            @endforeach
+                        </select>
+                        @error('kategoritamuid')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+                <div class="d-flex flex-column flex-md-row gap-3 mt-3">
+                    <div class="col">
+                        <label for="nama" class="form-label">Nama Tamu <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control @error('nama') is-invalid @enderror" id="nama" name="nama" placeholder="Masukkan nama lengkap" value="{{ old('nama') }}">
+                        @error('nama')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col">
+                        <label for="asal" class="form-label">Asal Tamu <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control @error('asal') is-invalid @enderror" id="asal" name="asal" placeholder="Masukkan asal" value="{{ old('asal') }}">
+                        <small class="text-muted d-block mb-1">
+                            <i class="ti ti-info-circle me-1"></i>Jika harus sama dengan PDDIKTI tidak boleh disingkat!
+                        </small>
+                        @error('asal')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+
+            {{-- ===== LAYANAN & KLASIFIKASI ===== --}}
+            <div>
+                <div class="d-flex flex-column flex-md-row gap-3">
+                    <div class="col">
+                        <x-select-multiple 
+                            name="klasifikasi_layanan"
+                            id="klasifikasi_layanan"
+                            label="Klasifikasi Layanan"
+                            placeholder="Pilih Klasifikasi Layanan"
+                            :options="$klasifikasi_layanan->map(fn($item) => ['id' => $item->id, 'text' => $item->nama_klasifikasi])"
+                            :selected="old('klasifikasi_layanan', [])"
+                            :required="true"
+                            :searchable="true"
+                            :clearable="true"
+                            theme-color="{{ $setting->theme_color }}"
+                            wrapper-class=""
+                        />
+                    </div>
+                    <div class="col">
+                        <label for="tanggal" class="form-label">Tanggal <span class="text-danger">*</span></label>
+                        <input type="date" class="form-control @error('tanggal') is-invalid @enderror" id="tanggal" name="tanggal" value="{{ old('tanggal', now()->format('Y-m-d')) }}">
+                        @error('tanggal')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                </div>
+            </div>
+
+            {{-- ===== DESKRIPSI & TIM KERJA ===== --}}
+            <div>
+                <div class="d-flex flex-column gap-3">
+                    <div class="col">
+                        <label for="deskripsi_layanan" class="form-label">Deskripsi Layanan <span class="text-danger">*</span></label>
+                        <textarea class="form-control @error('deskripsi_layanan') is-invalid @enderror" id="deskripsi_layanan" name="deskripsi_layanan" rows="4" placeholder="Deskripsi Layanan">{{ old('deskripsi_layanan') }}</textarea>
+                        @error('deskripsi_layanan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col">
+                        <x-select-multiple 
+                            name="tim_kerja"
+                            id="tim_kerja"
+                            label="PIC Tim Kerja"
+                            placeholder="Pilih PIC Tim Kerja"
+                            :options="$tim_kerja->map(fn($item) => ['id' => $item->id, 'text' => $item->nama_tim])"
+                            :selected="old('tim_kerja', [])"
+                            :required="true"
+                            :searchable="true"
+                            :clearable="true"
+                            theme-color="{{ $setting->theme_color }}"
+                            wrapper-class=""
+                        />
+                    </div>
+                    <div class="col">
+                        <label for="statustindaklanjutid" class="form-label">Status Tindak Lanjut <span class="text-danger">*</span></label>
+                        <select class="form-select select2-single @error('statustindaklanjutid') is-invalid @enderror" id="statustindaklanjutid" name="statustindaklanjutid">
+                            <option value="">Pilih Status Tindak Lanjut</option>
+                            @foreach ($status_tindaklanjut as $item)
+                                <option value="{{ $item->id }}" {{ old('statustindaklanjutid') == $item->id ? 'selected' : '' }}>{{ $item->nama_status_tindaklanjut }}</option>
+                            @endforeach
+                        </select>
+                        @error('statustindaklanjutid')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col">
+                        <label for="konsultasi_deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut</label>
+                        <textarea class="form-control" id="konsultasi_deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('deskripsi_tindaklanjut') }}</textarea>
+                    </div>
+                </div>
+            </div>
+
+            {{-- ===== KHUSUS PENGADUAN ===== --}}
+            <div class="{{ old('jenislayananid') == '1' ? '' : 'd-none' }}" id="pengaduan-wrapper">
+                <div class="d-flex flex-column gap-3">
+                    <div class="col">
+                        <label for="deskripsi_pengaduan" class="form-label">Deskripsi Pengaduan <span class="text-danger">*</span></label>
+                        <textarea class="form-control @error('deskripsi_pengaduan') is-invalid @enderror" id="deskripsi_pengaduan" name="deskripsi_pengaduan" rows="4" placeholder="Deskripsi Pengaduan">{{ old('deskripsi_pengaduan') }}</textarea>
+                        @error('deskripsi_pengaduan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    <div class="col">
+                        <label for="statuspengaduanid" class="form-label">Status Pengaduan <span class="text-danger">*</span></label>
+                        <select class="form-select select2-single @error('statuspengaduanid') is-invalid @enderror" id="statuspengaduanid" name="statuspengaduanid">
+                            <option value="">Pilih Status Pengaduan</option>
+                            @foreach ($status_pengaduan as $item)
+                                <option value="{{ $item->id }}" {{ old('statuspengaduanid') == $item->id ? 'selected' : '' }}>{{ $item->nama_status_pengaduan }}</option>
+                            @endforeach
+                        </select>
+                        @error('statuspengaduanid')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    {{-- Bagian Penyelesaian Pengaduan (Conditional) --}}
+                    <div class="d-flex flex-column gap-3 {{ old('statuspengaduanid') == '2' ? '' : 'd-none' }}" id="penyelesaian-pengaduan-section">
                         <div class="col">
-                            <label for="nama" class="form-label">Nama Tamu <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control @error('nama') is-invalid @enderror" id="nama" name="nama" placeholder="Masukkan nama lengkap" value="{{ old('nama') }}">
-                            @error('nama')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        <div class="col">
-                            <label for="asal" class="form-label">Asal Tamu <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control @error('asal') is-invalid @enderror" id="asal" name="asal" placeholder="Masukkan asal" value="{{ old('asal') }}">
-                            <small class="text-muted d-block mb-1">
-                                <i class="ti ti-info-circle me-1"></i>Jika harus sama dengan PDDIKTI tidak boleh disingkat!
-                            </small>
-                            @error('asal')
+                            <label for="tanggal_penyelesaian_pengaduan" class="form-label">Tanggal Penyelesaian Pengaduan <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control @error('tanggal_penyelesaian_pengaduan') is-invalid @enderror" id="tanggal_penyelesaian_pengaduan" name="tanggal_penyelesaian_pengaduan" value="{{ old('tanggal_penyelesaian_pengaduan') }}">
+                            @error('tanggal_penyelesaian_pengaduan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
                     </div>
                 </div>
 
-                {{-- ===== LAYANAN & KLASIFIKASI ===== --}}
-                <div>
-                    <div class="d-flex flex-column flex-md-row gap-3">
-                        <div class="col">
-                            <x-select-multiple 
-                                name="klasifikasi_layanan"
-                                id="klasifikasi_layanan"
-                                label="Klasifikasi Layanan"
-                                placeholder="Pilih Klasifikasi Layanan"
-                                :options="$klasifikasi_layanan->map(fn($item) => ['id' => $item->id, 'text' => $item->nama_klasifikasi])"
-                                :selected="old('klasifikasi_layanan', [])"
-                                :required="true"
-                                :searchable="true"
-                                :clearable="true"
-                                theme-color="{{ $setting->theme_color }}"
-                                wrapper-class=""
-                            />
-                        </div>
-                        <div class="col">
-                            <label for="tanggal" class="form-label">Tanggal <span class="text-danger">*</span></label>
-                            <input type="date" class="form-control @error('tanggal') is-invalid @enderror" id="tanggal" name="tanggal" value="{{ old('tanggal', now()->format('Y-m-d')) }}">
-                            @error('tanggal')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                    </div>
-                </div>
-
-                {{-- ===== DESKRIPSI & TIM KERJA ===== --}}
-                <div>
-                    <div class="d-flex flex-column gap-3">
-                        <div class="col">
-                            <label for="deskripsi_layanan" class="form-label">Deskripsi Layanan <span class="text-danger">*</span></label>
-                            <textarea class="form-control @error('deskripsi_layanan') is-invalid @enderror" id="deskripsi_layanan" name="deskripsi_layanan" rows="4" placeholder="Deskripsi Layanan">{{ old('deskripsi_layanan') }}</textarea>
-                            @error('deskripsi_layanan')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        <div class="col">
-                            <x-select-multiple 
-                                name="tim_kerja"
-                                id="tim_kerja"
-                                label="PIC Tim Kerja"
-                                placeholder="Pilih PIC Tim Kerja"
-                                :options="$tim_kerja->map(fn($item) => ['id' => $item->id, 'text' => $item->nama_tim])"
-                                :selected="old('tim_kerja', [])"
-                                :required="true"
-                                :searchable="true"
-                                :clearable="true"
-                                theme-color="{{ $setting->theme_color }}"
-                                wrapper-class=""
-                            />
-                        </div>
-                        <div class="col">
-                            <label for="statustindaklanjutid" class="form-label">Status Tindak Lanjut <span class="text-danger">*</span></label>
-                            <select class="form-select select2-single @error('statustindaklanjutid') is-invalid @enderror" id="statustindaklanjutid" name="statustindaklanjutid">
-                                <option value="">Pilih Status Tindak Lanjut</option>
-                                @foreach ($status_tindaklanjut as $item)
-                                    <option value="{{ $item->id }}" {{ old('statustindaklanjutid') == $item->id ? 'selected' : '' }}>{{ $item->nama_status_tindaklanjut }}</option>
-                                @endforeach
-                            </select>
-                            @error('statustindaklanjutid')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        <div class="col">
-                            <label for="konsultasi_deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut</label>
-                            <textarea class="form-control" id="konsultasi_deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('deskripsi_tindaklanjut') }}</textarea>
-                        </div>
-                    </div>
-                </div>
-
-                {{-- ===== KHUSUS PENGADUAN ===== --}}
-                <div class="{{ old('jenislayananid') == '1' ? '' : 'd-none' }}" id="pengaduan-wrapper">
-                    <div class="d-flex flex-column gap-3">
-                        <div class="col">
-                            <label for="deskripsi_pengaduan" class="form-label">Deskripsi Pengaduan <span class="text-danger">*</span></label>
-                            <textarea class="form-control @error('deskripsi_pengaduan') is-invalid @enderror" id="deskripsi_pengaduan" name="deskripsi_pengaduan" rows="4" placeholder="Deskripsi Pengaduan">{{ old('deskripsi_pengaduan') }}</textarea>
-                            @error('deskripsi_pengaduan')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        <div class="col">
-                            <label for="statuspengaduanid" class="form-label">Status Pengaduan <span class="text-danger">*</span></label>
-                            <select class="form-select select2-single @error('statuspengaduanid') is-invalid @enderror" id="statuspengaduanid" name="statuspengaduanid">
-                                <option value="">Pilih Status Pengaduan</option>
-                                @foreach ($status_pengaduan as $item)
-                                    <option value="{{ $item->id }}" {{ old('statuspengaduanid') == $item->id ? 'selected' : '' }}>{{ $item->nama_status_pengaduan }}</option>
-                                @endforeach
-                            </select>
-                            @error('statuspengaduanid')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        {{-- Bagian Penyelesaian Pengaduan (Conditional) --}}
-                        <div class="d-flex flex-column gap-3 {{ old('statuspengaduanid') == '2' ? '' : 'd-none' }}" id="penyelesaian-pengaduan-section">
-                            <div class="col">
-                                <label for="tanggal_penyelesaian_pengaduan" class="form-label">Tanggal Penyelesaian Pengaduan <span class="text-danger">*</span></label>
-                                <input type="date" class="form-control @error('tanggal_penyelesaian_pengaduan') is-invalid @enderror" id="tanggal_penyelesaian_pengaduan" name="tanggal_penyelesaian_pengaduan" value="{{ old('tanggal_penyelesaian_pengaduan') }}">
-                                @error('tanggal_penyelesaian_pengaduan')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="col">
-                                <label for="deskripsi_penyelesaian_pengaduan" class="form-label">Deskripsi Penyelesaian Pengaduan <span class="text-danger">*</span></label>
-                                <textarea class="form-control @error('deskripsi_penyelesaian_pengaduan') is-invalid @enderror" id="deskripsi_penyelesaian_pengaduan" name="deskripsi_penyelesaian_pengaduan" rows="4" placeholder="Deskripsi Penyelesaian Pengaduan">{{ old('deskripsi_penyelesaian_pengaduan') }}</textarea>
-                                @error('deskripsi_penyelesaian_pengaduan')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                    </div>
-
-                    {{-- Bukti Penyelesaian --}}
-                    <div class="mt-3">
-                        <div class="form-check {{ old('statuspengaduanid') == '2' ? '' : 'd-none' }}" id="checkbox_sertakan_file_penyelesaian_div">
-                            <input type="checkbox" class="form-check-input" id="check_file_penyelesaian" name="checkbox_file_penyelesaian" value="1" {{ old('checkbox_file_penyelesaian') ? 'checked' : '' }}>
-                            <label for="check_file_penyelesaian" class="form-check-label">
-                                <i class="ti ti-file-upload me-1"></i>Sertakan Bukti Penyelesaian Pengaduan
+                {{-- Bukti Penyelesaian --}}
+                {{-- Form Upload File Penyelesaian --}}
+                {{-- Checkbox untuk File Penyelesaian (muncul jika status = 2) --}}
+                <div class="mt-3">
+                    <div class="{{ old('statuspengaduanid') == '2' ? '' : 'd-none' }}" id="checkbox_sertakan_file_penyelesaian_div">
+                        <div class="form-check mb-3">
+                            <input type="checkbox" 
+                                class="form-check-input" 
+                                id="checkbox_file_penyelesaian" 
+                                name="sertakan_file_penyelesaian" 
+                                value="1" 
+                                {{ old('sertakan_file_penyelesaian') ? 'checked' : '' }}>
+                            <label for="checkbox_file_penyelesaian" class="form-check-label">
+                                <i class="ti ti-file-upload me-1"></i>Sertakan File Penyelesaian Pengaduan
                             </label>
                         </div>
-
-                        <div class="mt-3 {{ old('checkbox_file_penyelesaian') ? '' : 'd-none' }}" id="file_penyelesaian_div">
-                            <div id="multiple_file_penyelesaian_wrapper">
-                                <label class="form-label">Bukti File Penyelesaian Pengaduan <span class="text-danger">*</span></label>
-                                <div class="bukti-tindaklanjut-file-group mb-2 d-flex align-items-center gap-2">
-                                    <input type="file" class="form-control @error('file_penyelesaian_list.0') is-invalid @enderror" name="file_penyelesaian_list[]" placeholder="Masukkan file penyelesaian pengaduan">
-                                    <button type="button" class="btn btn-danger btn-sm d-none remove-file_penyelesaian"><i class="ti ti-x"></i></button>
-                                </div>
-                                @error('file_penyelesaian_list.*')
-                                    <div class="invalid-feedback d-block">{{ $message }}</div>
-                                @enderror
+                    </div>
+                    <div class="{{ old('checkbox_file_penyelesaian') ? '' : 'd-none' }}" id="file_penyelesaian_div">
+                        <div class="card border-info">
+                            <div class="card-header bg-light-info">
+                                <h6 class="card-title mb-0">
+                                    <i class="ti ti-file-check me-2"></i>Upload File Penyelesaian Pengaduan
+                                </h6>
                             </div>
-                            <button type="button" class="btn btn-success btn-sm mb-3" id="add_file_penyelesaian">
-                                <i class="ti ti-plus"></i> Tambah File
-                            </button>
+                            <div class="card-body">
+                                <div id="multiple_file_penyelesaian_wrapper">
+                                    <div class="file-penyelesaian-group mb-2 d-flex align-items-center gap-2">
+                                        <input type="file" 
+                                            class="form-control @error('file_penyelesaian_list.0') is-invalid @enderror" 
+                                            name="file_penyelesaian_list[]" 
+                                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                        <button type="button" class="btn btn-danger btn-sm d-none remove-file_penyelesaian">
+                                            <i class="ti ti-x"></i>
+                                        </button>
+                                    </div>
+                                    @error('file_penyelesaian_list.*')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                                <button type="button" class="btn btn-info btn-sm" id="add_file_penyelesaian">
+                                    <i class="ti ti-plus"></i> Tambah File
+                                </button>
+                                <small class="text-muted d-block mt-2">
+                                    <i class="ti ti-info-circle me-1"></i>Format yang didukung: PDF, JPG, PNG, DOC, DOCX
+                                </small>
+                            </div>
                         </div>
                     </div>
                 </div>
-                {{-- ===== BERKAS & DOKUMEN ===== --}}
-                <div>
-                    <h6 class="text-secondary mb-3 border-bottom pb-2">
-                        <i class="ti ti-file-text me-2"></i>Berkas & Dokumen
-                        <small class="text-muted ms-2 fw-normal">Centang jika tamu mengajukan berkas</small>
-                    </h6>
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" name="dokumen" type="checkbox" value="YA" id="berkas" {{ old('dokumen') == 'YA' ? 'checked' : '' }}>
-                        <label class="form-check-label fw-bold" for="berkas">
-                            <i class="ti ti-file-plus me-1"></i>Mengajukan Berkas
-                        </label>
-                    </div>
-                    
-                    <div class="{{ old('dokumen') == 'YA' ? '' : 'd-none' }} mt-3" id="berkasFields">
-                        <div class="row g-3 mb-3">
-                            <div class="col-md-6">
-                                <label for="nama_berkas" class="form-label">Nama Berkas <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control @error('nama_berkas') is-invalid @enderror" id="nama_berkas" name="nama_berkas" value="{{ old('nama_berkas') }}" placeholder="Contoh: Transkrip Nilai">
-                                @error('nama_berkas')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                            <div class="col-md-6">
-                                <label for="jumlah_berkas" class="form-label">Jumlah Berkas <span class="text-danger">*</span></label>
-                                <input type="number" class="form-control @error('jumlah_berkas') is-invalid @enderror" id="jumlah_berkas" name="jumlah_berkas" value="{{ old('jumlah_berkas') }}" placeholder="Contoh: 5" min="1">
-                                @error('jumlah_berkas')
-                                    <div class="invalid-feedback">{{ $message }}</div>
-                                @enderror
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">Kelengkapan Berkas <span class="text-danger">*</span></label>
-                            <div class="d-flex gap-3">
-                                <div class="form-check">
-                                    <input class="form-check-input @error('kelengkapan') is-invalid @enderror" type="radio" name="kelengkapan" id="kelengkapan" value="Lengkap" {{ old('kelengkapan') == 'Lengkap' ? 'checked' : '' }}>
-                                    <label class="form-check-label text-success fw-bold" for="kelengkapan">
-                                        <i class="ti ti-circle-check me-1"></i>Lengkap
-                                    </label>
-                                </div>
-                                <div class="form-check">
-                                    <input class="form-check-input @error('kelengkapan') is-invalid @enderror" type="radio" name="kelengkapan" id="tidak_lengkap" value="Tidak Lengkap" {{ old('kelengkapan') == 'Tidak Lengkap' ? 'checked' : '' }}>
-                                    <label class="form-check-label text-warning fw-bold" for="tidak_lengkap">
-                                        <i class="ti ti-alert-circle me-1"></i>Tidak Lengkap
-                                    </label>
-                                </div>
-                            </div>
-                            @error('kelengkapan')
-                                <div class="text-danger small mt-1">{{ $message }}</div>
-                            @enderror
-                        </div>
-                        
-                        <div class="{{ old('kelengkapan') === 'Tidak Lengkap' ? '' : 'd-none' }} mb-3" id="kekurangan_berkas">
-                            <label for="kekurangan" class="form-label">Kekurangan Berkas <span class="text-danger">*</span></label>
-                            <textarea class="form-control @error('kekurangan') is-invalid @enderror" id="kekurangan" name="kekurangan" rows="3" placeholder="Sebutkan berkas apa saja yang masih kurang atau tidak sesuai">{{ old('kekurangan') }}</textarea>
-                            @error('kekurangan')
+            </div>
+
+            {{-- ===== BERKAS & DOKUMEN ===== --}}
+            
+            <div>
+                <h6 class="text-secondary mb-3 border-bottom pb-2">
+                    <i class="ti ti-file-text me-2"></i>Berkas & Dokumen
+                    <small class="text-muted ms-2 fw-normal">Centang jika tamu mengajukan berkas</small>
+                </h6>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" name="dokumen" type="checkbox" value="YA" id="berkas" {{ old('dokumen') == 'YA' ? 'checked' : '' }}>
+                    <label class="form-check-label fw-bold" for="berkas">
+                        <i class="ti ti-file-plus me-1"></i>Mengajukan Berkas
+                    </label>
+                </div>
+                
+                <div class="{{ old('dokumen') == 'YA' ? '' : 'd-none' }} mt-3" id="berkasFields">
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="nama_berkas" class="form-label">Nama Berkas <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control @error('nama_berkas') is-invalid @enderror" id="nama_berkas" name="nama_berkas" value="{{ old('nama_berkas') }}" placeholder="Contoh: Transkrip Nilai">
+                            @error('nama_berkas')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
-                        
-                        {{-- Tanda Tangan --}}
-                        <div class="row g-3">
-                            <div class="col-md-6">
-                                <div class="border rounded p-3">
-                                    <label for="signature-menyerahkan" class="form-label">Tanda Tangan Yang Menyerahkan <span class="text-danger">*</span></label>
-                                    <small class="text-muted d-block mb-2">Tanda tangan tamu yang menyerahkan berkas</small>
-                                    @error('signature-menyerahkan')
-                                        <div class="text-danger small">{{ $message }}</div>
-                                    @enderror
-                                    <div style="border:2px solid #ddd; border-radius:8px; width:100%; height:200px; background:#f8f9fa; position:relative; cursor:crosshair;">
-                                        <canvas id="signature-pad-menyerahkan" width="400" height="200" style="width:100%;height:100%; border-radius:6px; display:block; touch-action: none; cursor:crosshair; position:absolute; top:0; left:0;"></canvas>
-                                        <input type="hidden" name="signature-menyerahkan" id="signature-menyerahkan">
-                                    </div>
-                                    <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
-                                        <i class="ti ti-refresh me-1"></i>Tanda Tangan Ulang
-                                    </button>
-                                </div>
+                        <div class="col-md-6">
+                            <label for="jumlah_berkas" class="form-label">Jumlah Berkas <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control @error('jumlah_berkas') is-invalid @enderror" id="jumlah_berkas" name="jumlah_berkas" value="{{ old('jumlah_berkas') }}" placeholder="Contoh: 5" min="1">
+                            @error('jumlah_berkas')
+                                <div class="invalid-feedback">{{ $message }}</div>
+                            @enderror
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Kelengkapan Berkas <span class="text-danger">*</span></label>
+                        <div class="d-flex gap-3">
+                            <div class="form-check">
+                                <input class="form-check-input @error('kelengkapan') is-invalid @enderror" type="radio" name="kelengkapan" id="kelengkapan" value="Lengkap" {{ old('kelengkapan') == 'Lengkap' ? 'checked' : '' }}>
+                                <label class="form-check-label text-success fw-bold" for="kelengkapan">
+                                    <i class="ti ti-circle-check me-1"></i>Lengkap
+                                </label>
                             </div>
-                            <div class="col-md-6">
-                                <div class="border rounded p-3">
-                                    <label for="signature-penerima" class="form-label">Tanda Tangan Penerima <span class="text-danger">*</span></label>
-                                    <small class="text-muted d-block mb-2">Tanda tangan petugas yang menerima berkas</small>
-                                    @error('signature-penerima')
-                                        <div class="text-danger small">{{ $message }}</div>
-                                    @enderror
-                                    <div style="border:2px solid #ddd; border-radius:8px; width:100%; height:200px; background:#f8f9fa; position:relative; cursor:crosshair;">
-                                        <canvas id="signature-pad-penerima" width="400" height="200" style="width:100%;height:100%; border-radius:6px; display:block; touch-action: none; cursor:crosshair; position:absolute; top:0; left:0;"></canvas>
-                                        <input type="hidden" name="signature-penerima" id="signature-penerima">
-                                    </div>
-                                    <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
-                                        <i class="ti ti-refresh me-1"></i>Tanda Tangan Ulang
-                                    </button>
+                            <div class="form-check">
+                                <input class="form-check-input @error('kelengkapan') is-invalid @enderror" type="radio" name="kelengkapan" id="tidak_lengkap" value="Tidak Lengkap" {{ old('kelengkapan') == 'Tidak Lengkap' ? 'checked' : '' }}>
+                                <label class="form-check-label text-warning fw-bold" for="tidak_lengkap">
+                                    <i class="ti ti-alert-circle me-1"></i>Tidak Lengkap
+                                </label>
+                            </div>
+                        </div>
+                        @error('kelengkapan')
+                            <div class="text-danger small mt-1">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    
+                    <div class="{{ old('kelengkapan') === 'Tidak Lengkap' ? '' : 'd-none' }} mb-3" id="kekurangan_berkas">
+                        <label for="kekurangan" class="form-label">Kekurangan Berkas <span class="text-danger">*</span></label>
+                        <textarea class="form-control @error('kekurangan') is-invalid @enderror" id="kekurangan" name="kekurangan" rows="3" placeholder="Sebutkan berkas apa saja yang masih kurang atau tidak sesuai">{{ old('kekurangan') }}</textarea>
+                        @error('kekurangan')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+                    
+                    {{-- Tanda Tangan --}}
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <div class="border rounded p-3">
+                                <label for="signature-menyerahkan" class="form-label">Tanda Tangan Yang Menyerahkan <span class="text-danger">*</span></label>
+                                <small class="text-muted d-block mb-2">Tanda tangan tamu yang menyerahkan berkas</small>
+                                @error('signature-menyerahkan')
+                                    <div class="text-danger small">{{ $message }}</div>
+                                @enderror
+                                <div style="border:2px solid #ddd; border-radius:8px; width:100%; height:300px; background:#f8f9fa; position:relative; cursor:crosshair;">
+                                    <canvas id="signature-pad-menyerahkan" width="300" height="300" style="width:100%;height:100%; border-radius:6px; display:block; touch-action: none; cursor:crosshair; position:absolute; top:0; left:0;"></canvas>
+                                    <input type="hidden" name="signature-menyerahkan" id="signature-menyerahkan">
                                 </div>
+                                <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
+                                    <i class="ti ti-refresh me-1"></i>Tanda Tangan Ulang
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="border rounded p-3">
+                                <label for="signature-penerima" class="form-label">Tanda Tangan Penerima <span class="text-danger">*</span></label>
+                                <small class="text-muted d-block mb-2">Tanda tangan petugas yang menerima berkas</small>
+                                @error('signature-penerima')
+                                    <div class="text-danger small">{{ $message }}</div>
+                                @enderror
+                                <div style="border:2px solid #ddd; border-radius:8px; width:100%; height:300px; background:#f8f9fa; position:relative; cursor:crosshair;">
+                                    <canvas id="signature-pad-penerima" width="300" height="300" style="width:100%;height:100%; border-radius:6px; display:block; touch-action: none; cursor:crosshair; position:absolute; top:0; left:0;"></canvas>
+                                    <input type="hidden" name="signature-penerima" id="signature-penerima">
+                                </div>
+                                <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
+                                    <i class="ti ti-refresh me-1"></i>Tanda Tangan Ulang
+                                </button>
                             </div>
                         </div>
                     </div>
                 </div>
+            </div>
 
-                <div class="d-flex gap-3 mt-4">
-                    <x-button id="save-btn" type="submit" class="btn-primary ms-auto d-block" component_type="loading">
-                        <i class="ti ti-check me-1"></i>
-                        Simpan
-                    </x-button>
-                    <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('ult.index') }}'">
-                        <i class="ti ti-arrow-left me-1"></i>
-                        Kembali
-                    </x-button>
-                </div>
-            </form>
-        </div>
+            <div class="d-flex gap-3 mt-4">
+                <x-button id="save-btn" type="submit" class="btn-primary ms-auto d-block" component_type="loading">
+                    <i class="ti ti-check me-1"></i>
+                    Simpan
+                </x-button>
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('ult.index') }}'">
+                    <i class="ti ti-arrow-left me-1"></i>
+                    Kembali
+                </x-button>
+            </div>
+        </form>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
@@ -350,9 +367,9 @@
                 
                 // Force canvas dimensions
                 canvasMenyerahkan.style.width = '100%';
-                canvasMenyerahkan.style.height = '200px';
-                canvasMenyerahkan.width = 400;
-                canvasMenyerahkan.height = 200;
+                canvasMenyerahkan.style.height = '300px';
+                canvasMenyerahkan.width = 300;
+                canvasMenyerahkan.height = 300;
                 
                 padMenyerahkan = new SignaturePad(canvasMenyerahkan, {
                     backgroundColor: 'rgba(255, 255, 255, 0)',
@@ -385,9 +402,9 @@
                 
                 // Force canvas dimensions
                 canvasPenerima.style.width = '100%';
-                canvasPenerima.style.height = '200px';
-                canvasPenerima.width = 400;
-                canvasPenerima.height = 200;
+                canvasPenerima.style.height = '300px';
+                canvasPenerima.width = 300;
+                canvasPenerima.height = 300;
                 
                 padPenerima = new SignaturePad(canvasPenerima, {
                     backgroundColor: 'rgba(255, 255, 255, 0)',
@@ -537,7 +554,6 @@
             const statusPengaduanSelect = document.getElementById('statuspengaduanid');
             const tanggalTutupDiv = document.getElementById('tanggal_tutup_div');
             const tanggalPenyelesaianInput = document.getElementById('tanggal_penyelesaian_pengaduan');
-            const deskripsiPenyelesaianDiv = document.getElementById('deskripsi_penyelesaian_pengaduan_div');
             
             // Status tindak lanjut elements
             const statusTindakLanjutSelect = document.getElementById('statustindaklanjutid');
@@ -547,7 +563,7 @@
             
             // File penyelesaian pengaduan elements
             const checkboxSertakanFilePenyelesaianDiv = document.getElementById('checkbox_sertakan_file_penyelesaian_div');
-            const checkFilePenyelesaianCheckbox = document.getElementById('check_file_penyelesaian');
+            const checkFilePenyelesaianCheckbox = document.getElementById('checkbox_file_penyelesaian');
             const filePenyelesaianDiv = document.getElementById('file_penyelesaian_div');
 
             // ============================================
@@ -832,12 +848,10 @@
 
             if (addFilePenyelesaianBtn && multipleFilePenyelesaianWrapper) {
                 addFilePenyelesaianBtn.addEventListener('click', function() {
-                    const fileGroups = multipleFilePenyelesaianWrapper.querySelectorAll('.bukti-tindaklanjut-file-group');
-                    
                     const newFileGroup = document.createElement('div');
-                    newFileGroup.className = 'bukti-tindaklanjut-file-group mb-2 d-flex align-items-center gap-2';
+                    newFileGroup.className = 'file-penyelesaian-group mb-2 d-flex align-items-center gap-2';
                     newFileGroup.innerHTML = `
-                        <input type="file" class="form-control" name="file_penyelesaian_list[]" placeholder="Masukkan file penyelesaian pengaduan">
+                        <input type="file" class="form-control" name="file_penyelesaian_list[]" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
                         <button type="button" class="btn btn-danger btn-sm remove-file_penyelesaian"><i class="ti ti-x"></i></button>
                     `;
                     
@@ -847,7 +861,7 @@
 
                 multipleFilePenyelesaianWrapper.addEventListener('click', function(e) {
                     if (e.target.closest('.remove-file_penyelesaian')) {
-                        const fileGroup = e.target.closest('.bukti-tindaklanjut-file-group');
+                        const fileGroup = e.target.closest('.file-penyelesaian-group');
                         if (fileGroup) {
                             fileGroup.remove();
                             updateRemoveButtonsFilePenyelesaian();
@@ -856,13 +870,16 @@
                 });
 
                 function updateRemoveButtonsFilePenyelesaian() {
-                    const fileGroups = multipleFilePenyelesaianWrapper.querySelectorAll('.bukti-tindaklanjut-file-group');
-                    fileGroups.forEach((group) => {
+                    const fileGroups = multipleFilePenyelesaianWrapper.querySelectorAll('.file-penyelesaian-group');
+                    fileGroups.forEach((group, index) => {
                         const removeBtn = group.querySelector('.remove-file_penyelesaian');
                         if (removeBtn) {
-                            if (fileGroups.length === 1) {
+                            // Only show remove button for forms after the first one (index > 0)
+                            if (index === 0) {
+                                // First form should never have remove button
                                 removeBtn.classList.add('d-none');
                             } else {
+                                // Forms after the first one can have remove button
                                 removeBtn.classList.remove('d-none');
                             }
                         }
