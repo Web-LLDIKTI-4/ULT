@@ -137,19 +137,38 @@
 
         .sign-img {
             position: absolute;
-            left: -50px;
-            top: -50px;
-            width: 500px;
-            height: auto;
             z-index: 1;
             object-fit: cover;
             object-position: center center;
         }
 
-        .sign-img-right {
-            left: auto;
+        .sign-img-not-square {
+            left: -50px;
             top: -50px;
-            right: -200px;
+            width: 500px;
+            height: auto;
+        }
+
+        .sign-img-right-not-square {
+            left: -50px;
+            top: -50px;
+            right: -150px;
+            width: 600px;
+            height: auto;
+        }
+
+        .sign-img-square {
+            left: -50px;
+            top: -50px;
+            width: 250px;
+            height: 250px;
+        }
+
+        .sign-img-right-square {
+            top: -50px;
+            right: -50px;
+            width: 250px;
+            height: 250px;
         }
 
         .sign-name {
@@ -267,7 +286,15 @@
                     <td class="left">
                         <div class="sign-box sign-box-left">
                             @if(!empty($tanda_terima->layananULT->signature_menyerahkan))
-                                <img class="sign-img" src="{{ $tanda_terima->layananULT->signature_menyerahkan }}" alt="TTD Menyerahkan">
+                                @php
+                                    $imgPath = public_path(str_replace(url('/'), '', $tanda_terima->layananULT->signature_menyerahkan));
+                                    $isSquare = false;
+                                    if (file_exists($imgPath)) {
+                                        [$w, $h] = getimagesize($imgPath);
+                                        $isSquare = ($w == $h);
+                                    }
+                                @endphp
+                                <img class="sign-img {{ $isSquare ? 'sign-img-not-square' : 'sign-img-square' }}" src="{{ $tanda_terima->layananULT->signature_menyerahkan }}" alt="TTD Menyerahkan">
                             @endif
                         </div>
                     </td>
@@ -277,7 +304,15 @@
                                 <img class="sign-stamp sign-stamp-right" src="{{ $stempelImage }}" alt="Cap">
                             @endif
                             @if(!empty($tanda_terima->layananULT->signature_penerima))
-                                <img class="sign-img sign-img-right" src="{{ $tanda_terima->layananULT->signature_penerima }}" alt="TTD Penerima">
+                                @php
+                                    $imgPath2 = public_path(str_replace(url('/'), '', $tanda_terima->layananULT->signature_penerima));
+                                    $isSquare2 = false;
+                                    if (file_exists($imgPath2)) {
+                                        [$w2, $h2] = getimagesize($imgPath2);
+                                        $isSquare2 = ($w2 == $h2);
+                                    }
+                                @endphp
+                                <img class="sign-img {{ $isSquare2 ? 'sign-img-right-not-square' : 'sign-img-right-square' }}" src="{{ $tanda_terima->layananULT->signature_penerima }}" alt="TTD Penerima">
                             @endif
                         </div>
                     </td>

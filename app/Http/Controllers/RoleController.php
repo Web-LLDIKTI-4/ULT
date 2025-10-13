@@ -11,15 +11,8 @@ class RoleController extends Controller
      */
     public function index(Request $request)
     {
-        $query = $request->query('query');
-        $limit = $request->query('limit', 5);
-        
-        $roles = \App\Models\Role::query()
-            ->when($query, function($q) use ($query) {
-                $q->where('jenis_role', 'like', '%' . $query . '%');
-            })
-            ->orderByDesc('created_at')
-            ->paginate($limit);
+        $roles = \App\Models\Role::orderByDesc('created_at')
+            ->get();
 
         return view('roles.index', compact('roles'));
     }

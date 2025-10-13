@@ -16,7 +16,7 @@ class LayananULTController extends Controller
     {
         $jenis_layanan = \App\Models\JenisLayanan::all();
 
-        if (in_array(auth()->user()->roles->id, [1, 4, 5, 7])) {
+        if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
             $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian']);
         } else {
             $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian'])

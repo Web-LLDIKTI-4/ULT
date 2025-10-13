@@ -35,7 +35,7 @@
             <x-slot:body>
                 @foreach ($roles as $item)
                     <tr>
-                        <td class="text-center">{{ $loop->iteration + ($roles->currentPage() - 1) * $roles->perPage() }}</td>
+                        <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->jenis_role }}</td>
                         <td>
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">

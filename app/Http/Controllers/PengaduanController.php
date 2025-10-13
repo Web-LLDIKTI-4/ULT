@@ -23,7 +23,7 @@ class PengaduanController extends Controller
         $platform_pengaduan = \App\Models\PlatformPengaduan::all();
         $status_pengaduan = \App\Models\StatusPengaduan::all();
 
-        if (in_array(auth()->user()->roles->id, [1, 3, 5, 7])) {
+        if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
             $query = \App\Models\Pengaduan::with([
                 'user',
                 'kategori_tamu',
