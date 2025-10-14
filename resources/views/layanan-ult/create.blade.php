@@ -260,6 +260,14 @@
                             @enderror
                         </div>
                     </div>
+
+                    <div class="mb-3">
+                        <label for="konsultasi_deskripsi_tindaklanjut" class="form-label">Lampiran</label>
+                        <textarea class="form-control @error('lampiran') is-invalid @enderror" id="konsultasi_lampiran" name="lampiran" rows="4" placeholder="Lampiran">{{ old('lampiran') }}</textarea>
+                        @error('lampiran')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
                     
                     <div class="mb-3">
                         <label class="form-label">Kelengkapan Berkas <span class="text-danger">*</span></label>

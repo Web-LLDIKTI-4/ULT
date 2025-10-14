@@ -137,7 +137,7 @@
                     </div>
                     <div class="col">
                         <label for="konsultasi_deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut</label>
-                        <textarea class="form-control @error('deskripsi_tindaklanjut') is-invalid @enderror" id="konsultasi_deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('deskripsi_tindaklanjut') }}</textarea>
+                        <textarea class="form-control @error('deskripsi_tindaklanjut') is-invalid @enderror" id="konsultasi_deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('deskripsi_tindaklanjut', $layananULT->deskripsi_tindaklanjut) }}</textarea>
                         @error('deskripsi_tindaklanjut')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -265,31 +265,39 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label for="nama_berkas" class="form-label">Nama Berkas <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control @error('nama_berkas') is-invalid @enderror" id="nama_berkas" name="nama_berkas" value="{{ old('nama_berkas', $layananULT->nama_berkas) }}" placeholder="Contoh: Transkrip Nilai">
+                            <input type="text" class="form-control @error('nama_berkas') is-invalid @enderror" id="nama_berkas" name="nama_berkas" value="{{ old('nama_berkas', optional($layananULT->tanda_terima)->nama_berkas) }}" placeholder="Contoh: Transkrip Nilai">
                             @error('nama_berkas')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
                         <div class="col-md-6">
                             <label for="jumlah_berkas" class="form-label">Jumlah Berkas <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control @error('jumlah_berkas') is-invalid @enderror" id="jumlah_berkas" name="jumlah_berkas" value="{{ old('jumlah_berkas', $layananULT->jumlah_berkas) }}" placeholder="Contoh: 5" min="1">
+                            <input type="number" class="form-control @error('jumlah_berkas') is-invalid @enderror" id="jumlah_berkas" name="jumlah_berkas" value="{{ old('jumlah_berkas', optional($layananULT->tanda_terima)->jumlah_berkas) }}" placeholder="Contoh: 5" min="1">
                             @error('jumlah_berkas')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="konsultasi_deskripsi_tindaklanjut" class="form-label">Lampiran</label>
+                        <textarea class="form-control @error('lampiran') is-invalid @enderror" id="konsultasi_lampiran" name="lampiran" rows="4" placeholder="Lampiran">{{ old('lampiran', optional($layananULT->tanda_terima)->lampiran) }}</textarea>
+                        @error('lampiran')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
                     </div>
                     
                     <div class="mb-3">
                         <label class="form-label">Kelengkapan Berkas <span class="text-danger">*</span></label>
                         <div class="d-flex gap-3">
                             <div class="form-check">
-                                <input class="form-check-input @error('kelengkapan') is-invalid @enderror" type="radio" name="kelengkapan" id="kelengkapan" value="Lengkap" {{ old('kelengkapan', $layananULT->kelengkapan) == 'Lengkap' ? 'checked' : '' }}>
+                                <input class="form-check-input @error('kelengkapan') is-invalid @enderror" type="radio" name="kelengkapan" id="kelengkapan" value="Lengkap" {{ old('kelengkapan', optional($layananULT->tanda_terima)->kelengkapan) == 'Lengkap' ? 'checked' : '' }}>
                                 <label class="form-check-label text-success fw-bold" for="kelengkapan">
                                     <i class="ti ti-circle-check me-1"></i>Lengkap
                                 </label>
                             </div>
                             <div class="form-check">
-                                <input class="form-check-input @error('kelengkapan') is-invalid @enderror" type="radio" name="kelengkapan" id="tidak_lengkap" value="Tidak Lengkap" {{ old('kelengkapan', $layananULT->kelengkapan) == 'Tidak Lengkap' ? 'checked' : '' }}>
+                                <input class="form-check-input @error('kelengkapan') is-invalid @enderror" type="radio" name="kelengkapan" id="tidak_lengkap" value="Tidak Lengkap" {{ old('kelengkapan', optional($layananULT->tanda_terima)->kelengkapan) == 'Tidak Lengkap' ? 'checked' : '' }}>
                                 <label class="form-check-label text-warning fw-bold" for="tidak_lengkap">
                                     <i class="ti ti-alert-circle me-1"></i>Tidak Lengkap
                                 </label>

@@ -76,6 +76,7 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                 $ajukanBerkasRaw = $this->col($row, ['ajukan_berkas','ajukan-berkas','Ajukan Berkas']);
                 $namaBerkas      = $this->col($row, ['nama_berkas','nama-berkas','Nama Berkas']);
                 $jumlahBerkas    = $this->col($row, ['jumlah_berkas','jumlah-berkas','Jumlah Berkas']);
+                $lampiran        = $this->col($row, ['lampiran','Lampiran']);
                 $kelengkapan     = $this->col($row, ['kelengkapan','Kelengkapan']);
                 $kekurangan      = $this->col($row, ['kekurangan_berkas','kekurangan-berkas','Kekurangan Berkas']);
 
@@ -148,20 +149,16 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                     'userid' => $userId,
                     'jenislayananid' => $jenisLayanan->id,
                     'kategoritamuid' => $kategori->id,
-                    'statuspengaduanid' => $statusPeng ? $statusPeng->id : null,
-                    'statustindaklanjutid' => $statusTL ? $statusTL->id : null,
                     'nama' => $nama,
                     'asal' => $asal, // menggunakan asal
                     'tanggal' => $tanggalMasuk,
                     'deskripsi_layanan' => ($jenisLayanan->id != 1) ? $deskripsiLayanan : null,
+                    'statustindaklanjutid' => $statusTL ? $statusTL->id : null,
+                    'deskripsi_tindaklanjut' => $deskripsiTL ?: null,
+                    'statuspengaduanid' => $statusPeng ? $statusPeng->id : null,
                     'deskripsi_pengaduan' => ($jenisLayanan->id == 1) ? $deskripsiPeng : null,
                     'tanggal_penyelesaian_pengaduan' => $tglTutup,
-                    'deskripsi_tindaklanjut' => $deskripsiTL ?: null,
-                    'dokumen' => $ajukanBerkas,
-                    'nama_berkas' => $ajukanBerkas === 'YA' ? $namaBerkas : null,
-                    'jumlah_berkas' => $ajukanBerkas === 'YA' ? (is_numeric($jumlahBerkas) ? (int)$jumlahBerkas : null) : null,
-                    'kelengkapan' => $ajukanBerkas === 'YA' ? ($kelengkapan ?: null) : null,
-                    'kekurangan' => $ajukanBerkas === 'YA' ? ($kekurangan ?: null) : null
+                    'dokumen' => $ajukanBerkas
                 ]);
 
                 // Attach klasifikasi layanan (many-to-many)
@@ -180,10 +177,11 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                 if ($ajukanBerkas === 'YA' && ($namaBerkas || $jumlahBerkas)) {
                     TandaTerima::create([
                         'layananultid' => $layananULT->id,
-                        'nama_berkas' => $layananULT->nama_berkas ?: '',
-                        'jumlah_berkas' => $layananULT->jumlah_berkas ?: 1,
-                        'kelengkapan' => $layananULT->kelengkapan ?: 'Lengkap',
-                        'kekurangan' => $layananULT->kekurangan ?: null,
+                        'nama_berkas' => $namaBerkas,
+                        'jumlah_berkas' => $jumlahBerkas,
+                        'lampiran' => $lampiran,
+                        'kelengkapan' => $kelengkapan,
+                        'kekurangan' => $kekurangan,
                     ]);
                 }
 

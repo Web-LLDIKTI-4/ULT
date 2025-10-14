@@ -20,14 +20,9 @@ class LayananULT extends Model
         'nama',
         'asal',
         'dokumen',
-        'nama_berkas',
-        'jumlah_berkas',
-        'kelengkapan',
-        'kekurangan',
         'signature_menyerahkan',
         'signature_penerima',
         'deskripsi_layanan',
-        'tanggal_pengaduan',
         'tanggal_penyelesaian_pengaduan',
         'deskripsi_pengaduan',
         'deskripsi_tindaklanjut',
@@ -35,7 +30,6 @@ class LayananULT extends Model
 
     protected $casts = [
         'tanggal' => 'date',
-        'tanggal_pengaduan' => 'date',
         'tanggal_penyelesaian_pengaduan' => 'date',
     ];  
 

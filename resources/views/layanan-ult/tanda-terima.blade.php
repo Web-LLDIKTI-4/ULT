@@ -260,6 +260,11 @@
                     <td>{{ $tanda_terima->jumlah_berkas }}</td>
                 </tr>
                 <tr>
+                    <td class="label">Lampiran</td>
+                    <td class="width-titik-2">:</td>
+                    <td>{!! format_text($tanda_terima->lampiran) ?: '-' !!}</td>
+                </tr>
+                <tr>
                     <td class="label">Kelengkapan</td>
                     <td class="width-titik-2">:</td>
                     <td>{{ $tanda_terima->kelengkapan }}</td>

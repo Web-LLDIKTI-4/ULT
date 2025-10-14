@@ -78,6 +78,7 @@ class LayananULTController extends Controller
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
+            'lampiran' => 'required_if:dokumen,YA',
             'kelengkapan' => 'required_if:dokumen,YA',
             'kekurangan' => 'required_if:kelengkapan,Tidak Lengkap',
             'signature-menyerahkan' => 'required_if:dokumen,YA',
@@ -110,6 +111,7 @@ class LayananULTController extends Controller
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
             'nama_berkas.max' => 'Nama berkas maksimal 100 karakter.',
             'jumlah_berkas.required_if' => 'Jumlah berkas harus diisi.',
+            'lampiran.required_if' => 'Lampiran harus diisi.',
             'kelengkapan.required_if' => 'Kelengkapan berkas harus dipilih.',
             'kekurangan.required_if' => 'Kekurangan berkas harus diisi jika kelengkapan adalah Tidak Lengkap.',
             'signature-menyerahkan.required_if' => 'Tanda tangan yang menyerahkan wajib diisi ketika mengajukan berkas.',
@@ -138,10 +140,10 @@ class LayananULTController extends Controller
             'tanggal_penyelesaian_pengaduan' => ($isPengaduan && (string) $statusId === '2') ? ($request->tanggal_penyelesaian_pengaduan ?? null) : null,
 
             'dokumen' => $dokumenFlag,
-            'nama_berkas' => $dokumenFlag === 'YA' ? $request->nama_berkas : null,
-            'jumlah_berkas' => $dokumenFlag === 'YA' ? $request->jumlah_berkas : null,
-            'kelengkapan' => $dokumenFlag === 'YA' ? $request->kelengkapan : null,
-            'kekurangan' => ($dokumenFlag === 'YA' && $request->kelengkapan === 'Tidak Lengkap') ? $request->kekurangan : null,
+            // 'nama_berkas' => $dokumenFlag === 'YA' ? $request->nama_berkas : null,
+            // 'jumlah_berkas' => $dokumenFlag === 'YA' ? $request->jumlah_berkas : null,
+            // 'kelengkapan' => $dokumenFlag === 'YA' ? $request->kelengkapan : null,
+            // 'kekurangan' => ($dokumenFlag === 'YA' && $request->kelengkapan === 'Tidak Lengkap') ? $request->kekurangan : null,
             'signature_menyerahkan' => $dokumenFlag === 'YA' ?
                 ($request->filled('signature-menyerahkan') ? $request->input('signature-menyerahkan') : $layananULT->signature_menyerahkan) : null,
             'signature_penerima' => $dokumenFlag === 'YA' ?
@@ -189,6 +191,7 @@ class LayananULTController extends Controller
                 'layananultid' => $layananULT->id,
                 'nama_berkas' => $request->nama_berkas,
                 'jumlah_berkas' => $request->jumlah_berkas,
+                'lampiran' => $request->lampiran,
                 'kelengkapan' => $request->kelengkapan,
                 'kekurangan' => $request->kekurangan,
             ]);
@@ -236,7 +239,7 @@ class LayananULTController extends Controller
      */
     public function edit(string $id)
     {
-        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja', 'file_penyelesaian', 'file_penyelesaian_list'])->findOrFail($id);
+        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja', 'file_penyelesaian', 'file_penyelesaian_list', 'tanda_terima'])->findOrFail($id);
         $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
         $status_tindaklanjut = \App\Models\StatusTindakLanjut::orderBy('nama_status_tindaklanjut')->get();
         $jenis_layanan = \App\Models\JenisLayanan::orderBy('nama_layanan')->get();
@@ -244,7 +247,7 @@ class LayananULTController extends Controller
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
         $tim_kerja = \App\Models\TimKerja::orderBy('nama_tim')->get();
 
-        return view('layanan-ult.edit', compact('layananULT', 'status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'tim_kerja', 'setting'));
+        return view('layanan-ult.edit', compact('layananULT', 'status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'tim_kerja'));
     }
 
     /**
@@ -252,6 +255,7 @@ class LayananULTController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        $layananULT = \App\Models\LayananULT::findOrFail($id);
         $request->validate([
             'jenislayananid' => 'required',
             'kategoritamuid' => 'required',
@@ -274,6 +278,7 @@ class LayananULTController extends Controller
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
+            'lampiran' => 'required_if:dokumen,YA',
             'kelengkapan' => 'required_if:dokumen,YA',
             'kekurangan' => 'required_if:kelengkapan,Tidak Lengkap',
             'signature-menyerahkan' => 'required_if:dokumen,YA',
@@ -306,6 +311,7 @@ class LayananULTController extends Controller
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
             'nama_berkas.max' => 'Nama berkas maksimal 100 karakter.',
             'jumlah_berkas.required_if' => 'Jumlah berkas harus diisi.',
+            'lampiran.required_if' => 'Lampiran harus diisi.',
             'kelengkapan.required_if' => 'Kelengkapan berkas harus dipilih.',
             'kekurangan.required_if' => 'Kekurangan berkas harus diisi jika kelengkapan adalah Tidak Lengkap.',
             'signature-menyerahkan.required_if' => 'Tanda tangan yang menyerahkan wajib diisi ketika mengajukan berkas.',
@@ -317,7 +323,7 @@ class LayananULTController extends Controller
         $dokumenFlag = ($request->input('dokumen') === 'YA') ? 'YA' : 'TIDAK';
 
         // Create main layanan record
-        $layananULT = \App\Models\LayananULT::create([
+        $layananULT->update([
             'userid' => auth()->user()->id,
             'jenislayananid' => $request->jenislayananid,
             'kategoritamuid' => $request->kategoritamuid,
@@ -334,10 +340,6 @@ class LayananULTController extends Controller
             'tanggal_penyelesaian_pengaduan' => ($isPengaduan && (string) $statusId === '2') ? ($request->tanggal_penyelesaian_pengaduan ?? null) : null,
 
             'dokumen' => $dokumenFlag,
-            'nama_berkas' => $dokumenFlag === 'YA' ? $request->nama_berkas : null,
-            'jumlah_berkas' => $dokumenFlag === 'YA' ? $request->jumlah_berkas : null,
-            'kelengkapan' => $dokumenFlag === 'YA' ? $request->kelengkapan : null,
-            'kekurangan' => ($dokumenFlag === 'YA' && $request->kelengkapan === 'Tidak Lengkap') ? $request->kekurangan : null,
             'signature_menyerahkan' => $dokumenFlag === 'YA' ?
                 ($request->filled('signature-menyerahkan') ? $request->input('signature-menyerahkan') : $layananULT->signature_menyerahkan) : null,
             'signature_penerima' => $dokumenFlag === 'YA' ?
@@ -366,10 +368,6 @@ class LayananULTController extends Controller
             'tanggal_penyelesaian_pengaduan' => ($isPengaduan && (string) $statusId === '2') ? ($request->tanggal_penyelesaian_pengaduan ?? null) : null,
 
             'dokumen' => $dokumenFlag,
-            'nama_berkas' => $dokumenFlag === 'YA' ? $request->nama_berkas : null,
-            'jumlah_berkas' => $dokumenFlag === 'YA' ? $request->jumlah_berkas : null,
-            'kelengkapan' => $dokumenFlag === 'YA' ? $request->kelengkapan : null,
-            'kekurangan' => ($dokumenFlag === 'YA' && $request->kelengkapan === 'Tidak Lengkap') ? $request->kekurangan : null,
             'signature_menyerahkan' => $dokumenFlag === 'YA' ?
                 ($request->filled('signature-menyerahkan') ? $request->input('signature-menyerahkan') : $layananULT->signature_menyerahkan) : null,
             'signature_penerima' => $dokumenFlag === 'YA' ?
@@ -424,6 +422,8 @@ class LayananULTController extends Controller
             }
         }
 
+        
+
         // Handle TandaTerima update/create
         if ($dokumenFlag === 'YA') {
             $tandaTerima = \App\Models\TandaTerima::where('layananultid', $layananULT->id)->first();
@@ -433,6 +433,7 @@ class LayananULTController extends Controller
                 $tandaTerima->update([
                     'nama_berkas' => $request->nama_berkas,
                     'jumlah_berkas' => $request->jumlah_berkas,
+                    'lampiran' => $request->lampiran,
                     'kelengkapan' => $request->kelengkapan,
                     'kekurangan' => $request->kekurangan,
                 ]);
@@ -442,6 +443,7 @@ class LayananULTController extends Controller
                     'layananultid' => $layananULT->id,
                     'nama_berkas' => $request->nama_berkas,
                     'jumlah_berkas' => $request->jumlah_berkas,
+                    'lampiran' => $request->lampiran,
                     'kelengkapan' => $request->kelengkapan,
                     'kekurangan' => $request->kekurangan,
                 ]);

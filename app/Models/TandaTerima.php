@@ -14,6 +14,7 @@ class TandaTerima extends Model
         'layananultid',
         'nama_berkas',
         'jumlah_berkas',
+        'lampiran',
         'kelengkapan',
         'kekurangan'
     ];

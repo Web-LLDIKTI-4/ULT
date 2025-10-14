@@ -56,6 +56,7 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             'Ajukan Berkas',
             'Nama Berkas',
             'Jumlah Berkas',
+            'Lampiran',
             'Kelengkapan',
             'Kekurangan Berkas'
         ];
@@ -144,13 +145,14 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             // 19 Ajukan Berkas
             $row->dokumen,
             // 20 Nama Berkas - dari layanan_ult langsung
-            $row->nama_berkas,
+            optional($tanda)->nama_berkas,
             // 21 Jumlah Berkas - dari layanan_ult langsung
-            $row->jumlah_berkas,
+            optional($tanda)->jumlah_berkas,
             // 22 Kelengkapan - dari layanan_ult langsung
-            $row->kelengkapan,
+            optional($tanda)->lampiran,
+            optional($tanda)->kelengkapan,
             // 23 Kekurangan Berkas - dari layanan_ult langsung
-            $row->kekurangan,
+            optional($tanda)->kekurangan,
         ];
     }
 
