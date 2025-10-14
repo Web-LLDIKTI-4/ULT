@@ -66,7 +66,7 @@ class LayananULTController extends Controller
             'tanggal' => 'required',
             'nama' => 'required|max:100',
             'asal' => 'required|max:100',
-            'deskripsi_layanan' => 'required_unless:jenislayananid,1',
+            'deskripsi_layanan' => 'required',
 
             'statustindaklanjutid' => 'required',
             'deskripsi_tindaklanjut' => 'required',
@@ -94,7 +94,7 @@ class LayananULTController extends Controller
             'nama.max' => 'Nama tamu tidak boleh lebih dari 100 karakter.',
             'asal.required' => 'Asal tamu harus diisi.',
             'asal.max' => 'Asal tamu tidak boleh lebih dari 100 karakter.',
-            'deskripsi_layanan.required_unless' => 'Deskripsi layanan harus diisi untuk layanan selain Pengaduan.',
+            'deskripsi_layanan.required' => 'Deskripsi layanan harus diisi.',
 
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
             'deskripsi_tindaklanjut.required' => 'Deskripsi tindak lanjut harus diisi.',
@@ -208,10 +208,10 @@ class LayananULTController extends Controller
 
         if ($title && $message) {
             \App\Events\NewNotification::dispatch(
-            1, // user dengan role 1 SUPERADMIN
-            '/ult/'.$layananULT->id.'/show',
-            $title,
-            $message
+                1, // user dengan role 1 SUPERADMIN
+                '/ult/'.$layananULT->id.'/show',
+                $title,
+                $message
             );
         }
 
@@ -263,7 +263,7 @@ class LayananULTController extends Controller
             'tanggal' => 'required',
             'nama' => 'required|max:100',
             'asal' => 'required|max:100',
-            'deskripsi_layanan' => 'required_unless:jenislayananid,1',
+            'deskripsi_layanan' => 'required',
 
             'statustindaklanjutid' => 'required',
             'deskripsi_tindaklanjut' => 'required',
@@ -291,7 +291,7 @@ class LayananULTController extends Controller
             'nama.max' => 'Nama tamu tidak boleh lebih dari 100 karakter.',
             'asal.required' => 'Asal tamu harus diisi.',
             'asal.max' => 'Asal tamu tidak boleh lebih dari 100 karakter.',
-            'deskripsi_layanan.required_unless' => 'Deskripsi layanan harus diisi untuk layanan selain Pengaduan.',
+            'deskripsi_layanan.required' => 'Deskripsi layanan harus diisi.',
 
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
             'deskripsi_tindaklanjut.required' => 'Deskripsi tindak lanjut harus diisi.',
@@ -311,6 +311,38 @@ class LayananULTController extends Controller
             'kekurangan.required_if' => 'Kekurangan berkas harus diisi jika kelengkapan adalah Tidak Lengkap.',
             'signature-menyerahkan.required_if' => 'Tanda tangan yang menyerahkan wajib diisi ketika mengajukan berkas.',
             'signature-penerima.required_if' => 'Tanda tangan penerima wajib diisi ketika mengajukan berkas.',
+        ]);
+
+        $isPengaduan = (string) $request->jenislayananid === '1';
+        $statusId = $request->statuspengaduanid;
+        $dokumenFlag = ($request->input('dokumen') === 'YA') ? 'YA' : 'TIDAK';
+
+        // Create main layanan record
+        $layananULT = \App\Models\LayananULT::create([
+            'userid' => auth()->user()->id,
+            'jenislayananid' => $request->jenislayananid,
+            'kategoritamuid' => $request->kategoritamuid,
+            'tanggal' => $request->tanggal,
+            'nama' => $request->nama,
+            'asal' => $request->asal,
+            'deskripsi_layanan' => $isPengaduan ? null : ($request->deskripsi_layanan ?? null),
+
+            'statustindaklanjutid' => $request->statustindaklanjutid,
+            'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut ?: null,
+
+            'statuspengaduanid' => $isPengaduan ? $statusId : null,
+            'deskripsi_pengaduan' => $isPengaduan ? ($request->deskripsi_pengaduan ?? null) : null,
+            'tanggal_penyelesaian_pengaduan' => ($isPengaduan && (string) $statusId === '2') ? ($request->tanggal_penyelesaian_pengaduan ?? null) : null,
+
+            'dokumen' => $dokumenFlag,
+            'nama_berkas' => $dokumenFlag === 'YA' ? $request->nama_berkas : null,
+            'jumlah_berkas' => $dokumenFlag === 'YA' ? $request->jumlah_berkas : null,
+            'kelengkapan' => $dokumenFlag === 'YA' ? $request->kelengkapan : null,
+            'kekurangan' => ($dokumenFlag === 'YA' && $request->kelengkapan === 'Tidak Lengkap') ? $request->kekurangan : null,
+            'signature_menyerahkan' => $dokumenFlag === 'YA' ?
+                ($request->filled('signature-menyerahkan') ? $request->input('signature-menyerahkan') : $layananULT->signature_menyerahkan) : null,
+            'signature_penerima' => $dokumenFlag === 'YA' ?
+                ($request->filled('signature-penerima') ? $request->input('signature-penerima') : $layananULT->signature_penerima) : null,
         ]);
 
         $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja'])->findOrFail($id);
@@ -441,10 +473,10 @@ class LayananULTController extends Controller
 
         if ($title && $message) {
             \App\Events\NewNotification::dispatch(
-            1, // user dengan role 1 SUPERADMIN
-            '/ult/'.$layananULT->id.'/show',
-            $title,
-            $message
+                1, // user dengan role 1 SUPERADMIN
+                '/ult/'.$layananULT->id.'/show',
+                $title,
+                $message
             );
         }
 
