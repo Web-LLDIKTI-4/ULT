@@ -21,7 +21,7 @@
                 title="Import Data Pengaduan" 
                 accept=".xlsx,.xls,.zip" 
                 label="Pilih file Excel/ZIP"
-                template_link_zip="{{ asset('templates/template_pengaduan_zip.zip') }}"
+                template_link_zip="{{ asset('templates/template_pengaduan.zip') }}"
                 template_link="{{ asset('templates/template_pengaduan.xlsx') }}"
             />
         

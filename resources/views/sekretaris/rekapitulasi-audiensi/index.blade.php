@@ -20,7 +20,7 @@
                         note="NOTE : Jika proses error maka pengguna dari pengusul tidak tersedia!"
                         accept=".xlsx,.xls,.csv" 
                         label="Pilih file Excel/CSV"
-                        template_link="{{ asset('templates/template_pengajuan.xlsx') }}"
+                        template_link="{{ asset('templates/template_rekapitulasi-audiensi.xlsx') }}"
                     />
                 <x-export-button 
                     tableId="rekapitulasiAudiensiTable"
