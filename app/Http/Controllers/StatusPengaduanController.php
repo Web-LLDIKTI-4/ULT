@@ -8,11 +8,7 @@ class StatusPengaduanController extends Controller
 {
     public function index(Request $request)
     {
-        $limit = $request->input('limit', 5);
-        $query = $request->input('query', '');
-
-        $status_pengaduan = \App\Models\StatusPengaduan::where('nama_status_pengaduan', 'like', "%$query%")
-            ->paginate($limit);
+        $status_pengaduan = \App\Models\StatusPengaduan::get();
         return view('status-pengaduan.index', compact('status_pengaduan'));
     }
 

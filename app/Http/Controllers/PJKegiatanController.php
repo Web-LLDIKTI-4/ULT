@@ -8,13 +8,7 @@ class PJKegiatanController extends Controller
 {
     public function index()
     {
-        $limit = request()->query('limit', 5);
-        $query = request()->query('query');
-
-        $pj_kegiatan = \App\Models\PJKegiatan::where('nama_pj', 'like', '%' . $query . '%')
-            ->orderByDesc('created_at')
-            ->paginate($limit);
-
+        $pj_kegiatan = \App\Models\PJKegiatan::orderByDesc('created_at')->get();
         return view('pj-kegiatan.index', compact('pj_kegiatan'));
     }
 

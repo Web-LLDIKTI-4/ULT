@@ -11,9 +11,7 @@ class StatusTindakLanjutController extends Controller
      */
     public function index()
     {
-        $status_tindak_lanjut = \App\Models\StatusTindakLanjut::orderByDesc('created_at')
-            ->get();
-
+        $status_tindak_lanjut = \App\Models\StatusTindakLanjut::orderByDesc('created_at')->get();
         return view('status-tindaklanjut.index', compact('status_tindak_lanjut'));
     }
 

@@ -8,13 +8,7 @@ class JenisLayananController extends Controller
 {
     public function index()
     {
-        $query = request()->query('query');
-        $limit = request()->query('limit', 5);
-
-        $jenis_layanan = \App\Models\JenisLayanan::where('nama_layanan', 'like', '%' . $query . '%')
-            ->orderByDesc('created_at')
-            ->paginate($limit);
-
+        $jenis_layanan = \App\Models\JenisLayanan::orderByDesc('created_at')->get();
         return view('jenis-layanan.index', compact('jenis_layanan'));
     }
 

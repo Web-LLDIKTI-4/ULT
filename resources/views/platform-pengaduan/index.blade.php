@@ -35,7 +35,7 @@
             <x-slot:body>
                 @foreach ($platform_pengaduan as $item)
                     <tr>
-                        <td class="text-center">{{ $loop->iteration + ($platform_pengaduan->currentPage() - 1) * $platform_pengaduan->perPage() }}</td>
+                        <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->nama_platform }}</td>
                         <td>
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">

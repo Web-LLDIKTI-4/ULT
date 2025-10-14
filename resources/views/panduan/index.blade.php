@@ -61,7 +61,7 @@
                 @foreach ($panduan as $item)
                     <tr>
                         <td class="text-center">
-                            {{ $loop->iteration + ($panduan->currentPage() - 1) * $panduan->perPage() }}
+                            {{ $loop->iteration  }}
                         </td>
                         <td>{{ $item->judul }}</td>
                         <td>

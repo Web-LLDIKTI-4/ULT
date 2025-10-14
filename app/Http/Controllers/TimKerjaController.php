@@ -11,13 +11,7 @@ class TimKerjaController extends Controller
      */
     public function index()
     {
-        $limit = request()->query('limit', 5);
-        $query = request()->query('query');
-
-        $tim_kerja = \App\Models\TimKerja::where('nama_tim', 'like', '%' . $query . '%')
-            ->orderByDesc('created_at')
-            ->paginate($limit);
-
+        $tim_kerja = \App\Models\TimKerja::orderByDesc('created_at')->get();
         return view('tim-kerja.index', compact('tim_kerja'));
     }
 

@@ -35,7 +35,7 @@
             <x-slot:body>
                 @foreach ($kategori_tamu as $item)
                     <tr>
-                        <td class="text-center">{{ $loop->iteration + ($kategori_tamu->currentPage() - 1) * $kategori_tamu->perPage() }}</td>
+                        <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->nama_kategori }}</td>
                         <td>
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">

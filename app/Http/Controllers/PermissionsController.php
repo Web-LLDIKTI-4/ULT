@@ -11,16 +11,7 @@ class PermissionsController extends Controller
      */
     public function index(Request $request)
     {
-        $query = $request->query('query');
-        $limit = $request->query('limit', 5);
-        
-        $permissions = \App\Models\Permissions::query()
-            ->when($query, function($q) use ($query) {
-                $q->where('permission_name', 'like', '%' . $query . '%');
-            })
-            ->orderByDesc('created_at')
-            ->paginate($limit);
-
+        $permissions = \App\Models\Permissions::orderByDesc('created_at')->get();
         return view('permissions.index', compact('permissions'));
     }
 

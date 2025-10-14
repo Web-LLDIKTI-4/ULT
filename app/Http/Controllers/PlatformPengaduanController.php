@@ -7,10 +7,7 @@ use Illuminate\Http\Request;
 class PlatformPengaduanController extends Controller
 {
     public function index(Request $request) {
-        $limit = $request->input('limit', 10);
-        $query = $request->input('query', '');
-
-        $platform_pengaduan = \App\Models\PlatformPengaduan::where('nama_platform', 'like', "%$query%")->paginate($limit);
+        $platform_pengaduan = \App\Models\PlatformPengaduan::get();
         return view('platform-pengaduan.index', compact('platform_pengaduan'));
     }
 

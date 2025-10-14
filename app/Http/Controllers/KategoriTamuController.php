@@ -11,12 +11,7 @@ class KategoriTamuController extends Controller
      */
     public function index()
     {
-        $limit = request()->query('limit', 5);
-        $query = request()->query('query');
-
-        $kategori_tamu = \App\Models\KategoriTamu::where('nama_kategori', 'like', "%$query%")
-            ->orderByDesc('created_at')
-            ->paginate($limit);
+        $kategori_tamu = \App\Models\KategoriTamu::orderByDesc('created_at')->get();
         return view('kategori-tamu.index', compact('kategori_tamu'));
     }
 

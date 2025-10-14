@@ -11,12 +11,7 @@ class KlasifikasiLayananController extends Controller
      */
     public function index()
     {
-        $query = request()->query('query');
-        $limit = request()->query('limit', 5);
-
-        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::where('nama_klasifikasi', 'like', '%' . $query . '%')
-            ->orderByDesc('created_at')
-            ->paginate($limit);
+        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderByDesc('created_at')->get();
 
         return view('klasifikasi-layanan.index', compact('klasifikasi_layanan'));
     }
@@ -105,7 +100,7 @@ class KlasifikasiLayananController extends Controller
 
         // Proses impor file
         $file = $request->file('file');
-        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\KlasifikasiLayananImport(), $file);
+        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\KlasifikasiLayananImport, $file);
 
         return back()->with('success', 'File berhasil diimpor.');
     }
@@ -115,6 +110,6 @@ class KlasifikasiLayananController extends Controller
      */
     public function export()
     {
-        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\KlasifikasiLayananExport(), 'klasifikasi-layanan.xlsx');
-    } 
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\KlasifikasiLayananExport, 'klasifikasi-layanan.xlsx');
+    }
 }

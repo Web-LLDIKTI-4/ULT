@@ -11,9 +11,7 @@ class RoleController extends Controller
      */
     public function index(Request $request)
     {
-        $roles = \App\Models\Role::orderByDesc('created_at')
-            ->get();
-
+        $roles = \App\Models\Role::orderByDesc('created_at')->get();
         return view('roles.index', compact('roles'));
     }
 
