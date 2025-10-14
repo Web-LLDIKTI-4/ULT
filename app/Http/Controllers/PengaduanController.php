@@ -53,12 +53,12 @@ class PengaduanController extends Controller
      */
     public function create()
     {
-        $platform_pengaduan = \App\Models\PlatformPengaduan::all();
-        $kategori_tamu = \App\Models\KategoriTamu::all();
-        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
-        $status_tindaklanjut = \App\Models\StatusTindakLanjut::all();
-        $status_pengaduan = \App\Models\StatusPengaduan::all();
-        $tim_kerja = \App\Models\TimKerja::all();
+        $platform_pengaduan = \App\Models\PlatformPengaduan::orderBy('nama_platform')->get();
+        $kategori_tamu = \App\Models\KategoriTamu::orderBy('nama_kategori')->get();
+        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
+        $status_tindaklanjut = \App\Models\StatusTindakLanjut::orderBy('nama_status_tindaklanjut')->get();
+        $tim_kerja = \App\Models\TimKerja::orderBy('nama_tim')->get();
+        $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
 
         return view('pengaduan.create', compact('platform_pengaduan', 'kategori_tamu', 'klasifikasi_layanan', 'status_tindaklanjut', 'tim_kerja', 'status_pengaduan'));
     }
@@ -216,10 +216,10 @@ class PengaduanController extends Controller
 
         if ($title && $message) {
             \App\Events\NewNotification::dispatch(
-            1, // user dengan role 1 SUPERADMIN
-            '/pengaduan/'.$pengaduan->id.'/show',
-            $title,
-            $message
+                1, // user dengan role 1 SUPERADMIN
+                '/pengaduan/'.$pengaduan->id.'/show',
+                $title,
+                $message
             );
         }
 
@@ -259,15 +259,14 @@ class PengaduanController extends Controller
     public function edit(string $id)
     {
         $pengaduan = \App\Models\Pengaduan::findOrFail($id);
-        $platform_pengaduan = \App\Models\PlatformPengaduan::all();
-        $kategori_tamu = \App\Models\KategoriTamu::all();
-        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
-        $status_tindaklanjut = \App\Models\StatusTindakLanjut::all();
-        $tim_kerja = \App\Models\TimKerja::all();
-        $status_pengaduan = \App\Models\StatusPengaduan::all();
-        $setting = \App\Models\Settings::first();
+        $platform_pengaduan = \App\Models\PlatformPengaduan::orderBy('nama_platform')->get();
+        $kategori_tamu = \App\Models\KategoriTamu::orderBy('nama_kategori')->get();
+        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
+        $status_tindaklanjut = \App\Models\StatusTindakLanjut::orderBy('nama_status_tindaklanjut')->get();
+        $tim_kerja = \App\Models\TimKerja::orderBy('nama_tim')->get();
+        $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
 
-        return view('pengaduan.edit', compact('pengaduan', 'platform_pengaduan', 'kategori_tamu', 'klasifikasi_layanan', 'status_tindaklanjut', 'tim_kerja', 'status_pengaduan', 'setting'));
+        return view('pengaduan.edit', compact('pengaduan', 'platform_pengaduan', 'kategori_tamu', 'klasifikasi_layanan', 'status_tindaklanjut', 'tim_kerja', 'status_pengaduan'));
     }
 
     /**
@@ -461,10 +460,10 @@ class PengaduanController extends Controller
 
         if ($title && $message) {
             \App\Events\NewNotification::dispatch(
-            1, // user dengan role 1 SUPERADMIN
-            '/pengaduan/'.$pengaduan->id.'/show',
-            $title,
-            $message
+                1, // user dengan role 1 SUPERADMIN
+                '/pengaduan/'.$pengaduan->id.'/show',
+                $title,
+                $message
             );
         }
 

@@ -40,12 +40,12 @@ class LayananULTController extends Controller
      */
     public function create()
     {
-        $status_pengaduan = \App\Models\StatusPengaduan::all();
-        $status_tindaklanjut = \App\Models\StatusTindakLanjut::all();
-        $jenis_layanan = \App\Models\JenisLayanan::all();
-        $kategori_tamu = \App\Models\KategoriTamu::all();
-        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
-        $tim_kerja = \App\Models\TimKerja::all();
+        $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
+        $status_tindaklanjut = \App\Models\StatusTindakLanjut::orderBy('nama_status_tindaklanjut')->get();
+        $jenis_layanan = \App\Models\JenisLayanan::orderBy('nama_layanan')->get();
+        $kategori_tamu = \App\Models\KategoriTamu::orderBy('nama_kategori')->get();
+        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
+        $tim_kerja = \App\Models\TimKerja::orderBy('nama_tim')->get();
         $setting = \App\Models\Settings::first();
 
         return view('layanan-ult.create', compact('status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'tim_kerja', 'setting'));
@@ -237,13 +237,12 @@ class LayananULTController extends Controller
     public function edit(string $id)
     {
         $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja', 'file_penyelesaian', 'file_penyelesaian_list'])->findOrFail($id);
-        $status_pengaduan = \App\Models\StatusPengaduan::all();
-        $status_tindaklanjut = \App\Models\StatusTindakLanjut::all();
-        $jenis_layanan = \App\Models\JenisLayanan::all();
-        $kategori_tamu = \App\Models\KategoriTamu::all();
-        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
-        $tim_kerja = \App\Models\TimKerja::all();
-        $setting = \App\Models\Settings::first();
+        $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
+        $status_tindaklanjut = \App\Models\StatusTindakLanjut::orderBy('nama_status_tindaklanjut')->get();
+        $jenis_layanan = \App\Models\JenisLayanan::orderBy('nama_layanan')->get();
+        $kategori_tamu = \App\Models\KategoriTamu::orderBy('nama_kategori')->get();
+        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
+        $tim_kerja = \App\Models\TimKerja::orderBy('nama_tim')->get();
 
         return view('layanan-ult.edit', compact('layananULT', 'status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'tim_kerja', 'setting'));
     }
