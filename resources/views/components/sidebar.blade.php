@@ -124,14 +124,14 @@
                         </x-sidebar-link>
                     </li>
                 @endif
-                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-users'))
+                {{-- @if (auth()->user()->roles && auth()->user()->hasPermission('manage-users'))
                     <li class="nav-item">
                         <x-sidebar-link href="{{ route('users.pengusul') }}" :active="request()->routeIs('users.pengusul')">
                             <i class="ti ti-users"></i>
                             <p>Manajemen Pengusul</p>
                         </x-sidebar-link>
                     </li>
-                @endif
+                @endif --}}
 
                 {{-- OPERATOR PENGADUAN --}}
                 @if (auth()->user()->roles && auth()->user()->hasPermission('manage-pengaduan'))

@@ -28,7 +28,7 @@ class UsersController extends Controller
     public function pengusul(Request $request)
     {
         $users = \App\Models\User::with('roles')
-            ->where('roleid', 7) // Ambil hanya pengguna dengan roleid 7 (PENGUSUL)
+            ->where('roleid', 6) // Ambil hanya pengguna dengan roleid 6 (PENGUSUL)
             ->orderByDesc('created_at')
             ->get();
 
