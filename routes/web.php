@@ -236,18 +236,18 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:manage-status-tindaklanjut')->group(function () {
-        Route::get('status-tindaklanjut', [\App\Http\Controllers\StatusTindaklanjutController::class, 'index'])->name('status-tindaklanjut.index');
+        Route::get('status-tindaklanjut', [\App\Http\Controllers\StatusTindakLanjutController::class, 'index'])->name('status-tindaklanjut.index');
 
-        Route::get('status-tindaklanjut/create', [\App\Http\Controllers\StatusTindaklanjutController::class, 'create'])->name('status-tindaklanjut.create');
-        Route::post('status-tindaklanjut/store', [\App\Http\Controllers\StatusTindaklanjutController::class, 'store'])->name('status-tindaklanjut.store');
+        Route::get('status-tindaklanjut/create', [\App\Http\Controllers\StatusTindakLanjutController::class, 'create'])->name('status-tindaklanjut.create');
+        Route::post('status-tindaklanjut/store', [\App\Http\Controllers\StatusTindakLanjutController::class, 'store'])->name('status-tindaklanjut.store');
 
-        Route::get('status-tindaklanjut/{id}/edit', [\App\Http\Controllers\StatusTindaklanjutController::class, 'edit'])->name('status-tindaklanjut.edit');
-        Route::put('status-tindaklanjut/{id}/update', [\App\Http\Controllers\StatusTindaklanjutController::class, 'update'])->name('status-tindaklanjut.update');
+        Route::get('status-tindaklanjut/{id}/edit', [\App\Http\Controllers\StatusTindakLanjutController::class, 'edit'])->name('status-tindaklanjut.edit');
+        Route::put('status-tindaklanjut/{id}/update', [\App\Http\Controllers\StatusTindakLanjutController::class, 'update'])->name('status-tindaklanjut.update');
 
-        Route::delete('status-tindaklanjut/{id}/delete', [\App\Http\Controllers\StatusTindaklanjutController::class, 'destroy'])->name('status-tindaklanjut.destroy');
+        Route::delete('status-tindaklanjut/{id}/delete', [\App\Http\Controllers\StatusTindakLanjutController::class, 'destroy'])->name('status-tindaklanjut.destroy');
 
-        Route::post('status-tindaklanjut/import', [\App\Http\Controllers\StatusTindaklanjutController::class, 'import'])->name('status-tindaklanjut.import');
-        Route::get('status-tindaklanjut/export', [\App\Http\Controllers\StatusTindaklanjutController::class, 'export'])->name('status-tindaklanjut.export');
+        Route::post('status-tindaklanjut/import', [\App\Http\Controllers\StatusTindakLanjutController::class, 'import'])->name('status-tindaklanjut.import');
+        Route::get('status-tindaklanjut/export', [\App\Http\Controllers\StatusTindakLanjutController::class, 'export'])->name('status-tindaklanjut.export');
     });
 
     Route::middleware('permission:manage-status-pengaduan')->group(function () {
@@ -345,7 +345,7 @@ Route::middleware('auth')->group(function () {
         // Route::get('sekretaris', [SekretarisController::class, 'index'])->name('sekretaris.index');
         // Route::get('sekretaris/pengajuan/{id}', [PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
         // Route::put('sekretaris/pengajuan/{id}/cancel', [\App\Http\Controllers\PengajuanAudiensiController::class, 'pembatalan'])->name('pengajuan.cancel');
-        
+
         Route::get('sekretaris/rekapitulasi-audiensi', [\App\Http\Controllers\SekretarisController::class, 'rekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi');
         Route::get('sekretaris/rekapitulasi-audiensi/create', [\App\Http\Controllers\SekretarisController::class, 'createRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.create');
         Route::post('sekretaris/rekapitulasi-audiensi/store', [\App\Http\Controllers\SekretarisController::class, 'storeRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.store');

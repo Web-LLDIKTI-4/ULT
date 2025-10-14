@@ -11,13 +11,8 @@ class StatusTindakLanjutController extends Controller
      */
     public function index()
     {
-        $limit = request()->query('limit', 5);
-        $query = request()->query('query');
-
-
-        $status_tindak_lanjut = \App\Models\StatusTindakLanjut::where('nama_status_tindaklanjut', 'like', '%' . $query . '%')
-            ->orderByDesc('created_at')
-            ->paginate($limit);
+        $status_tindak_lanjut = \App\Models\StatusTindakLanjut::orderByDesc('created_at')
+            ->get();
 
         return view('status-tindaklanjut.index', compact('status_tindak_lanjut'));
     }
