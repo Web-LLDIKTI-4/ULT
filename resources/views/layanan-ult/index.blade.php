@@ -120,7 +120,7 @@
                                 <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('ult.detail', $item->id) }}'" title="Lihat Detail">
                                     <i class="ti ti-eye"></i>
                                 </button>
-                                @if (in_array(auth()->user()->roles->id, [1, 4, 7]))
+                                @if (in_array(auth()->user()->roles->id, [4, 7]))
                                     <button type="button" class="btn btn-primary btn-sm" onclick="window.location.href='{{ route('ult.edit', $item->id) }}'" title="Edit">
                                         <i class="ti ti-pencil"></i>
                                     </button>

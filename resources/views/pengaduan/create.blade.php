@@ -2,7 +2,7 @@
     <x-slot:title>Tambah Pengaduan</x-slot:title>
 
     <x-alert />
-    {{-- @if ($errors->any())
+    @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
             <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
             <div>
@@ -15,7 +15,7 @@
             </div>
             <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
         </div>
-    @endif --}}
+    @endif
 
     <div class="card p-3">
         <form action="{{ route('pengaduan.store') }}" method="POST" enctype="multipart/form-data" novalidate class="d-flex flex-column gap-3">

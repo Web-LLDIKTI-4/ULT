@@ -110,7 +110,7 @@
                                 <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('pengaduan.detail', $item->id) }}'" title="Lihat Detail">
                                     <i class="ti ti-eye"></i>
                                 </button>
-                                @if (in_array(auth()->user()->roles->id, [1, 3, 7]))
+                                @if (in_array(auth()->user()->roles->id, [3, 7]))
                                     <button type="button" class="btn btn-primary btn-sm" onclick="window.location.href='{{ route('pengaduan.edit', $item->id) }}'" title="Edit">
                                         <i class="ti ti-pencil"></i>
                                     </button>

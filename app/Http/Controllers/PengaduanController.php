@@ -70,43 +70,37 @@ class PengaduanController extends Controller
     {
         // Validation disesuaikan untuk struktur baru
         $request->validate([
-            'platformid' => 'required|exists:platform_pengaduan,id',
-            'kategoritamuid' => 'required|exists:kategori_tamu,id',
-            'klasifikasi_layanan' => 'required|array|min:1',
+            'platformid' => 'required',
+            'kategoritamuid' => 'required',
+            'klasifikasi_layanan' => 'required',
             'klasifikasi_layanan.*' => 'exists:klasifikasi_layanan,id',
-            'timkerjaid' => 'required|array|min:1',
+            'timkerjaid' => 'required',
             'timkerjaid.*' => 'exists:tim_kerja,id',
 
             'identitas_pelapor_instagram' => 'required_if:platformid,1|max:100',
             'identitas_pelapor_whatsapp' => 'required_if:platformid,2|max:100',
-            'identitas_pelapor_email' => 'required_if:platformid,3|max:100|email',
+            'identitas_pelapor_email' => 'required_if:platformid,3|max:100',
             'identitas_pelapor_lapor' => 'required_if:platformid,4|max:100',
             'identitas_pelapor_empat' => 'required_if:platformid,5|max:100',
-            'identitas_pelapor_lainnya' => 'required_unless:platformid,1,2,3,4,5|max:100',
             'nomor_agenda' => 'required_if:platformid,5|max:100',
+            'identitas_pelapor_lainnya' => 'required_unless:platformid,1,2,3,4,5|max:100',
 
             'nama_instansi' => 'required|max:100',
 
-            'statustindaklanjutid' => 'required|exists:status_tindaklanjut,id',
+            'statustindaklanjutid' => 'required',
             'tanggal_tindaklanjut' => 'required',
             'deskripsi_tindaklanjut' => 'required',
 
-            'statuspengaduanid' => 'required|exists:status_pengaduan,id',
+            'statuspengaduanid' => 'required',
             'deskripsi_pengaduan' => 'required',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
 
-            'sertakan_bukti_tindaklanjut' => 'boolean',
-            'bukti_tindaklanjut_file_list' => 'array',
-            'bukti_tindaklanjut_file_list.*' => 'file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
+            'bukti_tindaklanjut_file_list.*' => 'required_if:bukti_tindaklanjut,1|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
 
-            'sertakan_file_penyelesaian' => 'boolean',
-            'file_penyelesaian_list' => 'nullable|array',
-            'file_penyelesaian_list.*' => 'file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
+            'file_penyelesaian_list.*' => 'required_if:sertakan_file_penyelesaian,1|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
         ], [
             'platformid.required' => 'Platform harus dipilih.',
-            'platformid.exists' => 'Platform tidak valid.',
             'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
-            'kategoritamuid.exists' => 'Kategori tamu tidak valid.',
             'klasifikasi_layanan.required' => 'Klasifikasi layanan harus dipilih.',
             'klasifikasi_layanan.min' => 'Minimal pilih satu klasifikasi layanan.',
             'klasifikasi_layanan.*.exists' => 'Klasifikasi layanan tidak valid.',
@@ -116,7 +110,6 @@ class PengaduanController extends Controller
             'identitas_pelapor_instagram.required_if' => 'Identitas pelapor Instagram harus diisi.',
             'identitas_pelapor_whatsapp.required_if' => 'Identitas pelapor WhatsApp harus diisi.',
             'identitas_pelapor_email.required_if' => 'Identitas pelapor Email harus diisi.',
-            'identitas_pelapor_email.email' => 'Format email tidak valid.',
             'identitas_pelapor_lapor.required_if' => 'Identitas pelapor Lapor harus diisi.',
             'identitas_pelapor_empat.required_if' => 'Identitas pelapor Empat harus diisi.',
             'identitas_pelapor_lainnya.required_unless' => 'Identitas pelapor harus diisi.',
@@ -125,14 +118,10 @@ class PengaduanController extends Controller
             'tanggal_pengaduan.required' => 'Tanggal pengaduan harus diisi.',
             'deskripsi_pengaduan.required' => 'Deskripsi pengaduan harus diisi.',
             'statuspengaduanid.required' => 'Status pengaduan harus dipilih.',
-            'statuspengaduanid.exists' => 'Status pengaduan tidak valid.',
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
-            'statustindaklanjutid.exists' => 'Status tindak lanjut tidak valid.',
             'tanggal_tindaklanjut.required' => 'Tanggal tindak lanjut harus diisi.',
             'deskripsi_tindaklanjut.required' => 'Deskripsi tindak lanjut harus diisi.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
-            'bukti_tindaklanjut_file_list.array' => 'Format bukti tindak lanjut tidak valid.',
-            'bukti_tindaklanjut_file_list.*.file' => 'Setiap bukti harus berupa file.',
             'bukti_tindaklanjut_file_list.*.max' => 'Ukuran file maksimal 10MB.',
             'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung.',
             'file_penyelesaian_list.*.max' => 'Ukuran file maksimal 10MB.',
@@ -214,22 +203,25 @@ class PengaduanController extends Controller
 
         // Send notification if pengaduan is closed
         $klasifikasiNames = $pengaduan->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
+        $title = null;
+        $message = null;
+
         if ($pengaduan->statuspengaduanid == '1') {
             $title = 'Pengaduan Telah Dibuka';
             $message = 'Pengaduan terkait '.$klasifikasiNames.' telah dibuka.';
-        }
-
-        if ($pengaduan->statuspengaduanid == '2') {
+        } elseif ($pengaduan->statuspengaduanid == '2') {
             $title = 'Pengaduan Telah Ditutup';
             $message = 'Pengaduan terkait '.$klasifikasiNames.' telah ditutup.';
         }
 
-        \App\Events\NewNotification::dispatch(
+        if ($title && $message) {
+            \App\Events\NewNotification::dispatch(
             1, // user dengan role 1 SUPERADMIN
             '/pengaduan/'.$pengaduan->id.'/show',
             $title,
             $message
-        );
+            );
+        }
 
         // Log the activity
         LogPengaduan::create([
@@ -287,43 +279,37 @@ class PengaduanController extends Controller
 
         // Validasi disesuaikan dengan create: tanggal_tindaklanjut required, deskripsi_tindaklanjut required
         $request->validate([
-            'platformid' => 'required|exists:platform_pengaduan,id',
-            'kategoritamuid' => 'required|exists:kategori_tamu,id',
-            'klasifikasi_layanan' => 'required|array|min:1',
+            'platformid' => 'required',
+            'kategoritamuid' => 'required',
+            'klasifikasi_layanan' => 'required',
             'klasifikasi_layanan.*' => 'exists:klasifikasi_layanan,id',
-            'timkerjaid' => 'required|array|min:1',
+            'timkerjaid' => 'required',
             'timkerjaid.*' => 'exists:tim_kerja,id',
 
             'identitas_pelapor_instagram' => 'required_if:platformid,1|max:100',
             'identitas_pelapor_whatsapp' => 'required_if:platformid,2|max:100',
-            'identitas_pelapor_email' => 'required_if:platformid,3|max:100|email',
+            'identitas_pelapor_email' => 'required_if:platformid,3|max:100',
             'identitas_pelapor_lapor' => 'required_if:platformid,4|max:100',
             'identitas_pelapor_empat' => 'required_if:platformid,5|max:100',
-            'identitas_pelapor_lainnya' => 'required_unless:platformid,1,2,3,4,5|max:100',
             'nomor_agenda' => 'required_if:platformid,5|max:100',
+            'identitas_pelapor_lainnya' => 'required_unless:platformid,1,2,3,4,5|max:100',
 
             'nama_instansi' => 'required|max:100',
 
-            'statustindaklanjutid' => 'required|exists:status_tindaklanjut,id',
+            'statustindaklanjutid' => 'required',
             'tanggal_tindaklanjut' => 'required',
             'deskripsi_tindaklanjut' => 'required',
 
-            'statuspengaduanid' => 'required|exists:status_pengaduan,id',
+            'statuspengaduanid' => 'required',
             'deskripsi_pengaduan' => 'required',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
 
-            'sertakan_bukti_tindaklanjut' => 'boolean',
-            'bukti_tindaklanjut_file_list' => 'array',
-            'bukti_tindaklanjut_file_list.*' => 'file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
+            'bukti_tindaklanjut_file_list.*' => 'required_if:bukti_tindaklanjut,1|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
 
-            'sertakan_file_penyelesaian' => 'boolean',
-            'file_penyelesaian_list' => 'nullable|array',
-            'file_penyelesaian_list.*' => 'file|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
+            'file_penyelesaian_list.*' => 'required_if:sertakan_file_penyelesaian,1|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
         ], [
             'platformid.required' => 'Platform harus dipilih.',
-            'platformid.exists' => 'Platform tidak valid.',
             'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
-            'kategoritamuid.exists' => 'Kategori tamu tidak valid.',
             'klasifikasi_layanan.required' => 'Klasifikasi layanan harus dipilih.',
             'klasifikasi_layanan.min' => 'Minimal pilih satu klasifikasi layanan.',
             'klasifikasi_layanan.*.exists' => 'Klasifikasi layanan tidak valid.',
@@ -333,7 +319,6 @@ class PengaduanController extends Controller
             'identitas_pelapor_instagram.required_if' => 'Identitas pelapor Instagram harus diisi.',
             'identitas_pelapor_whatsapp.required_if' => 'Identitas pelapor WhatsApp harus diisi.',
             'identitas_pelapor_email.required_if' => 'Identitas pelapor Email harus diisi.',
-            'identitas_pelapor_email.email' => 'Format email tidak valid.',
             'identitas_pelapor_lapor.required_if' => 'Identitas pelapor Lapor harus diisi.',
             'identitas_pelapor_empat.required_if' => 'Identitas pelapor Empat harus diisi.',
             'identitas_pelapor_lainnya.required_unless' => 'Identitas pelapor harus diisi.',
@@ -342,14 +327,10 @@ class PengaduanController extends Controller
             'tanggal_pengaduan.required' => 'Tanggal pengaduan harus diisi.',
             'deskripsi_pengaduan.required' => 'Deskripsi pengaduan harus diisi.',
             'statuspengaduanid.required' => 'Status pengaduan harus dipilih.',
-            'statuspengaduanid.exists' => 'Status pengaduan tidak valid.',
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
-            'statustindaklanjutid.exists' => 'Status tindak lanjut tidak valid.',
             'tanggal_tindaklanjut.required' => 'Tanggal tindak lanjut harus diisi.',
             'deskripsi_tindaklanjut.required' => 'Deskripsi tindak lanjut harus diisi.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
-            'bukti_tindaklanjut_file_list.array' => 'Format bukti tindak lanjut tidak valid.',
-            'bukti_tindaklanjut_file_list.*.file' => 'Setiap bukti harus berupa file.',
             'bukti_tindaklanjut_file_list.*.max' => 'Ukuran file maksimal 10MB.',
             'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung.',
             'file_penyelesaian_list.*.max' => 'Ukuran file maksimal 10MB.',
@@ -467,22 +448,25 @@ class PengaduanController extends Controller
         $pengaduan->update(['bukti_dokumen_tindaklanjut' => $finalFlag]);
 
         $klasifikasiNames = $pengaduan->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
+        $title = null;
+        $message = null;
+
         if ($pengaduan->statuspengaduanid == '1') {
             $title = 'Pengaduan Telah Dibuka';
             $message = 'Pengaduan terkait '.$klasifikasiNames.' telah dibuka.';
-        }
-
-        if ($pengaduan->statuspengaduanid == '2') {
+        } elseif ($pengaduan->statuspengaduanid == '2') {
             $title = 'Pengaduan Telah Ditutup';
             $message = 'Pengaduan terkait '.$klasifikasiNames.' telah ditutup.';
         }
 
-        \App\Events\NewNotification::dispatch(
+        if ($title && $message) {
+            \App\Events\NewNotification::dispatch(
             1, // user dengan role 1 SUPERADMIN
             '/pengaduan/'.$pengaduan->id.'/show',
             $title,
             $message
-        );
+            );
+        }
 
         LogPengaduan::create([
             'pengaduanid' => $pengaduan->id,

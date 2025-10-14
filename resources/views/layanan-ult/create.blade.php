@@ -2,6 +2,20 @@
     <x-slot:title>Tambah Data</x-slot:title>
                 
     <x-alert />
+    @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+            <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
+            <div>
+                <strong>Gagal!</strong> Ada beberapa masalah dengan input Anda.
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
+        </div>
+    @endif
     <div class="card p-3">
         <form action="{{ route('ult.store') }}" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-4">
             @csrf

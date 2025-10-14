@@ -57,28 +57,28 @@ class LayananULTController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'jenislayananid' => 'required|exists:jenis_layanan,id',
-            'kategoritamuid' => 'required|exists:kategori_tamu,id',
-            'klasifikasi_layanan' => 'required|array|min:1',
+            'jenislayananid' => 'required',
+            'kategoritamuid' => 'required',
+            'klasifikasi_layanan' => 'required|min:1',
             'klasifikasi_layanan.*' => 'exists:klasifikasi_layanan,id',
-            'tim_kerja' => 'required|array|min:1',
+            'tim_kerja' => 'required',
             'tim_kerja.*' => 'exists:tim_kerja,id',
-            'tanggal' => 'required|date',
+            'tanggal' => 'required',
             'nama' => 'required|max:100',
             'asal' => 'required|max:100',
             'deskripsi_layanan' => 'required_unless:jenislayananid,1',
 
-            'statustindaklanjutid' => 'required|exists:status_tindaklanjut,id',
+            'statustindaklanjutid' => 'required',
             'deskripsi_tindaklanjut' => 'required',
 
-            'statuspengaduanid' => 'required_if:jenislayananid,1|exists:status_pengaduan,id',
+            'statuspengaduanid' => 'required_if:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
-            'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2|date',
-            'file_penyelesaian_list.*' => 'required_if:statuspengaduanid,2|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
+            'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
+            'file_penyelesaian_list.*' => 'required_if:statuspengaduanid,2|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
-            'kelengkapan' => 'required_if:dokumen,YA|in:Lengkap,Tidak Lengkap',
+            'kelengkapan' => 'required_if:dokumen,YA',
             'kekurangan' => 'required_if:kelengkapan,Tidak Lengkap',
             'signature-menyerahkan' => 'required_if:dokumen,YA',
             'signature-penerima' => 'required_if:dokumen,YA',
@@ -90,7 +90,6 @@ class LayananULTController extends Controller
             'tim_kerja.required' => 'Tim kerja harus dipilih.',
             'tim_kerja.*.exists' => 'Tim kerja tidak valid.',
             'tanggal.required' => 'Tanggal harus diisi.',
-            'tanggal.date' => 'Format tanggal tidak valid.',
             'nama.required' => 'Nama tamu harus diisi.',
             'nama.max' => 'Nama tamu tidak boleh lebih dari 100 karakter.',
             'asal.required' => 'Asal tamu harus diisi.',
@@ -98,17 +97,13 @@ class LayananULTController extends Controller
             'deskripsi_layanan.required_unless' => 'Deskripsi layanan harus diisi untuk layanan selain Pengaduan.',
 
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
-            'statustindaklanjutid.exists' => 'Status tindak lanjut tidak valid.',
             'deskripsi_tindaklanjut.required' => 'Deskripsi tindak lanjut harus diisi.',
 
             'statuspengaduanid.required_if' => 'Status pengaduan harus dipilih untuk jenis layanan Pengaduan.',
-            'statuspengaduanid.exists' => 'Status pengaduan tidak valid.',
             'deskripsi_pengaduan.required_if' => 'Deskripsi pengaduan harus diisi untuk jenis layanan Pengaduan.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian harus diisi saat status pengaduan selesai.',
-            'tanggal_penyelesaian_pengaduan.date' => 'Format tanggal penyelesaian tidak valid.',
 
             'file_penyelesaian_list.*.required_if' => 'File penyelesaian harus diunggah saat status pengaduan selesai.',
-            'file_penyelesaian_list.*.file' => 'File penyelesaian harus berupa file.',
             'file_penyelesaian_list.*.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx.',
             'file_penyelesaian_list.*.max' => 'Ukuran file penyelesaian maksimal 5MB.',
 
@@ -116,7 +111,6 @@ class LayananULTController extends Controller
             'nama_berkas.max' => 'Nama berkas maksimal 100 karakter.',
             'jumlah_berkas.required_if' => 'Jumlah berkas harus diisi.',
             'kelengkapan.required_if' => 'Kelengkapan berkas harus dipilih.',
-            'kelengkapan.in' => 'Pilihan kelengkapan berkas tidak valid.',
             'kekurangan.required_if' => 'Kekurangan berkas harus diisi jika kelengkapan adalah Tidak Lengkap.',
             'signature-menyerahkan.required_if' => 'Tanda tangan yang menyerahkan wajib diisi ketika mengajukan berkas.',
             'signature-penerima.required_if' => 'Tanda tangan penerima wajib diisi ketika mengajukan berkas.',
@@ -201,22 +195,25 @@ class LayananULTController extends Controller
         }
 
         $klasifikasiNames = $layananULT->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
+        $title = null;
+        $message = null;
+
         if ($layananULT->statuspengaduanid == '1') {
             $title = 'Pengaduan Telah Dibuka';
             $message = 'Pengaduan terkait '.$klasifikasiNames.' telah dibuka.';
-        }
-
-        if ($layananULT->statuspengaduanid == '2') {
+        } elseif ($layananULT->statuspengaduanid == '2') {
             $title = 'Pengaduan Telah Ditutup';
             $message = 'Pengaduan terkait '.$klasifikasiNames.' telah ditutup.';
         }
 
-        \App\Events\NewNotification::dispatch(
+        if ($title && $message) {
+            \App\Events\NewNotification::dispatch(
             1, // user dengan role 1 SUPERADMIN
             '/ult/'.$layananULT->id.'/show',
             $title,
             $message
-        );
+            );
+        }
 
         return redirect()->route('ult.index')->with('success', 'Layanan ULT berhasil ditambahkan.');
     }
@@ -257,28 +254,28 @@ class LayananULTController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'jenislayananid' => 'required|exists:jenis_layanan,id',
-            'kategoritamuid' => 'required|exists:kategori_tamu,id',
-            'klasifikasi_layanan' => 'required|array|min:1',
+            'jenislayananid' => 'required',
+            'kategoritamuid' => 'required',
+            'klasifikasi_layanan' => 'required|min:1',
             'klasifikasi_layanan.*' => 'exists:klasifikasi_layanan,id',
-            'tim_kerja' => 'required|array|min:1',
+            'tim_kerja' => 'required',
             'tim_kerja.*' => 'exists:tim_kerja,id',
-            'tanggal' => 'required|date',
+            'tanggal' => 'required',
             'nama' => 'required|max:100',
             'asal' => 'required|max:100',
             'deskripsi_layanan' => 'required_unless:jenislayananid,1',
 
-            'statustindaklanjutid' => 'required|exists:status_tindaklanjut,id',
+            'statustindaklanjutid' => 'required',
             'deskripsi_tindaklanjut' => 'required',
 
-            'statuspengaduanid' => 'required_if:jenislayananid,1|exists:status_pengaduan,id',
+            'statuspengaduanid' => 'required_if:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
-            'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2|date',
-            'file_penyelesaian_list.*' => 'required_if:statuspengaduanid,2|file|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
+            'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
+            'file_penyelesaian_list.*' => 'required_if:statuspengaduanid,2|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
-            'kelengkapan' => 'required_if:dokumen,YA|in:Lengkap,Tidak Lengkap',
+            'kelengkapan' => 'required_if:dokumen,YA',
             'kekurangan' => 'required_if:kelengkapan,Tidak Lengkap',
             'signature-menyerahkan' => 'required_if:dokumen,YA',
             'signature-penerima' => 'required_if:dokumen,YA',
@@ -290,7 +287,6 @@ class LayananULTController extends Controller
             'tim_kerja.required' => 'Tim kerja harus dipilih.',
             'tim_kerja.*.exists' => 'Tim kerja tidak valid.',
             'tanggal.required' => 'Tanggal harus diisi.',
-            'tanggal.date' => 'Format tanggal tidak valid.',
             'nama.required' => 'Nama tamu harus diisi.',
             'nama.max' => 'Nama tamu tidak boleh lebih dari 100 karakter.',
             'asal.required' => 'Asal tamu harus diisi.',
@@ -298,17 +294,13 @@ class LayananULTController extends Controller
             'deskripsi_layanan.required_unless' => 'Deskripsi layanan harus diisi untuk layanan selain Pengaduan.',
 
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
-            'statustindaklanjutid.exists' => 'Status tindak lanjut tidak valid.',
             'deskripsi_tindaklanjut.required' => 'Deskripsi tindak lanjut harus diisi.',
 
             'statuspengaduanid.required_if' => 'Status pengaduan harus dipilih untuk jenis layanan Pengaduan.',
-            'statuspengaduanid.exists' => 'Status pengaduan tidak valid.',
             'deskripsi_pengaduan.required_if' => 'Deskripsi pengaduan harus diisi untuk jenis layanan Pengaduan.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian harus diisi saat status pengaduan selesai.',
-            'tanggal_penyelesaian_pengaduan.date' => 'Format tanggal penyelesaian tidak valid.',
 
             'file_penyelesaian_list.*.required_if' => 'File penyelesaian harus diunggah saat status pengaduan selesai.',
-            'file_penyelesaian_list.*.file' => 'File penyelesaian harus berupa file.',
             'file_penyelesaian_list.*.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx.',
             'file_penyelesaian_list.*.max' => 'Ukuran file penyelesaian maksimal 5MB.',
 
@@ -316,7 +308,6 @@ class LayananULTController extends Controller
             'nama_berkas.max' => 'Nama berkas maksimal 100 karakter.',
             'jumlah_berkas.required_if' => 'Jumlah berkas harus diisi.',
             'kelengkapan.required_if' => 'Kelengkapan berkas harus dipilih.',
-            'kelengkapan.in' => 'Pilihan kelengkapan berkas tidak valid.',
             'kekurangan.required_if' => 'Kekurangan berkas harus diisi jika kelengkapan adalah Tidak Lengkap.',
             'signature-menyerahkan.required_if' => 'Tanda tangan yang menyerahkan wajib diisi ketika mengajukan berkas.',
             'signature-penerima.required_if' => 'Tanda tangan penerima wajib diisi ketika mengajukan berkas.',
@@ -437,22 +428,25 @@ class LayananULTController extends Controller
         ]);
 
         $klasifikasiNames = $layananULT->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
+        $title = null;
+        $message = null;
+
         if ($layananULT->statuspengaduanid == '1') {
             $title = 'Pengaduan Telah Dibuka';
             $message = 'Pengaduan terkait '.$klasifikasiNames.' telah dibuka.';
-        }
-
-        if ($layananULT->statuspengaduanid == '2') {
+        } elseif ($layananULT->statuspengaduanid == '2') {
             $title = 'Pengaduan Telah Ditutup';
             $message = 'Pengaduan terkait '.$klasifikasiNames.' telah ditutup.';
         }
 
-        \App\Events\NewNotification::dispatch(
+        if ($title && $message) {
+            \App\Events\NewNotification::dispatch(
             1, // user dengan role 1 SUPERADMIN
             '/ult/'.$layananULT->id.'/show',
             $title,
             $message
-        );
+            );
+        }
 
         return redirect()->route('ult.index')->with('success', 'Layanan ULT berhasil diperbarui.');
     }
@@ -484,7 +478,7 @@ class LayananULTController extends Controller
             'file' => 'required|mimes:xlsx,xls,csv,zip|max:51200', // allow zip up to 50MB
         ], [
             'file.required' => 'File tidak boleh kosong.',
-            'file.mimes' => 'File harus berupa Excel (xlsx/xls/csv) atau ZIP (berisi Excel + folder file-penyelesaian-pengaduan).',
+            'file.mimes' => 'File harus berupa Excel (xlsx/xls/csv) atau ZIP (berisi Excel + folder dokumen-penyelesaian-pengaduan).',
             'file.max' => 'Ukuran file tidak boleh lebih dari 50MB.',
         ]);
 
