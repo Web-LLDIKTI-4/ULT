@@ -13,7 +13,7 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Events\AfterSheet;
 
-class LayananULTExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping
+class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping
 {
     protected Authenticatable $user;
 

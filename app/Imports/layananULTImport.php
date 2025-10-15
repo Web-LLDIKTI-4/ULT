@@ -19,7 +19,7 @@ use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
-class LayananULTImport implements ToCollection, WithHeadingRow
+class layananULTImport implements ToCollection, WithHeadingRow
 {
     protected int $currentUserId;
 

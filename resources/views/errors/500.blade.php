@@ -1,5 +1,5 @@
 <x-error-layout>
-    <x-slot:title>Halaman Error 500</x-slot:title>
+    <x-slot:title>Error 500</x-slot:title>
     <x-slot:errorcode>500</x-slot:errorcode>
     <x-slot:errortitle>Server Error</x-slot:errortitle>
 
