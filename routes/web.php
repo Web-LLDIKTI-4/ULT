@@ -105,16 +105,16 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
     // Gunakan middleware permission untuk group
-    Route::middleware(['permission:manage-settings', 'role:1'])->group(function () {
+    Route::middleware(['permissions:manage-settings', 'role:1'])->group(function () {
         Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
         Route::put('settings/{id}/update', [SettingsController::class, 'update'])->name('settings.update');
     });
 
-    Route::middleware('permission:view-permissions')->group(function () {
+    Route::middleware('permissions:view-permissions')->group(function () {
         Route::get('permissions', [PermissionsController::class, 'index'])->name('permissions.index');
     });
 
-    Route::middleware('permission:manage-roles')->group(function () {
+    Route::middleware('permissions:manage-roles')->group(function () {
         Route::get('roles', [RoleController::class, 'index'])->name('roles.index');
         Route::get('roles/create', [RoleController::class, 'create'])->name('roles.create');
         Route::post('roles/store', [RoleController::class, 'store'])->name('roles.store');
@@ -123,7 +123,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('roles/{id}/delete', [RoleController::class, 'destroy'])->name('roles.destroy');
     });
 
-    Route::middleware('permission:manage-users')->group(function () {
+    Route::middleware('permissions:manage-users')->group(function () {
         Route::get('users', [UsersController::class, 'index'])->name('users.index');
         Route::get('users/pengusul', [UsersController::class, 'pengusul'])->name('users.pengusul');
 
@@ -138,7 +138,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('users/{id}/delete', [UsersController::class, 'destroy'])->name('users.destroy');
     });
 
-    Route::middleware(['permission:manage-panduan', 'role:1'])->group(function () {
+    Route::middleware(['permissions:manage-panduan', 'role:1'])->group(function () {
         Route::get('panduan/create', [PanduanController::class, 'create'])->name('panduan.create');
         Route::post('panduan/store', [PanduanController::class, 'store'])->name('panduan.store');
 
@@ -151,7 +151,7 @@ Route::middleware('auth')->group(function () {
         Route::get('panduan/export', [PanduanController::class, 'export'])->name('panduan.export');
     });
 
-    Route::middleware('permission:manage-jadwal-kegiatan')->group(function () {
+    Route::middleware('permissions:manage-jadwal-kegiatan')->group(function () {
         Route::get('jadwal-kegiatan', [\App\Http\Controllers\JadwalKegiatanController::class, 'index'])->name('jadwal-kegiatan.index');
         Route::get('jadwal-kegiatan/data', [\App\Http\Controllers\JadwalKegiatanController::class, 'showAll'])->name('jadwal-kegiatan.data');
 
@@ -164,7 +164,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('jadwal-kegiatan/{id}/delete', [\App\Http\Controllers\JadwalKegiatanController::class, 'destroy'])->name('jadwal-kegiatan.destroy');
     });
 
-    Route::middleware('permission:manage-penanggung-jawab-kegiatan')->group(function () {
+    Route::middleware('permissions:manage-penanggung-jawab-kegiatan')->group(function () {
         Route::get('penanggung-jawab-kegiatan', [\App\Http\Controllers\PJKegiatanController::class, 'index'])->name('penanggung-jawab-kegiatan.index');
 
         Route::get('penanggung-jawab-kegiatan/create', [\App\Http\Controllers\PJKegiatanController::class, 'create'])->name('penanggung-jawab-kegiatan.create');
@@ -176,7 +176,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('penanggung-jawab-kegiatan/{id}/delete', [\App\Http\Controllers\PJKegiatanController::class, 'destroy'])->name('penanggung-jawab-kegiatan.destroy');
     });
 
-    Route::middleware('permission:manage-pengajuan')->group(function () {
+    Route::middleware('permissions:manage-pengajuan')->group(function () {
         Route::get('pengajuan', [\App\Http\Controllers\PengajuanAudiensiController::class, 'index'])->name('pengajuan.index');
         // Route::get('pengajuan/rekapitulasi', [\App\Http\Controllers\PengajuanAudiensiController::class, 'rekapPengajuan'])->name('pengajuan.rekapitulasi');
         Route::get('pengajuan/{id}/show', [\App\Http\Controllers\PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
@@ -188,7 +188,7 @@ Route::middleware('auth')->group(function () {
         Route::get('pengajuan/export', [\App\Http\Controllers\PengajuanAudiensiController::class, 'export'])->name('pengajuan.export');
     });
 
-    Route::middleware('permission:manage-kategori-tamu')->group(function () {
+    Route::middleware('permissions:manage-kategori-tamu')->group(function () {
         Route::get('kategori-tamu', [KategoriTamuController::class, 'index'])->name('kategori-tamu.index');
 
         Route::get('kategori-tamu/create', [KategoriTamuController::class, 'create'])->name('kategori-tamu.create');
@@ -203,7 +203,7 @@ Route::middleware('auth')->group(function () {
         Route::get('kategori-tamu/export', [KategoriTamuController::class, 'export'])->name('kategori-tamu.export');
     });
 
-    Route::middleware('permission:manage-platform-pengaduan')->group(function () {
+    Route::middleware('permissions:manage-platform-pengaduan')->group(function () {
         Route::get('platform-pengaduan', [\App\Http\Controllers\PlatformPengaduanController::class, 'index'])->name('platform-pengaduan.index');
 
         Route::get('platform-pengaduan/create', [\App\Http\Controllers\PlatformPengaduanController::class, 'create'])->name('platform-pengaduan.create');
@@ -218,7 +218,7 @@ Route::middleware('auth')->group(function () {
         Route::get('platform-pengaduan/export', [\App\Http\Controllers\PlatformPengaduanController::class, 'export'])->name('platform-pengaduan.export');
     });
 
-    Route::middleware('permission:manage-klasifikasi-layanan')->group(function () {
+    Route::middleware('permissions:manage-klasifikasi-layanan')->group(function () {
         Route::get('klasifikasi-layanan', [KlasifikasiLayananController::class, 'index'])->name('klasifikasi-layanan.index');
 
         Route::get('klasifikasi-layanan/create', [KlasifikasiLayananController::class, 'create'])->name('klasifikasi-layanan.create');
@@ -230,7 +230,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('klasifikasi-layanan/{id}/delete', [KlasifikasiLayananController::class, 'destroy'])->name('klasifikasi-layanan.destroy');
     });
 
-    Route::middleware('permission:manage-jenis-layanan')->group(function () {
+    Route::middleware('permissions:manage-jenis-layanan')->group(function () {
         Route::get('jenis-layanan', [\App\Http\Controllers\JenisLayananController::class, 'index'])->name('jenis-layanan.index');
 
         Route::get('jenis-layanan/create', [\App\Http\Controllers\JenisLayananController::class, 'create'])->name('jenis-layanan.create');
@@ -242,7 +242,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('jenis-layanan/{id}/delete', [\App\Http\Controllers\JenisLayananController::class, 'destroy'])->name('jenis-layanan.destroy');
     });
 
-    Route::middleware('permission:manage-status-tindaklanjut')->group(function () {
+    Route::middleware('permissions:manage-status-tindaklanjut')->group(function () {
         Route::get('status-tindaklanjut', [\App\Http\Controllers\StatusTindakLanjutController::class, 'index'])->name('status-tindaklanjut.index');
 
         Route::get('status-tindaklanjut/create', [\App\Http\Controllers\StatusTindakLanjutController::class, 'create'])->name('status-tindaklanjut.create');
@@ -257,7 +257,7 @@ Route::middleware('auth')->group(function () {
         Route::get('status-tindaklanjut/export', [\App\Http\Controllers\StatusTindakLanjutController::class, 'export'])->name('status-tindaklanjut.export');
     });
 
-    Route::middleware('permission:manage-status-pengaduan')->group(function () {
+    Route::middleware('permissions:manage-status-pengaduan')->group(function () {
         Route::get('status-pengaduan', [\App\Http\Controllers\StatusPengaduanController::class, 'index'])->name('status-pengaduan.index');
 
         Route::get('status-pengaduan/create', [\App\Http\Controllers\StatusPengaduanController::class, 'create'])->name('status-pengaduan.create');
@@ -272,7 +272,7 @@ Route::middleware('auth')->group(function () {
         Route::get('status-pengaduan/export', [\App\Http\Controllers\StatusPengaduanController::class, 'export'])->name('status-pengaduan.export');
     });
 
-    Route::middleware('permission:manage-tim-kerja')->group(function () {
+    Route::middleware('permissions:manage-tim-kerja')->group(function () {
         Route::get('tim-kerja', [TimKerjaController::class, 'index'])->name('tim-kerja.index');
 
         Route::get('tim-kerja/create', [TimKerjaController::class, 'create'])->name('tim-kerja.create');
@@ -287,7 +287,7 @@ Route::middleware('auth')->group(function () {
         Route::get('tim-kerja/export', [TimKerjaController::class, 'export'])->name('tim-kerja.export');
     });
 
-    Route::middleware('permission:manage-pengaduan')->group(function () {
+    Route::middleware('permissions:manage-pengaduan')->group(function () {
         Route::get('pengaduan', [\App\Http\Controllers\PengaduanController::class, 'index'])->name('pengaduan.index');
 
         Route::get('pengaduan/create', [\App\Http\Controllers\PengaduanController::class, 'create'])->name('pengaduan.create');
@@ -303,7 +303,7 @@ Route::middleware('auth')->group(function () {
         Route::get('pengaduan/export', [\App\Http\Controllers\PengaduanController::class, 'export'])->name('pengaduan.export');
     });
 
-    Route::middleware('permission:manage-ult')->group(function () {
+    Route::middleware('permissions:manage-ult')->group(function () {
         Route::get('ult', [\App\Http\Controllers\LayananULTController::class, 'index'])->name('ult.index');
 
         Route::get('ult/create', [\App\Http\Controllers\LayananULTController::class, 'create'])->name('ult.create');
@@ -322,7 +322,7 @@ Route::middleware('auth')->group(function () {
         Route::get('ult/export', [\App\Http\Controllers\LayananULTController::class, 'export'])->name('ult.export');
     });
 
-    Route::middleware('permission:manage-antrian')->group(function () {
+    Route::middleware('permissions:manage-antrian')->group(function () {
         // Antrian
         Route::get('antrian', [AntrianController::class, 'index'])->name('antrian.index');
         Route::get('antrian/status/{id}', [\App\Http\Controllers\AntrianController::class, 'status'])->name('antrian.status');
@@ -348,7 +348,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('antrian/services/{id}/delete', [ServicesController::class, 'destroy'])->name('antrian.services.destroy');
     });
 
-    Route::middleware('permission:sekretaris-pimpinan')->group(function () {
+    Route::middleware('permissions:sekretaris-pimpinan')->group(function () {
         // Route::get('sekretaris', [SekretarisController::class, 'index'])->name('sekretaris.index');
         // Route::get('sekretaris/pengajuan/{id}', [PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
         // Route::put('sekretaris/pengajuan/{id}/cancel', [\App\Http\Controllers\PengajuanAudiensiController::class, 'pembatalan'])->name('pengajuan.cancel');
@@ -364,7 +364,7 @@ Route::middleware('auth')->group(function () {
         Route::get('sekretaris/rekapitulasi-audiensi/export', [\App\Http\Controllers\SekretarisController::class, 'exportRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.export');
     });
 
-    Route::middleware('permission:pengusul')->group(function () {
+    Route::middleware('permissions:pengusul')->group(function () {
         Route::get('pengusul', [PengusulController::class, 'index'])->name('pengusul.index');
 
         Route::get('pengusul/pengajuan/create', [PengusulController::class, 'create'])->name('pengusul.pengajuan.create');
