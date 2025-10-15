@@ -29,7 +29,7 @@
                         </div>
                         <div id="importErrorBox" class="alert alert-danger d-none mt-2 small"></div>
                         <span>
-                            Untuk mengimpor data, pastikan file yang diunggah sesuai dengan format yang telah ditentukan.
+                            Untuk mengimpor data, pastikan value data sesuai dan tidak salah, pastikan file yang diunggah sesuai dengan format yang telah ditentukan.
                             <br />
                             <span class="text-danger">Jika ada kesalahan selama upload, terdapat ketidakcocokan dengan data.</span>
                             @if ($note)

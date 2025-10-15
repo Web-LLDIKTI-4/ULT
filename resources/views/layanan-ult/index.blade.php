@@ -29,7 +29,7 @@
                     title="Import Data Layanan ULT" 
                     accept=".xlsx,.xls,.csv,.zip" 
                     label="Pilih file Excel/CSV/ZIP"
-                    note="Untuk import dengan file, gunakan format ZIP yang berisi file Excel dan folder 'file-penyelesaian-pengaduan'"
+                    note="Untuk import dengan file, gunakan format ZIP yang berisi file Excel dan folder 'dokumen-penyelesaian-pengaduan'"
                     template_link_zip="{{ asset('templates/template_layanan-ult.zip') }}"
                     template_link="{{ asset('templates/template_layanan-ult.xlsx') }}"
                     />
