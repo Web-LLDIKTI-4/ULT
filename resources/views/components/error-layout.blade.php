@@ -32,7 +32,7 @@
 				<h1>{{ $errorcode }}</h1>
 			</div>
 			<h2>{{ $errortitle }}</h2>
-			<p>{{ $slot }} <a href="{{ url()->previous() }}">Kembali ke halaman sebelumnya.</a></p>
+			<p>{{ $slot }} <a href="{{ route('dashboard.index') }}">Kembali ke dashboard.</a></p>
 			<div class="error-social">
 				@if ($setting->link_tiktok)
 					<a href="{{ $setting->link_tiktok }}"><i class="ti ti-brand-tiktok"></i></a>

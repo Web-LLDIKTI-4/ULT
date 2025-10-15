@@ -106,8 +106,8 @@ Route::middleware('auth')->group(function () {
 
     // Gunakan middleware permission untuk group
     Route::middleware(['permission:manage-settings', 'role:1'])->group(function () {
-        Route::get('settings', [SettingsController::class, 'index'])->name('settings.index')->middleware('checkrole:1');
-        Route::put('settings/{id}/update', [SettingsController::class, 'update'])->name('settings.update')->middleware('checkrole:1');
+        Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
+        Route::put('settings/{id}/update', [SettingsController::class, 'update'])->name('settings.update');
     });
 
     Route::middleware('permission:view-permissions')->group(function () {
