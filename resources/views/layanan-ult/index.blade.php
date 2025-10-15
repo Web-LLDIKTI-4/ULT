@@ -92,7 +92,7 @@
                         <td>{{ $item->nama }}</td>
                         <td>{{ $item->asal }}</td>
                         <td>{{ $item->jenis_layanan->nama_layanan }}</td>
-                        <td>{{ \Carbon\Carbon::parse($item->tanggal_masuk)->translatedFormat('d F Y') }} WIB</td>
+                        <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }} WIB</td>
                         <td class="text-left text-md-center">
                             @if($item->dokumen === 'YA')
                                 <x-button 

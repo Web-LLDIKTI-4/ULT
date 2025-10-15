@@ -74,7 +74,7 @@ class LayananULTController extends Controller
             'statuspengaduanid' => 'required_if:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
-            'file_penyelesaian_list.*' => 'required_if:statuspengaduanid,2|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
+            'file_penyelesaian_list.*' => 'required_if:statuspengaduanid,2|mimes:jpg,jpeg,png,pdf,doc,docx,zip|max:10240',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
@@ -105,8 +105,8 @@ class LayananULTController extends Controller
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian harus diisi saat status pengaduan selesai.',
 
             'file_penyelesaian_list.*.required_if' => 'File penyelesaian harus diunggah saat status pengaduan selesai.',
-            'file_penyelesaian_list.*.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx.',
-            'file_penyelesaian_list.*.max' => 'Ukuran file penyelesaian maksimal 5MB.',
+            'file_penyelesaian_list.*.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, zip.',
+            'file_penyelesaian_list.*.max' => 'Ukuran file penyelesaian maksimal 10MB.',
 
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
             'nama_berkas.max' => 'Nama berkas maksimal 100 karakter.',
@@ -140,10 +140,6 @@ class LayananULTController extends Controller
             'tanggal_penyelesaian_pengaduan' => ($isPengaduan && (string) $statusId === '2') ? ($request->tanggal_penyelesaian_pengaduan ?? null) : null,
 
             'dokumen' => $dokumenFlag,
-            // 'nama_berkas' => $dokumenFlag === 'YA' ? $request->nama_berkas : null,
-            // 'jumlah_berkas' => $dokumenFlag === 'YA' ? $request->jumlah_berkas : null,
-            // 'kelengkapan' => $dokumenFlag === 'YA' ? $request->kelengkapan : null,
-            // 'kekurangan' => ($dokumenFlag === 'YA' && $request->kelengkapan === 'Tidak Lengkap') ? $request->kekurangan : null,
             'signature_menyerahkan' => $dokumenFlag === 'YA' ?
                 ($request->filled('signature-menyerahkan') ? $request->input('signature-menyerahkan') : $layananULT->signature_menyerahkan) : null,
             'signature_penerima' => $dokumenFlag === 'YA' ?
@@ -179,13 +175,7 @@ class LayananULTController extends Controller
             }
         }
 
-        \App\Models\LogLayananULT::create([
-            'layananultid' => $layananULT->id,
-            'userid' => auth()->user()->id,
-            'activity' => 'created',
-            'description' => 'telah ditambahkan oleh '.auth()->user()->name.'.',
-        ]);
-
+        // Handle TandaTerima creation
         if ($dokumenFlag === 'YA') {
             \App\Models\TandaTerima::create([
                 'layananultid' => $layananULT->id,
@@ -197,6 +187,15 @@ class LayananULTController extends Controller
             ]);
         }
 
+        // Create log entry
+        \App\Models\LogLayananULT::create([
+            'layananultid' => $layananULT->id,
+            'userid' => auth()->user()->id,
+            'activity' => 'created',
+            'description' => 'telah ditambahkan oleh '.auth()->user()->name.'.',
+        ]);
+
+        // Trigger notification if status pengaduan is set
         $klasifikasiNames = $layananULT->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
         $title = null;
         $message = null;
@@ -274,7 +273,7 @@ class LayananULTController extends Controller
             'statuspengaduanid' => 'required_if:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
-            'file_penyelesaian_list.*' => 'required_if:statuspengaduanid,2|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
+            'file_penyelesaian_list.*' => 'required_if:statuspengaduanid,2|mimes:jpg,jpeg,png,pdf,doc,docx,zip|max:10240',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
@@ -305,8 +304,8 @@ class LayananULTController extends Controller
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian harus diisi saat status pengaduan selesai.',
 
             'file_penyelesaian_list.*.required_if' => 'File penyelesaian harus diunggah saat status pengaduan selesai.',
-            'file_penyelesaian_list.*.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx.',
-            'file_penyelesaian_list.*.max' => 'Ukuran file penyelesaian maksimal 5MB.',
+            'file_penyelesaian_list.*.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, zip.',
+            'file_penyelesaian_list.*.max' => 'Ukuran file penyelesaian maksimal 10MB.',
 
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
             'nama_berkas.max' => 'Nama berkas maksimal 100 karakter.',
@@ -317,36 +316,6 @@ class LayananULTController extends Controller
             'signature-menyerahkan.required_if' => 'Tanda tangan yang menyerahkan wajib diisi ketika mengajukan berkas.',
             'signature-penerima.required_if' => 'Tanda tangan penerima wajib diisi ketika mengajukan berkas.',
         ]);
-
-        $isPengaduan = (string) $request->jenislayananid === '1';
-        $statusId = $request->statuspengaduanid;
-        $dokumenFlag = ($request->input('dokumen') === 'YA') ? 'YA' : 'TIDAK';
-
-        // Create main layanan record
-        $layananULT->update([
-            'userid' => auth()->user()->id,
-            'jenislayananid' => $request->jenislayananid,
-            'kategoritamuid' => $request->kategoritamuid,
-            'tanggal' => $request->tanggal,
-            'nama' => $request->nama,
-            'asal' => $request->asal,
-            'deskripsi_layanan' => $isPengaduan ? null : ($request->deskripsi_layanan ?? null),
-
-            'statustindaklanjutid' => $request->statustindaklanjutid,
-            'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut ?: null,
-
-            'statuspengaduanid' => $isPengaduan ? $statusId : null,
-            'deskripsi_pengaduan' => $isPengaduan ? ($request->deskripsi_pengaduan ?? null) : null,
-            'tanggal_penyelesaian_pengaduan' => ($isPengaduan && (string) $statusId === '2') ? ($request->tanggal_penyelesaian_pengaduan ?? null) : null,
-
-            'dokumen' => $dokumenFlag,
-            'signature_menyerahkan' => $dokumenFlag === 'YA' ?
-                ($request->filled('signature-menyerahkan') ? $request->input('signature-menyerahkan') : $layananULT->signature_menyerahkan) : null,
-            'signature_penerima' => $dokumenFlag === 'YA' ?
-                ($request->filled('signature-penerima') ? $request->input('signature-penerima') : $layananULT->signature_penerima) : null,
-        ]);
-
-        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja'])->findOrFail($id);
 
         $isPengaduan = (string) $request->jenislayananid === '1';
         $statusId = $request->statuspengaduanid;
@@ -453,6 +422,7 @@ class LayananULTController extends Controller
             \App\Models\TandaTerima::where('layananultid', $layananULT->id)->delete();
         }
 
+        // Create log entry
         \App\Models\LogLayananULT::create([
             'layananultid' => $layananULT->id,
             'userid' => auth()->user()->id,
@@ -460,6 +430,7 @@ class LayananULTController extends Controller
             'description' => 'telah diperbarui oleh '.auth()->user()->name.'.',
         ]);
 
+        // Trigger notification if status pengaduan is set
         $klasifikasiNames = $layananULT->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
         $title = null;
         $message = null;
