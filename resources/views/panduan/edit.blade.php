@@ -14,7 +14,7 @@
                 @enderror
             </div>
             <div class="mb-3 col">
-                <label for="deskripsi" class="form-label">Deskripsi Pengaduan</label>
+                <label for="deskripsi" class="form-label">Deskripsi Panduan</label>
                 <textarea class="form-control @error('deskripsi') is-invalid @enderror" id="deskripsi" name="deskripsi" rows="7" placeholder="Deskripsi Panduan">{{ old('deskripsi', $panduan->deskripsi) }}</textarea>
                 @error('deskripsi')
                     <div class="invalid-feedback">{{ $message }}</div>
