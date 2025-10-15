@@ -7,26 +7,30 @@ use App\Models\StatusPengaduan;
 use App\Models\StatusTindakLanjut;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Events\AfterSheet;
 
-class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, WithMapping, WithEvents
+class LayananULTExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping
 {
     protected Authenticatable $user;
+
     protected array $filters;
+
     protected int $rowNumber = 0;
+
     protected array $statusPengaduanMap = [];
+
     protected array $statusTindakMap = [];
 
     public function __construct(Authenticatable $user, array $filters = [])
     {
         $this->user = $user;
         $this->filters = collect($filters)
-            ->map(fn($v)=> is_string($v)? trim($v): $v)
-            ->reject(fn($v)=> $v === null || $v === '')
+            ->map(fn ($v) => is_string($v) ? trim($v) : $v)
+            ->reject(fn ($v) => $v === null || $v === '')
             ->toArray();
 
         // Cache nama status sesuai kolom sebenarnya
@@ -59,34 +63,32 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             'Lampiran',
             'Kelengkapan',
             'Kekurangan Berkas',
-            'TTD Yang Menyerahkan',
-            'TTD Yang Menerima',
         ];
     }
 
     public function collection()
     {
-        $query = LayananULT::with(['klasifikasi_layanan','tim_kerja','tanda_terima','user','jenis_layanan','kategori_tamu','file_penyelesaian_list'])
+        $query = LayananULT::with(['klasifikasi_layanan', 'tim_kerja', 'tanda_terima', 'user', 'jenis_layanan', 'kategori_tamu', 'file_penyelesaian_list'])
             ->orderByDesc('created_at');
 
         $roleId = $this->user->roles->id ?? null;
-        if (!in_array($roleId, [1, 5, 7])) {
+        if (! in_array($roleId, [1, 5, 7])) {
             $query->where('userid', $this->user->id);
         }
 
         // Filter by jenis layanan
-        if (!empty($this->filters['jenislayananid'])) {
+        if (! empty($this->filters['jenislayananid'])) {
             $query->where('jenislayananid', $this->filters['jenislayananid']);
         }
-        
+
         // Search query
-        if (!empty($this->filters['query'])) {
+        if (! empty($this->filters['query'])) {
             $search = $this->filters['query'];
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('nama', 'like', "%{$search}%")
-                  ->orWhere('asal', 'like', "%{$search}%")
-                  ->orWhere('deskripsi_layanan', 'like', "%{$search}%")
-                  ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
+                    ->orWhere('asal', 'like', "%{$search}%")
+                    ->orWhere('deskripsi_layanan', 'like', "%{$search}%")
+                    ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
             });
         }
 
@@ -97,17 +99,17 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
     {
         $this->rowNumber++;
         $tanda = $row->tanda_terima; // bisa null
-        
+
         // Format tanggal - gunakan field yang benar
         $tanggal = $row->tanggal ? \Carbon\Carbon::parse($row->tanggal)->format('d-m-Y') : null;
         $statusPengaduan = $row->statuspengaduanid ? ($this->statusPengaduanMap[$row->statuspengaduanid] ?? null) : null;
         $statusTindak = $row->statustindaklanjutid ? ($this->statusTindakMap[$row->statustindaklanjutid] ?? null) : null;
         $tglPenyelesaian = $row->tanggal_penyelesaian_pengaduan ? \Carbon\Carbon::parse($row->tanggal_penyelesaian_pengaduan)->format('d-m-Y') : null;
-        
+
         // Handle many-to-many relationships
         $klasifikasiNames = $row->klasifikasi_layanan->pluck('nama_klasifikasi')->implode(', ');
         $timKerjaNames = $row->tim_kerja->pluck('nama_tim')->implode(', ');
-        
+
         // File penyelesaian dari relasi yang benar
         $filePenyelesaian = $row->file_penyelesaian_list ? $row->file_penyelesaian_list->pluck('nama_file') : collect();
 
@@ -155,29 +157,27 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             optional($tanda)->kelengkapan,
             // 23 Kekurangan Berkas - dari layanan_ult langsung
             optional($tanda)->kekurangan,
-            optional($row)->signature_menyerahkan,
-            optional($row)->signature_penerima,
         ];
     }
 
     public function registerEvents(): array
     {
         return [
-            AfterSheet::class => function(AfterSheet $event) {
+            AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $lastColumn = 'X'; // 25 columns A-Y
+                $lastColumn = 'V'; // 25 columns A-Y
                 $highestRow = $sheet->getHighestRow();
-                $headerRange = 'A1:' . $lastColumn . '1';
+                $headerRange = 'A1:'.$lastColumn.'1';
                 $sheet->getStyle($headerRange)->applyFromArray([
-                    'font' => [ 'bold' => true, 'color' => ['rgb' => 'FFFFFF'] ],
-                    'fill' => [ 'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'color' => ['rgb' => '4472C4'] ],
-                    'alignment' => [ 'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER, 'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, 'wrapText' => true ]
+                    'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
+                    'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'color' => ['rgb' => '4472C4']],
+                    'alignment' => ['horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER, 'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, 'wrapText' => true],
                 ]);
                 $sheet->getRowDimension(1)->setRowHeight(24);
                 if ($highestRow > 1) {
-                    $sheet->getStyle('A2:A' . $highestRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+                    $sheet->getStyle('A2:A'.$highestRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
                 }
-            }
+            },
         ];
     }
 }
