@@ -603,7 +603,7 @@ class LayananULTController extends Controller
     {
         try {
             $filters = $request->only(['jenislayananid', 'query']);
-            $filename = 'ult_'.date('Y-m-d-His').'.xlsx';
+            $filename = 'ult_'.date('d-m-Y-His').'.xlsx';
 
             return \Maatwebsite\Excel\Facades\Excel::download(
                 new \App\Exports\layananULTExport(auth()->user(), $filters),

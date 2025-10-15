@@ -123,9 +123,9 @@ class PengaduanController extends Controller
             'deskripsi_tindaklanjut.required' => 'Deskripsi tindak lanjut harus diisi.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
             'bukti_tindaklanjut_file_list.*.max' => 'Ukuran file maksimal 10MB.',
-            'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung.',
+            'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xls, xlsx, zip.',
             'file_penyelesaian_list.*.max' => 'Ukuran file maksimal 10MB.',
-            'file_penyelesaian_list.*.mimes' => 'Format file tidak didukung.',
+            'file_penyelesaian_list.*.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xls, xlsx, zip.',
         ]);
 
         $identitasMap = [
@@ -331,9 +331,9 @@ class PengaduanController extends Controller
             'deskripsi_tindaklanjut.required' => 'Deskripsi tindak lanjut harus diisi.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
             'bukti_tindaklanjut_file_list.*.max' => 'Ukuran file maksimal 10MB.',
-            'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung.',
+            'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xls, xlsx, zip.',
             'file_penyelesaian_list.*.max' => 'Ukuran file maksimal 10MB.',
-            'file_penyelesaian_list.*.mimes' => 'Format file tidak didukung.',
+            'file_penyelesaian_list.*.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xls, xlsx, zip.',
         ]);
 
         $identitasMap = [
@@ -685,7 +685,7 @@ class PengaduanController extends Controller
         try {
             $filters = $request->only(['platformid', 'statuspengaduanid', 'statustindaklanjutid', 'query']);
 
-            $filename = 'pengaduan_'.date('Y-m-d-His').'.xlsx';
+            $filename = 'pengaduan_'.date('d-m-Y-His').'.xlsx';
 
             return \Maatwebsite\Excel\Facades\Excel::download(
                 new \App\Exports\PengaduanExport(auth()->user(), $filters),
