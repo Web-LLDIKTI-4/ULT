@@ -27,8 +27,8 @@ class User extends Authenticatable
     protected $fillable = [
         'roleid',
         'name',
-        'username',
         'email',
+        'username',
         'password',
         'phone',
         'role',

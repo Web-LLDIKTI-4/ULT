@@ -54,6 +54,7 @@ class ProfileController extends Controller
         $request->validate([
             'name' => 'required|max:100',
             'email' => 'required|email',
+            'username' => 'required',
             'phone' => 'required|max:15|regex:/^62[0-9\s]+$/',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ], [
@@ -61,6 +62,7 @@ class ProfileController extends Controller
             'name.max' => 'Nama maksimal 100 karakter.',
             'email.required' => 'Email tidak boleh kosong.',
             'email.email' => 'Format email tidak valid.',
+            'username.required' => 'Username tidak boleh kosong.',
             'phone.required' => 'Nomor telepon tidak boleh kosong.',
             'phone.max' => 'Nomor telepon maksimal 15 karakter.',
             'phone.regex' => 'Format nomor telepon tidak valid.',
@@ -72,7 +74,7 @@ class ProfileController extends Controller
         // Cek email sudah dipakai user lain
         $user = auth()->user();
 
-        foreach (['email', 'phone'] as $field) {
+        foreach (['email', 'username', 'phone'] as $field) {
             if (\App\Models\User::where($field, $request->$field)->where('id', '!=', $user->id)->exists()) {
             return back()->withErrors([$field => ucfirst($field) . ' sudah terdaftar pada akun lain.'])->withInput();
             }
@@ -80,6 +82,7 @@ class ProfileController extends Controller
 
         $user->name = $request->name;
         $user->email = $request->email;
+        $user->username = $request->username;
         $user->phone = $request->phone;
 
         // Hapus foto lama jika ada dan upload foto baru
@@ -95,7 +98,7 @@ class ProfileController extends Controller
 
         $user->save();
 
-        return redirect()->route('profile.index')->with('success', 'Profile updated successfully.');
+        return redirect()->route('profile.index')->with('success', 'Profil berhasil diperbarui.');
     }
 
     /**

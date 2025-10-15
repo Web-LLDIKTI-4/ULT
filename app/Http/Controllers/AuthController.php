@@ -59,7 +59,7 @@ class AuthController extends Controller
                 $token    = $request->input('g-recaptcha-response');
                 $secret   = config('services.recaptcha.secret_key');
                 $minScore = config('recaptcha.minimum_score', 0.3);
-                $debug    = config('app.debug') || env('RECAPTCHA_DEBUG', false);
+                $debug    = env('RECAPTCHA_DEBUG', false);
 
                 if (!$token || !$secret) {
                     session(['recaptcha_fail_count' => session('recaptcha_fail_count', 0) + 1]);
