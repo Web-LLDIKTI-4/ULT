@@ -39,15 +39,13 @@
             paging="true"
             themeColor="{{ $setting->theme_color }}"
             :columns="[
-                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
-                ['title' => 'Nama Tamu', 'priority' => 2],
-                ['title' => 'Asal Tamu', 'priority' => 3],
-                ['title' => 'Kontak Tamu', 'priority' => 4],
-                ['title' => 'Tanggal Audiensi', 'priority' => 5],
-                ['title' => 'Hasil Pertemuan', 'priority' => 6],
-                ['title' => 'Catatan / Tindak Lanjut', 'priority' => 7],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false, 'priority' => 6],
-                ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px', 'priority' => 7],
+                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Nama Tamu', 'priority' => 1],
+                ['title' => 'Asal Tamu', 'priority' => 2],
+                ['title' => 'Kontak Tamu'],
+                ['title' => 'Tanggal Audiensi'],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
+                ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
             ]"
             :ordering="true"
             :responsive="true"
@@ -60,8 +58,6 @@
                         <td>{{ $item->asal_tamu }}</td>
                         <td class="text-start">{{ $item->kontak }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal_audiensi)->translatedFormat('d F Y') }}</td>
-                        <td>{{ $item->hasil }}</td>
-                        <td>{{ $item->catatan }}</td>
                         <td>
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">
                                 <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('sekretaris.rekapitulasi-audiensi.show', $item->id) }}'">

@@ -78,13 +78,13 @@
                 ]
             ]"
             :columns="[
-                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
-                ['title' => 'Identitas Pelapor', 'priority' => 2],
+                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Identitas Pelapor', 'priority' => 1],
                 ['title' => 'Asal / Nama Instansi / Nama PT', 'priority' => 2],
-                ['title' => 'Tanggal Pengaduan', 'priority' => 4],
-                ['title' => 'Platform Pengaduan', 'priority' => 5],
-                ['title' => 'Status', 'priority' => 6],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false, 'priority' => 7],
+                ['title' => 'Tanggal Pengaduan'],
+                ['title' => 'Platform Pengaduan'],
+                ['title' => 'Status'],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
             ]"
             :ordering="true"

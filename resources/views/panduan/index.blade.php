@@ -49,9 +49,9 @@
             paging="true"
             themeColor="{{ $setting->theme_color }}"
             :columns="[
-                ['title' => 'No.', 'orderable' => false, 'searchable' => false, 'priority' => 1],
-                ['title' => 'Judul Panduan', 'priority' => 2],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false, 'priority' => 3],
+                ['title' => 'No.', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Judul Panduan', 'priority' => 1],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
             ]"
             :ordering="true" 

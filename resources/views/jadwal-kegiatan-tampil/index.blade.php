@@ -35,12 +35,12 @@
                 id="jadwalKegiatanTable" 
                 :data="$jadwal_kegiatan" 
                 :columns="[
-                    ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
-                    ['title' => 'Nama Kegiatan', 'priority' => 3],
-                    ['title' => 'PJ Kegiatan', 'priority' => 4],
-                    ['title' => 'Lokasi', 'priority' => 5],
-                    ['title' => 'Tanggal', 'priority' => 2],
-                    ['title' => 'Keterangan', 'priority' => 6],
+                    ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false],
+                    ['title' => 'Nama Kegiatan', 'priority' => 1],
+                    ['title' => 'PJ Kegiatan', 'priority' => 2],
+                    ['title' => 'Lokasi'],
+                    ['title' => 'Tanggal'],
+                    ['title' => 'Keterangan'],
                     ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
                 ]"
                 :ordering="true" 

@@ -25,7 +25,7 @@
             themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Status Tindak Lanjut'],
+                ['title' => 'Nama Status Tindak Lanjut', 'priority' => 1],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false],
             ]"

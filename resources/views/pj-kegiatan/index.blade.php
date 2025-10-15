@@ -20,7 +20,7 @@
             :data="$pj_kegiatan"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Kegiatan'],
+                ['title' => 'Nama Kegiatan', 'priority' => 1],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false],
             ]"

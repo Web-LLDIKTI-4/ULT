@@ -26,11 +26,11 @@
                 ]
             ]"
             :columns="[
-                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
-                ['title' => 'Perihal', 'priority' => 2],
-                ['title' => 'Tanggal Perencanaan', 'priority' => 3],
-                ['title' => 'Status', 'priority' => 6],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false, 'priority' => 7],
+                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Perihal', 'priority' => 1],
+                ['title' => 'Tanggal Perencanaan', 'priority' => 2],
+                ['title' => 'Status'],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
             ]"
             :ordering="true"

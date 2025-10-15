@@ -8,7 +8,7 @@
             :data="$permissions"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Hak Akses'],
+                ['title' => 'Hak Akses', 'priority' => 1],
                 ['title' => '', 'orderable' => false, 'searchable' => false],
             ]"
             :ordering="true"

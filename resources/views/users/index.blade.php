@@ -37,8 +37,8 @@
             ]"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Pengguna'],
-                ['title' => 'Email'],
+                ['title' => 'Nama Pengguna', 'priority' => 1],
+                ['title' => 'Email', 'priority' => 2],
                 ['title' => 'Role'],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false],

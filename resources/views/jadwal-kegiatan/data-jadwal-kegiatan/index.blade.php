@@ -29,13 +29,13 @@
             :length-options="[5, 10, 25, 50, 100]"
             paging="true"
             :columns="[
-                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
-                ['title' => 'Nama Kegiatan', 'priority' => 3],
-                ['title' => 'PJ Kegiatan', 'priority' => 4],
-                ['title' => 'Lokasi', 'priority' => 5],
-                ['title' => 'Tanggal', 'priority' => 2],
-                ['title' => 'Keterangan', 'priority' => 6],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false, 'priority' => 7],
+                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Nama Kegiatan', 'priority' => 1],
+                ['title' => 'PJ Kegiatan', 'priority' => 2],
+                ['title' => 'Lokasi'],
+                ['title' => 'Tanggal'],
+                ['title' => 'Keterangan'],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
             ]"
             :ordering="true" 

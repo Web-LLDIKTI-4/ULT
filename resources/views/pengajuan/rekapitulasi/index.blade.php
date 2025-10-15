@@ -48,13 +48,13 @@
             paging="true"
             themeColor="{{ $setting->theme_color }}"
             :columns="[
-                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
-                ['title' => 'Nama Pengusul', 'priority' => 2],
-                ['title' => 'Perihal', 'priority' => 3],
-                ['title' => 'Tanggal Perencanaan', 'priority' => 4],
-                ['title' => 'Status', 'priority' => 5],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false, 'priority' => 6],
-                ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px', 'priority' => 7],
+                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Nama Pengusul', 'priority' => 1],
+                ['title' => 'Perihal', 'priority' => 2],
+                ['title' => 'Tanggal Perencanaan'],
+                ['title' => 'Status'],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
+                ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
             ]"
             :ordering="true"
             :responsive="true"
