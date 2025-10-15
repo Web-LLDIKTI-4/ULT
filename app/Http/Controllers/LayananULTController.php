@@ -552,14 +552,14 @@ class LayananULTController extends Controller
                 $extraDirs = $fileDirs;
 
                 // Jalankan import menggunakan file Excel yang diekstrak
-                $import = new \App\Imports\LayananULTImport(auth()->id(), $extraDirs);
+                $import = new \App\Imports\layananULTImport(auth()->id(), $extraDirs);
                 \Maatwebsite\Excel\Facades\Excel::import($import, $excelFileRel, 'local');
 
                 // Cleanup ekstraksi setelah selesai
                 $this->recursiveDelete($basePath);
             } else {
                 // Import biasa hanya data
-                $import = new \App\Imports\LayananULTImport(auth()->id());
+                $import = new \App\Imports\layananULTImport(auth()->id());
                 \Maatwebsite\Excel\Facades\Excel::import($import, $uploaded);
             }
 
@@ -606,7 +606,7 @@ class LayananULTController extends Controller
             $filename = 'ult_'.date('Y-m-d-His').'.xlsx';
 
             return \Maatwebsite\Excel\Facades\Excel::download(
-                new \App\Exports\LayananULTExport(auth()->user(), $filters),
+                new \App\Exports\layananULTExport(auth()->user(), $filters),
                 $filename
             );
 
