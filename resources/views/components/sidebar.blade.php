@@ -276,7 +276,23 @@
                         </li>
                     @endif 
                 @endif
-                
+
+                {{-- ADMIN PENGADUAN ULT --}}
+                @if (auth()->user()->roles && auth()->user()->hasPermission('manage-buku-register-pelayanan-informasi-publik'))
+                    <li class="nav-section">
+                        <span class="sidebar-mini-icon">
+                            <i class="ti ti-dots fs-5"></i>
+                        </span>
+                        <h4 class="text-section">Manajemen Buku Register</h4>
+                    </li>
+                    <li class="nav-item">
+                        <x-sidebar-link href="{{ route('buku-register-pelayanan-informasi-publik.index') }}" :active="request()->routeIs('buku-register-pelayanan-informasi-publik.index')">
+                            <i class="ti ti-database"></i>
+                            <p>Data Buku Register</p>
+                        </x-sidebar-link>
+                    </li>
+                @endif
+
                 {{-- PENGUSUL --}}
                 @if (auth()->user()->roles && auth()->user()->hasPermission('pengusul'))
                     <li class="nav-item">

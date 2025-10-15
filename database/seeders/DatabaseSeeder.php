@@ -4,13 +4,10 @@ namespace Database\Seeders;
 
 use App\Models\Permissions;
 use App\Models\Role;
-use App\Models\User;
 use App\Models\Settings;
-
+use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 class DatabaseSeeder extends Seeder
 {
@@ -93,21 +90,24 @@ class DatabaseSeeder extends Seeder
         $permHalamanPengusul = Permissions::firstOrCreate(
             ['permission_name' => 'Halaman Pengusul', 'group_name' => 'pengusul'], []
         );
+        $permBukuRegisterPelayananInformasiPublik = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Buku Register Pelayanan Informasi Publik', 'group_name' => 'manage-buku-register-pelayanan-informasi-publik'], []
+        );
 
         // Role dibawah adalah important
         // ID 1
         $roleSuperadmin = Role::firstOrCreate(['jenis_role' => 'SUPERADMIN'], []);
         $roleSuperadmin->permissions()->syncWithoutDetaching([
-            $permHalamanSuperadmin->id, 
-            $permSettings->id, 
-            $permUsers->id, 
-            $permPermissions->id, 
-            $permRoles->id, 
+            $permHalamanSuperadmin->id,
+            $permSettings->id,
+            $permUsers->id,
+            $permPermissions->id,
+            $permRoles->id,
             $permKlasifikasiLayanan->id,
             $permJenisLayanan->id,
-            $permKategoriTamu->id, 
+            $permKategoriTamu->id,
             $permPlatformPengaduan->id,
-            $permStatusTindaklanjut->id, 
+            $permStatusTindaklanjut->id,
             $permStatusPengaduan->id,
             $permTimKerja->id,
             $permPJKegiatan->id,
@@ -116,31 +116,31 @@ class DatabaseSeeder extends Seeder
             $permPengajuan->id,
             $permULT->id,
             $permAntrian->id,
-            $permJadwalKegiatan->id
+            $permJadwalKegiatan->id,
         ]);
 
         // ID 2
         $roleSekretaris = Role::firstOrCreate(['jenis_role' => 'SEKRETARIS'], []);
         $roleSekretaris->permissions()->syncWithoutDetaching([
-            $permHalamanSekretaris->id, $permJadwalKegiatan->id
+            $permHalamanSekretaris->id, $permJadwalKegiatan->id,
         ]);
 
         // ID 3
         $roleOperator = Role::firstOrCreate(['jenis_role' => 'OPERATOR PENGADUAN'], []);
         $roleOperator->permissions()->syncWithoutDetaching([
-            $permHalamanOperatorPengaduan->id, $permPengaduan->id
+            $permHalamanOperatorPengaduan->id, $permPengaduan->id,
         ]);
 
         // ID 4
         $roleOperatorULT = Role::firstOrCreate(['jenis_role' => 'OPERATOR ULT'], []);
         $roleOperatorULT->permissions()->syncWithoutDetaching([
-            $permHalamanOperatorULT->id, $permULT->id, $permAntrian->id
+            $permHalamanOperatorULT->id, $permULT->id, $permAntrian->id,
         ]);
 
         // ID 5
         $roleKabag = Role::firstOrCreate(['jenis_role' => 'KEPALA BAGIAN'], []);
         $roleKabag->permissions()->syncWithoutDetaching([
-            $permHalamanKabag->id, $permULT->id, $permPengaduan->id
+            $permHalamanKabag->id, $permULT->id, $permPengaduan->id,
         ]);
 
         // ID 6
@@ -150,7 +150,7 @@ class DatabaseSeeder extends Seeder
         // ID 7
         $roleAdminOperatorULT = Role::firstOrCreate(['jenis_role' => 'ADMIN PENGADUAN ULT'], []);
         $roleAdminOperatorULT->permissions()->syncWithoutDetaching([
-            $permHalamanOperatorPengaduan->id, $permPengaduan->id, $permHalamanOperatorULT->id, $permULT->id
+            $permPengaduan->id, $permULT->id, $permBukuRegisterPelayananInformasiPublik->id,
         ]);
 
         // Superadmin
@@ -181,11 +181,11 @@ class DatabaseSeeder extends Seeder
 
         // Admin Operator Pengaduan dan ULT
         $user = User::firstOrCreate(
-            ['email' => 'operatorpengaduandanult@mail.com'],
+            ['email' => 'adminpengaduanult@mail.com'],
             [
                 'roleid' => $roleAdminOperatorULT->id,
-                'name' => 'Operator Pengaduan dan ULT',
-                'username' => 'operatorpengaduandanult',
+                'name' => 'Admin Pengaduan dan ULT',
+                'username' => 'adminpengaduanult',
                 'phone' => '6281234567892',
                 'password' => Hash::make('123'),
                 'status_account' => null,

@@ -1,7 +1,7 @@
-@props(['tableId', 'mappingData' => [], 'exportUrl' => null])
+@props(['tableId', 'mappingData' => [], 'exportUrl' => null, 'class' => ''])
 
 <div class="dropdown">
-    <x-button class="btn-success dropdown-toggle" type="button" data-bs-toggle="dropdown">
+    <x-button class="btn-success dropdown-toggle {{ $class }}" type="button" data-bs-toggle="dropdown">
         <i class="ti ti-file-export"></i> Export
     </x-button>
     <ul class="dropdown-menu">

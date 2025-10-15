@@ -104,4 +104,7 @@ class User extends Authenticatable
     public function rekap_audiensi() {
         return $this->hasMany(RekapitulasiAudiensi::class, 'userid');
     }
+    public function buku_register_pelayanan_informasi_publik() {
+        return $this->hasMany(BukuRegisterPelayananInformasiPublik::class, 'userid');
+    }
 }

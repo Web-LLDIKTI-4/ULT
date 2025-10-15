@@ -30,14 +30,14 @@ Route::get('/', function () {
         return redirect()->route('login');
     }
 
-    if ($user->roles && $user->roles->id) {
-        switch ($user->roles->id) {
+    if ($user->roles && $user->roleid) {
+        switch ($user->roleid) {
             case 1: // SUPERADMIN
             case 2: // Sekretaris
             case 3: // Operator pengaduan
             case 4: // Operator ULT
             case 5: // KABAG
-            case 7: // Admin Operator Pengaduan dan ULT
+            case 7: // Admin Pengaduan dan ULT
                 return redirect()->route('dashboard.index');
             default:
                 return redirect()->route('pengusul.index');
@@ -84,6 +84,13 @@ Route::middleware('auth')->group(function () {
     Route::patch('/notifications/{id}/read', [\App\Http\Controllers\NotificationController::class, 'markAsRead']);
     Route::patch('/notifications/read-all', [\App\Http\Controllers\NotificationController::class, 'markAllAsRead']);
     Route::delete('/notifications/read-delete', [\App\Http\Controllers\NotificationController::class, 'deleteAllRead']);
+
+    // Endpoint untuk mengambil jumlah unread notifikasi user yang sedang login
+    Route::get('/notifications/unread-count', function () {
+        return response()->json([
+            'unread_count' => auth()->user()->notifications()->where('is_read', false)->count(),
+        ]);
+    })->middleware('auth')->name('notifications.unread_count');
 
     Route::get('profile', [ProfileController::class, 'index'])->name('profile.index');
     Route::put('profile/{id}', [ProfileController::class, 'update'])->name('profile.update');
@@ -382,12 +389,21 @@ Route::middleware('auth')->group(function () {
         Route::delete('pengusul/pengajuan/{id}/delete', [PengusulController::class, 'destroy'])->name('pengusul.pengajuan.destroy');
     });
 
-    // Endpoint untuk mengambil jumlah unread notifikasi user yang sedang login
-    Route::get('/notifications/unread-count', function () {
-        return response()->json([
-            'unread_count' => auth()->user()->notifications()->where('is_read', false)->count(),
-        ]);
-    })->middleware('auth')->name('notifications.unread_count');
+    Route::middleware('permissions:manage-buku-register-pelayanan-informasi-publik')->group(function () {
+        Route::get('buku-register-pelayanan-informasi-publik', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'index'])->name('buku-register-pelayanan-informasi-publik.index');
+
+        Route::get('buku-register-pelayanan-informasi-publik/create', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'create'])->name('buku-register-pelayanan-informasi-publik.create');
+        Route::post('buku-register-pelayanan-informasi-publik/store', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'store'])->name('buku-register-pelayanan-informasi-publik.store');
+
+        Route::get('buku-register-pelayanan-informasi-publik/{id}/edit', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'edit'])->name('buku-register-pelayanan-informasi-publik.edit');
+        Route::put('buku-register-pelayanan-informasi-publik/{id}/update', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'update'])->name('buku-register-pelayanan-informasi-publik.update');
+
+        Route::get('buku-register-pelayanan-informasi-publik/{id}/show', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'show'])->name('buku-register-pelayanan-informasi-publik.show');
+        Route::delete('buku-register-pelayanan-informasi-publik/{id}/delete', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'destroy'])->name('buku-register-pelayanan-informasi-publik.destroy');
+
+        Route::post('buku-register-pelayanan-informasi-publik/import', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'import'])->name('buku-register-pelayanan-informasi-publik.import');
+        Route::get('buku-register-pelayanan-informasi-publik/export', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'export'])->name('buku-register-pelayanan-informasi-publik.export');
+    });
 });
 
 Route::get('captcha/reload', function () {

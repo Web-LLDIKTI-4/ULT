@@ -142,14 +142,14 @@ class AuthController extends Controller
             $user = Auth::user();
 
             // Jika user memiliki role
-            if ($user->roles && $user->roles->id) {
-                switch ($user->roles->id) {
+            if ($user->roles && $user->roleid) {
+                switch ($user->roleid) {
                     case 1: // SUPERADMIN
                     case 2: // Sekretaris
                     case 3: // Operator Layanan
                     case 4: // Operator ULT
                     case 5: // KABAG
-                    case 7: // Admin Operator Pengaduan dan ULT
+                    case 7: // Admin Pengaduan dan ULT
                         return redirect()->route('dashboard.index');
                     default:
                         return redirect()->route('pengusul.index');
