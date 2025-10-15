@@ -4,7 +4,6 @@ use App\Http\Controllers\AntrianController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\ChangePasswordController;
 use App\Http\Controllers\ForgotPasswordController;
-use App\Http\Controllers\JadwalKegiatanController;
 use App\Http\Controllers\KategoriTamuController;
 use App\Http\Controllers\KlasifikasiLayananController;
 use App\Http\Controllers\LayananULTController;
@@ -46,7 +45,7 @@ Route::get('/', function () {
     }
 })->name('index');
 
-Route::get('jadwal-kegiatan-tampil', [JadwalKegiatanController::class, 'tampil'])->name('jadwal-kegiatan.tampil');
+Route::get('jadwal-kegiatan-tampil', [\App\Http\Controllers\JadwalKegiatanController::class, 'tampil'])->name('jadwal-kegiatan.tampil');
 Route::get('layanan-ult/qrcode/{id}/show', [LayananULTController::class, 'showQRCode'])->name('layanan-ult.qrcode.show');
 Route::get('tanda-terima/{id}/download', [TandaTerimaController::class, 'show'])->name('tanda-terima.download');
 
@@ -95,12 +94,20 @@ Route::middleware('auth')->group(function () {
     Route::get('panduan', [PanduanController::class, 'index'])->name('panduan.index');
     Route::get('panduan/{id}/show', [PanduanController::class, 'show'])->name('panduan.detail');
 
+    Route::middleware('role:1')->group(function () {
+        Route::get('backup', [App\Http\Controllers\BackupController::class, 'index'])->name('backup.index');
+        Route::post('backup/create', [App\Http\Controllers\BackupController::class, 'create'])->name('backup.create');
+        Route::get('backup/download/{filename}', [App\Http\Controllers\BackupController::class, 'download'])->name('backup.download');
+        Route::get('backup/extract/{filename}', [App\Http\Controllers\BackupController::class, 'extract'])->name('backup.extract');
+        Route::delete('backup/{filename}', [App\Http\Controllers\BackupController::class, 'destroy'])->name('backup.destroy');
+    });
+
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
     // Gunakan middleware permission untuk group
-    Route::middleware('permission:manage-settings')->group(function () {
-        Route::get('settings', [SettingsController::class, 'index'])->name('settings.index');
-        Route::put('settings/{id}/update', [SettingsController::class, 'update'])->name('settings.update');
+    Route::middleware(['permission:manage-settings', 'role:1'])->group(function () {
+        Route::get('settings', [SettingsController::class, 'index'])->name('settings.index')->middleware('checkrole:1');
+        Route::put('settings/{id}/update', [SettingsController::class, 'update'])->name('settings.update')->middleware('checkrole:1');
     });
 
     Route::middleware('permission:view-permissions')->group(function () {
@@ -131,7 +138,7 @@ Route::middleware('auth')->group(function () {
         Route::delete('users/{id}/delete', [UsersController::class, 'destroy'])->name('users.destroy');
     });
 
-    Route::middleware('permission:manage-panduan')->group(function () {
+    Route::middleware(['permission:manage-panduan', 'role:1'])->group(function () {
         Route::get('panduan/create', [PanduanController::class, 'create'])->name('panduan.create');
         Route::post('panduan/store', [PanduanController::class, 'store'])->name('panduan.store');
 
@@ -145,16 +152,16 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::middleware('permission:manage-jadwal-kegiatan')->group(function () {
-        Route::get('jadwal-kegiatan', [JadwalKegiatanController::class, 'index'])->name('jadwal-kegiatan.index');
-        Route::get('jadwal-kegiatan/data', [JadwalKegiatanController::class, 'showAll'])->name('jadwal-kegiatan.data');
+        Route::get('jadwal-kegiatan', [\App\Http\Controllers\JadwalKegiatanController::class, 'index'])->name('jadwal-kegiatan.index');
+        Route::get('jadwal-kegiatan/data', [\App\Http\Controllers\JadwalKegiatanController::class, 'showAll'])->name('jadwal-kegiatan.data');
 
-        Route::get('jadwal-kegiatan/create', [JadwalKegiatanController::class, 'create'])->name('jadwal-kegiatan.create');
-        Route::post('jadwal-kegiatan/store', [JadwalKegiatanController::class, 'store'])->name('jadwal-kegiatan.store');
+        Route::get('jadwal-kegiatan/create', [\App\Http\Controllers\JadwalKegiatanController::class, 'create'])->name('jadwal-kegiatan.create');
+        Route::post('jadwal-kegiatan/store', [\App\Http\Controllers\JadwalKegiatanController::class, 'store'])->name('jadwal-kegiatan.store');
 
-        Route::get('jadwal-kegiatan/{id}/edit', [JadwalKegiatanController::class, 'edit'])->name('jadwal-kegiatan.edit');
-        Route::put('jadwal-kegiatan/{id}/update', [JadwalKegiatanController::class, 'update'])->name('jadwal-kegiatan.update');
+        Route::get('jadwal-kegiatan/{id}/edit', [\App\Http\Controllers\JadwalKegiatanController::class, 'edit'])->name('jadwal-kegiatan.edit');
+        Route::put('jadwal-kegiatan/{id}/update', [\App\Http\Controllers\JadwalKegiatanController::class, 'update'])->name('jadwal-kegiatan.update');
 
-        Route::delete('jadwal-kegiatan/{id}/delete', [JadwalKegiatanController::class, 'destroy'])->name('jadwal-kegiatan.destroy');
+        Route::delete('jadwal-kegiatan/{id}/delete', [\App\Http\Controllers\JadwalKegiatanController::class, 'destroy'])->name('jadwal-kegiatan.destroy');
     });
 
     Route::middleware('permission:manage-penanggung-jawab-kegiatan')->group(function () {
@@ -381,15 +388,6 @@ Route::middleware('auth')->group(function () {
             'unread_count' => auth()->user()->notifications()->where('is_read', false)->count(),
         ]);
     })->middleware('auth')->name('notifications.unread_count');
-
-    // Backup Database Routes (hanya untuk superadmin)
-    // Route::middleware('role:')->group(function () {
-    // });
-    Route::get('backup', [App\Http\Controllers\BackupController::class, 'index'])->name('backup.index');
-    Route::post('backup/create', [App\Http\Controllers\BackupController::class, 'create'])->name('backup.create');
-    Route::get('backup/download/{filename}', [App\Http\Controllers\BackupController::class, 'download'])->name('backup.download');
-    Route::get('backup/extract/{filename}', [App\Http\Controllers\BackupController::class, 'extract'])->name('backup.extract');
-    Route::delete('backup/{filename}', [App\Http\Controllers\BackupController::class, 'destroy'])->name('backup.destroy');
 });
 
 Route::get('captcha/reload', function () {

@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Ubah Role</x-slot:title>
+    <x-slot:title>Edit Data</x-slot:title>
 
     <x-alert />
     <div class="card p-3">

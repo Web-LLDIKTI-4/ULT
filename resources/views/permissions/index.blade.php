@@ -17,7 +17,7 @@
             <x-slot:body>
                 @foreach ($permissions as $item)
                     <tr>
-                        <td class="text-center">{{ $loop->iteration + ($permissions->currentPage() - 1) * $permissions->perPage() }}</td>
+                        <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->permission_name }}</td>
                         <td></td> {{-- Empty cell for responsive control --}}
                     </tr>

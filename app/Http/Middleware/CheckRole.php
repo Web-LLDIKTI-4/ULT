@@ -18,7 +18,7 @@ class CheckRole
         $userRoleId = Auth::user()->roleid;
 
         if (!in_array($userRoleId, $roles)) {
-            abort(403, 'Kamu tidak memiliki akses halaman ini.');
+            abort(403); // Forbidden
         }
 
         return $next($request);

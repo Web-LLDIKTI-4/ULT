@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Setting</x-slot:title>
+    <x-slot:title>Pengaturan Aplikasi</x-slot:title>
 
     <x-alert />
     <div class="d-flex flex-column">

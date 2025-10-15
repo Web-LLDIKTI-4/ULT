@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Manajemen Pengguna</x-slot:title>
+    <x-slot:title>Data Pengguna</x-slot:title>
 
     <x-alert />
 

@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Tambah Role</x-slot:title>
+    <x-slot:title>Tambah Data</x-slot:title>
 
     <x-alert />
     

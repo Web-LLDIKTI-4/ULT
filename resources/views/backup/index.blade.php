@@ -9,7 +9,7 @@
                 @csrf
                 <x-button type="submit" class="btn-secondary" onclick="return confirm('Apakah Anda yakin ingin membuat backup database?')">
                     <i class="ti ti-download me-1"></i>
-                    Buat Backup Baru
+                    Proses Backup Database
                 </x-button>
             </form>
         </div>

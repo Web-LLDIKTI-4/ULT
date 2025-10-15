@@ -9,7 +9,7 @@
     <meta name="author" content="{{ $setting->instansi }}">
 
     {{-- Title --}}
-    <title>Print Antrian - {{ $setting->instansi }}</title>
+    <title>Cetak Antrian - {{ $setting->instansi }}</title>
 
     {{-- Favicon icon --}}
     @php

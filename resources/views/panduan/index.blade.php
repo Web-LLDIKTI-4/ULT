@@ -3,7 +3,7 @@
 
     <x-alert />
     <div class="card p-3">
-        @if (auth()->user()->roles->id === 1)
+        @if (in_array(auth()->user()->roles->id, [1]))
             <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-5">
                 <x-button 
                     type="button" 

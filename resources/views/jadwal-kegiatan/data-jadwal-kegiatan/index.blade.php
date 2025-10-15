@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Kategori Tamu</x-slot:title>
+    <x-slot:title>Jadwal Kegiatan</x-slot:title>
 
     <x-alert />
     <div class="card p-3">

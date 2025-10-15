@@ -1,6 +1,5 @@
 <x-app>
-    <x-slot:title>Jadwal Kegiatan</x-slot:title>
-    <x-slot:breadcrumb>Edit Kegiatan</x-slot:breadcrumb>
+    <x-slot:title>Edit Data</x-slot:title>
 
     <x-alert />
     <div class="card p-3">

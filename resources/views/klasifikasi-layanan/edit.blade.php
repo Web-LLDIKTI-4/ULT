@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Edit Klasifikasi Layanan</x-slot:title>
+    <x-slot:title>Edit Data</x-slot:title>
 
     <x-alert />
     <div class="card p-3">

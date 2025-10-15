@@ -1,6 +1,5 @@
 <x-app>
-    <x-slot:title>Daftar Layanan Antrian</x-slot:title>
-    <x-slot:breadcrumb>Ubah Loket Antrian</x-slot:breadcrumb>
+    <x-slot:title>Edit Data</x-slot:title>
 
     <x-alert />
     <div class="card p-3">

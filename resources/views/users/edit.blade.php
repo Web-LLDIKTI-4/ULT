@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Edit Pengguna</x-slot:title>
+    <x-slot:title>Edit Data</x-slot:title>
     
     <x-alert />
 

@@ -25,11 +25,6 @@ class PermissionsMiddleware
             }
         }
 
-        abort(403, 'Anda tidak punya akses.');
-        // // You can add additional role-based checks here if needed
-        // if (!$user->hasPermission($permission)) {
-        //     abort(403, 'Anda tidak punya akses.');
-        // }
-        // return $next($request);
+        abort(403); // Forbidden
     }
 }

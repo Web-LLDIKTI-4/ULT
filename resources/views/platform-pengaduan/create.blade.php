@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Tambah Platform Pengaduan</x-slot:title>
+    <x-slot:title>Tambah Data</x-slot:title>
 
     <x-alert />
     <div class="card p-3">
