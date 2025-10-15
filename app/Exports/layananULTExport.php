@@ -58,7 +58,9 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             'Jumlah Berkas',
             'Lampiran',
             'Kelengkapan',
-            'Kekurangan Berkas'
+            'Kekurangan Berkas',
+            'TTD Yang Menyerahkan',
+            'TTD Yang Menerima',
         ];
     }
 
@@ -153,6 +155,8 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
             optional($tanda)->kelengkapan,
             // 23 Kekurangan Berkas - dari layanan_ult langsung
             optional($tanda)->kekurangan,
+            optional($row)->signature_menyerahkan,
+            optional($row)->signature_penerima,
         ];
     }
 
@@ -161,7 +165,7 @@ class LayananULTExport implements FromCollection, WithHeadings, ShouldAutoSize, 
         return [
             AfterSheet::class => function(AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $lastColumn = 'V'; // 25 columns A-Y
+                $lastColumn = 'X'; // 25 columns A-Y
                 $highestRow = $sheet->getHighestRow();
                 $headerRange = 'A1:' . $lastColumn . '1';
                 $sheet->getStyle($headerRange)->applyFromArray([

@@ -136,7 +136,7 @@
                         @enderror
                     </div>
                     <div class="col">
-                        <label for="konsultasi_deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut</label>
+                        <label for="konsultasi_deskripsi_tindaklanjut" class="form-label">Deskripsi Tindak Lanjut <span class="text-danger">*</span></label>
                         <textarea class="form-control @error('deskripsi_tindaklanjut') is-invalid @enderror" id="konsultasi_deskripsi_tindaklanjut" name="deskripsi_tindaklanjut" rows="4" placeholder="Deskripsi Tindak Lanjut">{{ old('deskripsi_tindaklanjut', $layananULT->deskripsi_tindaklanjut) }}</textarea>
                         @error('deskripsi_tindaklanjut')
                             <div class="invalid-feedback">{{ $message }}</div>

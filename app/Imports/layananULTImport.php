@@ -2,39 +2,44 @@
 
 namespace App\Imports;
 
-use App\Models\LayananULT;
-use App\Models\TandaTerima;
-use App\Models\User;
-use App\Models\KlasifikasiLayanan;
-use App\Models\TimKerja;
 use App\Models\JenisLayanan;
 use App\Models\KategoriTamu;
+use App\Models\KlasifikasiLayanan;
+use App\Models\LayananULT;
+use App\Models\LayananUltFilePenyelesaian;
 use App\Models\StatusPengaduan;
 use App\Models\StatusTindakLanjut;
-use App\Models\LayananUltFilePenyelesaian;
+use App\Models\TandaTerima;
+use App\Models\TimKerja;
+use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Carbon\Carbon;
 
 class LayananULTImport implements ToCollection, WithHeadingRow
 {
     protected int $currentUserId;
+
     protected array $errors = [];
+
     public int $importedCount = 0;
+
     protected array $extraFileDirs = []; // additional source directories for bukti files
+
     protected array $fileIndex = []; // mapping normalized filename => full path
+
     protected bool $fileIndexBuilt = false;
 
     public function __construct(int $currentUserId, array $extraFileDirs = [])
     {
         $this->currentUserId = $currentUserId;
         // Normalisasi path (pastikan trailing slash dihilangkan)
-        $this->extraFileDirs = array_values(array_filter(array_map(function($p){
-            $p = rtrim((string)$p, "\\/ ");
+        $this->extraFileDirs = array_values(array_filter(array_map(function ($p) {
+            $p = rtrim((string) $p, '\\/ ');
+
             return is_dir($p) ? $p : null;
         }, $extraFileDirs)));
     }
@@ -43,8 +48,11 @@ class LayananULTImport implements ToCollection, WithHeadingRow
     protected function col($row, array $keys): mixed
     {
         foreach ($keys as $k) {
-            if (isset($row[$k])) return $row[$k];
+            if (isset($row[$k])) {
+                return $row[$k];
+            }
         }
+
         return null;
     }
 
@@ -55,51 +63,73 @@ class LayananULTImport implements ToCollection, WithHeadingRow
         $rowNumber = 1; // heading = baris 1
         foreach ($rows as $row) {
             $rowNumber++;
-            if ($row->filter(fn($v)=> !is_null($v) && $v !== '')->isEmpty()) continue; // skip baris kosong
+            if ($row->filter(fn ($v) => ! is_null($v) && $v !== '')->isEmpty()) {
+                continue;
+            } // skip baris kosong
             try {
-                $pegawaiName     = trim((string)$this->col($row, ['pegawai','nama_pegawai','nama-pegawai','Pegawai']));
-                $jenisLayananName = trim((string)$this->col($row, ['jenis_layanan','jenis-layanan','Jenis Layanan']));
-                $kategoriName    = trim((string)$this->col($row, ['kategori_tamu','kategori-tamu','Kategori Tamu']));
-                $klasifikasiName = trim((string)$this->col($row, ['klasifikasi_layanan','klasifikasi-layanan','Klasifikasi Layanan']));
-                $statusPengName  = trim((string)$this->col($row, ['status_pengaduan','status-pengaduan','Status Pengaduan']));
-                $statusTLName    = trim((string)$this->col($row, ['status_tindak_lanjut','status-tindak-lanjut','Status Tindak Lanjut']));
-                $timKerjaName    = trim((string)$this->col($row, ['tim_kerja','pic_tim_kerja','pic-tim-kerja','Tim Kerja']));
-                $tanggalMasukRaw = $this->col($row, ['tanggal','tanggal_masuk','tanggal-masuk','Tanggal']);
-                $nama            = $this->col($row, ['nama','Nama']);
-                $asal    = $this->col($row, ['asal','nama_instansi','nama-instansi','Asal']);
-                $deskripsiLayanan = $this->col($row, ['deskripsi_layanan','deskripsi-layanan','Deskripsi Layanan']);
-                $deskripsiPeng   = $this->col($row, ['deskripsi_pengaduan','deskripsi-pengaduan','Deskripsi Pengaduan']);
-                $tglTutupRaw     = $this->col($row, ['tanggal_penyelesaian_pengaduan','tanggal-penyelesaian-pengaduan','Tanggal Penyelesaian Pengaduan']);
-                $deskripsiTL     = $this->col($row, ['deskripsi_tindak_lanjut','deskripsi-tindak-lanjut','Deskripsi Tindak Lanjut']);
-                $buktiFlagRaw    = $this->col($row, ['bukti_dokumen','bukti-dokumen','Bukti Dokumen']);
-                $fileListRaw     = $this->col($row, ['file_penyelesaian_pengaduan','daftar_nama_file_bukti','daftar-nama-file-bukti','File Penyelesaian Pengaduan']);
-                $ajukanBerkasRaw = $this->col($row, ['ajukan_berkas','ajukan-berkas','Ajukan Berkas']);
-                $namaBerkas      = $this->col($row, ['nama_berkas','nama-berkas','Nama Berkas']);
-                $jumlahBerkas    = $this->col($row, ['jumlah_berkas','jumlah-berkas','Jumlah Berkas']);
-                $lampiran        = $this->col($row, ['lampiran','Lampiran']);
-                $kelengkapan     = $this->col($row, ['kelengkapan','Kelengkapan']);
-                $kekurangan      = $this->col($row, ['kekurangan_berkas','kekurangan-berkas','Kekurangan Berkas']);
+                $pegawaiName = trim((string) $this->col($row, ['pegawai', 'nama_pegawai', 'nama-pegawai', 'Pegawai']));
+                $jenisLayananName = trim((string) $this->col($row, ['jenis_layanan', 'jenis-layanan', 'Jenis Layanan']));
+                $kategoriName = trim((string) $this->col($row, ['kategori_tamu', 'kategori-tamu', 'Kategori Tamu']));
+                $klasifikasiName = trim((string) $this->col($row, ['klasifikasi_layanan', 'klasifikasi-layanan', 'Klasifikasi Layanan']));
+                $statusPengName = trim((string) $this->col($row, ['status_pengaduan', 'status-pengaduan', 'Status Pengaduan']));
+                $statusTLName = trim((string) $this->col($row, ['status_tindak_lanjut', 'status-tindak-lanjut', 'Status Tindak Lanjut']));
+                $timKerjaName = trim((string) $this->col($row, ['tim_kerja', 'pic_tim_kerja', 'pic-tim-kerja', 'Tim Kerja']));
+                $tanggalMasukRaw = $this->col($row, ['tanggal', 'tanggal_masuk', 'tanggal-masuk', 'Tanggal']);
+                $nama = $this->col($row, ['nama', 'Nama']);
+                $asal = $this->col($row, ['asal', 'nama_instansi', 'nama-instansi', 'Asal']);
+                $deskripsiLayanan = $this->col($row, ['deskripsi_layanan', 'deskripsi-layanan', 'Deskripsi Layanan']);
+                $deskripsiPeng = $this->col($row, ['deskripsi_pengaduan', 'deskripsi-pengaduan', 'Deskripsi Pengaduan']);
+                $tglTutupRaw = $this->col($row, ['tanggal_penyelesaian_pengaduan', 'tanggal-penyelesaian-pengaduan', 'Tanggal Penyelesaian Pengaduan']);
+                $deskripsiTL = $this->col($row, ['deskripsi_tindak_lanjut', 'deskripsi-tindak-lanjut', 'Deskripsi Tindak Lanjut']);
+                $buktiFlagRaw = $this->col($row, ['bukti_dokumen', 'bukti-dokumen', 'Bukti Dokumen']);
+                $fileListRaw = $this->col($row, ['file_penyelesaian_pengaduan', 'daftar_nama_file_bukti', 'daftar-nama-file-bukti', 'File Penyelesaian Pengaduan']);
+                $ajukanBerkasRaw = $this->col($row, ['ajukan_berkas', 'ajukan-berkas', 'Ajukan Berkas']);
+                $namaBerkas = $this->col($row, ['nama_berkas', 'nama-berkas', 'Nama Berkas']);
+                $jumlahBerkas = $this->col($row, ['jumlah_berkas', 'jumlah-berkas', 'Jumlah Berkas']);
+                $lampiran = $this->col($row, ['lampiran', 'Lampiran']);
+                $kelengkapan = $this->col($row, ['kelengkapan', 'Kelengkapan']);
+                $kekurangan = $this->col($row, ['kekurangan_berkas', 'kekurangan-berkas', 'Kekurangan Berkas']);
 
                 // REQUIRED minimal (sesuai kebutuhan aplikasi)
                 $requiredMissing = [];
-                if ($jenisLayananName === '') $requiredMissing[] = 'Jenis Layanan';
-                if ($kategoriName === '') $requiredMissing[] = 'Kategori Tamu';
-                if ($klasifikasiName === '') $requiredMissing[] = 'Klasifikasi Layanan';
-                if ($timKerjaName === '') $requiredMissing[] = 'Tim Kerja';
-                if ($nama === null || $nama === '') $requiredMissing[] = 'Nama';
-                if ($asal === null || $asal === '') $requiredMissing[] = 'Asal';
-                if ($requiredMissing) { $this->errors[] = "Baris {$rowNumber}: Kolom wajib tidak boleh kosong: " . implode(', ', $requiredMissing); continue; }
+                if ($jenisLayananName === '') {
+                    $requiredMissing[] = 'Jenis Layanan';
+                }
+                if ($kategoriName === '') {
+                    $requiredMissing[] = 'Kategori Tamu';
+                }
+                if ($klasifikasiName === '') {
+                    $requiredMissing[] = 'Klasifikasi Layanan';
+                }
+                if ($timKerjaName === '') {
+                    $requiredMissing[] = 'Tim Kerja';
+                }
+                if ($nama === null || $nama === '') {
+                    $requiredMissing[] = 'Nama';
+                }
+                if ($asal === null || $asal === '') {
+                    $requiredMissing[] = 'Asal';
+                }
+                if ($requiredMissing) {
+                    $this->errors[] = "Baris {$rowNumber}: Kolom wajib tidak boleh kosong: ".implode(', ', $requiredMissing);
+
+                    continue;
+                }
 
                 $userId = $this->currentUserId;
                 if ($pegawaiName !== '') {
                     $user = User::where('name', $pegawaiName)->first();
-                    if (!$user) { $this->errors[] = "Baris {$rowNumber}: Nama Pegawai '{$pegawaiName}' tidak ditemukan."; continue; }
+                    if (! $user) {
+                        $this->errors[] = "Baris {$rowNumber}: Nama Pegawai '{$pegawaiName}' tidak ditemukan.";
+
+                        continue;
+                    }
                     $userId = $user->id;
                 }
 
                 $jenisLayanan = JenisLayanan::firstOrCreate(['nama_layanan' => $jenisLayananName]);
-                $kategori    = KategoriTamu::firstOrCreate(['nama_kategori' => $kategoriName]);
-                
+                $kategori = KategoriTamu::firstOrCreate(['nama_kategori' => $kategoriName]);
+
                 // Handle multiple klasifikasi layanan (separated by comma)
                 $klasifikasiIds = [];
                 $klasifikasiNames = array_filter(array_map('trim', explode(',', $klasifikasiName)));
@@ -109,7 +139,7 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                         $klasifikasiIds[] = $klasifikasi->id;
                     }
                 }
-                
+
                 // Handle multiple tim kerja (separated by comma)
                 $timKerjaIds = [];
                 $timKerjaNames = array_filter(array_map('trim', explode(',', $timKerjaName)));
@@ -119,7 +149,7 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                         $timKerjaIds[] = $timKerja->id;
                     }
                 }
-                
+
                 // Status pengaduan dan tindak lanjut (optional untuk non-pengaduan)
                 $statusPeng = null;
                 $statusTL = null;
@@ -131,19 +161,34 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                 }
 
                 $tanggalMasuk = $this->parseDate($tanggalMasukRaw) ?: now()->format('Y-m-d');
-                $tglTutup     = $this->parseDate($tglTutupRaw);
+                $tglTutup = $this->parseDate($tglTutupRaw);
 
-                $buktiFlag = strtoupper(trim((string)($buktiFlagRaw ?? '')));
-                if ($buktiFlag === '') $buktiFlag = 'TIDAK';
-                if (!in_array($buktiFlag, ['ADA','TIDAK'])) { $this->errors[] = "Baris {$rowNumber}: Nilai 'Bukti Dokumen' tidak valid (ADA/TIDAK)."; continue; }
+                $buktiFlag = strtoupper(trim((string) ($buktiFlagRaw ?? '')));
+                if ($buktiFlag === '') {
+                    $buktiFlag = 'TIDAK';
+                }
+                if (! in_array($buktiFlag, ['ADA', 'TIDAK'])) {
+                    $this->errors[] = "Baris {$rowNumber}: Nilai 'Bukti Dokumen' tidak valid (ADA/TIDAK).";
 
-                $ajukanBerkas = strtoupper(trim((string)($ajukanBerkasRaw ?? '')));
-                if ($ajukanBerkas === '') $ajukanBerkas = 'TIDAK';
-                if (!in_array($ajukanBerkas, ['YA','TIDAK'])) { $this->errors[] = "Baris {$rowNumber}: Nilai 'Ajukan Berkas' tidak valid (YA/TIDAK)."; continue; }
+                    continue;
+                }
+
+                $ajukanBerkas = strtoupper(trim((string) ($ajukanBerkasRaw ?? '')));
+                if ($ajukanBerkas === '') {
+                    $ajukanBerkas = 'TIDAK';
+                }
+                if (! in_array($ajukanBerkas, ['YA', 'TIDAK'])) {
+                    $this->errors[] = "Baris {$rowNumber}: Nilai 'Ajukan Berkas' tidak valid (YA/TIDAK).";
+
+                    continue;
+                }
 
                 // Jika flag ADA tapi list file kosong -> error
                 if ($buktiFlag === 'ADA' && (empty($fileListRaw))) {
-                    $this->errors[] = "Baris {$rowNumber}: Bukti Dokumen = ADA tetapi 'Daftar Nama File Bukti' kosong."; continue; }
+                    $this->errors[] = "Baris {$rowNumber}: Bukti Dokumen = ADA tetapi 'Daftar Nama File Bukti' kosong.";
+
+                    continue;
+                }
 
                 $layananULT = LayananULT::create([
                     'userid' => $userId,
@@ -152,22 +197,22 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                     'nama' => $nama,
                     'asal' => $asal, // menggunakan asal
                     'tanggal' => $tanggalMasuk,
-                    'deskripsi_layanan' => ($jenisLayanan->id != 1) ? $deskripsiLayanan : null,
+                    'deskripsi_layanan' =>  $deskripsiLayanan ?: null,
                     'statustindaklanjutid' => $statusTL ? $statusTL->id : null,
                     'deskripsi_tindaklanjut' => $deskripsiTL ?: null,
                     'statuspengaduanid' => $statusPeng ? $statusPeng->id : null,
-                    'deskripsi_pengaduan' => ($jenisLayanan->id == 1) ? $deskripsiPeng : null,
+                    'deskripsi_pengaduan' => $deskripsiPeng ?: null,
                     'tanggal_penyelesaian_pengaduan' => $tglTutup,
-                    'dokumen' => $ajukanBerkas
+                    'dokumen' => $ajukanBerkas,
                 ]);
 
                 // Attach klasifikasi layanan (many-to-many)
-                if (!empty($klasifikasiIds)) {
+                if (! empty($klasifikasiIds)) {
                     $layananULT->klasifikasi_layanan()->attach($klasifikasiIds);
                 }
 
                 // Attach tim kerja (many-to-many)
-                if (!empty($timKerjaIds)) {
+                if (! empty($timKerjaIds)) {
                     $layananULT->tim_kerja()->attach($timKerjaIds);
                 }
 
@@ -186,34 +231,46 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                 }
 
                 // File bukti tindak lanjut
-                if (!empty($fileListRaw)) {
-                    $names = array_filter(array_map('trim', preg_split('/[;,]+/', (string)$fileListRaw)));
+                if (! empty($fileListRaw)) {
+                    $names = array_filter(array_map('trim', preg_split('/[;,]+/', (string) $fileListRaw)));
                     $foundCount = 0;
                     foreach ($names as $fnOriginal) {
-                        if ($fnOriginal === '') continue;
+                        if ($fnOriginal === '') {
+                            continue;
+                        }
                         $fn = $this->sanitizeListedFileName($fnOriginal);
-                        if ($fn === '') continue;
+                        if ($fn === '') {
+                            continue;
+                        }
                         $normalized = $this->normalizeFileName($fn);
                         $source = $this->fileIndex[$normalized] ?? null;
 
                         // Jika tidak ketemu, coba fallback hapus spasi ganda & karakter kutip
-                        if (!$source) {
+                        if (! $source) {
                             $alt = $this->normalizeFileName(str_replace(['"', "'"], '', preg_replace('/\s+/', ' ', $fn)));
-                            if (isset($this->fileIndex[$alt])) { $source = $this->fileIndex[$alt]; $normalized = $alt; }
+                            if (isset($this->fileIndex[$alt])) {
+                                $source = $this->fileIndex[$alt];
+                                $normalized = $alt;
+                            }
                         }
 
-                        if (!$source) {
+                        if (! $source) {
                             // Cari sugesti mirip (berbagi prefix)
                             $suggest = [];
-                            foreach ($this->fileIndex as $k=>$p) { 
-                                if (str_contains($k, substr($normalized,0, min(3, strlen($normalized))))) { 
-                                    $suggest[] = $k; 
-                                    if (count($suggest)>=3) break; 
-                                } 
+                            foreach ($this->fileIndex as $k => $p) {
+                                if (str_contains($k, substr($normalized, 0, min(3, strlen($normalized))))) {
+                                    $suggest[] = $k;
+                                    if (count($suggest) >= 3) {
+                                        break;
+                                    }
+                                }
                             }
                             $msg = "Baris {$rowNumber}: File '{$fnOriginal}' tidak ditemukan.";
-                            if ($suggest) $msg .= ' Contoh nama tersedia: ' . implode(', ', $suggest);
+                            if ($suggest) {
+                                $msg .= ' Contoh nama tersedia: '.implode(', ', $suggest);
+                            }
                             $this->errors[] = $msg;
+
                             continue;
                         }
 
@@ -222,23 +279,24 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                         $publicStoragePath2 = public_path('storage/dokumen-penyelesaian-pengaduan');
                         $isAlreadyInTarget = str_starts_with($source, $publicStoragePath1) || str_starts_with($source, $publicStoragePath2);
 
-                        $finalName = $isAlreadyInTarget ? basename($source) : (Str::random(6) . '_' . basename($source));
-                        if (!$isAlreadyInTarget) {
+                        $finalName = $isAlreadyInTarget ? basename($source) : (Str::random(6).'_'.basename($source));
+                        if (! $isAlreadyInTarget) {
                             $dirTarget = 'dokumen-penyelesaian-pengaduan';
-                            if (!Storage::disk('public')->exists($dirTarget)) {
+                            if (! Storage::disk('public')->exists($dirTarget)) {
                                 Storage::disk('public')->makeDirectory($dirTarget);
                             }
-                            $target = $dirTarget . '/' . $finalName;
+                            $target = $dirTarget.'/'.$finalName;
                             try {
                                 Storage::disk('public')->put($target, file_get_contents($source));
                             } catch (\Throwable $fe) {
-                                $this->errors[] = "Baris {$rowNumber}: Gagal salin file '{$fnOriginal}' => " . $fe->getMessage();
+                                $this->errors[] = "Baris {$rowNumber}: Gagal salin file '{$fnOriginal}' => ".$fe->getMessage();
+
                                 continue;
                             }
                         }
 
-                        $exists = LayananUltFilePenyelesaian::where('layananultid',$layananULT->id)->where('nama_file',$fnOriginal)->exists();
-                        if (!$exists) {
+                        $exists = LayananUltFilePenyelesaian::where('layananultid', $layananULT->id)->where('nama_file', $fnOriginal)->exists();
+                        if (! $exists) {
                             LayananUltFilePenyelesaian::create([
                                 'layananultid' => $layananULT->id,
                                 'nama_file' => $fnOriginal,
@@ -254,15 +312,19 @@ class LayananULTImport implements ToCollection, WithHeadingRow
                     }
                 }
             } catch (\Throwable $e) {
-                $this->errors[] = "Baris {$rowNumber}: " . $e->getMessage();
+                $this->errors[] = "Baris {$rowNumber}: ".$e->getMessage();
             }
         }
-        if ($this->errors) throw new \Exception("Terjadi kesalahan import:\n" . implode("\n", $this->errors));
+        if ($this->errors) {
+            throw new \Exception("Terjadi kesalahan import:\n".implode("\n", $this->errors));
+        }
     }
 
     protected function buildFileIndex(): void
     {
-        if ($this->fileIndexBuilt) return;
+        if ($this->fileIndexBuilt) {
+            return;
+        }
         $dirs = array_merge($this->extraFileDirs, [
             storage_path('app/import_bukti'),
             storage_path('app/public/dokumen-penyelesaian-pengaduan'),
@@ -270,18 +332,26 @@ class LayananULTImport implements ToCollection, WithHeadingRow
         ]);
         $seen = [];
         foreach ($dirs as $d) {
-            if (!$d || !is_dir($d)) continue;
+            if (! $d || ! is_dir($d)) {
+                continue;
+            }
             $real = realpath($d);
-            if (!$real || isset($seen[$real])) continue;
+            if (! $real || isset($seen[$real])) {
+                continue;
+            }
             $seen[$real] = true;
             $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($real, \FilesystemIterator::SKIP_DOTS));
             foreach ($it as $file) {
-                if ($file->isDir()) continue;
+                if ($file->isDir()) {
+                    continue;
+                }
                 $name = basename($file->getFilename());
                 $norm = $this->normalizeFileName($name);
-                if ($norm === '') continue;
+                if ($norm === '') {
+                    continue;
+                }
                 // Simpan hanya pertama kali (prioritas direktori awal urutan)
-                if (!isset($this->fileIndex[$norm])) {
+                if (! isset($this->fileIndex[$norm])) {
                     $this->fileIndex[$norm] = $file->getPathname();
                 }
             }
@@ -293,6 +363,7 @@ class LayananULTImport implements ToCollection, WithHeadingRow
     {
         $n = trim($name);
         $n = preg_replace('/\s+/', ' ', $n);
+
         return mb_strtolower($n);
     }
 
@@ -301,22 +372,43 @@ class LayananULTImport implements ToCollection, WithHeadingRow
         // Hilangkan kutip & karakter kontrol
         $n = trim($name, " \t\n\r\0\x0B\"' ");
         $n = preg_replace('/\s+/', ' ', $n);
+
         return $n;
     }
 
     protected function parseDate($value)
     {
-        if ($value === null || $value === '') return null;
+        if ($value === null || $value === '') {
+            return null;
+        }
         try {
             if (is_numeric($value)) {
-                try { $dt = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value); if ($dt) return $dt->format('Y-m-d'); } catch (\Throwable) {}
-                try { return Carbon::createFromTimestamp((int)$value)->format('Y-m-d'); } catch (\Throwable) {}
+                try {
+                    $dt = \PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value);
+                    if ($dt) {
+                        return $dt->format('Y-m-d');
+                    }
+                } catch (\Throwable) {
+                }
+                try {
+                    return Carbon::createFromTimestamp((int) $value)->format('Y-m-d');
+                } catch (\Throwable) {
+                }
             }
-            $v = trim((string)$value); if ($v==='') return null;
-            foreach (['Y-m-d','d/m/Y','d-m-Y','Y/m/d','m/d/Y','d M Y','d M y','Y-m-d H:i:s'] as $fmt) {
-                try { return Carbon::createFromFormat($fmt, $v)->format('Y-m-d'); } catch (\Throwable) {}
+            $v = trim((string) $value);
+            if ($v === '') {
+                return null;
             }
+            foreach (['Y-m-d', 'd/m/Y', 'd-m-Y', 'Y/m/d', 'm/d/Y', 'd M Y', 'd M y', 'Y-m-d H:i:s'] as $fmt) {
+                try {
+                    return Carbon::createFromFormat($fmt, $v)->format('Y-m-d');
+                } catch (\Throwable) {
+                }
+            }
+
             return Carbon::parse($v)->format('Y-m-d');
-        } catch (\Throwable) { return null; }
+        } catch (\Throwable) {
+            return null;
+        }
     }
 }
