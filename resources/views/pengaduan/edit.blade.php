@@ -412,7 +412,7 @@
                                         <i class="ti ti-plus"></i> Tambah Bukti
                                     </button>
                                     <small class="text-muted d-block mt-2">
-                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: PDF, JPG, PNG, DOC, DOCX
+                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip
                                     </small>
                                 </div>
                             </div>
@@ -478,7 +478,7 @@
                                         <i class="ti ti-plus"></i> Tambah File
                                     </button>
                                     <small class="text-muted d-block mt-2">
-                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: PDF, JPG, PNG, DOC, DOCX
+                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip
                                     </small>
                                 </div>
                             </div>

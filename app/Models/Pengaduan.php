@@ -17,15 +17,15 @@ class Pengaduan extends Model
         'kategoritamuid',
         'statuspengaduanid',
         'statustindaklanjutid',
-        'tanggal_pengaduan',
         'identitas_pelapor',
         'nama_instansi',
         'nomor_agenda',
-        'tanggal_penyelesaian_pengaduan',
         'tanggal_tindaklanjut',
         'bukti_dokumen_tindaklanjut',
         'deskripsi_tindaklanjut',
         'deskripsi_pengaduan',
+        'tanggal_pengaduan',
+        'tanggal_penyelesaian_pengaduan',
     ];
 
     protected $casts = [

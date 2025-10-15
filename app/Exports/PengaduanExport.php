@@ -5,16 +5,18 @@ namespace App\Exports;
 use App\Models\Pengaduan;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\WithHeadings;
-use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Concerns\WithHeadings;
+use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Events\AfterSheet;
 
-class PengaduanExport implements FromCollection, WithHeadings, WithMapping, ShouldAutoSize, WithEvents
+class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping
 {
     protected Authenticatable $user;
+
     protected array $filters;
+
     protected int $rowNumber = 0; // counter for numbering
 
     public function __construct(Authenticatable $user, array $filters = [])
@@ -22,22 +24,22 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
         $this->user = $user;
         // Hilangkan filter kosong sehingga jika user tidak memilih filter apapun -> export semua (sesuai role)
         $this->filters = collect($filters)
-            ->map(fn($v)=> is_string($v) ? trim($v) : $v)
-            ->reject(fn($v)=> $v === null || $v === '')
+            ->map(fn ($v) => is_string($v) ? trim($v) : $v)
+            ->reject(fn ($v) => $v === null || $v === '')
             ->toArray();
-            
+
         // Debug logging
         \Log::info('PengaduanExport initialized', [
             'original_filters' => $filters,
             'processed_filters' => $this->filters,
             'user_id' => $user->id,
-            'user_role' => $user->roles->id ?? null
+            'user_role' => $user->roles->id ?? null,
         ]);
     }
 
     /**
-    * @return \Illuminate\Support\Collection
-    */
+     * @return \Illuminate\Support\Collection
+     */
     public function collection()
     {
         $query = Pengaduan::with([
@@ -49,31 +51,31 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
             'tim_kerja',
             'bukti_tindaklanjut',
             'file_penyelesaian', // tambahkan relasi file penyelesaian
-            'user' // load user untuk nama pegawai
+            'user', // load user untuk nama pegawai
         ])->orderByDesc('created_at');
 
         // Role restriction (role id 1 / 5 = admin level, others only own data)
         $roleId = $this->user->roles->id ?? null;
-        if (!in_array($roleId, [1, 5, 7])) {
+        if (! in_array($roleId, [1, 5, 7])) {
             $query->where('userid', $this->user->id);
         }
 
         // Apply filters
-        if (!empty($this->filters['platformid'])) {
+        if (! empty($this->filters['platformid'])) {
             $query->where('platformid', $this->filters['platformid']);
         }
-        if (!empty($this->filters['statuspengaduanid'])) {
+        if (! empty($this->filters['statuspengaduanid'])) {
             $query->where('statuspengaduanid', $this->filters['statuspengaduanid']);
         }
-        if (!empty($this->filters['statustindaklanjutid'])) {
+        if (! empty($this->filters['statustindaklanjutid'])) {
             $query->where('statustindaklanjutid', $this->filters['statustindaklanjutid']);
         }
-        if (!empty($this->filters['query'])) {
+        if (! empty($this->filters['query'])) {
             $search = $this->filters['query'];
-            $query->where(function($q) use ($search) {
+            $query->where(function ($q) use ($search) {
                 $q->where('identitas_pelapor', 'like', "%{$search}%")
-                  ->orWhere('nama_instansi', 'like', "%{$search}%")
-                  ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
+                    ->orWhere('nama_instansi', 'like', "%{$search}%")
+                    ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
             });
         }
 
@@ -108,26 +110,26 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
     public function map($row): array
     {
         $this->rowNumber++; // increment counter for each row
-        $tglPengaduan = $row->tanggal_pengaduan ? $row->tanggal_pengaduan->format('Y-m-d') : null;
-        $tglPenyelesaian = $row->tanggal_penyelesaian_pengaduan ? $row->tanggal_penyelesaian_pengaduan->format('Y-m-d') : null;
-        $tglTL = $row->tanggal_tindaklanjut ? $row->tanggal_tindaklanjut->format('Y-m-d') : null;
+        $tglPengaduan = $row->tanggal_pengaduan ? $row->tanggal_pengaduan->format('d-m-Y') : null;
+        $tglPenyelesaian = $row->tanggal_penyelesaian_pengaduan ? $row->tanggal_penyelesaian_pengaduan->format('d-m-Y') : null;
+        $tglTL = $row->tanggal_tindaklanjut ? $row->tanggal_tindaklanjut->format('d-m-Y') : null;
         $files = $row->bukti_tindaklanjut ? $row->bukti_tindaklanjut->pluck('file_name') : collect();
-        
+
         // Handle multiple klasifikasi layanan (separated by comma)
-        $klasifikasiLayanan = $row->klasifikasi_layanan 
+        $klasifikasiLayanan = $row->klasifikasi_layanan
             ? $row->klasifikasi_layanan->pluck('nama_klasifikasi')->implode(', ')
             : '';
-            
+
         // Handle multiple PIC tim kerja (separated by comma)
-        $picTimKerja = $row->tim_kerja 
+        $picTimKerja = $row->tim_kerja
             ? $row->tim_kerja->pluck('nama_tim')->implode(', ')
             : '';
-        
+
         // Handle file penyelesaian pengaduan
-        $filePenyelesaian = $row->file_penyelesaian 
+        $filePenyelesaian = $row->file_penyelesaian
             ? $row->file_penyelesaian->pluck('nama_file')->implode(', ')
             : '';
-        
+
         return [
             $this->rowNumber,
             optional($row->user)->name,
@@ -147,20 +149,20 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
             $row->deskripsi_tindaklanjut,
             $row->bukti_dokumen_tindaklanjut,
             $files->implode(', '),
-            $filePenyelesaian
+            $filePenyelesaian,
         ];
     }
 
     public function registerEvents(): array
     {
         return [
-            AfterSheet::class => function(AfterSheet $event) {
+            AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
                 $lastColumn = 'S'; // 19 kolom A-S
                 $highestRow = $sheet->getHighestRow();
 
                 // Style header: bold + background color + center
-                $headerRange = 'A1:' . $lastColumn . '1';
+                $headerRange = 'A1:'.$lastColumn.'1';
                 $sheet->getStyle($headerRange)->applyFromArray([
                     'font' => [
                         'bold' => true,
@@ -181,9 +183,9 @@ class PengaduanExport implements FromCollection, WithHeadings, WithMapping, Shou
 
                 // Center kolom No (kolom A) untuk semua baris data
                 if ($highestRow > 1) {
-                    $sheet->getStyle('A2:A' . $highestRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+                    $sheet->getStyle('A2:A'.$highestRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
                 }
-            }
+            },
         ];
     }
 }

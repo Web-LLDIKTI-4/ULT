@@ -93,6 +93,7 @@ class PengaduanController extends Controller
 
             'statuspengaduanid' => 'required',
             'deskripsi_pengaduan' => 'required',
+            'tanggal_pengaduan' => 'required',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
 
             'bukti_tindaklanjut_file_list.*' => 'required_if:bukti_tindaklanjut,1|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
@@ -107,6 +108,7 @@ class PengaduanController extends Controller
             'timkerjaid.required' => 'Tim kerja harus dipilih.',
             'timkerjaid.min' => 'Minimal pilih satu tim kerja.',
             'timkerjaid.*.exists' => 'Tim kerja tidak valid.',
+
             'identitas_pelapor_instagram.required_if' => 'Identitas pelapor Instagram harus diisi.',
             'identitas_pelapor_whatsapp.required_if' => 'Identitas pelapor WhatsApp harus diisi.',
             'identitas_pelapor_email.required_if' => 'Identitas pelapor Email harus diisi.',
@@ -114,14 +116,18 @@ class PengaduanController extends Controller
             'identitas_pelapor_empat.required_if' => 'Identitas pelapor Empat harus diisi.',
             'identitas_pelapor_lainnya.required_unless' => 'Identitas pelapor harus diisi.',
             'nomor_agenda.required_if' => 'Nomor agenda harus diisi untuk platform ini.',
+
             'nama_instansi.required' => 'Nama instansi harus diisi.',
-            'tanggal_pengaduan.required' => 'Tanggal pengaduan harus diisi.',
-            'deskripsi_pengaduan.required' => 'Deskripsi pengaduan harus diisi.',
-            'statuspengaduanid.required' => 'Status pengaduan harus dipilih.',
+
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
             'tanggal_tindaklanjut.required' => 'Tanggal tindak lanjut harus diisi.',
             'deskripsi_tindaklanjut.required' => 'Deskripsi tindak lanjut harus diisi.',
+
+            'statuspengaduanid.required' => 'Status pengaduan harus dipilih.',
+            'deskripsi_pengaduan.required' => 'Deskripsi pengaduan harus diisi.',
+            'tanggal_pengaduan.required' => 'Tanggal pengaduan harus diisi.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
+
             'bukti_tindaklanjut_file_list.*.max' => 'Ukuran file maksimal 10MB.',
             'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xls, xlsx, zip.',
             'file_penyelesaian_list.*.max' => 'Ukuran file maksimal 10MB.',
@@ -152,6 +158,7 @@ class PengaduanController extends Controller
             'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut,
             'statuspengaduanid' => $request->statuspengaduanid,
             'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
+            'tanggal_pengaduan' => $request->tanggal_pengaduan,
             'tanggal_penyelesaian_pengaduan' => $request->statuspengaduanid == '2' ? $request->tanggal_penyelesaian_pengaduan : null,
             'bukti_dokumen_tindaklanjut' => $request->statustindaklanjutid == '1' ? $buktiDokumenFlag : 'TIDAK',
         ]);
@@ -301,6 +308,7 @@ class PengaduanController extends Controller
 
             'statuspengaduanid' => 'required',
             'deskripsi_pengaduan' => 'required',
+            'tanggal_pengaduan' => 'required',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
 
             'bukti_tindaklanjut_file_list.*' => 'required_if:bukti_tindaklanjut,1|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
@@ -315,6 +323,7 @@ class PengaduanController extends Controller
             'timkerjaid.required' => 'Tim kerja harus dipilih.',
             'timkerjaid.min' => 'Minimal pilih satu tim kerja.',
             'timkerjaid.*.exists' => 'Tim kerja tidak valid.',
+
             'identitas_pelapor_instagram.required_if' => 'Identitas pelapor Instagram harus diisi.',
             'identitas_pelapor_whatsapp.required_if' => 'Identitas pelapor WhatsApp harus diisi.',
             'identitas_pelapor_email.required_if' => 'Identitas pelapor Email harus diisi.',
@@ -322,14 +331,18 @@ class PengaduanController extends Controller
             'identitas_pelapor_empat.required_if' => 'Identitas pelapor Empat harus diisi.',
             'identitas_pelapor_lainnya.required_unless' => 'Identitas pelapor harus diisi.',
             'nomor_agenda.required_if' => 'Nomor agenda harus diisi untuk platform ini.',
+
             'nama_instansi.required' => 'Nama instansi harus diisi.',
-            'tanggal_pengaduan.required' => 'Tanggal pengaduan harus diisi.',
-            'deskripsi_pengaduan.required' => 'Deskripsi pengaduan harus diisi.',
-            'statuspengaduanid.required' => 'Status pengaduan harus dipilih.',
+
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
             'tanggal_tindaklanjut.required' => 'Tanggal tindak lanjut harus diisi.',
             'deskripsi_tindaklanjut.required' => 'Deskripsi tindak lanjut harus diisi.',
+
+            'statuspengaduanid.required' => 'Status pengaduan harus dipilih.',
+            'deskripsi_pengaduan.required' => 'Deskripsi pengaduan harus diisi.',
+            'tanggal_pengaduan.required' => 'Tanggal pengaduan harus diisi.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
+
             'bukti_tindaklanjut_file_list.*.max' => 'Ukuran file maksimal 10MB.',
             'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xls, xlsx, zip.',
             'file_penyelesaian_list.*.max' => 'Ukuran file maksimal 10MB.',
@@ -348,8 +361,6 @@ class PengaduanController extends Controller
         $buktiDokumenFlag = $request->boolean('sertakan_bukti_tindaklanjut') ? 'ADA' : 'TIDAK';
 
         $pengaduan->update([
-            // userid tidak diubah karena user pembuat tidak boleh berubah
-            'userid' => auth()->id(),
             'platformid' => $request->platformid,
             'kategoritamuid' => $request->kategoritamuid,
             'identitas_pelapor' => $identitas,
@@ -360,6 +371,7 @@ class PengaduanController extends Controller
             'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut,
             'statuspengaduanid' => $request->statuspengaduanid,
             'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
+            'tanggal_pengaduan' => $request->tanggal_pengaduan,
             'tanggal_penyelesaian_pengaduan' => $request->statuspengaduanid == '2' ? $request->tanggal_penyelesaian_pengaduan : null,
             'bukti_dokumen_tindaklanjut' => $request->statustindaklanjutid == '1' ? $buktiDokumenFlag : 'TIDAK',
         ]);
