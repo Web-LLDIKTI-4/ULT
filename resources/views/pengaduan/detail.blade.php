@@ -151,7 +151,7 @@
                 </tr>
             </table>
             <div class="text-end">
-                @if (in_array(auth()->user()->roles->id, [1, 3, 7]))
+                @if (in_array(auth()->user()->roles->id, [3, 7]))
                     {{-- Show edit button if status is Buka or Ditolak and user is admin --}}
                     <x-button type="button" onclick="window.location.href='{{ route('pengaduan.edit', $pengaduan->id) }}'" class="btn btn-primary">
                         <i class="ti ti-pencil"></i> Edit

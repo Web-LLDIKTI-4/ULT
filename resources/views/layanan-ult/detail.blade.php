@@ -153,7 +153,7 @@
                 </tr>
             </table>
             <div class="text-end">
-                @if (in_array(auth()->user()->roles->id, [1, 4, 7]))
+                @if (in_array(auth()->user()->roles->id, [4, 7]))
                     <x-button type="button" onclick="window.location.href='{{ route('ult.edit', $layananULT->id) }}'" class="btn btn-primary">
                         <i class="ti ti-pencil"></i> Edit
                     </x-button>
