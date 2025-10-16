@@ -3,7 +3,7 @@
 
     @if (in_array(auth()->user()->roleid, [1, 3, 5, 7]))
         <div class="card p-3">
-            <h1>DATA PENGADUAN <br /> UNIT LAYANAN TERPADU LLDIKTI WILAYAH IV</h1>
+            <h1>DATA PENGADUAN <br /> UNIT LAYANAN TERPADU {{ $setting->instansi }}</h1>
         </div>
         <div class="card p-3">
             <h5 class="text-muted text-center mb-3">Total Data Pengaduan Per Bulan {{ date('F') }} Tahun {{ date('Y') }}</h5>
@@ -32,7 +32,7 @@
 
     @if (in_array(auth()->user()->roleid, [1, 4, 5, 7]))
         <div class="card p-3">
-            <h1>DATA LAYANAN TAMU <br /> UNIT LAYANAN TERPADU LLDIKTI WILAYAH IV</h1>
+            <h1>DATA LAYANAN TAMU <br /> UNIT LAYANAN TERPADU {{ $setting->instansi }}</h1>
         </div>
         <div class="card p-3">
             <h5 class="text-muted text-center mb-3">Jumlah Total Layanan Per Bulan Tahun {{ date('Y') }}</h5>
@@ -53,7 +53,15 @@
 
     @if (in_array(auth()->user()->roleid, [1, 2]))
         <div class="card p-3">
-            <h1>DATA PENGAJUAN AUDIENSI <br /> UNIT LAYANAN TERPADU LLDIKTI WILAYAH IV</h1>
+            <h1>DATA REKAPITULASI AUDIENSI <br /> UNIT LAYANAN TERPADU {{ $setting->instansi }}</h1>
+        </div>
+        <div class="card p-3 col">
+            <h5 class="text-muted text-center">Total Rekapitulasi Audiensi Tiap Bulan Tahun {{ date('Y') }}</h5>
+            <div id="chart-line-total-rekap-audiensi-every-month-this-year" class="position-relative"></div>
+        </div>
+
+        {{-- <div class="card p-3">
+            <h1>DATA PENGAJUAN AUDIENSI <br /> UNIT LAYANAN TERPADU {{ $setting->instansi }}</h1>
         </div>
         <div class="card p-3 col">
             <h5 class="text-muted text-center">Total Pengajuan Audiensi Tiap Bulan Tahun {{ date('Y') }}</h5>
@@ -71,7 +79,7 @@
                     <div id="chart-pie-count-every-status-every-months-this-year" class="position-relative"></div>
                 </div>
             </div>
-        </div>
+        </div> --}}
     @endif
 
     <style>
@@ -585,6 +593,88 @@
             noData: { text: 'Tidak ada data' }
             }).render();
         }
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Line chart: jumlah rekap audiensi tiap bulan di tahun sekarang
+            const rekapAudiensi = @json($rekapAudiensi);
+            const now = new Date();
+            const year = now.getFullYear();
+            const monthLabels = [
+                'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+            ];
+            const customMonthLabels = @json($customMonthLabels ?? []);
+            const totalSeriesLabel = @json($totalrekapAudiensiLabel ?? 'Total Rekapitulasi Audiensi');
+            const finalMonthLabels = (Array.isArray(customMonthLabels) && customMonthLabels.length === 12)
+                ? customMonthLabels
+                : monthLabels;
+            const totalPerMonth = Array.from({ length: 12 }, (_, i) => {
+                const monthNum = (i + 1).toString().padStart(2, '0');
+                return rekapAudiensi.filter(item => {
+                    if (!item?.created_at) return false;
+                    const parts = item.created_at.split('-');
+                    return parts[0] == year && parts[1] == monthNum;
+                }).length;
+            });
+            const totalChartEl = document.getElementById('chart-line-total-rekap-audiensi-every-month-this-year');
+            if (window.ApexCharts && totalChartEl) {
+                new ApexCharts(totalChartEl, {
+                    chart: {
+                        type: "area",
+                        fontFamily: 'inherit',
+                        height: 350,
+                        parentHeightOffset: 0,
+                        toolbar: { show: false },
+                        animations: { enabled: false }
+                    },
+                    plotOptions: {
+                        area: { fillTo: 'origin' }
+                    },
+                    stroke: {
+                        width: 3,
+                        curve: "straight",
+                        lineCap: "round"
+                    },
+                    fill: {
+                        type: 'gradient',
+                        gradient: {
+                            shadeIntensity: 0.4,
+                            opacityFrom: 0.6,
+                            opacityTo: 0.1,
+                            stops: [0, 100]
+                        }
+                    },
+                    series: [{
+                        name: totalSeriesLabel,
+                        data: totalPerMonth
+                    }],
+                    colors: [getComputedStyle(document.documentElement).getPropertyValue('--tblr-primary').trim() || '#0d6dfc'],
+                    tooltip: { theme: 'dark' },
+                    grid: {
+                        padding: { top: -20, right: 0, left: -4, bottom: -4 },
+                        strokeDashArray: 4
+                    },
+                    xaxis: {
+                        categories: finalMonthLabels,
+                        labels: { padding: 0 },
+                        tooltip: { enabled: false },
+                        type: 'category'
+                    },
+                    yaxis: {
+                        labels: { padding: 4 }
+                    },
+                    legend: {
+                        show: true,
+                        position: 'bottom',
+                        offsetY: 12,
+                        markers: { width: 10, height: 10, radius: 100 },
+                        itemMargin: { horizontal: 8, vertical: 8 }
+                    },
+                    noData: { text: 'Tidak ada data' }
+                }).render();
+            }
         });
     </script>
 </x-app>

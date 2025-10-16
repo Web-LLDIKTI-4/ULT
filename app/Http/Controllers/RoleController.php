@@ -12,6 +12,7 @@ class RoleController extends Controller
     public function index(Request $request)
     {
         $roles = \App\Models\Role::orderByDesc('created_at')->get();
+
         return view('roles.index', compact('roles'));
     }
 
@@ -21,6 +22,7 @@ class RoleController extends Controller
     public function create()
     {
         $permissions = \App\Models\Permissions::get();
+
         return view('roles.create', compact('permissions'));
     }
 
@@ -31,10 +33,10 @@ class RoleController extends Controller
     {
         $request->validate([
             'jenis_role' => 'required|max:100',
-            'permissions' => 'required|array'
+            'permissions' => 'required|array',
         ], [
             'jenis_role.required' => 'Jenis role harus diisi.',
-            'permissions.required' => 'Pilih minimal satu hak akses.'
+            'permissions.required' => 'Pilih minimal satu hak akses.',
         ]);
 
         $role = \App\Models\Role::create(['jenis_role' => $request->jenis_role]);
@@ -60,7 +62,7 @@ class RoleController extends Controller
         $permissions = \App\Models\Permissions::get();
         $selectedPermissions = $role->permissions->pluck('id')->toArray();
 
-        return view('roles.update', compact('role', 'permissions', 'selectedPermissions'));
+        return view('roles.edit', compact('role', 'permissions', 'selectedPermissions'));
     }
 
     /**
@@ -70,10 +72,10 @@ class RoleController extends Controller
     {
         $request->validate([
             'jenis_role' => 'required|max:100',
-            'permissions' => 'required|array'
+            'permissions' => 'required|array',
         ], [
             'jenis_role.required' => 'Jenis role harus diisi.',
-            'permissions.required' => 'Pilih minimal satu hak akses.'
+            'permissions.required' => 'Pilih minimal satu hak akses.',
         ]);
 
         $role = \App\Models\Role::findOrFail($id);

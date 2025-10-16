@@ -166,6 +166,15 @@ class DashboardController extends Controller
         
         $pengajuan = $pengajuanQuery->get();
 
+        // Data pengajuan audiensi (untuk chart pengajuan)
+        $rekapAudiensiQuery = \App\Models\RekapitulasiAudiensi::whereYear('created_at', date('Y'));
+        
+        if (!$isAdminOrSuperAdmin) {
+            $rekapAudiensiQuery->where('userid', $currentUser->id);
+        }
+        
+        $rekapAudiensi = $rekapAudiensiQuery->get();
+
         return view('dashboard.index', [
             'pengaduan_bulanan' => $layanan_bulanan,
             'pengaduan_per_jenis_bulanan' => $layanan_per_jenis_bulanan,
@@ -176,6 +185,7 @@ class DashboardController extends Controller
             'topKlasifikasi' => $topKlasifikasi,
             'timkerja_chart' => $timkerja_chart,
             'pengajuan' => $pengajuan,
+            'rekapAudiensi' => $rekapAudiensi,
         ]);
     }
 }
