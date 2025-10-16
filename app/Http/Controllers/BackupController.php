@@ -67,13 +67,13 @@ class BackupController extends Controller
             if ($mysqldumpPath) {
                 // Gunakan mysqldump langsung ke gzip untuk menghindari masalah encoding
                 $command = sprintf(
-                    '"%s" --user=%s --password=%s --host=%s --port=%s --single-transaction --routines --triggers --set-gtid-purged=OFF --add-drop-table --lock-tables=false --no-tablespaces --default-character-set=utf8mb4 %s 2>/dev/null | gzip > "%s"',
+                    '"%s" --user=%s --password=%s --host=%s --port=%s ... %s 2>/dev/null | gzip > "%s"',
                     $mysqldumpPath,
-                    config('database.connections.mysql.username'),
-                    config('database.connections.mysql.password'),
-                    config('database.connections.mysql.host'),
+                    escapeshellarg(config('database.connections.mysql.username')),
+                    escapeshellarg(config('database.connections.mysql.password')),
+                    escapeshellarg(config('database.connections.mysql.host')),
                     config('database.connections.mysql.port'),
-                    config('database.connections.mysql.database'),
+                    escapeshellarg(config('database.connections.mysql.database')),
                     $compressedBackupPath
                 );
 
@@ -81,13 +81,13 @@ class BackupController extends Controller
                 if (PHP_OS_FAMILY === 'Windows') {
                     // Buat SQL file dulu, lalu compress
                     $sqlCommand = sprintf(
-                        '"%s" --user=%s --password=%s --host=%s --port=%s --single-transaction --routines --triggers --set-gtid-purged=OFF --add-drop-table --lock-tables=false --no-tablespaces --default-character-set=utf8mb4 %s > "%s" 2>nul',
+                        '"%s" --user=%s --password=%s --host=%s --port=%s ...',
                         $mysqldumpPath,
-                        config('database.connections.mysql.username'),
-                        config('database.connections.mysql.password'),
-                        config('database.connections.mysql.host'),
+                        escapeshellarg(config('database.connections.mysql.username')),
+                        escapeshellarg(config('database.connections.mysql.password')),
+                        escapeshellarg(config('database.connections.mysql.host')),
                         config('database.connections.mysql.port'),
-                        config('database.connections.mysql.database'),
+                        escapeshellarg(config('database.connections.mysql.database')),
                         $sqlBackupPath
                     );
 
