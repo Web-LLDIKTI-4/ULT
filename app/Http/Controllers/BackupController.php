@@ -32,7 +32,10 @@ class BackupController extends Controller
                     'filename' => $filename,
                     'path' => $file,
                     'size' => $this->formatBytes($size),
-                    'created_at' => Carbon::createFromTimestamp($lastModified)->format('d M Y H:i:s'),
+                    // UBAH BAGIAN INI - Gunakan setTimezone
+                    'created_at' => Carbon::createFromTimestamp($lastModified)
+                        ->setTimezone('Asia/Jakarta')
+                        ->format('Y-m-d H:i:s'),
                     'is_compressed' => $isCompressed,
                     'type' => $isCompressed ? 'Compressed SQL (Gzip)' : 'SQL'
                 ];

@@ -18,11 +18,8 @@
         <x-datatable 
             id="jadwalKegiatanTable" 
             :data="$backups" 
-            :custom-search="true"
-            :custom-length="true"
-            :length-options="[5, 10, 25, 50, 100]"
-            paging="true"
-            themeColor="{{ $setting->theme_color }}"
+            :pageLength="10"
+            :paging="false"
             :columns="[
                 ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
                 ['title' => 'File', 'priority' => 3],
