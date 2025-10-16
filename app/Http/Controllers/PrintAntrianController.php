@@ -36,7 +36,7 @@ class PrintAntrianController extends Controller
 
         try {
             // 🔌 Hubungkan ke printer via IP LAN
-            $connector = new NetworkPrintConnector('192.168.123.100', 9100);
+            $connector = new NetworkPrintConnector(env('PRINTER_IP'), 9100);
             $printer = new Printer($connector);
 
             // 🖼️ Cetak logo

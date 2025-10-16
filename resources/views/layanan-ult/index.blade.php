@@ -12,42 +12,28 @@
     </div>
     @enderror
     <div class="card p-3">
-        {{-- OPERATOR ULT dan SUPERADMIN --}}
-        @if (in_array(auth()->user()->roles->id, [1, 4, 7]))
-            <div class="d-flex flex-column flex-md-row justify-content-end gap-3 mb-5">
-                <x-button 
-                    type="button"
-                    class="btn-primary"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalFileImport"
-                >
-                    <i class="ti ti-file-import"></i> Import
-                </x-button>
-                <x-modal-file-import 
-                    action="{{ route('ult.import') }}" 
-                    id="modalFileImport" 
-                    title="Import Data Layanan ULT" 
-                    accept=".xlsx,.xls,.csv,.zip" 
-                    label="Pilih file Excel/CSV/ZIP"
-                    note="Untuk import dengan file, gunakan format ZIP yang berisi file Excel dan folder 'dokumen-penyelesaian-pengaduan'"
-                    template_link_zip="{{ asset('templates/template_layanan-ult.zip') }}"
-                    template_link="{{ asset('templates/template_layanan-ult.xlsx') }}"
-                    />
-
-                <x-export-button 
-                    tableId="ultTable" 
-                    exportUrl="{{ route('ult.export') }}"
-                    :mappingData="[
-                        'jenis_layanan' => [
-                            'collection' => $jenis_layanan,
-                            'keyField' => 'id',
-                            'nameField' => 'nama_layanan',
-                            'paramName' => 'jenislayananid'
-                        ]
-                    ]" 
-                />
-            </div>
-        @endif
+        <x-header-button-data 
+            :create_route="'ult.create'" 
+            :import_route="'ult.import'" 
+            title="Import Data Layanan ULT"
+            accept=".xlsx,.xls,.csv,.zip"
+            label="Pilih file Excel/CSV/ZIP"
+            :export_route="'ult.export'" 
+            :template="'template_layanan-ult.xlsx'"
+            :template_zip="'template_layanan-ult.zip'"
+            table_id="ultTable"
+            :mapping_data="[
+                'jenis_layanan' => [
+                    'collection' => $jenis_layanan,
+                    'keyField' => 'id',
+                    'nameField' => 'nama_layanan',
+                    'paramName' => 'jenislayananid'
+                ]
+            ]"
+            :role_akses="[4, 7]"
+            :can_create="[4]"
+            :is_import_export="true"
+        />
         
         {{-- Datatables --}}
         <x-datatable

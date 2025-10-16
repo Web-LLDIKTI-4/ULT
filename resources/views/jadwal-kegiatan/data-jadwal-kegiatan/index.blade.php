@@ -19,6 +19,14 @@
                 <i class="ti ti-calendar"></i> Lihat Versi Kalendar
             </x-button>
         </div>
+        
+        <x-header-button-data 
+            :create_route="'jadwal-kegiatan.create'" 
+            table_id="jadwalKegiatanTable"
+            :role_akses="[2]"
+            :can_create="[2]"
+            :is_import_export="false"
+        />
 
         {{-- Datatable --}}
         <x-datatable 

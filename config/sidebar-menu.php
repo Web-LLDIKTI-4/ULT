@@ -1,0 +1,198 @@
+<?php
+
+return [
+    [
+        'title' => 'Dashboard',
+        'route' => 'dashboard.index',
+        'icon' => 'ti ti-layout-dashboard',
+        'roles' => [1, 2, 3, 4, 5, 7], // optional
+        // 'permission' => 'view-dashboard', // optional
+    ],
+    [
+        'section' => 'Master Data',
+        'permission' => [
+            'manage-kategori-tamu',
+            'manage-klasifikasi-layanan',
+            'manage-jenis-layanan',
+            'manage-platform-pengaduan',
+            'manage-status-tindaklanjut',
+            'manage-status-pengaduan',
+            'manage-tim-kerja',
+            'manage-penanggung-jawab-kegiatan'], // optional
+    ],
+    [
+        'title' => 'Kategori Tamu',
+        'route' => 'kategori-tamu.index',
+        'icon' => 'ti ti-user',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-kategori-tamu', // optional
+    ],
+    [
+        'title' => 'Klasifikasi Layanan',
+        'route' => 'klasifikasi-layanan.index',
+        'icon' => 'ti ti-list-tree',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-klasifikasi-layanan', // optional
+    ],
+    [
+        'title' => 'Jenis Layanan',
+        'route' => 'jenis-layanan.index',
+        'icon' => 'ti ti-headset',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-jenis-layanan', // optional
+    ],
+    [
+        'title' => 'Platform Pengaduan',
+        'route' => 'platform-pengaduan.index',
+        'icon' => 'ti ti-api-app',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-platform-pengaduan', // optional
+    ],
+    [
+        'title' => 'Status Tindak Lanjut',
+        'route' => 'status-tindaklanjut.index',
+        'icon' => 'ti ti-abacus',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-status-tindaklanjut', // optional
+    ],
+    [
+        'title' => 'Status Pengaduan',
+        'route' => 'status-pengaduan.index',
+        'icon' => 'ti ti-progress-help',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-status-pengaduan', // optional
+    ],
+    [
+        'title' => 'PIC Tim Kerja',
+        'route' => 'tim-kerja.index',
+        'icon' => 'ti ti-users',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-tim-kerja', // optional
+    ],
+    [
+        'title' => 'PJ Kegiatan',
+        'route' => 'penanggung-jawab-kegiatan.index',
+        'icon' => 'ti ti-user-exclamation',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-penanggung-jawab-kegiatan', // optional
+    ],
+    [
+        'section' => 'Manajemen Pengguna',
+        'permission' => ['view-permissions', 'manage-roles', 'manage-users'], // optional
+    ],
+    [
+        'title' => 'Hak Akses',
+        'route' => 'permissions.index',
+        'icon' => 'ti ti-lock',
+        // 'roles' => [1], // optional
+        'permission' => 'view-permissions', // optional
+    ],
+    [
+        'title' => 'Role',
+        'route' => 'roles.index',
+        'icon' => 'ti ti-shield-check',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-roles', // optional
+    ],
+    [
+        'title' => 'Pengguna',
+        'route' => 'users.index',
+        'icon' => 'ti ti-users-group',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-users', // optional
+    ],
+    [
+        'section' => 'Sistem',
+        'roles' => [1], // optional
+    ],
+    [
+        'title' => 'Backup Database',
+        'route' => 'backup.index',
+        'icon' => 'ti ti-database',
+        'roles' => [1], // optional
+        // 'permission' => 'manage-backup', // optional
+    ],
+    [
+        'section' => 'Data Rekapitulasi Audiensi',
+        'permission' => ['manage-rekapitulasi-audiensi'], // optional
+    ],
+    [
+        'title' => 'Rekapitulasi Audiensi',
+        'route' => 'rekapitulasi-audiensi.index',
+        'icon' => 'ti ti-report',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-rekapitulasi-audiensi', // optional
+    ],
+    [
+        'section' => 'Jadwal Kegiatan',
+        'permission' => ['manage-jadwal-kegiatan'], // optional
+    ],
+    [
+        'title' => 'Jadwal Kegiatan',
+        'route' => 'jadwal-kegiatan.data',
+        'icon' => 'ti ti-calendar-event',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-jadwal-kegiatan', // optional
+    ],
+    [
+        'section' => 'Pengaduan Pelayanan Publik',
+        'permission' => ['manage-pengaduan'], // optional
+    ],
+    [
+        'title' => 'Data Pengaduan',
+        'route' => 'pengaduan.index',
+        'icon' => 'ti ti-database',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-pengaduan', // optional
+    ],
+    [
+        'section' => 'layanan ULT',
+        'permission' => ['manage-ult'], // optional
+    ],
+    [
+        'title' => 'Data Layanan ULT',
+        'route' => 'ult.index',
+        'icon' => 'ti ti-database',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-ult', // optional
+    ],
+    [
+        'section' => 'Antrian',
+        'permission' => ['manage-antrian'], // optional
+    ],
+    [
+        'title' => 'Antrian',
+        'route' => 'antrian.index',
+        'icon' => 'ti ti-refresh-dot',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-antrian', // optional
+    ],
+    [
+        'title' => 'Loket',
+        'route' => 'antrian.loket.index',
+        'icon' => 'ti ti-columns',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-antrian', // optional
+    ],
+    [
+        'section' => 'Data Buku Register Pelayanan Informasi Publik',
+        'permission' => ['manage-buku-register-pelayanan-informasi-publik'], // optional
+    ],
+    [
+        'title' => 'Data Buku Register',
+        'route' => 'buku-register-pelayanan-informasi-publik.index',
+        'icon' => 'ti ti-bookmarks',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-buku-register-pelayanan-informasi-publik', // optional
+    ],
+    [
+        'section' => 'Panduan Pengguna',
+    ],
+    [
+        'title' => 'Panduan',
+        'route' => 'panduan.index',
+        'icon' => 'ti ti-book',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        // 'permission' => 'view-panduan', // optional
+    ],
+];

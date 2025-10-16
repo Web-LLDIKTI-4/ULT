@@ -355,20 +355,20 @@ Route::middleware('auth')->group(function () {
         Route::delete('antrian/services/{id}/delete', [ServicesController::class, 'destroy'])->name('antrian.services.destroy');
     });
 
-    Route::middleware('permissions:sekretaris-pimpinan')->group(function () {
+    Route::middleware('permissions:manage-rekapitulasi-audiensi')->group(function () {
         // Route::get('sekretaris', [SekretarisController::class, 'index'])->name('sekretaris.index');
         // Route::get('sekretaris/pengajuan/{id}', [PengajuanAudiensiController::class, 'showPengajuan'])->name('pengajuan.show');
         // Route::put('sekretaris/pengajuan/{id}/cancel', [\App\Http\Controllers\PengajuanAudiensiController::class, 'pembatalan'])->name('pengajuan.cancel');
 
-        Route::get('sekretaris/rekapitulasi-audiensi', [\App\Http\Controllers\SekretarisController::class, 'rekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi');
-        Route::get('sekretaris/rekapitulasi-audiensi/create', [\App\Http\Controllers\SekretarisController::class, 'createRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.create');
-        Route::post('sekretaris/rekapitulasi-audiensi/store', [\App\Http\Controllers\SekretarisController::class, 'storeRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.store');
-        Route::get('sekretaris/rekapitulasi-audiensi/{id}/show', [\App\Http\Controllers\SekretarisController::class, 'showRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.show');
-        Route::get('sekretaris/rekapitulasi-audiensi/{id}/edit', [\App\Http\Controllers\SekretarisController::class, 'editRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.edit');
-        Route::put('sekretaris/rekapitulasi-audiensi/{id}/update', [\App\Http\Controllers\SekretarisController::class, 'updateRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.update');
-        Route::delete('sekretaris/rekapitulasi-audiensi/{id}/delete', [\App\Http\Controllers\SekretarisController::class, 'destroyRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.destroy');
-        Route::post('sekretaris/rekapitulasi-audiensi/import', [\App\Http\Controllers\SekretarisController::class, 'importRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.import');
-        Route::get('sekretaris/rekapitulasi-audiensi/export', [\App\Http\Controllers\SekretarisController::class, 'exportRekapAudiensi'])->name('sekretaris.rekapitulasi-audiensi.export');
+        Route::get('rekapitulasi-audiensi', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'index'])->name('rekapitulasi-audiensi.index');
+        Route::get('rekapitulasi-audiensi/create', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'createRekapAudiensi'])->name('rekapitulasi-audiensi.create');
+        Route::post('rekapitulasi-audiensi/store', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'storeRekapAudiensi'])->name('rekapitulasi-audiensi.store');
+        Route::get('rekapitulasi-audiensi/{id}/show', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'showRekapAudiensi'])->name('rekapitulasi-audiensi.show');
+        Route::get('rekapitulasi-audiensi/{id}/edit', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'editRekapAudiensi'])->name('rekapitulasi-audiensi.edit');
+        Route::put('rekapitulasi-audiensi/{id}/update', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'updateRekapAudiensi'])->name('rekapitulasi-audiensi.update');
+        Route::delete('rekapitulasi-audiensi/{id}/delete', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'destroyRekapAudiensi'])->name('rekapitulasi-audiensi.destroy');
+        Route::post('rekapitulasi-audiensi/import', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'importRekapAudiensi'])->name('rekapitulasi-audiensi.import');
+        Route::get('rekapitulasi-audiensi/export', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'exportRekapAudiensi'])->name('rekapitulasi-audiensi.export');
     });
 
     Route::middleware('permissions:pengusul')->group(function () {

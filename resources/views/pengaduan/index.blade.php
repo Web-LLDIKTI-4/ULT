@@ -4,47 +4,32 @@
     <x-alert />
     
     <div class="card p-3">
-        @if (in_array(auth()->user()->roles->id, [1, 3, 7]))
-        <div class="d-flex justify-content-end gap-3 mb-5">
-            {{-- OPERATOR PENGADUAN dan SUPERADMIN --}}
-            <x-button 
-                type="button"
-                class="btn btn-primary"
-                data-bs-toggle="modal"
-                data-bs-target="#modalFileImport"
-            >
-                <i class="ti ti-file-import"></i> Import
-            </x-button>
-            <x-modal-file-import 
-                action="{{ route('pengaduan.import') }}" 
-                id="modalFileImport" 
-                title="Import Data Pengaduan" 
-                accept=".xlsx,.xls,.zip" 
-                label="Pilih file Excel/ZIP"
-                template_link_zip="{{ asset('templates/template_pengaduan.zip') }}"
-                template_link="{{ asset('templates/template_pengaduan.xlsx') }}"
-            />
-        
-            <x-export-button 
-                tableId="pengaduanTable" 
-                exportUrl="{{ route('pengaduan.export') }}"
-                :mappingData="[
-                    'platform' => [
-                        'collection' => $platform_pengaduan,
-                        'keyField' => 'id',
-                        'nameField' => 'nama_platform',
-                        'paramName' => 'platformid'
-                    ],
-                    'status' => [
-                        'collection' => $status_pengaduan,
-                        'keyField' => 'id', 
-                        'nameField' => 'nama_status_pengaduan',
-                        'paramName' => 'statuspengaduanid'
-                    ]
-                ]" 
-            />
-        </div>
-        @endif
+        <x-header-button-data 
+            table_id="pengaduanTable"   
+            create_route="pengaduan.create" 
+            import_route="pengaduan.import"
+            title="Import Data Pengaduan"
+            accept=".xlsx,.xls,.csv,.zip"
+            label="Pilih file Excel/CSV/ZIP" 
+            template="template_pengaduan.xlsx" 
+            template_zip="template_pengaduan.zip" 
+            export_route="pengaduan.export" 
+            :mappingData="[
+                'platform' => [
+                    'collection' => $platform_pengaduan,
+                    'value_field' => 'nama_platform',
+                    'display_field' => 'nama_platform'
+                ],
+                'status' => [
+                    'collection' => $status_pengaduan,
+                    'value_field' => 'nama_status_pengaduan',
+                    'display_field' => 'nama_status_pengaduan'
+                ]
+            ]"
+            :role_akses="[3, 7]"
+            :can_create="[3]"
+            :is_import_export="true"
+        />
 
         <!-- Datatable -->
         <x-datatable 

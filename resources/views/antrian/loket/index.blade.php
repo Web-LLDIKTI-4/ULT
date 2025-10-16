@@ -3,17 +3,13 @@
 
     <x-alert />
     <div class="card p-3">
-        @if(auth()->user()->id == 1)
-            <div class="d-flex flex-column flex-md-row justify-content-end mb-5 gap-3">
-                <x-button
-                    type="button"
-                    class="btn-primary"
-                    onclick="window.location.href='{{ route('antrian.loket.create') }}'">
-                    <i class="ti ti-plus me-1"></i>
-                    Tambah Data
-                </x-button>
-            </div>
-        @endif
+        <x-header-button-data 
+            :create_route="'antrian.loket.create'" 
+            table_id="loketTable"
+            :role_akses="[1]"
+            :can_create="[1]"
+            :is_import_export="false"
+        />
 
         {{-- Datables --}}
         <x-datatable 

@@ -93,6 +93,9 @@ class DatabaseSeeder extends Seeder
         $permBukuRegisterPelayananInformasiPublik = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Buku Register Pelayanan Informasi Publik', 'group_name' => 'manage-buku-register-pelayanan-informasi-publik'], []
         );
+        $permRekapitulasiAudiensi = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Rekapitulasi Audiensi', 'group_name' => 'manage-rekapitulasi-audiensi'], []
+        );
 
         // Role dibawah adalah important
         // ID 1
@@ -122,7 +125,7 @@ class DatabaseSeeder extends Seeder
         // ID 2
         $roleSekretaris = Role::firstOrCreate(['jenis_role' => 'SEKRETARIS'], []);
         $roleSekretaris->permissions()->syncWithoutDetaching([
-            $permHalamanSekretaris->id, $permJadwalKegiatan->id,
+            $permRekapitulasiAudiensi->id, $permJadwalKegiatan->id,
         ]);
 
         // ID 3

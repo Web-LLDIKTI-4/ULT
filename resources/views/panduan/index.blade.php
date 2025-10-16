@@ -3,41 +3,20 @@
 
     <x-alert />
     <div class="card p-3">
-        @if (in_array(auth()->user()->roles->id, [1]))
-            <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-5">
-                <x-button 
-                    type="button" 
-                    class="btn-primary text-white" 
-                    onclick="window.location.href='{{ route('panduan.create') }}'"
-                >
-                    <i class="ti ti-plus"></i> Tambah Data
-                </x-button>
-                <div class="d-flex flex-column flex-md-row justify-content-end gap-3">
-                    <x-button 
-                        type="button"
-                        class="btn-primary"
-                        data-bs-toggle="modal"
-                        data-bs-target="#modalFileImport"
-                    >
-                        <i class="ti ti-file-import"></i> Import
-                    </x-button>
-                    <x-modal-file-import 
-                        action="{{ route('panduan.import') }}" 
-                        id="modalFileImport" 
-                        title="Import Data Panduan" 
-                        accept=".xlsx,.xls,.csv" 
-                        label="Pilih file Excel/CSV"
-                    />
-                    <x-button 
-                        type="button"
-                        onclick="window.location.href='{{ route('panduan.export') }}'"
-                        class="btn-success text-white" 
-                    >
-                        <i class="ti ti-file-export"></i> Export
-                    </x-button>
-                </div>
-            </div>
-        @endif
+        <x-header-button-data 
+            :create_route="'panduan.create'" 
+            :import_route="'panduan.import'"
+            :title="'Import Data Panduan'"
+            :accept="'.xlsx,.xls,.csv'"
+            :label="'Pilih file Excel/CSV'"
+            :template="'template_panduan.xlsx'"
+            :template_zip="'template_panduan.zip'"
+            :export_route="'panduan.export'"
+            table_id="panduanTable"
+            :role_akses="[1]"
+            :can_create="[1]"
+            :is_import_export="true"
+        />
         
         {{-- Datatable --}}
         <x-datatable 

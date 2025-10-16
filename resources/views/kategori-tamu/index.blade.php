@@ -4,15 +4,13 @@
     <x-alert />
     
     <div class="card p-3">
-        <div class="d-flex justify-content-end gap-3 mb-5">
-            <x-button 
-                type="button" 
-                class="btn-primary text-white" 
-                onclick="window.location.href='{{ route('kategori-tamu.create') }}'"
-            >
-                <i class="ti ti-plus"></i> Tambah Data
-            </x-button>
-        </div>
+        <x-header-button-data 
+            :create_route="'kategori-tamu.create'" 
+            table_id="tableKategoriTamu"
+            :role_akses="[1]"
+            :can_create="[1]"
+            :is_import_export="false"
+        />
 
         {{-- Datatable --}}
         <x-datatable 

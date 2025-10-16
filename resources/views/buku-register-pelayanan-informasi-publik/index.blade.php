@@ -12,38 +12,16 @@
         </div>
     @endif
     <div class="card p-3">
-        <div class="d-flex flex-column flex-md-row justify-content-center justify-content-md-between align-items-center mb-5 gap-3 gap-md-0">
-            @if (in_array(auth()->user()->roleid, [7]))
-                <x-button 
-                    type="button" 
-                    class="btn-primary text-white" 
-                    onclick="window.location.href='{{ route('buku-register-pelayanan-informasi-publik.create') }}'"
-                >
-                    <i class="ti ti-plus"></i> Tambah Data
-                </x-button>
-            @endif
-            <div class="d-flex flex-column flex-md-row justify-content-end gap-3">
-                <x-button 
-                    type="button"
-                    class="btn-primary col"
-                    data-bs-toggle="modal"
-                    data-bs-target="#modalFileImport"
-                >
-                    <i class="ti ti-file-import"></i> Import
-                </x-button>
-                <x-modal-file-import 
-                    action="{{ route('buku-register-pelayanan-informasi-publik.import') }}" 
-                    id="modalFileImport" 
-                    title="Import Data Panduan" 
-                    accept=".xlsx,.xls,.csv" 
-                    label="Pilih file Excel/CSV"
-                />
-                <x-export-button 
-                    tableId="bukuRegisterPelayananInformasiPublikTable" 
-                    exportUrl="{{ route('buku-register-pelayanan-informasi-publik.export') }}" 
-                />
-            </div>
-        </div>
+        <x-header-button-data 
+            :create_route="'buku-register-pelayanan-informasi-publik.create'" 
+            :import_route="'buku-register-pelayanan-informasi-publik.import'" 
+            :template="'template_buku-register-pelayanan-informasi-publik.xlsx'"
+            :export_route="'buku-register-pelayanan-informasi-publik.export'"
+            table_id="bukuRegisterPelayananInformasiPublikTable"
+            :role_akses="[7]"
+            :can_create="[7]"
+            :is_import_export="true"
+        />
         
         {{-- Datatable --}}
         <x-datatable 

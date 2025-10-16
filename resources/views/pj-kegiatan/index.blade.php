@@ -4,23 +4,26 @@
     <x-alert />
 
     <div class="card p-3">
-        <div class="d-flex justify-content-end gap-3 mb-5">
-            <x-button 
-                type="button" 
-                class="btn-primary text-white" 
-                onclick="window.location.href='{{ route('penanggung-jawab-kegiatan.create') }}'"
-            >
-                <i class="ti ti-plus"></i> Tambah Data
-            </x-button>
-        </div>
+        <x-header-button-data 
+            :create_route="'penanggung-jawab-kegiatan.create'" 
+            table_id="tablePenanggungJawabKegiatan"
+            :role_akses="[1]"
+            :can_create="[1]"
+            :is_import_export="false"
+        />
 
         {{-- Datatable --}}
         <x-datatable 
             id="tablePenanggungJawabKegiatan"
             :data="$pj_kegiatan"
+            :custom-search="true"
+            :custom-length="true"
+            :length-options="[5, 10, 25, 50, 100]"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Kegiatan', 'priority' => 1],
+                ['title' => 'Nama Penanggung Jawab Kegiatan', 'priority' => 1],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false],
             ]"
@@ -31,7 +34,7 @@
                 @foreach ($pj_kegiatan as $item)
                     <tr>
                         <td class="text-center">{{ $loop->iteration }}</td>
-                        <td>{{ $item->nama_kegiatan }}</td>
+                        <td>{{ $item->nama_pj }}</td>
                         <td>
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">
                                 <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('penanggung-jawab-kegiatan.edit', $item->id) }}'">
