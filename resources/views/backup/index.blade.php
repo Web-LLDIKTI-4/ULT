@@ -18,7 +18,7 @@
         <x-datatable 
             id="jadwalKegiatanTable" 
             :data="$backups" 
-            :pageLength="10"
+            :pageLength=10
             :paging="false"
             :columns="[
                 ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'priority' => 1],
@@ -83,82 +83,4 @@
     @foreach ($backups as $item)
         <x-modal-delete id="modalDataDelete{{ $loop->index }}" url_route="{{ route('backup.destroy', $item['filename']) }}" />
     @endforeach
-
-    {{-- Modal Preview Backup --}}
-    <div class="modal fade" id="modalPreviewBackup" tabindex="-1" aria-labelledby="modalPreviewBackupLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="modalPreviewBackupLabel">Preview Backup Database</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div class="modal-body">
-                    <div id="previewContent">
-                        <div class="text-center">
-                            <div class="spinner-border" role="status">
-                                <span class="visually-hidden">Loading...</span>
-                            </div>
-                            <p class="mt-2">Mengekstrak dan memuat preview...</p>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <div class="alert alert-info w-100 mb-0">
-                        <small>
-                            <i class="ti ti-info-circle me-1"></i>
-                            <strong>Info Import:</strong> File backup ini dapat diimport ke MySQL:
-                            <br><strong>phpMyAdmin:</strong> Upload file <code>.sql.gz</code> langsung (support compressed import)
-                            <br><strong>Command Line:</strong> <code>gunzip backup.sql.gz && mysql -u user -p database &lt; backup.sql</code>
-                        </small>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
 </x-app>
-
-@push('scripts')
-<script>
-function previewBackup(filename) {
-    $('#modalPreviewBackup').modal('show');
-    $('#previewContent').html(`
-        <div class="text-center">
-            <div class="spinner-border" role="status">
-                <span class="visually-hidden">Loading...</span>
-            </div>
-            <p class="mt-2">Mengekstrak dan memuat preview...</p>
-        </div>
-    `);
-    
-    fetch(`/backup/extract/${filename}`)
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                $('#previewContent').html(`
-                    <div class="alert alert-success">
-                        <i class="ti ti-check me-1"></i>
-                        ${data.message}
-                    </div>
-                    <h6>Preview SQL (50 baris pertama):</h6>
-                    <pre class="bg-light p-3 rounded" style="max-height: 400px; overflow-y: auto; font-size: 12px;">${data.preview}</pre>
-                `);
-            } else {
-                $('#previewContent').html(`
-                    <div class="alert alert-danger">
-                        <i class="ti ti-x me-1"></i>
-                        ${data.message}
-                    </div>
-                `);
-            }
-        })
-        .catch(error => {
-            $('#previewContent').html(`
-                <div class="alert alert-danger">
-                    <i class="ti ti-x me-1"></i>
-                    Terjadi kesalahan saat memuat preview: ${error.message}
-                </div>
-            `);
-        });
-}
-</script>
-@endpush

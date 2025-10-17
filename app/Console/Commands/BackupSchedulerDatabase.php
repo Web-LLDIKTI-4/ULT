@@ -10,12 +10,13 @@ use Illuminate\Support\Facades\Log;
 class BackupSchedulerDatabase extends Command
 {
     protected $signature = 'database:backup {--max-files=10 : Maksimal jumlah file backup yang disimpan}';
+
     protected $description = 'Backup database otomatis dengan kompresi gzip (maksimal 10 file)';
 
     public function handle()
     {
         $this->info('🚀 Memulai backup database...');
-        
+
         // Tingkatkan memory limit dan execution time untuk production
         ini_set('memory_limit', '512M');
         set_time_limit(300); // 5 menit
@@ -27,12 +28,12 @@ class BackupSchedulerDatabase extends Command
             $compressedFilename = "backup_DB_{$databaseName}_{$timestamp}.sql.gz";
 
             $backupDir = storage_path('app/backups');
-            if (!file_exists($backupDir)) {
+            if (! file_exists($backupDir)) {
                 mkdir($backupDir, 0755, true);
             }
 
-            $sqlBackupPath = $backupDir . '/' . $sqlFilename;
-            $compressedBackupPath = $backupDir . '/' . $compressedFilename;
+            $sqlBackupPath = $backupDir.'/'.$sqlFilename;
+            $compressedBackupPath = $backupDir.'/'.$compressedFilename;
 
             // Coba mysqldump terlebih dahulu
             $mysqldumpPath = $this->findMysqldump();
@@ -41,9 +42,9 @@ class BackupSchedulerDatabase extends Command
             if ($mysqldumpPath) {
                 $this->info('📦 Menggunakan mysqldump untuk backup...');
                 $backupCreated = $this->createBackupWithMysqldump($mysqldumpPath, $sqlBackupPath, $compressedBackupPath);
-                
+
                 // Validasi hasil backup
-                if ($backupCreated && !$this->validateBackup($compressedBackupPath)) {
+                if ($backupCreated && ! $this->validateBackup($compressedBackupPath)) {
                     $this->warn('⚠️  Backup mysqldump tidak valid, mencoba method alternatif...');
                     if (file_exists($compressedBackupPath)) {
                         unlink($compressedBackupPath);
@@ -53,7 +54,7 @@ class BackupSchedulerDatabase extends Command
             }
 
             // Fallback ke method alternatif
-            if (!$backupCreated) {
+            if (! $backupCreated) {
                 $this->warn('⚠️  Menggunakan backup alternatif...');
                 $backupCreated = $this->createBackupAlternative($sqlBackupPath, $compressedBackupPath);
             }
@@ -68,43 +69,48 @@ class BackupSchedulerDatabase extends Command
 
                 Log::info("Database backup created successfully: {$compressedFilename}", [
                     'size' => $fileSize,
-                    'path' => $compressedBackupPath
+                    'path' => $compressedBackupPath,
                 ]);
 
                 return Command::SUCCESS;
             } else {
                 $this->error('❌ Gagal membuat backup database atau backup kosong');
                 Log::error('Database backup failed or empty');
+
                 return Command::FAILURE;
             }
 
         } catch (\Exception $e) {
-            $this->error('❌ Error: ' . $e->getMessage());
-            Log::error('Database backup error: ' . $e->getMessage(), [
-                'trace' => $e->getTraceAsString()
+            $this->error('❌ Error: '.$e->getMessage());
+            Log::error('Database backup error: '.$e->getMessage(), [
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return Command::FAILURE;
         }
     }
 
     private function validateBackup($filePath)
     {
-        if (!file_exists($filePath)) {
+        if (! file_exists($filePath)) {
             $this->error('File backup tidak ditemukan');
+
             return false;
         }
 
         $fileSize = filesize($filePath);
         if ($fileSize < 100) { // Minimal 100 bytes
             $this->error("File backup terlalu kecil: {$fileSize} bytes");
+
             return false;
         }
 
         // Coba baca isi file untuk validasi
         try {
             $handle = gzopen($filePath, 'rb');
-            if (!$handle) {
+            if (! $handle) {
                 $this->error('Tidak bisa membuka file backup');
+
                 return false;
             }
 
@@ -113,14 +119,17 @@ class BackupSchedulerDatabase extends Command
 
             if (empty($firstLine)) {
                 $this->error('File backup kosong');
+
                 return false;
             }
 
             $this->info('✅ Validasi backup berhasil');
+
             return true;
 
         } catch (\Exception $e) {
-            $this->error('Error validasi backup: ' . $e->getMessage());
+            $this->error('Error validasi backup: '.$e->getMessage());
+
             return false;
         }
     }
@@ -147,14 +156,15 @@ class BackupSchedulerDatabase extends Command
             );
 
             exec($sqlCommand, $output, $returnVar);
-            
+
             if ($returnVar === 0 && file_exists($sqlBackupPath) && filesize($sqlBackupPath) > 100) {
                 if ($this->compressBackupGzip($sqlBackupPath, $compressedBackupPath)) {
                     unlink($sqlBackupPath);
+
                     return true;
                 }
             } else {
-                $this->error('Mysqldump output: ' . implode("\n", $output));
+                $this->error('Mysqldump output: '.implode("\n", $output));
             }
         } else {
             // Linux/Unix (AAPanel)
@@ -169,15 +179,15 @@ class BackupSchedulerDatabase extends Command
                 escapeshellarg($compressedBackupPath)
             );
 
-            $this->info("Executing: mysqldump command...");
+            $this->info('Executing: mysqldump command...');
             exec($command, $output, $returnVar);
 
             if ($returnVar === 0 && file_exists($compressedBackupPath) && filesize($compressedBackupPath) > 100) {
                 return true;
             } else {
-                $this->error('Mysqldump failed with return code: ' . $returnVar);
-                if (!empty($output)) {
-                    $this->error('Output: ' . implode("\n", $output));
+                $this->error('Mysqldump failed with return code: '.$returnVar);
+                if (! empty($output)) {
+                    $this->error('Output: '.implode("\n", $output));
                 }
             }
         }
@@ -201,18 +211,21 @@ class BackupSchedulerDatabase extends Command
         foreach ($possiblePaths as $path) {
             if (@is_executable($path)) {
                 $this->info("Found mysqldump at: {$path}");
+
                 return $path;
             }
         }
 
         // Test jika ada di PATH
         exec('which mysqldump 2>&1', $output, $returnVar);
-        if ($returnVar === 0 && !empty($output[0])) {
+        if ($returnVar === 0 && ! empty($output[0])) {
             $this->info("Found mysqldump at: {$output[0]}");
+
             return trim($output[0]);
         }
 
         $this->warn('Mysqldump tidak ditemukan');
+
         return false;
     }
 
@@ -220,17 +233,18 @@ class BackupSchedulerDatabase extends Command
     {
         try {
             $this->info('📝 Memulai backup manual dari database...');
-            
+
             $tables = DB::select('SHOW TABLES');
             $databaseName = config('database.connections.mysql.database');
 
             if (empty($tables)) {
                 $this->error('Tidak ada tabel dalam database');
+
                 return false;
             }
 
             $sql = "-- MySQL dump created by Laravel Backup System\n";
-            $sql .= '-- Generated: ' . Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s') . "\n";
+            $sql .= '-- Generated: '.Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s')."\n";
             $sql .= "-- Database: {$databaseName}\n";
             $sql .= "-- --------------------------------------------------\n\n";
 
@@ -251,28 +265,29 @@ class BackupSchedulerDatabase extends Command
                     $createTable = DB::select("SHOW CREATE TABLE `{$tableName}`");
                     if (empty($createTable)) {
                         $this->warn("Skipping table {$tableName}: Cannot get structure");
+
                         continue;
                     }
 
                     $sql .= "\n--\n-- Table structure for table `{$tableName}`\n--\n\n";
                     $sql .= "DROP TABLE IF EXISTS `{$tableName}`;\n";
-                    $sql .= $createTable[0]->{'Create Table'} . ";\n\n";
+                    $sql .= $createTable[0]->{'Create Table'}.";\n\n";
 
                     // Get table data dengan chunking untuk memory efficiency
                     $rowCount = DB::table($tableName)->count();
-                    
+
                     if ($rowCount > 0) {
                         $sql .= "--\n-- Dumping data for table `{$tableName}`\n--\n\n";
-                        
+
                         $chunkSize = 1000; // Process 1000 rows at a time
                         $offset = 0;
-                        
+
                         while ($offset < $rowCount) {
                             $rows = DB::table($tableName)->offset($offset)->limit($chunkSize)->get();
-                            
+
                             if ($rows->count() > 0) {
                                 $sql .= "INSERT INTO `{$tableName}` VALUES\n";
-                                
+
                                 $values = [];
                                 foreach ($rows as $row) {
                                     $rowData = array_map(function ($value) {
@@ -280,28 +295,30 @@ class BackupSchedulerDatabase extends Command
                                             return 'NULL';
                                         }
                                         // Escape special characters
-                                        $value = str_replace(['\\', "\0", "\n", "\r", "'", '"', "\x1a"], 
-                                                           ['\\\\', '\\0', '\\n', '\\r', "\\'", '\\"', '\\Z'], 
-                                                           (string) $value);
+                                        $value = str_replace(['\\', "\0", "\n", "\r", "'", '"', "\x1a"],
+                                            ['\\\\', '\\0', '\\n', '\\r', "\\'", '\\"', '\\Z'],
+                                            (string) $value);
+
                                         return "'{$value}'";
                                     }, (array) $row);
-                                    $values[] = '(' . implode(',', $rowData) . ')';
+                                    $values[] = '('.implode(',', $rowData).')';
                                 }
-                                
-                                $sql .= implode(",\n", $values) . ";\n\n";
+
+                                $sql .= implode(",\n", $values).";\n\n";
                             }
-                            
+
                             $offset += $chunkSize;
                         }
-                        
+
                         $this->info("   └─ {$rowCount} rows backed up");
                     } else {
-                        $this->info("   └─ Table is empty");
+                        $this->info('   └─ Table is empty');
                     }
 
                 } catch (\Exception $e) {
-                    $this->error("Error backing up table {$tableName}: " . $e->getMessage());
+                    $this->error("Error backing up table {$tableName}: ".$e->getMessage());
                     Log::error("Error backing up table {$tableName}", ['error' => $e->getMessage()]);
+
                     continue;
                 }
             }
@@ -312,26 +329,29 @@ class BackupSchedulerDatabase extends Command
             $bytesWritten = file_put_contents($sqlBackupPath, $sql);
             if ($bytesWritten === false) {
                 $this->error('Gagal menulis file SQL');
+
                 return false;
             }
 
-            $this->info("✅ File SQL dibuat: " . $this->formatBytes($bytesWritten));
+            $this->info('✅ File SQL dibuat: '.$this->formatBytes($bytesWritten));
 
             // Compress
             $this->info('🗜️  Mengkompress backup...');
             if ($this->compressBackupGzip($sqlBackupPath, $compressedBackupPath)) {
                 unlink($sqlBackupPath);
+
                 return true;
             }
 
             return false;
 
         } catch (\Exception $e) {
-            $this->error('Backup alternative failed: ' . $e->getMessage());
+            $this->error('Backup alternative failed: '.$e->getMessage());
             Log::error('Backup alternative failed', [
                 'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
+                'trace' => $e->getTraceAsString(),
             ]);
+
             return false;
         }
     }
@@ -339,27 +359,32 @@ class BackupSchedulerDatabase extends Command
     private function compressBackupGzip($sqlPath, $compressedPath)
     {
         try {
-            if (!file_exists($sqlPath)) {
+            if (! file_exists($sqlPath)) {
                 $this->error('File SQL tidak ditemukan untuk kompresi');
+
                 return false;
             }
 
             $sourceFile = fopen($sqlPath, 'rb');
-            if (!$sourceFile) {
+            if (! $sourceFile) {
                 $this->error('Tidak bisa membuka file SQL');
+
                 return false;
             }
 
             $gzipFile = gzopen($compressedPath, 'wb9');
-            if (!$gzipFile) {
+            if (! $gzipFile) {
                 fclose($sourceFile);
                 $this->error('Tidak bisa membuat file gzip');
+
                 return false;
             }
 
-            while (!feof($sourceFile)) {
+            while (! feof($sourceFile)) {
                 $chunk = fread($sourceFile, 8192);
-                if ($chunk === false) break;
+                if ($chunk === false) {
+                    break;
+                }
                 gzwrite($gzipFile, $chunk);
             }
 
@@ -367,7 +392,7 @@ class BackupSchedulerDatabase extends Command
             gzclose($gzipFile);
 
             $success = file_exists($compressedPath) && filesize($compressedPath) > 100;
-            
+
             if ($success) {
                 $this->info('✅ Kompresi berhasil');
             } else {
@@ -377,8 +402,9 @@ class BackupSchedulerDatabase extends Command
             return $success;
 
         } catch (\Exception $e) {
-            $this->error('Gzip compression failed: ' . $e->getMessage());
+            $this->error('Gzip compression failed: '.$e->getMessage());
             Log::error('Gzip compression failed', ['error' => $e->getMessage()]);
+
             return false;
         }
     }
@@ -387,12 +413,13 @@ class BackupSchedulerDatabase extends Command
     {
         $this->info("🧹 Membersihkan backup lama (maksimal {$maxFiles} file)...");
 
-        $compressedFiles = glob($backupDir . '/*.sql.gz');
-        $sqlFiles = glob($backupDir . '/*.sql');
+        $compressedFiles = glob($backupDir.'/*.sql.gz');
+        $sqlFiles = glob($backupDir.'/*.sql');
         $allFiles = array_merge($compressedFiles, $sqlFiles);
 
         if (count($allFiles) <= $maxFiles) {
-            $this->info('✅ Total file backup: ' . count($allFiles) . ' (dalam batas maksimal)');
+            $this->info('✅ Total file backup: '.count($allFiles).' (dalam batas maksimal)');
+
             return;
         }
 
@@ -422,6 +449,7 @@ class BackupSchedulerDatabase extends Command
     {
         $units = ['B', 'KB', 'MB', 'GB'];
         $power = $size > 0 ? floor(log($size, 1024)) : 0;
-        return number_format($size / pow(1024, $power), 2, '.', ',') . ' ' . $units[$power];
+
+        return number_format($size / pow(1024, $power), 2, '.', ',').' '.$units[$power];
     }
 }
