@@ -1,6 +1,7 @@
 <?php
+
 use Illuminate\Support\Facades\Schedule;
 
-// Backup database otomatis setiap minggu pada hari Senin jam 2 pagi
-// Schedule::command('database:backup')->weeklyOn(1, '00:00');
-Schedule::command('database:backup')->everyMinute();
+// Backup database otomatis setiap minggu pada hari Minggu jam 00:30
+Schedule::command('database:backup')->weeklyOn(0, '00:30'); // Minggu jam 00:30
+// Schedule::command('database:backup')->everyMinute();
