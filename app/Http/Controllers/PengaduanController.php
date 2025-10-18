@@ -257,7 +257,7 @@ class PengaduanController extends Controller
         ])->findOrFail($id);
         $logs = \App\Models\LogPengaduan::where('pengaduanid', $id)->orderByDesc('created_at')->get();
 
-        return view('pengaduan.detail', compact('pengaduan', 'logs'));
+        return view('pengaduan.show', compact('pengaduan', 'logs'));
     }
 
     /**

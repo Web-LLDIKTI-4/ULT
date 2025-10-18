@@ -26,7 +26,7 @@
                     'display_field' => 'nama_status_pengaduan'
                 ]
             ]"
-            :role_akses="[3, 7]"
+            :role_akses="[3]"
             :can_create="[3]"
             :is_import_export="true"
         />
@@ -55,7 +55,7 @@
                     'column' => 4, 
                     'label' => 'Platform Pengaduan', 
                     'type' => 'select', 
-                    'width' => '4',
+                    'width' => '3',
                     'placeholder' => 'Semua Platform Pengaduan',
                     'options' => collect($platform_pengaduan)->mapWithKeys(function($item) {
                         return [$item->nama_platform => ['display' => $item->nama_platform]];
@@ -83,7 +83,7 @@
                         <td>{{ $item->nama_instansi }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal_pengaduan)->translatedFormat('d F Y') }} WIB</td>
                         <td>{{ $item->platform_pengaduan->nama_platform ?? '' }}</td>
-                        <td>
+                        <td class="text-center">
                             @if($item->statuspengaduanid == 1)
                                 <span class="badge bg-success">Buka</span>
                             @else
@@ -92,7 +92,7 @@
                         </td>
                         <td class="text-center">
                             <div class="d-flex gap-1 justify-content-start justify-content-md-center">
-                                <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('pengaduan.detail', $item->id) }}'" title="Lihat Detail">
+                                <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('pengaduan.show', $item->id) }}'" title="Lihat Detail">
                                     <i class="ti ti-eye"></i>
                                 </button>
                                 @if (in_array(auth()->user()->roles->id, [3, 7]))

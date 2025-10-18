@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
 
 class BackupController extends Controller
 {
@@ -14,8 +13,8 @@ class BackupController extends Controller
         $backupDir = storage_path('app/backups');
 
         if (file_exists($backupDir)) {
-            $compressedFiles = glob($backupDir . '/*.sql.gz');
-            $sqlFiles = glob($backupDir . '/*.sql');
+            $compressedFiles = glob($backupDir.'/*.sql.gz');
+            $sqlFiles = glob($backupDir.'/*.sql');
             $allFiles = array_merge($compressedFiles, $sqlFiles);
 
             $backups = collect($allFiles)->map(function ($file) {
@@ -53,12 +52,12 @@ class BackupController extends Controller
             $compressedFilename = "backup_DB_{$databaseName}_{$timestamp}.sql.gz";
 
             $backupDir = storage_path('app/backups');
-            if (!file_exists($backupDir)) {
+            if (! file_exists($backupDir)) {
                 mkdir($backupDir, 0755, true);
             }
 
-            $sqlBackupPath = $backupDir . '/' . $sqlFilename;
-            $compressedBackupPath = $backupDir . '/' . $compressedFilename;
+            $sqlBackupPath = $backupDir.'/'.$sqlFilename;
+            $compressedBackupPath = $backupDir.'/'.$compressedFilename;
 
             $mysqldumpPath = $this->findMysqldump();
             $backupCreated = false;
@@ -68,12 +67,10 @@ class BackupController extends Controller
             // $mysqldumpPath = false;
 
             if ($mysqldumpPath) {
-                Log::info('Using mysqldump for backup', ['path' => $mysqldumpPath]);
                 $backupCreated = $this->createBackupWithMysqldump($mysqldumpPath, $sqlBackupPath, $compressedBackupPath);
-                
+
                 // Validasi hasil backup
-                if ($backupCreated && !$this->validateBackup($compressedBackupPath)) {
-                    Log::warning('Mysqldump backup validation failed, trying alternative method');
+                if ($backupCreated && ! $this->validateBackup($compressedBackupPath)) {
                     if (file_exists($compressedBackupPath)) {
                         unlink($compressedBackupPath);
                     }
@@ -81,74 +78,63 @@ class BackupController extends Controller
                 }
             }
 
-            if (!$backupCreated) {
-                Log::info('Using alternative backup method');
+            if (! $backupCreated) {
                 $backupCreated = $this->createBackupAlternative($sqlBackupPath, $compressedBackupPath);
             }
 
             if ($backupCreated && $this->validateBackup($compressedBackupPath)) {
                 $fileSize = $this->formatBytes(filesize($compressedBackupPath));
-                Log::info('Backup created successfully', [
-                    'filename' => $compressedFilename,
-                    'size' => $fileSize
-                ]);
-                
+
+                // Cleanup old backups (keep max 10 files)
+                $this->cleanupOldBackups($backupDir, 10);
+
                 return redirect()->route('backup.index')->with('success', "Backup berhasil dibuat: {$compressedFilename} ({$fileSize})");
             }
 
-            Log::error('Backup creation failed or backup is empty');
             return redirect()->route('backup.index')->with('error', 'Gagal membuat backup atau backup kosong');
 
         } catch (\Exception $e) {
-            Log::error('Backup error', [
-                'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            return redirect()->route('backup.index')->with('error', 'Gagal membuat backup: ' . $e->getMessage());
+            return redirect()->route('backup.index')->with('error', 'Gagal membuat backup: '.$e->getMessage());
         }
     }
 
     private function validateBackup($filePath)
     {
-        if (!file_exists($filePath)) {
-            Log::error('Backup file does not exist', ['path' => $filePath]);
+        if (! file_exists($filePath)) {
             return false;
         }
 
         $fileSize = filesize($filePath);
         if ($fileSize < 100) {
-            Log::error('Backup file too small', ['size' => $fileSize]);
             return false;
         }
 
         // Coba baca isi file
         try {
             $handle = gzopen($filePath, 'rb');
-            if (!$handle) {
-                Log::error('Cannot open backup file');
+            if (! $handle) {
                 return false;
             }
 
             $content = '';
             $lines = 0;
-            while (!gzeof($handle) && $lines < 10) {
+            while (! gzeof($handle) && $lines < 10) {
                 $line = gzgets($handle);
-                if ($line === false) break;
+                if ($line === false) {
+                    break;
+                }
                 $content .= $line;
                 $lines++;
             }
             gzclose($handle);
 
             if (empty(trim($content))) {
-                Log::error('Backup file content is empty');
                 return false;
             }
 
-            Log::info('Backup validation passed', ['size' => $fileSize]);
             return true;
 
         } catch (\Exception $e) {
-            Log::error('Backup validation error', ['error' => $e->getMessage()]);
             return false;
         }
     }
@@ -160,14 +146,6 @@ class BackupController extends Controller
         $host = config('database.connections.mysql.host');
         $port = config('database.connections.mysql.port') ?: '3306';
         $database = config('database.connections.mysql.database');
-
-        Log::info('Database credentials', [
-            'username' => $username,
-            'host' => $host,
-            'port' => $port,
-            'database' => $database,
-            'mysqldump_path' => $mysqldumpPath
-        ]);
 
         if (PHP_OS_FAMILY === 'Windows') {
             // Windows
@@ -183,15 +161,11 @@ class BackupController extends Controller
             );
 
             exec($sqlCommand, $output, $returnVar);
-            
-            Log::info('Mysqldump execution', [
-                'return_code' => $returnVar,
-                'output' => implode("\n", $output)
-            ]);
 
             if ($returnVar === 0 && file_exists($sqlBackupPath) && filesize($sqlBackupPath) > 100) {
                 if ($this->compressBackupGzip($sqlBackupPath, $compressedBackupPath)) {
                     unlink($sqlBackupPath);
+
                     return true;
                 }
             }
@@ -209,29 +183,14 @@ class BackupController extends Controller
                 escapeshellarg($sqlBackupPath)
             );
 
-            Log::info('Executing mysqldump command');
             exec($sqlCommand, $output, $returnVar);
 
-            Log::info('Mysqldump execution result', [
-                'return_code' => $returnVar,
-                'output' => implode("\n", $output),
-                'file_exists' => file_exists($sqlBackupPath),
-                'file_size' => file_exists($sqlBackupPath) ? filesize($sqlBackupPath) : 0
-            ]);
-
             if ($returnVar === 0 && file_exists($sqlBackupPath) && filesize($sqlBackupPath) > 100) {
-                Log::info('SQL dump successful, starting compression');
                 if ($this->compressBackupGzip($sqlBackupPath, $compressedBackupPath)) {
                     unlink($sqlBackupPath);
+
                     return true;
-                } else {
-                    Log::error('Compression failed');
                 }
-            } else {
-                Log::error('Mysqldump failed', [
-                    'return_code' => $returnVar,
-                    'stderr' => implode("\n", $output)
-                ]);
             }
         }
 
@@ -252,38 +211,33 @@ class BackupController extends Controller
 
         foreach ($possiblePaths as $path) {
             if (@is_executable($path)) {
-                Log::info('Found mysqldump', ['path' => $path]);
                 return $path;
             }
         }
 
         // Cek di PATH
         exec('which mysqldump 2>&1', $output, $returnVar);
-        if ($returnVar === 0 && !empty($output[0])) {
+        if ($returnVar === 0 && ! empty($output[0])) {
             $path = trim($output[0]);
-            Log::info('Found mysqldump in PATH', ['path' => $path]);
+
             return $path;
         }
 
-        Log::warning('Mysqldump not found');
         return false;
     }
 
     private function createBackupAlternative($sqlBackupPath, $compressedBackupPath)
     {
         try {
-            Log::info('Starting alternative backup method');
-            
             $tables = DB::select('SHOW TABLES');
             if (empty($tables)) {
-                Log::error('No tables found in database');
                 return false;
             }
 
             $databaseName = config('database.connections.mysql.database');
 
             $sql = "-- MySQL dump created by Laravel Backup System\n";
-            $sql .= '-- Generated: ' . Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s') . "\n";
+            $sql .= '-- Generated: '.Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s')."\n";
             $sql .= "-- Database: {$databaseName}\n";
             $sql .= "-- --------------------------------------------------\n\n";
 
@@ -297,37 +251,34 @@ class BackupController extends Controller
             foreach ($tables as $table) {
                 $tableName = array_values((array) $table)[0];
                 $processedTables++;
-                
-                Log::info("Processing table {$processedTables}/{$tableCount}: {$tableName}");
 
                 try {
                     // Get CREATE TABLE
                     $createTable = DB::select("SHOW CREATE TABLE `{$tableName}`");
                     if (empty($createTable)) {
-                        Log::warning("Skipping table {$tableName}: Cannot get structure");
                         continue;
                     }
 
                     $sql .= "\n--\n-- Table: `{$tableName}`\n--\n\n";
                     $sql .= "DROP TABLE IF EXISTS `{$tableName}`;\n";
-                    $sql .= $createTable[0]->{'Create Table'} . ";\n\n";
+                    $sql .= $createTable[0]->{'Create Table'}.";\n\n";
 
                     // Get table data dengan chunking
                     $rowCount = DB::table($tableName)->count();
-                    
+
                     if ($rowCount > 0) {
                         $sql .= "--\n-- Data for table `{$tableName}`\n--\n\n";
-                        
+
                         $chunkSize = 500; // Process 500 rows at a time
                         $chunks = ceil($rowCount / $chunkSize);
-                        
+
                         for ($i = 0; $i < $chunks; $i++) {
                             $offset = $i * $chunkSize;
                             $rows = DB::table($tableName)->offset($offset)->limit($chunkSize)->get();
-                            
+
                             if ($rows->count() > 0) {
                                 $sql .= "INSERT INTO `{$tableName}` VALUES\n";
-                                
+
                                 $values = [];
                                 foreach ($rows as $row) {
                                     $rowData = array_map(function ($value) {
@@ -340,22 +291,18 @@ class BackupController extends Controller
                                             ['\\\\', '\\0', '\\n', '\\r', "\\'", '\\"', '\\Z'],
                                             (string) $value
                                         );
+
                                         return "'{$value}'";
                                     }, (array) $row);
-                                    $values[] = '(' . implode(',', $rowData) . ')';
+                                    $values[] = '('.implode(',', $rowData).')';
                                 }
-                                
-                                $sql .= implode(",\n", $values) . ";\n\n";
+
+                                $sql .= implode(",\n", $values).";\n\n";
                             }
                         }
-                        
-                        Log::info("Table {$tableName}: {$rowCount} rows backed up");
                     }
 
                 } catch (\Exception $e) {
-                    Log::error("Error backing up table {$tableName}", [
-                        'error' => $e->getMessage()
-                    ]);
                     continue;
                 }
             }
@@ -365,25 +312,19 @@ class BackupController extends Controller
             // Write SQL file
             $bytesWritten = file_put_contents($sqlBackupPath, $sql);
             if ($bytesWritten === false || $bytesWritten < 100) {
-                Log::error('Failed to write SQL file or file too small');
                 return false;
             }
-
-            Log::info('SQL file written', ['size' => $this->formatBytes($bytesWritten)]);
 
             // Compress
             if ($this->compressBackupGzip($sqlBackupPath, $compressedBackupPath)) {
                 unlink($sqlBackupPath);
+
                 return true;
             }
 
             return false;
 
         } catch (\Exception $e) {
-            Log::error('Alternative backup failed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString()
-            ]);
             return false;
         }
     }
@@ -391,28 +332,28 @@ class BackupController extends Controller
     private function compressBackupGzip($sqlPath, $compressedPath)
     {
         try {
-            if (!file_exists($sqlPath)) {
-                Log::error('SQL file not found for compression', ['path' => $sqlPath]);
+            if (! file_exists($sqlPath)) {
                 return false;
             }
 
             $sourceFile = fopen($sqlPath, 'rb');
-            if (!$sourceFile) {
-                Log::error('Cannot open SQL file');
+            if (! $sourceFile) {
                 return false;
             }
 
             $gzipFile = gzopen($compressedPath, 'wb9');
-            if (!$gzipFile) {
+            if (! $gzipFile) {
                 fclose($sourceFile);
-                Log::error('Cannot create gzip file');
+
                 return false;
             }
 
             $totalBytes = 0;
-            while (!feof($sourceFile)) {
+            while (! feof($sourceFile)) {
                 $chunk = fread($sourceFile, 8192);
-                if ($chunk === false) break;
+                if ($chunk === false) {
+                    break;
+                }
                 $written = gzwrite($gzipFile, $chunk);
                 $totalBytes += $written;
             }
@@ -421,19 +362,10 @@ class BackupController extends Controller
             gzclose($gzipFile);
 
             $success = file_exists($compressedPath) && filesize($compressedPath) > 100;
-            
-            if ($success) {
-                Log::info('Compression successful', [
-                    'compressed_size' => $this->formatBytes(filesize($compressedPath))
-                ]);
-            } else {
-                Log::error('Compression failed or file too small');
-            }
 
             return $success;
 
         } catch (\Exception $e) {
-            Log::error('Gzip compression error', ['error' => $e->getMessage()]);
             return false;
         }
     }
@@ -441,9 +373,9 @@ class BackupController extends Controller
     public function extract($filename)
     {
         try {
-            $compressedPath = storage_path('app/backups/' . $filename);
+            $compressedPath = storage_path('app/backups/'.$filename);
 
-            if (!file_exists($compressedPath)) {
+            if (! file_exists($compressedPath)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'File backup tidak ditemukan.',
@@ -456,9 +388,11 @@ class BackupController extends Controller
                 $gzFile = gzopen($compressedPath, 'rb');
                 if ($gzFile) {
                     $lineCount = 0;
-                    while (!gzeof($gzFile) && $lineCount < 50) {
+                    while (! gzeof($gzFile) && $lineCount < 50) {
                         $line = gzgets($gzFile);
-                        if ($line === false) break;
+                        if ($line === false) {
+                            break;
+                        }
                         $preview .= $line;
                         $lineCount++;
                     }
@@ -480,39 +414,88 @@ class BackupController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Error: ' . $e->getMessage(),
+                'message' => 'Error: '.$e->getMessage(),
             ]);
         }
     }
 
     public function download($filename)
     {
-        $filepath = storage_path('app/backups/' . $filename);
+        try {
+            $filepath = storage_path('app/backups/'.$filename);
 
-        if (!file_exists($filepath)) {
-            return redirect()->route('backup.index')->with('error', 'File backup tidak ditemukan.');
+            // Check if file exists
+            if (! file_exists($filepath)) {
+                return redirect()->route('backup.index')->with('error', 'File backup tidak ditemukan.');
+            }
+
+            // Check if file is readable
+            if (! is_readable($filepath)) {
+                return redirect()->route('backup.index')->with('error', 'File backup tidak dapat dibaca.');
+            }
+
+            return response()->download($filepath);
+
+        } catch (\Exception $e) {
+            return redirect()->route('backup.index')->with('error', 'Gagal mengunduh file backup: '.$e->getMessage());
         }
-
-        return response()->download($filepath);
     }
 
     public function destroy($filename)
     {
-        $filepath = storage_path('app/backups/' . $filename);
+        $filepath = storage_path('app/backups/'.$filename);
 
-        if (!file_exists($filepath)) {
-            return redirect()->route('backup.index')->with('error', 'File backup tidak ditemukan.');
+        // Direct delete, unlink returns false if file doesn't exist or can't be deleted
+        if (@unlink($filepath)) {
+            return redirect()->route('backup.index')->with('success', 'File backup berhasil dihapus.');
         }
 
-        unlink($filepath);
-
-        return redirect()->route('backup.index')->with('success', 'File backup berhasil dihapus.');
+        return redirect()->route('backup.index')->with('error', 'File backup tidak ditemukan atau gagal dihapus.');
     }
 
     private function formatBytes($size)
     {
         $units = ['B', 'KB', 'MB', 'GB'];
         $power = $size > 0 ? floor(log($size, 1024)) : 0;
-        return number_format($size / pow(1024, $power), 2, '.', ',') . ' ' . $units[$power];
+
+        return number_format($size / pow(1024, $power), 2, '.', ',').' '.$units[$power];
+    }
+
+    /**
+     * Cleanup old backup files, keep only the latest N files
+     *
+     * @param  string  $backupDir  Directory containing backup files
+     * @param  int  $maxFiles  Maximum number of backup files to keep (default: 10)
+     * @return void
+     */
+    private function cleanupOldBackups($backupDir, $maxFiles = 10)
+    {
+        try {
+            // Get all backup files (both .sql and .sql.gz)
+            $compressedFiles = glob($backupDir.'/*.sql.gz');
+            $sqlFiles = glob($backupDir.'/*.sql');
+            $allFiles = array_merge($compressedFiles, $sqlFiles);
+
+            // If total files is within limit, no cleanup needed
+            if (count($allFiles) <= $maxFiles) {
+                return;
+            }
+
+            // Sort files by modification time (oldest first)
+            usort($allFiles, function ($a, $b) {
+                return filemtime($a) - filemtime($b);
+            });
+
+            // Calculate how many files to delete
+            $filesToDelete = count($allFiles) - $maxFiles;
+
+            // Delete oldest files directly (no need to check file_exists, unlink handles it)
+            for ($i = 0; $i < $filesToDelete; $i++) {
+                @unlink($allFiles[$i]);
+            }
+
+        } catch (\Exception $e) {
+            // Silent fail
+        }
     }
 }

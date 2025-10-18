@@ -68,15 +68,15 @@ class SettingsController extends Controller
 
         if ($request->form_type === 'image') {
             $request->validate([
-                'favicon' => 'mimes:jpeg,png,jpg|max:2048',
+                'favicon' => 'mimes:jpeg,png,jpg,ico|max:2048',
                 'logo' => 'mimes:jpeg,png,jpg|max:2048',
                 'background_image' => 'mimes:jpeg,png,jpg|max:2048',
             ], [
-                'favicon.mimes' => 'Gambar harus berformat jpeg, png, atau jpg.',
+                'favicon.mimes' => 'Gambar harus berformat jpeg, png, jpg, atau ico.',
                 'favicon.max' => 'Ukuran gambar maksimal 2MB.',
-                'logo.mimes' => 'Gambar harus berformat jpeg, png, atau jpg.',
+                'logo.mimes' => 'Gambar harus berformat jpeg, png, jpg.',
                 'logo.max' => 'Ukuran gambar maksimal 2MB.',
-                'background_image.mimes' => 'Gambar harus berformat jpeg, png, atau jpg.',
+                'background_image.mimes' => 'Gambar harus berformat jpeg, png, jpg.',
                 'background_image.max' => 'Ukuran gambar maksimal 2MB.',
             ]);
 

@@ -67,11 +67,6 @@ class BackupSchedulerDatabase extends Command
                 $maxFiles = (int) $this->option('max-files');
                 $this->cleanupOldBackups($backupDir, $maxFiles);
 
-                Log::info("Database backup created successfully: {$compressedFilename}", [
-                    'size' => $fileSize,
-                    'path' => $compressedBackupPath,
-                ]);
-
                 return Command::SUCCESS;
             } else {
                 $this->error('❌ Gagal membuat backup database atau backup kosong');
@@ -437,7 +432,6 @@ class BackupSchedulerDatabase extends Command
                 unlink($file);
                 $this->warn("🗑️  Menghapus backup lama: {$filename}");
                 $deletedCount++;
-                Log::info("Old backup deleted: {$filename}");
             }
         }
 

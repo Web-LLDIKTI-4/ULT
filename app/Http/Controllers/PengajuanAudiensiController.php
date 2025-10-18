@@ -31,7 +31,7 @@ class PengajuanAudiensiController extends Controller
     public function showPengajuan ($id)
     {
         $pengajuan = \App\Models\PengajuanAudiensi::with('user')->findOrFail($id);
-        return view('pengajuan.detail', compact('pengajuan'));
+        return view('pengajuan.show', compact('pengajuan'));
     }
 
     /**

@@ -49,7 +49,7 @@
                         </td>
                         <td>
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">
-                                <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('users.detail', $item->id) }}'">
+                                <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('users.show', $item->id) }}'">
                                     <i class="ti ti-eye"></i>
                                 </x-button>
                                 <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('users.edit', $item->id) }}'">

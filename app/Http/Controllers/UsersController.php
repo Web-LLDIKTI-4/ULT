@@ -104,7 +104,7 @@ class UsersController extends Controller
         } elseif ($user->roles->id === 1) {
             return redirect()->route('users.index')->with('error', 'Tidak dapat melihat detail Superadmin.');
         } else {
-            return view('users.detail', compact('user'));
+            return view('users.show', compact('user'));
         }
     }
 

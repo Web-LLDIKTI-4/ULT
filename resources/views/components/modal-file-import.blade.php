@@ -57,9 +57,13 @@
                         class="btn-primary"
                         component_type="loading"
                     >
+                        <i class="ti ti-upload me-1"></i>
                         Import
                     </x-button>
-                    <x-button type="button" class="btn btn-danger" data-bs-dismiss="modal">Batal</x-button>
+                    <x-button type="button" class="btn btn-danger" data-bs-dismiss="modal">
+                        <i class="ti ti-x me-1"></i>
+                        Batal
+                    </x-button>
                 </div>
             </form>
         </div>

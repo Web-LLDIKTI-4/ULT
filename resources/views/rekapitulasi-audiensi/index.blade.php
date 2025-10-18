@@ -4,6 +4,7 @@
     <x-alert />
     <div class="card p-3">
         <x-header-button-data 
+            :create_route="'rekapitulasi-audiensi.create'"
             :import_route="'rekapitulasi-audiensi.import'" 
             :export_route="'rekapitulasi-audiensi.export'" 
             :template="'template_rekapitulasi-audiensi.xlsx'"

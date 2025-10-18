@@ -62,7 +62,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
     {
         $data = \App\Models\BukuRegisterPelayananInformasiPublik::findOrFail($id);
 
-        return view('buku-register-pelayanan-informasi-publik.detail', compact('data'));
+        return view('buku-register-pelayanan-informasi-publik.show', compact('data'));
     }
 
     public function edit($id)

@@ -45,7 +45,7 @@
                         <td>{{ $item->judul }}</td>
                         <td>
                             <div class="d-flex gap-3 justify-content-start justify-content-md-center align-items-center">
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('panduan.detail', $item->id) }}'">
+                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('panduan.show', $item->id) }}'">
                                     <i class="ti ti-eye"></i>
                                 </x-button>
 

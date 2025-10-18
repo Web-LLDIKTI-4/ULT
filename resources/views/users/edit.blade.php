@@ -131,6 +131,8 @@
             </div>
         </form>
     </div>
+
+    <script src="{{ asset('js/validated-password.js') }}"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             const passwordCheckbox = document.getElementById('passwordCheckbox');

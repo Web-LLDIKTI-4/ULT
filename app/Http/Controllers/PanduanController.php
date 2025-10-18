@@ -62,7 +62,7 @@ class PanduanController extends Controller
     public function show(string $id)
     {
         $panduan = Panduan::findOrFail($id);
-        return view('panduan.detail', compact('panduan'));
+        return view('panduan.show', compact('panduan'));
     }
 
     /**

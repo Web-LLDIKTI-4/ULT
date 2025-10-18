@@ -5,13 +5,14 @@
 
     <div class="card p-3">
         <div class="d-flex justify-content-end align-items-center mb-5">
-            <form action="{{ route('backup.create') }}" method="POST" class="d-inline">
-                @csrf
-                <x-button type="submit" class="btn-secondary" onclick="return confirm('Apakah Anda yakin ingin membuat backup database?')">
-                    <i class="ti ti-download me-1"></i>
-                    Proses Backup Database
-                </x-button>
-            </form>
+            <x-button type="submit" class="btn-secondary" data-bs-toggle="modal" data-bs-target="#modalBackupDatabase">
+                <i class="ti ti-download me-1"></i>
+                Proses Backup Database
+            </x-button>
+            <x-modal-confirm 
+                id="modalBackupDatabase" 
+                url_route="{{ route('backup.create') }}" 
+            />
         </div>
 
         {{-- Datatable --}}
@@ -46,14 +47,14 @@
                             @endif
                             {{ $item['filename'] }}
                         </td>
-                        <td>
+                        <td class="text-center">
                             @if($item['is_compressed'])
                                 <span class="badge bg-success">Compressed SQL</span>
                             @else
                                 <span class="badge bg-primary">SQL</span>
                             @endif
                         </td>
-                        <td>{{ $item['size'] }}</td>
+                        <td class="text-center">{{ $item['size'] }}</td>
                         <td>{{ \Carbon\Carbon::parse($item['created_at'])->translatedFormat('d F Y, H:i') }} WIB</td>
                         <td>
                             <div class="d-flex gap-2 justify-content-start justify-content-md-center align-items-center">

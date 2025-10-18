@@ -3,7 +3,7 @@
 
     <x-alert />
     <div class="card p-3">
-        <div class="d-flex flex-column flex-md-row justify-content-end align-items-start align-items-md-center mb-5 gap-3">
+        <div class="d-flex flex-column flex-md-row mb-3 gap-3">
             <x-button 
                 type="button" 
                 class="btn-primary" 

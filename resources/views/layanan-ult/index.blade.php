@@ -30,7 +30,7 @@
                     'paramName' => 'jenislayananid'
                 ]
             ]"
-            :role_akses="[4, 7]"
+            :role_akses="[4]"
             :can_create="[4]"
             :is_import_export="true"
         />
@@ -49,7 +49,7 @@
                     'column' => 3,
                     'label' => 'Jenis Layanan',
                     'type' => 'select',
-                    'width' => '4',
+                    'width' => '3',
                     'placeholder' => 'Semua Jenis Layanan',
                     'options' => collect($jenis_layanan)->mapWithKeys(function($item) {
                         return [$item->nama_layanan => ['display' => $item->nama_layanan]];
@@ -103,7 +103,7 @@
                         </td>
                         <td>
                             <div class="d-flex gap-1 justify-content-start justify-content-md-center">
-                                <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('ult.detail', $item->id) }}'" title="Lihat Detail">
+                                <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('ult.show', $item->id) }}'" title="Lihat Detail">
                                     <i class="ti ti-eye"></i>
                                 </button>
                                 @if (in_array(auth()->user()->roles->id, [4, 7]))

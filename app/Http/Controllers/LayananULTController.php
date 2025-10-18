@@ -230,7 +230,7 @@ class LayananULTController extends Controller
             ->orderByDesc('created_at')
             ->get();
 
-        return view('layanan-ult.detail', compact('layananULT', 'logs'));
+        return view('layanan-ult.show', compact('layananULT', 'logs'));
     }
 
     /**

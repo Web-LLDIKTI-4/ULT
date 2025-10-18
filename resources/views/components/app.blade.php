@@ -32,6 +32,16 @@
     {{-- Custom Style CSS --}}
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 
+    {{-- Dynamic Theme Color Override --}}
+    <style>
+        :root {
+            --modern-primary: {{ $setting->theme_color }};
+            --modern-primary-dark: {{ $setting->theme_color }};
+            --modern-gradient-start: {{ $setting->theme_color }};
+            --modern-gradient-end: {{ $setting->theme_color }};
+        }
+    </style>
+
     {{-- Date Range Picker --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 
@@ -44,150 +54,6 @@
 
     @vite(['resources/js/app.js'])
 </head>
-
-<style>
-    /* DataTables Custom Styling */
-    .dataTables_wrapper .dataTables_paginate .paginate_button {
-        padding: 0;
-        margin: 0;
-        border: none;
-        background: none;
-    }
-    
-    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
-        background: none;
-        border: none;
-    }
-
-    select + .select2-container {
-        width: 100% !important;
-    }
-
-    .select2-container .select2-selection--single {
-        height: 42px;
-        outline: none;
-    }
-
-    .select2-container .select2-selection--single .select2-selection__rendered {
-        padding-left: 15px;
-        padding-right: 35px;
-    }
-
-    .select2-container .select2-selection--multiple .select2-selection__rendered {
-        display: inline-block;
-        overflow: hidden;
-        padding-left: 15px;
-        text-overflow: ellipsis;
-        white-space: nowrap;
-    }
-
-    .select2-dropdown {
-        border: 1px solid #e0e6eb;
-        border-radius: 8px;
-        z-index: 1056;
-    }
-
-    .select2-results__options {
-        margin: 0 0 10px;
-        padding: 0 16px;
-    }
-
-    .select2-results__option {
-        color: #29343d !important;
-    }
-
-    .select2-search--dropdown {
-        padding: 20px 16px 10px;
-    }
-
-    .select2-container--default .select2-selection--single {
-        border: 1px solid #e0e6eb;
-        border-radius: 8px;
-    }
-
-    .select2-container--default
-        .select2-selection--single
-        .select2-selection__rendered {
-        color: #29343d;
-        line-height: 41px;
-    }
-
-    .select2-container--default
-        .select2-selection--single
-        .select2-selection__arrow {
-        height: 41px;
-        right: 10px;
-    }
-
-    .select2-container--default .select2-selection--multiple {
-        border-radius: 8px;
-    }
-
-    .select2-container--default
-        .select2-selection--multiple
-        .select2-selection__choice {
-        border-radius: 8px;
-    }
-
-    .select2-container--default .select2-search--dropdown .select2-search__field {
-        color: #29343d;
-        border: 1px solid #e0e6eb;
-        border-radius: 8px;
-        padding: 13px;
-        height: 40px;
-        outline: none;
-    }
-
-    .select2-container--default
-        .select2-search--dropdown
-        .select2-search__field:focus {
-        outline: none;
-    }
-
-    .select2-container--classic .select2-selection--single {
-        border-radius: 8px;
-    }
-
-    .select2-container--classic
-        .select2-selection--single
-        .select2-selection__rendered {
-        color: #29343d;
-    }
-
-    .select2-container--classic .select2-selection--multiple {
-        border-radius: 8px;
-    }
-
-    .select2-container--classic
-        .select2-selection--multiple
-        .select2-selection__choice {
-        border-radius: 8px;
-    }
-
-    .select2-container--default .select2-results__option--selected {
-        background-color: #f4f7fb;
-        border-radius: 6px;
-        padding: 7px 13px;
-    }
-
-    .select2-container--default
-        .select2-results__option--highlighted.select2-results__option--selectable {
-        background-color: {{ $setting->theme_color }};
-        color: #ffffff !important;
-        border-radius: 6px;
-        padding: 7px 13px;
-    }
-
-    select.select2-hidden-accessible.is-invalid + .select2 .select2-selection {
-        border-color: #dc3545;
-        padding-right: calc(1.5em + 0.75rem);
-        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' width='12' height='12' fill='none' stroke='%23dc3545'%3e%3ccircle cx='6' cy='6' r='4.5'/%3e%3cpath stroke-linejoin='round' d='M5.8 3.6h.4L6 6.5z'/%3e%3ccircle cx='6' cy='8.2' r='.6' fill='%23dc3545' stroke='none'/%3e%3c/svg%3e");
-        background-repeat: no-repeat;
-        background-position: right calc(1.9em + 0.1875rem) center;
-        background-size: calc(0.75em + 0.375rem) calc(0.75em + 0.375rem);
-    }
-
-</style>
 
 <body>
     <div class="wrapper">
@@ -212,46 +78,48 @@
             <div class="container">
                 <div class="page-inner">
                     {{-- Page Title --}}
-                    <div class="card card-body" style="background-color: {{ $setting->theme_color }}">
-                        <div class="row align-items-center">
-                            <div class="col-12">
-                                <div class="d-sm-flex align-items-center justify-space-between">
-                                    {{-- Title --}}
-                                    <h4 class="d-flex align-items-center mb-2 mb-sm-0 card-title" style="color: #ffffff">
-                                        {{ $title }}
-                                    </h4>
-                                    {{-- Breadcrumbs --}}
-                                    <nav style="--bs-breadcrumb-divider: '';" aria-label="breadcrumb" class="ms-auto">
-                                        <ol class="breadcrumb mb-0">
-                                            <li class="breadcrumb-item d-flex align-items-center">
-                                                <a class="text-muted text-decoration-none d-flex">
-                                                    <i class="ti ti-home fs-5" style="color: #ffffff"></i>
-                                                </a>
-                                            </li>
-                                            <li class="breadcrumb-item ps-1 text-white">
-                                                <i class="ti ti-chevron-right align-middle op-7"></i>
-                                            </li>
-                                            <li class="breadcrumb-item ps-0" aria-current="page">
-                                                <span class="badge fw-medium bg-light" style="color: {{ $setting->theme_color }};">
-                                                    {{ $title }}
-                                                </span>
-                                            </li>
-                                            @isset($breadcrumb)
-                                            <li class="breadcrumb-item ps-0 text-white">
-                                                <i class="ti ti-chevron-right align-middle op-7"></i>
-                                            </li>
-                                            <li class="breadcrumb-item ps-0" aria-current="page">
-                                                <span class="badge fw-medium bg-light" style="color: {{ $setting->theme_color }};">
-                                                    {{ $breadcrumb }}
-                                                </span>
-                                            </li>
-                                            @endisset
-                                        </ol>
-                                    </nav>
+                    @if (!request()->routeIs('dashboard.*') && !request()->routeIs('profile.*') && !request()->routeIs('settings.*') && !request()->routeIs('change-password.*'))
+                        <div class="card card-body" style="background-color: {{ $setting->theme_color }}">
+                            <div class="row align-items-center">
+                                <div class="col-12">
+                                    <div class="d-sm-flex align-items-center justify-space-between">
+                                        {{-- Title --}}
+                                        <h4 class="d-flex align-items-center mb-2 mb-sm-0 card-title" style="color: #ffffff">
+                                            {{ $title }}
+                                        </h4>
+                                        {{-- Breadcrumbs --}}
+                                        <nav style="--bs-breadcrumb-divider: '';" aria-label="breadcrumb" class="ms-auto">
+                                            <ol class="breadcrumb mb-0">
+                                                <li class="breadcrumb-item d-flex align-items-center">
+                                                    <a class="text-muted text-decoration-none d-flex">
+                                                        <i class="ti ti-home fs-5" style="color: #ffffff"></i>
+                                                    </a>
+                                                </li>
+                                                <li class="breadcrumb-item ps-1 text-white">
+                                                    <i class="ti ti-chevron-right align-middle op-7"></i>
+                                                </li>
+                                                <li class="breadcrumb-item ps-0" aria-current="page">
+                                                    <span class="badge fw-medium bg-light" style="color: {{ $setting->theme_color }};">
+                                                        {{ $title }}
+                                                    </span>
+                                                </li>
+                                                @isset($breadcrumb)
+                                                <li class="breadcrumb-item ps-0 text-white">
+                                                    <i class="ti ti-chevron-right align-middle op-7"></i>
+                                                </li>
+                                                <li class="breadcrumb-item ps-0" aria-current="page">
+                                                    <span class="badge fw-medium bg-light" style="color: {{ $setting->theme_color }};">
+                                                        {{ $breadcrumb }}
+                                                    </span>
+                                                </li>
+                                                @endisset
+                                            </ol>
+                                        </nav>
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    @endif
 
                     {{-- Content --}}
                     {{ $slot }}

@@ -76,7 +76,7 @@ class JadwalKegiatanController extends Controller
             'keterangan' => $request->keterangan
         ]);
 
-        return back()->with('success', 'Jadwal kegiatan berhasil dibuat.');
+        return redirect()->route('jadwal-kegiatan.data')->with('success', 'Jadwal kegiatan berhasil dibuat.');
     }
 
     /**
@@ -124,7 +124,7 @@ class JadwalKegiatanController extends Controller
             'keterangan' => $request->keterangan
         ]);
 
-        return back()->with('success', 'Jadwal kegiatan berhasil diperbarui.');
+        return redirect()->route('jadwal-kegiatan.data')->with('success', 'Jadwal kegiatan berhasil diperbarui.');
     }
 
     /**

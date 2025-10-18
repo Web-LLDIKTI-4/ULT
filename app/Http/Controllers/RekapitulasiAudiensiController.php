@@ -24,7 +24,7 @@ class RekapitulasiAudiensiController extends Controller
             return redirect()->route('rekapitulasi-audiensi.index')->with('error', 'Anda tidak memiliki izin untuk melihat data ini.');
         }
 
-        return view('rekapitulasi-audiensi.detail', compact('rekap'));
+        return view('rekapitulasi-audiensi.show', compact('rekap'));
     }
 
     public function createRekapAudiensi()

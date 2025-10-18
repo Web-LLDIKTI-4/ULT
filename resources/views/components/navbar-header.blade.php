@@ -54,7 +54,7 @@
                             <div class="px-3">
                                 <a href="{{ route('profile.index') }}" class="dropdown-item d-flex align-items-center py-2">
                                     <i class="ti ti-user fs-5 me-2"></i>
-                                    <span>Edit Profil</span>
+                                    <span>Profil</span>
                                 </a>
                             </div>
 

@@ -1,20 +1,31 @@
+{{-- 
+    DataTable Component - Refactored Version
+    A clean and modular datatable component for Laravel applications
+--}}
 @props([
+    // Basic Configuration
     'id' => 'datatable',
     'data' => null,
     'columns' => [],
+    
+    // DataTable Features
     'searching' => true,
     'ordering' => true,
-    'paging' => true,
+    'paging' => false,
     'info' => true,
     'responsive' => true,
-    'language' => [],
     'pageLength' => 5,
     'lengthChange' => true,
     'autoWidth' => false,
+    
+    // Advanced Options
     'dom' => 'lfrtip',
     'ajax' => null,
     'serverSide' => false,
-    'columnFilters' => [], // Format: [['type' => 'select', 'column' => 0, 'label' => 'Status', 'options' => ['active' => 'Aktif', 'inactive' => ['display' => 'Tidak Aktif']]]]
+    'language' => [],
+    
+    // Custom Features
+    'columnFilters' => [],
     'themeColor' => '#007bff',
     'customSearch' => false,
     'customLength' => false,
@@ -22,24 +33,34 @@
     'lengthOptions' => [5, 10, 25, 50, 100]
 ])
 
+{{-- Initialize Variables --}}
 @php
-    // Untuk client-side datatable, offset selalu 0 karena pagination ditangani oleh DataTable
-    $offset = 0;
+    $offset = 0; // For client-side datatable, offset is always 0
+    $domString = 'rt'; // Hide default controls if custom controls are enabled
 @endphp
 
+{{-- Main Wrapper --}}
 <div class="datatable-wrapper">
-    <!-- Custom Search and Length Controls -->
+    
+    {{-- ============================================
+         CUSTOM SEARCH & LENGTH CONTROLS SECTION
+         ============================================ --}}
     @if($customSearch || $customLength)
     <div class="datatable-custom-controls mb-3">
         <div class="d-flex flex-column flex-md-row gap-3 justify-content-between align-items-center">
+            
+            {{-- Length Selector --}}
             @if($customLength)
             <div class="col-auto">
                 <div class="d-flex align-items-center gap-2">
                     <span class="text-muted fw-medium">Tampilkan</span>
-                    <select class="form-select form-select-sm custom-length-select" id="customLength{{ $id }}" style="width: 100px;">
-                        {{-- Opsi panjang halaman --}}
+                    <select class="form-select form-select-sm custom-length-select" 
+                            id="customLength{{ $id }}" 
+                            style="width: 100px;">
                         @foreach($lengthOptions as $option)
-                            <option value="{{ $option }}" @if($option == $pageLength) selected @endif>{{ $option }}</option>
+                            <option value="{{ $option }}" {{ $option == $pageLength ? 'selected' : '' }}>
+                                {{ $option }}
+                            </option>
                         @endforeach
                     </select>
                     <span class="text-muted fw-medium">data</span>
@@ -47,8 +68,9 @@
             </div>
             @endif
             
+            {{-- Search Input --}}
             @if($customSearch)
-            <div class="">
+            <div class="col-auto">
                 <div class="position-relative" style="min-width: 280px;">
                     <input type="text" 
                            class="form-control custom-search-input" 
@@ -66,17 +88,23 @@
                 </div>
             </div>
             @endif
+            
         </div>
     </div>
     @endif
 
-    <!-- Custom Column Filters -->
+    {{-- ============================================
+         COLUMN FILTERS SECTION
+         ============================================ --}}
     @if(!empty($columnFilters))
     <div class="datatable-filters mb-3 p-3 bg-light border-bottom">
         <div class="d-flex flex-column flex-md-row gap-3 align-items-center">
+            
             @foreach($columnFilters as $filter)
                 <div class="col-md-{{ $filter['width'] ?? '3' }}">
                     <label class="form-label small text-muted">{{ $filter['label'] }}</label>
+                    
+                    {{-- Select Filter --}}
                     @if($filter['type'] === 'select')
                         <select class="form-select form-select-sm column-filter select2-single" 
                                 data-column="{{ $filter['column'] }}" 
@@ -85,66 +113,67 @@
                             @if(isset($filter['options']))
                                 @foreach($filter['options'] as $key => $option)
                                     @if(is_array($option))
-                                        {{-- Format: ['value' => 'val', 'label' => 'Label'] atau ['value' => 'val', 'name' => 'Name'] --}}
-                                        @if(isset($option['value']) && (isset($option['label']) || isset($option['name'])))
-                                            <option value="{{ $option['value'] }}">
-                                                {{ $option['label'] ?? $option['name'] ?? $option['display'] ?? $option['value'] }}
-                                            </option>
-                                        {{-- Format: ['value' => 'val', 'display' => 'Display'] --}}
-                                        @elseif(isset($option['value']) && isset($option['display']))
-                                            <option value="{{ $option['value'] }}">{{ $option['display'] }}</option>
-                                        {{-- Format: [key => ['display' => 'Display']] --}}
-                                        @elseif(isset($option['display']))
-                                            <option value="{{ $key }}">{{ $option['display'] }}</option>
-                                        {{-- Fallback untuk array dengan value sebagai key --}}
-                                        @else
-                                            <option value="{{ $key }}">{{ is_string($option) ? $option : $key }}</option>
-                                        @endif
-                                    @elseif(is_string($option))
-                                        {{-- Format: [key => 'string'] --}}
-                                        <option value="{{ $key }}">{{ $option }}</option>
+                                        <option value="{{ $option['value'] ?? $key }}">
+                                            {{ $option['label'] ?? $option['name'] ?? $option['display'] ?? $option['value'] ?? $key }}
+                                        </option>
                                     @else
-                                        {{-- Fallback --}}
-                                        <option value="{{ $key }}">{{ $key }}</option>
+                                        <option value="{{ $key }}">{{ $option }}</option>
                                     @endif
                                 @endforeach
                             @endif
                         </select>
+                    
+                    {{-- Date Filter --}}
                     @elseif($filter['type'] === 'date')
-                        <input type="date" class="form-control form-control-sm column-filter" 
+                        <input type="date" 
+                               class="form-control form-control-sm column-filter" 
                                data-column="{{ $filter['column'] }}" 
                                data-type="date"
                                placeholder="{{ $filter['placeholder'] ?? 'Pilih tanggal' }}">
+                    
+                    {{-- Date Range Filter --}}
                     @elseif($filter['type'] === 'daterange')
                         <div class="d-flex gap-1">
-                            <input type="date" class="form-control form-control-sm column-filter" 
+                            <input type="date" 
+                                   class="form-control form-control-sm column-filter" 
                                    data-column="{{ $filter['column'] }}" 
                                    data-type="daterange"
                                    data-range="start"
                                    placeholder="Dari">
-                            <input type="date" class="form-control form-control-sm column-filter" 
+                            <input type="date" 
+                                   class="form-control form-control-sm column-filter" 
                                    data-column="{{ $filter['column'] }}" 
                                    data-type="daterange"
                                    data-range="end"
                                    placeholder="Sampai">
                         </div>
+                    
+                    {{-- Text Filter --}}
                     @else
-                        <input type="text" class="form-control form-control-sm column-filter" 
+                        <input type="text" 
+                               class="form-control form-control-sm column-filter" 
                                data-column="{{ $filter['column'] }}" 
                                data-type="text"
                                placeholder="{{ $filter['placeholder'] ?? 'Ketik untuk filter...' }}">
                     @endif
+                    
                 </div>
             @endforeach
+            
+            {{-- Clear Filters Button --}}
             <div class="col col-md-auto align-self-end">
-                <button type="button" class="btn btn-outline-secondary btn-sm clear-filters">
+                <button type="button" class="btn btn-outline-secondary btn-sm clear-filters" style="padding: 12px 6px;">
                     <i class="ti ti-x"></i> Reset
                 </button>
             </div>
+            
         </div>
     </div>
     @endif
 
+    {{-- ============================================
+         DATA TABLE SECTION
+         ============================================ --}}
     <table id="{{ $id }}" class="table w-100 datatable-custom border rounded-3" style="width:100%">
         <thead class="table-light">
             @if (trim($head ?? ''))
@@ -152,7 +181,9 @@
             @else
                 <tr>
                     @foreach($columns as $column)
-                        <th class="{{ $column['class'] ?? 'text-center' }}">{{ $column['title'] }}</th>
+                        <th class="{{ $column['class'] ?? 'text-center' }}">
+                            {{ $column['title'] }}
+                        </th>
                     @endforeach
                 </tr>
             @endif
@@ -167,11 +198,13 @@
                             @foreach($columns as $column)
                                 <td class="{{ $column['class'] ?? 'text-start' }}">
                                     @if(isset($column['view']))
-                                        @include($column['view'], ['item' => $item, 'index' => $index, 'offset' => $offset])
+                                        @include($column['view'], [
+                                            'item' => $item, 
+                                            'index' => $index, 
+                                            'offset' => $offset
+                                        ])
                                     @elseif(isset($column['data']))
                                         {{ data_get($item, $column['data']) }}
-                                    @else
-                                        {{-- empty cell if no data key provided --}}
                                     @endif
                                 </td>
                             @endforeach
@@ -182,28 +215,39 @@
         </tbody>
     </table>
 
-    <!-- Custom Pagination Controls -->
+    {{-- ============================================
+         PAGINATION & INFO SECTION
+         ============================================ --}}
+    @if($paging)
     <div class="datatable-footer mt-3">
         <div class="row align-items-center justify-content-between">
             <div class="col-auto">
                 <div class="datatable-info text-muted" id="datatableInfo{{ $id }}">
-                    <!-- Info akan diupdate via JavaScript -->
+                    {{-- Will be updated via JavaScript --}}
                 </div>
             </div>
             <div class="col-auto">
                 <nav aria-label="Table pagination">
-                    <div class="custom-pagination-wrapper d-flex align-items-center gap-1" id="customPagination{{ $id }}">
-                        <!-- Pagination akan diupdate via JavaScript -->
+                    <div class="custom-pagination-wrapper d-flex align-items-center gap-1" 
+                         id="customPagination{{ $id }}">
+                        {{-- Will be updated via JavaScript --}}
                     </div>
                 </nav>
             </div>
         </div>
     </div>
+    @endif
+    
 </div>
 
+{{-- ============================================
+     STYLES SECTION
+     ============================================ --}}
 @push('styles')
 <style>
-/* Root CSS Variables for Theme Colors */
+/* ============================================
+   CSS VARIABLES
+   ============================================ */
 :root {
     --datatable-theme-color: {{ $themeColor }};
     @php
@@ -224,7 +268,9 @@
     --datatable-muted-color: #6c757d;
 }
 
-/* DataTable Wrapper */
+/* ============================================
+   WRAPPER & TABLE BASE STYLES
+   ============================================ */
 .datatable-wrapper {
     background: white;
     border: 1px solid var(--datatable-border-color);
@@ -234,13 +280,13 @@
     position: relative;
 }
 
-/* DataTable Custom Styling */
 .datatable-custom {
     margin-bottom: 0 !important;
     border-collapse: separate;
     border-spacing: 0;
 }
 
+/* Table Header */
 .datatable-custom thead th {
     background-color: var(--datatable-hover-bg);
     color: var(--datatable-text-color);
@@ -255,6 +301,7 @@
     z-index: 10;
 }
 
+/* Table Body */
 .datatable-custom tbody td {
     text-align: left;
     vertical-align: middle;
@@ -275,7 +322,9 @@
     background-color: var(--datatable-hover-bg);
 }
 
-/* DataTables Wrapper */
+/* ============================================
+   DATATABLE DEFAULT CONTROLS
+   ============================================ */
 .dataTables_wrapper {
     padding: 0;
 }
@@ -288,12 +337,16 @@
     display: none;
 }
 
-/* Custom Search and Length Controls */
+/* ============================================
+   CUSTOM SEARCH & LENGTH CONTROLS
+   ============================================ */
 .datatable-custom-controls {
     background: var(--datatable-hover-bg);
     border-bottom: 1px solid var(--datatable-border-color);
+    padding: 15px;
 }
 
+/* Length Selector */
 .datatable-custom-controls .custom-length-select {
     min-width: 70px;
     width: auto;
@@ -308,6 +361,7 @@
     box-shadow: 0 0 0 0.2rem var(--datatable-theme-color-hover);
 }
 
+/* Search Input */
 .datatable-custom-controls .custom-search-input {
     border-radius: 6px;
     border: 1px solid #ced4da;
@@ -321,6 +375,7 @@
     box-shadow: 0 0 0 0.2rem var(--datatable-theme-color-hover);
 }
 
+/* Search Clear Button */
 .datatable-custom-controls .custom-search-clear {
     background: transparent;
     border: none;
@@ -337,18 +392,22 @@
     color: var(--datatable-text-color);
 }
 
+/* Search Icon */
 .datatable-custom-controls .custom-search-icon {
     pointer-events: none;
     font-size: 14px;
 }
 
-/* Custom Pagination Footer */
+/* ============================================
+   PAGINATION & INFO FOOTER
+   ============================================ */
 .datatable-footer {
     background: var(--datatable-hover-bg);
     border-top: 1px solid var(--datatable-border-color);
     padding: 20px;
 }
 
+/* Info Display */
 .datatable-info {
     color: var(--datatable-muted-color);
     font-size: 14px;
@@ -364,6 +423,11 @@
     font-size: 16px;
     font-weight: bold;
     opacity: 0.7;
+}
+
+/* Pagination Buttons Base */
+.custom-pagination-wrapper {
+    gap: 4px !important;
 }
 
 .custom-pagination-wrapper .pagination-btn,
@@ -387,9 +451,9 @@
     text-align: center;
     line-height: 1;
     box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-    position: relative;
 }
 
+/* Pagination Button States */
 .custom-pagination-wrapper .pagination-btn.active {
     color: #ffffff !important;
     background: var(--datatable-theme-color) !important;
@@ -430,6 +494,7 @@
     transform: none;
 }
 
+/* Prev/Next Buttons */
 .custom-pagination-wrapper .pagination-btn.prev,
 .custom-pagination-wrapper .pagination-btn.next {
     font-weight: 500;
@@ -451,12 +516,7 @@
     font-weight: bold;
 }
 
-/* Additional pagination wrapper styling */
-.custom-pagination-wrapper {
-    gap: 4px !important;
-}
-
-/* Ensure buttons are properly styled */
+/* Button Focus State */
 .custom-pagination-wrapper button {
     border: none;
     outline: none;
@@ -466,12 +526,16 @@
     outline: none;
     box-shadow: 0 0 0 3px var(--datatable-theme-color-light);
 }
+/* ============================================
+   COLUMN FILTERS
+   ============================================ */
 .datatable-filters {
     border-radius: 8px 8px 0 0;
     background: linear-gradient(135deg, var(--datatable-hover-bg) 0%, #e9ecef 100%);
     border-bottom: 1px solid var(--datatable-border-color);
 }
 
+/* Filter Labels */
 .datatable-filters .form-label {
     font-size: 11px;
     font-weight: 600;
@@ -481,6 +545,7 @@
     color: var(--datatable-text-color);
 }
 
+/* Filter Inputs */
 .datatable-filters .form-select,
 .datatable-filters .form-control {
     border: 1px solid #ced4da;
@@ -497,6 +562,7 @@
     box-shadow: 0 0 0 0.2rem var(--datatable-theme-color-hover);
 }
 
+/* Filter Button */
 .datatable-filters .btn {
     padding: 6px 12px;
     font-size: 12px;
@@ -507,6 +573,7 @@
     gap: 4px;
 }
 
+/* Date Range Wrapper */
 .datatable-filters .d-flex {
     gap: 6px;
 }
@@ -515,7 +582,9 @@
     flex: 1;
 }
 
-/* DataTable Processing Indicator */
+/* ============================================
+   PROCESSING & LOADING STATES
+   ============================================ */
 .dataTables_processing {
     position: absolute !important;
     top: 50% !important;
@@ -545,12 +614,11 @@
     border: 2px solid var(--datatable-theme-color);
     border-top: 2px solid transparent;
     border-radius: 50%;
-    animation: spin 1s linear infinite;
+    animation: datatableSpin 1s linear infinite;
     margin-right: 10px;
     vertical-align: middle;
 }
 
-/* Loading Backdrop */
 .datatable-wrapper.loading::before {
     content: '';
     position: absolute;
@@ -563,12 +631,20 @@
     pointer-events: all;
 }
 
-@keyframes spin {
+.datatable-custom.loading {
+    opacity: 0.7;
+    pointer-events: none;
+}
+
+@keyframes datatableSpin {
     0% { transform: rotate(0deg); }
     100% { transform: rotate(360deg); }
 }
 
-/* Responsive Controls */
+/* ============================================
+   RESPONSIVE FEATURES
+   ============================================ */
+/* Responsive Control Button */
 .datatable-custom .dtr-control:before {
     content: '+';
     display: inline-block;
@@ -638,15 +714,39 @@
     word-wrap: break-word;
 }
 
-/* Clear floats and ensure proper layout */
+/* ============================================
+   UTILITY CLASSES
+   ============================================ */
 .dataTables_wrapper:after {
     content: "";
     display: table;
     clear: both;
 }
 
-/* Responsive adjustments */
+.datatable-custom .text-center {
+    text-align: center !important;
+}
+
+.datatable-custom .text-start {
+    text-align: left !important;
+}
+
+.datatable-custom .text-end {
+    text-align: right !important;
+}
+
+.dataTables_empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--datatable-muted-color);
+    font-style: italic;
+}
+
+/* ============================================
+   RESPONSIVE MEDIA QUERIES
+   ============================================ */
 @media (max-width: 768px) {
+    /* Custom Controls */
     .datatable-custom-controls .row {
         flex-direction: column;
         text-align: center;
@@ -658,6 +758,7 @@
         min-width: 100%;
     }
     
+    /* Footer */
     .datatable-footer .row {
         flex-direction: column;
         text-align: center;
@@ -669,6 +770,7 @@
         margin-bottom: 10px;
     }
     
+    /* Pagination */
     .custom-pagination-wrapper {
         justify-content: center;
         flex-wrap: wrap;
@@ -694,456 +796,459 @@
         font-size: 14px;
     }
 }
-
-/* Custom class overrides */
-.datatable-custom .text-center {
-    text-align: center !important;
-}
-
-.datatable-custom .text-start {
-    text-align: left !important;
-}
-
-.datatable-custom .text-end {
-    text-align: right !important;
-}
-
-/* Empty state */
-.dataTables_empty {
-    text-align: center;
-    padding: 40px 20px;
-    color: var(--datatable-muted-color);
-    font-style: italic;
-}
-
-/* Loading state */
-.datatable-custom.loading {
-    opacity: 0.7;
-    pointer-events: none;
-}
 </style>
 @endpush
 
+{{-- ============================================
+     SCRIPTS SECTION
+     ============================================ --}}
 @push('scripts')
 <script>
-    $(function() {
-        const $table = $('#{{ $id }}');
+$(function() {
+    'use strict';
+    
+    // ============================================
+    // INITIALIZATION
+    // ============================================
+    const $table = $('#{{ $id }}');
+    const tableId = '{{ $id }}';
 
-        if (!$.fn.DataTable) {
-            console.error('DataTables library not loaded');
-            return;
+    // Check if DataTables library is loaded
+    if (!$.fn.DataTable) {
+        console.error('[DataTable] DataTables library not loaded');
+        return;
+    }
+
+    @php
+        // Adjust DOM based on custom controls
+        $domString = 'rt'; // Default: only table and responsive control
+    @endphp
+
+    // ============================================
+    // DATATABLE OPTIONS
+    // ============================================
+    const dtOptions = {
+        // Basic Options
+        searching: {{ $searching ? 'true' : 'false' }},
+        ordering: {{ $ordering ? 'true' : 'false' }},
+        paging: {{ $paging ? 'true' : 'false' }},
+        info: {{ $info ? 'true' : 'false' }},
+        pageLength: {{ $pageLength }},
+        lengthChange: {{ $lengthChange ? 'true' : 'false' }},
+        autoWidth: {{ $autoWidth ? 'true' : 'false' }},
+        dom: '{{ $domString }}',
+        processing: true,
+        
+        @if($serverSide)
+        // Server-Side Processing
+        serverSide: true,
+        @endif
+        
+        @if($ajax)
+        // AJAX Configuration
+        ajax: {!! json_encode($ajax) !!},
+        @endif
+        
+        // Language Configuration
+        language: {
+            ...{!! json_encode($language) !!},
+            emptyTable: "Data tidak tersedia",
+            zeroRecords: "Data tidak ditemukan",
+            processing: "Sedang memuat data...",
+            loadingRecords: "Memuat data...",
+            search: "",
+            searchPlaceholder: "Ketik untuk mencari...",
+            lengthMenu: "Tampilkan _MENU_ data per halaman",
+            info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
+            infoEmpty: "Menampilkan 0 sampai 0 dari 0 data",
+            infoFiltered: "(difilter dari _MAX_ total data)",
+            paginate: {
+                first: "Pertama",
+                last: "Terakhir",
+                next: "Selanjutnya",
+                previous: "Sebelumnya"
+            }
         }
-
+        // Column Definitions
         @php
-            // Adjust DOM based on custom controls  
-            $domString = 'rt'; // Only show table and responsive control, hide default pagination and info
-            if ($customSearch && $customLength) {
-                $domString = 'rt'; // Remove all built-in controls
-            } elseif ($customSearch) {
-                $domString = 'rt'; // Remove built-in filter and pagination
-            } elseif ($customLength) {
-                $domString = 'rt'; // Remove built-in length and pagination
+            $columnDefs = [];
+            foreach($columns as $index => $column) {
+                $colDef = [];
+                
+                if (isset($column['orderable']) && $column['orderable'] === false) {
+                    $colDef[] = '"orderable": false';
+                }
+                if (isset($column['searchable']) && $column['searchable'] === false) {
+                    $colDef[] = '"searchable": false';
+                }
+                if (isset($column['className'])) {
+                    $colDef[] = '"className": "' . $column['className'] . '"';
+                }
+                if (isset($column['width'])) {
+                    $colDef[] = '"width": "' . $column['width'] . '"';
+                }
+                if (isset($column['priority'])) {
+                    $colDef[] = '"responsivePriority": ' . (int)$column['priority'];
+                }
+                if (isset($column['type'])) {
+                    $colDef[] = '"type": "' . $column['type'] . '"';
+                }
+                
+                if (!empty($colDef)) {
+                    $columnDefs[] = '{ ' . implode(', ', $colDef) . ', "targets": ' . $index . ' }';
+                }
             }
         @endphp
-
-        const dtOptions = {
-            searching: {{ $searching ? 'true' : 'false' }},
-            ordering: {{ $ordering ? 'true' : 'false' }},
-            paging: {{ $paging ? 'true' : 'false' }},
-            info: {{ $info ? 'true' : 'false' }},
-            pageLength: {{ $pageLength }},
-            lengthChange: {{ $lengthChange ? 'true' : 'false' }},
-            autoWidth: {{ $autoWidth ? 'true' : 'false' }},
-            dom: '{{ $domString }}',
-            processing: true,
-            @if($serverSide)
-            serverSide: true,
-            @endif
-            @if($ajax)
-            ajax: {!! json_encode($ajax) !!},
-            @endif
-            language: {
-                ...{!! json_encode($language) !!},
-                emptyTable: "Data tidak tersedia",
-                zeroRecords: "Data tidak ditemukan",
-                processing: "Sedang memuat data...",
-                loadingRecords: "Memuat data...",
-                search: "",
-                searchPlaceholder: "Ketik untuk mencari...",
-                lengthMenu: "Tampilkan _MENU_ data per halaman",
-                info: "Menampilkan _START_ sampai _END_ dari _TOTAL_ data",
-                infoEmpty: "Menampilkan 0 sampai 0 dari 0 data",
-                infoFiltered: "(difilter dari _MAX_ total data)",
-                paginate: {
-                    first: "Pertama",
-                    last: "Terakhir",
-                    next: "Selanjutnya",
-                    previous: "Sebelumnya"
-                }
-            }
-            @php
-                $columnDefs = [];
-                foreach($columns as $index => $column) {
-                    $colDef = [];
-                    
-                    if (isset($column['orderable']) && $column['orderable'] === false) {
-                        $colDef[] = '"orderable": false';
-                    }
-                    if (isset($column['searchable']) && $column['searchable'] === false) {
-                        $colDef[] = '"searchable": false';
-                    }
-                    if (isset($column['className'])) {
-                        $colDef[] = '"className": "' . $column['className'] . '"';
-                    }
-                    if (isset($column['width'])) {
-                        $colDef[] = '"width": "' . $column['width'] . '"';
-                    }
-                    if (isset($column['priority'])) {
-                        $colDef[] = '"responsivePriority": ' . (int)$column['priority'];
-                    }
-                    if (isset($column['type'])) {
-                        $colDef[] = '"type": "' . $column['type'] . '"';
-                    }
-                    
-                    if (!empty($colDef)) {
-                        $columnDefs[] = '{ ' . implode(', ', $colDef) . ', "targets": ' . $index . ' }';
-                    }
-                }
-            @endphp
-            @if(!empty($columnDefs))
-            ,columnDefs: [ {!! implode(',', $columnDefs) !!} ]
-            @endif
-            @if($ajax || $serverSide)
-            ,columns: [
-                @foreach($columns as $column)
-                {
-                    @if(isset($column['data']))
-                    data: '{{ $column['data'] }}',
-                    @else
-                    data: null,
-                    @endif
-                    @if(isset($column['name']))
-                    name: '{{ $column['name'] }}',
-                    @endif
-                    @if(isset($column['render']))
-                    render: {!! $column['render'] !!},
-                    @endif
-                    @if(isset($column['defaultContent']))
-                    defaultContent: '{{ $column['defaultContent'] }}'
-                    @endif
-                }@if(!$loop->last),@endif
-                @endforeach
-            ]
-            @endif
-        };
-
-        @if($responsive)
-        dtOptions.responsive = {
-            details: {
-                type: 'column',
-                target: -1,
-                renderer: function(api, rowIdx, columns) {
-                    const hiddenCols = columns.filter(function(col) {
-                        return col.hidden && (col.title || '').toString().trim() !== '';
-                    });
-
-                    if (!hiddenCols.length) return false;
-
-                    const rows = hiddenCols.map(function(col) {
-                        let value = col.data;
-                        if (
-                            value === null ||
-                            value === undefined ||
-                            (typeof value === 'string' && value.trim() === '')
-                        ) {
-                            value = '<span class="text-muted">-</span>';
-                        }
-
-                        return (
-                            '<div class="row mb-2">' +
-                                '<div class="col-4 text-muted fw-semibold">' + col.title + '</div>' +
-                                '<div class="col-1 text-center px-1">:</div>' +
-                                '<div class="col-7 ps-2">' + value + '</div>' +
-                            '</div>'
-                        );
-                    }).join('');
-
-                    return '<div class="container-fluid px-0 py-3">' + rows + '</div>';
-                }
-            }
-        };
-        
-        // Add responsive control column at the end
-        dtOptions.columnDefs = dtOptions.columnDefs || [];
-        dtOptions.columnDefs.push({
-            className: 'dtr-control text-center',
-            orderable: false,
-            searchable: false,
-            data: null,
-            defaultContent: '',
-            width: '30px',
-            targets: -1
-        });
+        @if(!empty($columnDefs))
+        ,columnDefs: [ {!! implode(',', $columnDefs) !!} ]
         @endif
+        // Columns Configuration (for AJAX/Server-Side)
+        @if($ajax || $serverSide)
+        ,columns: [
+            @foreach($columns as $column)
+            {
+                @if(isset($column['data']))
+                data: '{{ $column['data'] }}',
+                @else
+                data: null,
+                @endif
+                @if(isset($column['name']))
+                name: '{{ $column['name'] }}',
+                @endif
+                @if(isset($column['render']))
+                render: {!! $column['render'] !!},
+                @endif
+                @if(isset($column['defaultContent']))
+                defaultContent: '{{ $column['defaultContent'] }}'
+                @endif
+            }@if(!$loop->last),@endif
+            @endforeach
+        ]
+        @endif
+    };
 
-        try {
-            // Pastikan DataTable sudah siap sebelum inisialisasi
-            if ($table.hasClass('dataTable')) {
-                $table.DataTable().destroy();
-            }
+    // ============================================
+    // RESPONSIVE CONFIGURATION
+    // ============================================
+    @if($responsive)
+    dtOptions.responsive = {
+        details: {
+            type: 'column',
+            target: -1,
+            renderer: function(api, rowIdx, columns) {
+                const hiddenCols = columns.filter(function(col) {
+                    return col.hidden && (col.title || '').toString().trim() !== '';
+                });
 
-            const dt = $table.DataTable(dtOptions);
-            const $wrapper = $table.closest('.datatable-wrapper');
-            
-            @if ($customSearch)
-            // Custom search functionality
-            const customSearchInput = document.getElementById('customSearch{{ $id }}');
-            const searchClearBtn = document.getElementById('searchClearBtn{{ $id }}');
-            const searchIcon = customSearchInput.parentElement.querySelector('.custom-search-icon');
+                if (!hiddenCols.length) return false;
 
-            if (customSearchInput && searchClearBtn) {
-                // Handle search input with live search
-                customSearchInput.addEventListener('input', function() {
-                    const searchValue = this.value;
-                    dt.search(searchValue).draw();
-                    
-                    // Toggle clear button and icon visibility
-                    if (searchValue) {
-                        searchClearBtn.classList.remove('d-none');
-                        searchIcon.style.display = 'none';
-                    } else {
-                        searchClearBtn.classList.add('d-none');
-                        searchIcon.style.display = 'block';
+                const rows = hiddenCols.map(function(col) {
+                    let value = col.data;
+                    if (
+                        value === null ||
+                        value === undefined ||
+                        (typeof value === 'string' && value.trim() === '')
+                    ) {
+                        value = '<span class="text-muted">-</span>';
                     }
-                });
 
-                // Handle clear button
-                searchClearBtn.addEventListener('click', function() {
-                    customSearchInput.value = '';
-                    dt.search('').draw();
-                    this.classList.add('d-none');
-                    searchIcon.style.display = 'block';
-                    customSearchInput.focus();
-                });
+                    return (
+                        '<div class="row mb-2">' +
+                            '<div class="col-4 text-muted fw-semibold">' + col.title + '</div>' +
+                            '<div class="col-1 text-center px-1">:</div>' +
+                            '<div class="col-7 ps-2">' + value + '</div>' +
+                        '</div>'
+                    );
+                }).join('');
 
-                // Update clear button on page load
-                if (customSearchInput.value) {
+                return '<div class="container-fluid px-0 py-3">' + rows + '</div>';
+            }
+        }
+    };
+    
+    // Add responsive control column
+    dtOptions.columnDefs = dtOptions.columnDefs || [];
+    dtOptions.columnDefs.push({
+        className: 'dtr-control text-center',
+        orderable: false,
+        searchable: false,
+        data: null,
+        defaultContent: '',
+        width: '30px',
+        targets: -1
+    });
+    @endif
+
+    // ============================================
+    // DATATABLE INITIALIZATION
+    // ============================================
+    try {
+        // Destroy existing instance if any
+        if ($table.hasClass('dataTable')) {
+            $table.DataTable().destroy();
+        }
+
+        const dt = $table.DataTable(dtOptions);
+        const $wrapper = $table.closest('.datatable-wrapper');
+            
+        // ============================================
+        // CUSTOM SEARCH FUNCTIONALITY
+        // ============================================
+        @if ($customSearch)
+        const customSearchInput = document.getElementById('customSearch' + tableId);
+        const searchClearBtn = document.getElementById('searchClearBtn' + tableId);
+        const searchIcon = customSearchInput?.parentElement.querySelector('.custom-search-icon');
+
+        if (customSearchInput && searchClearBtn) {
+            // Live search
+            customSearchInput.addEventListener('input', function() {
+                const searchValue = this.value;
+                dt.search(searchValue).draw();
+                
+                // Toggle clear button and search icon
+                if (searchValue) {
                     searchClearBtn.classList.remove('d-none');
-                    searchIcon.style.display = 'none';
+                    if (searchIcon) searchIcon.style.display = 'none';
                 } else {
                     searchClearBtn.classList.add('d-none');
-                    searchIcon.style.display = 'block';
-                }
-            }
-            @endif
-
-            @if ($customLength)
-            // Custom length functionality
-            const customLengthSelect = document.getElementById('customLength{{ $id }}');
-            
-            if (customLengthSelect) {
-                customLengthSelect.addEventListener('change', function() {
-                    const newLength = parseInt(this.value);
-                    dt.page.len(newLength).draw();
-                    setTimeout(updateCustomPagination, 100);
-                });
-
-                // Set initial value
-                customLengthSelect.value = {{ $pageLength }};
-            }
-            @endif
-            
-            // Custom processing events with backdrop
-            $table.on('processing.dt', function(e, settings, processing) {
-                if (processing) {
-                    $wrapper.addClass('loading');
-                } else {
-                    $wrapper.removeClass('loading');
+                    if (searchIcon) searchIcon.style.display = 'block';
                 }
             });
 
-            // Custom pagination and info update with CSS variables
-            function updateCustomPagination() {
-                const info = dt.page.info();
-                const customInfo = document.getElementById('datatableInfo{{ $id }}');
-                const customPagination = document.getElementById('customPagination{{ $id }}');
-
-                // Update info
-                if (customInfo) {
-                    if (info.recordsTotal === 0) {
-                        customInfo.innerHTML = 'Tidak ada data yang tersedia';
-                    } else {
-                        customInfo.innerHTML = `Menampilkan ${info.start + 1} sampai ${info.end} dari ${info.recordsTotal} data`;
-                    }
-                }
-
-                // Update pagination - always show if there's data
-                if (customPagination) {
-                    if (info.recordsTotal === 0) {
-                        customPagination.innerHTML = '';
-                        return;
-                    }
-
-                    let paginationHTML = '';
-                    const currentPage = info.page + 1;
-                    const totalPages = info.pages;
-
-                    // Base button styles using actual theme color values
-                    const themeColor = '{{ $themeColor }}' || '#0d6efd';
-                    const baseStyle = 'display: inline-flex; align-items: center; justify-content: center; padding: 8px 12px; margin: 0 2px; font-size: 14px; font-weight: 500; text-decoration: none; border-radius: 8px; transition: all 0.2s ease-in-out; cursor: pointer; min-width: 40px; min-height: 36px; text-align: center; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,0.08);';
-                    const activeStyle = `${baseStyle} background: ${themeColor}; border: 1px solid ${themeColor}; color: #ffffff; font-weight: 600; box-shadow: 0 3px 10px ${themeColor}40;`;
-                    const disabledStyle = `${baseStyle} background: #f8f9fa; border: 1px solid #e9ecef; color: #adb5bd; cursor: not-allowed; opacity: 0.6;`;
-                    const normalStyle = `${baseStyle} background: #ffffff; border: 1px solid #dee2e6; color: #495057;`;
-
-                    // Show pagination even for single page to maintain consistency
-                    if (totalPages <= 1) {
-                        paginationHTML += `<button class="pagination-btn prev disabled" style="${disabledStyle}">‹</button>`;
-                        paginationHTML += `<button class="pagination-btn active" style="${activeStyle}" data-page="1">1</button>`;
-                        paginationHTML += `<button class="pagination-btn next disabled" style="${disabledStyle}">›</button>`;
-                    } else {
-                        // Previous button
-                        if (currentPage > 1) {
-                            paginationHTML += `<button class="pagination-btn prev" style="${normalStyle}" data-page="${currentPage - 1}" onmouseover="this.style.background='${themeColor}'; this.style.borderColor='${themeColor}'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.25)';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#dee2e6'; this.style.color='#495057'; this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)';">‹</button>`;
-                        } else {
-                            paginationHTML += `<button class="pagination-btn prev disabled" style="${disabledStyle}">‹</button>`;
-                        }
-
-                        // Page numbers
-                        let startPage = Math.max(1, currentPage - 2);
-                        let endPage = Math.min(totalPages, currentPage + 2);
-
-                        // First page
-                        if (startPage > 1) {
-                            paginationHTML += `<button class="pagination-btn" style="${normalStyle}" data-page="1" onmouseover="this.style.background='${themeColor}'; this.style.borderColor='${themeColor}'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.25)';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#dee2e6'; this.style.color='#495057'; this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)';">1</button>`;
-                            if (startPage > 2) {
-                                paginationHTML += `<span class="pagination-btn disabled" style="${disabledStyle}">...</span>`;
-                            }
-                        }
-
-                        // Page range
-                        for (let i = startPage; i <= endPage; i++) {
-                            const isActive = i === currentPage;
-                            if (isActive) {
-                                paginationHTML += `<button class="pagination-btn active" style="${activeStyle}" data-page="${i}">${i}</button>`;
-                            } else {
-                                paginationHTML += `<button class="pagination-btn" style="${normalStyle}" data-page="${i}" onmouseover="this.style.background='${themeColor}'; this.style.borderColor='${themeColor}'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.25)';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#dee2e6'; this.style.color='#495057'; this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)';">${i}</button>`;
-                            }
-                        }
-
-                        // Last page
-                        if (endPage < totalPages) {
-                            if (endPage < totalPages - 1) {
-                                paginationHTML += `<span class="pagination-btn disabled" style="${disabledStyle}">...</span>`;
-                            }
-                            paginationHTML += `<button class="pagination-btn" style="${normalStyle}" data-page="${totalPages}" onmouseover="this.style.background='${themeColor}'; this.style.borderColor='${themeColor}'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.25)';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#dee2e6'; this.style.color='#495057'; this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)';">${totalPages}</button>`;
-                        }
-
-                        // Next button
-                        if (currentPage < totalPages) {
-                            paginationHTML += `<button class="pagination-btn next" style="${normalStyle}" data-page="${currentPage + 1}" onmouseover="this.style.background='${themeColor}'; this.style.borderColor='${themeColor}'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.25)';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#dee2e6'; this.style.color='#495057'; this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)';">›</button>`;
-                        } else {
-                            paginationHTML += `<button class="pagination-btn next disabled" style="${disabledStyle}">›</button>`;
-                        }
-                    }
-
-                    customPagination.innerHTML = paginationHTML;
-
-                    // Add click handlers
-                    customPagination.querySelectorAll('.pagination-btn:not(.disabled)').forEach(btn => {
-                        btn.addEventListener('click', function() {
-                            const page = parseInt(this.getAttribute('data-page'));
-                            if (page && page !== currentPage) {
-                                dt.page(page - 1).draw('page');
-                            }
-                        });
-                    });
-                }
-            }
-
-            // Update pagination on draw
-            $table.on('draw.dt', function() {
-                updateCustomPagination();
+            // Clear button click
+            searchClearBtn.addEventListener('click', function() {
+                customSearchInput.value = '';
+                dt.search('').draw();
+                this.classList.add('d-none');
+                if (searchIcon) searchIcon.style.display = 'block';
+                customSearchInput.focus();
             });
 
-            // Update pagination on initialization
-            $table.on('init.dt', function() {
+            // Initialize button state
+            if (customSearchInput.value) {
+                searchClearBtn.classList.remove('d-none');
+                if (searchIcon) searchIcon.style.display = 'none';
+            }
+        }
+        @endif
+
+        // ============================================
+        // CUSTOM LENGTH SELECTOR
+        // ============================================
+        @if ($customLength)
+        const customLengthSelect = document.getElementById('customLength' + tableId);
+        
+        if (customLengthSelect) {
+            customLengthSelect.addEventListener('change', function() {
+                const newLength = parseInt(this.value);
+                dt.page.len(newLength).draw();
                 setTimeout(updateCustomPagination, 100);
             });
 
-            // Initial pagination update with delay to ensure DataTable is ready
-            setTimeout(function() {
-                updateCustomPagination();
-            }, 200);
-            
-            // Show loading on initialization for client-side tables
-            @unless($ajax || $serverSide)
-            setTimeout(function() {
-                updateCustomPagination();
-            }, 100);
-            @endunless
-            
-            // Custom column filters
-            $('.column-filter').on('keyup change', function() {
-                const columnIndex = $(this).data('column');
-                const filterType = $(this).data('type');
-                let value = $(this).val();
-                
-                if (filterType === 'daterange') {
-                    const rangeType = $(this).data('range');
-                    const otherInput = $(this).siblings('.column-filter');
-                    const otherValue = otherInput.val();
-                    
-                    if (rangeType === 'start' && value && otherValue) {
-                        value = value + '|' + otherValue;
-                    } else if (rangeType === 'end' && value && otherValue) {
-                        value = otherValue + '|' + value;
-                    } else {
-                        value = '';
-                    }
-                }
-                
-                // Handle date filter - convert Y-m-d to m/d/Y format
-                if (filterType === 'date' && value) {
-                    const dateObj = new Date(value);
-                    if (!isNaN(dateObj.getTime())) {
-                        // Convert to m/d/Y format to match table data
-                        const month = (dateObj.getMonth() + 1).toString();
-                        const day = dateObj.getDate().toString();
-                        const year = dateObj.getFullYear().toString();
-                        value = `${month}/${day}/${year}`;
-                    }
-                }
-                
-                if (filterType === 'daterange') {
-                    // Custom regex for date range
-                    dt.column(columnIndex).search(value, true, false).draw();
-                } else {
-                    dt.column(columnIndex).search(value).draw();
-                }
-            });
-            
-            // Clear all filters
-            $('.clear-filters').on('click', function() {
-                $('.column-filter').val('');
-                dt.search('').columns().search('').draw();
-            });
-            
-            // Custom events
-            $table.on('draw.dt', function() {
-                // Table redrawn
-            });
-            
-            // Show processing on search/sort
-            $table.on('search.dt order.dt', function() {
-                dt.processing(true);
-                setTimeout(function() {
-                    dt.processing(false);
-                }, 200);
-            });
-            
-        } catch (e) {
-            console.error('DataTable initialization error:', e);
+            // Set initial value
+            customLengthSelect.value = {{ $pageLength }};
         }
-    });
+        @endif
+            
+        // ============================================
+        // PROCESSING INDICATOR
+        // ============================================
+        $table.on('processing.dt', function(e, settings, processing) {
+            if (processing) {
+                $wrapper.addClass('loading');
+            } else {
+                $wrapper.removeClass('loading');
+            }
+        });
+
+        // ============================================
+        // CUSTOM PAGINATION UPDATE FUNCTION
+        // ============================================
+        function updateCustomPagination() {
+            const info = dt.page.info();
+            const customInfo = document.getElementById('datatableInfo' + tableId);
+            const customPagination = document.getElementById('customPagination' + tableId);
+
+            // Update info display
+            if (customInfo) {
+                if (info.recordsTotal === 0) {
+                    customInfo.innerHTML = 'Tidak ada data yang tersedia';
+                } else {
+                    customInfo.innerHTML = `Menampilkan ${info.start + 1} sampai ${info.end} dari ${info.recordsTotal} data`;
+                }
+            }
+
+            // Update pagination buttons
+            if (customPagination) {
+                if (info.recordsTotal === 0) {
+                    customPagination.innerHTML = '';
+                    return;
+                }
+
+                let paginationHTML = '';
+                const currentPage = info.page + 1;
+                const totalPages = info.pages;
+
+                // Button styles
+                const themeColor = '{{ $themeColor }}';
+                const baseStyle = 'display: inline-flex; align-items: center; justify-content: center; padding: 8px 12px; margin: 0 2px; font-size: 14px; font-weight: 500; text-decoration: none; border-radius: 8px; transition: all 0.2s ease-in-out; cursor: pointer; min-width: 40px; min-height: 36px; text-align: center; line-height: 1; box-shadow: 0 1px 3px rgba(0,0,0,0.08);';
+                const activeStyle = `${baseStyle} background: ${themeColor}; border: 1px solid ${themeColor}; color: #ffffff; font-weight: 600; box-shadow: 0 3px 10px ${themeColor}40;`;
+                const disabledStyle = `${baseStyle} background: #f8f9fa; border: 1px solid #e9ecef; color: #adb5bd; cursor: not-allowed; opacity: 0.6;`;
+                const normalStyle = `${baseStyle} background: #ffffff; border: 1px solid #dee2e6; color: #495057;`;
+
+                // Single page
+                if (totalPages <= 1) {
+                    paginationHTML += `<button class="pagination-btn prev disabled" style="${disabledStyle}">‹</button>`;
+                    paginationHTML += `<button class="pagination-btn active" style="${activeStyle}" data-page="1">1</button>`;
+                    paginationHTML += `<button class="pagination-btn next disabled" style="${disabledStyle}">›</button>`;
+                } 
+                // Multiple pages
+                else {
+                    // Previous button
+                    if (currentPage > 1) {
+                        paginationHTML += `<button class="pagination-btn prev" style="${normalStyle}" data-page="${currentPage - 1}" onmouseover="this.style.background='${themeColor}'; this.style.borderColor='${themeColor}'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.25)';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#dee2e6'; this.style.color='#495057'; this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)';">‹</button>`;
+                    } else {
+                        paginationHTML += `<button class="pagination-btn prev disabled" style="${disabledStyle}">‹</button>`;
+                    }
+
+                    // Calculate page range
+                    let startPage = Math.max(1, currentPage - 2);
+                    let endPage = Math.min(totalPages, currentPage + 2);
+
+                    // First page
+                    if (startPage > 1) {
+                        paginationHTML += `<button class="pagination-btn" style="${normalStyle}" data-page="1" onmouseover="this.style.background='${themeColor}'; this.style.borderColor='${themeColor}'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.25)';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#dee2e6'; this.style.color='#495057'; this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)';">1</button>`;
+                        if (startPage > 2) {
+                            paginationHTML += `<span class="pagination-btn disabled" style="${disabledStyle}">...</span>`;
+                        }
+                    }
+
+                    // Page numbers
+                    for (let i = startPage; i <= endPage; i++) {
+                        if (i === currentPage) {
+                            paginationHTML += `<button class="pagination-btn active" style="${activeStyle}" data-page="${i}">${i}</button>`;
+                        } else {
+                            paginationHTML += `<button class="pagination-btn" style="${normalStyle}" data-page="${i}" onmouseover="this.style.background='${themeColor}'; this.style.borderColor='${themeColor}'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.25)';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#dee2e6'; this.style.color='#495057'; this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)';">${i}</button>`;
+                        }
+                    }
+
+                    // Last page
+                    if (endPage < totalPages) {
+                        if (endPage < totalPages - 1) {
+                            paginationHTML += `<span class="pagination-btn disabled" style="${disabledStyle}">...</span>`;
+                        }
+                        paginationHTML += `<button class="pagination-btn" style="${normalStyle}" data-page="${totalPages}" onmouseover="this.style.background='${themeColor}'; this.style.borderColor='${themeColor}'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.25)';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#dee2e6'; this.style.color='#495057'; this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)';">${totalPages}</button>`;
+                    }
+
+                    // Next button
+                    if (currentPage < totalPages) {
+                        paginationHTML += `<button class="pagination-btn next" style="${normalStyle}" data-page="${currentPage + 1}" onmouseover="this.style.background='${themeColor}'; this.style.borderColor='${themeColor}'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.25)';" onmouseout="this.style.background='#ffffff'; this.style.borderColor='#dee2e6'; this.style.color='#495057'; this.style.transform='translateY(0)'; this.style.boxShadow='0 1px 3px rgba(0,0,0,0.08)';">›</button>`;
+                    } else {
+                        paginationHTML += `<button class="pagination-btn next disabled" style="${disabledStyle}">›</button>`;
+                    }
+                }
+
+                customPagination.innerHTML = paginationHTML;
+
+                // Attach click handlers
+                customPagination.querySelectorAll('.pagination-btn:not(.disabled)').forEach(btn => {
+                    btn.addEventListener('click', function() {
+                        const page = parseInt(this.getAttribute('data-page'));
+                        if (page && page !== currentPage) {
+                            dt.page(page - 1).draw('page');
+                        }
+                    });
+                });
+            }
+        }
+
+        // ============================================
+        // PAGINATION EVENT LISTENERS
+        // ============================================
+        $table.on('draw.dt', function() {
+            updateCustomPagination();
+        });
+
+        $table.on('init.dt', function() {
+            setTimeout(updateCustomPagination, 100);
+        });
+
+        // Initial update
+        setTimeout(function() {
+            updateCustomPagination();
+        }, 200);
+        
+        @unless($ajax || $serverSide)
+        setTimeout(function() {
+            updateCustomPagination();
+        }, 100);
+        @endunless
+        
+        // ============================================
+        // COLUMN FILTERS
+        // ============================================
+        $('.column-filter').on('keyup change', function() {
+            const columnIndex = $(this).data('column');
+            const filterType = $(this).data('type');
+            let value = $(this).val();
+            
+            // Handle date range filter
+            if (filterType === 'daterange') {
+                const rangeType = $(this).data('range');
+                const otherInput = $(this).siblings('.column-filter');
+                const otherValue = otherInput.val();
+                
+                if (rangeType === 'start' && value && otherValue) {
+                    value = value + '|' + otherValue;
+                } else if (rangeType === 'end' && value && otherValue) {
+                    value = otherValue + '|' + value;
+                } else {
+                    value = '';
+                }
+            }
+            
+            // Handle single date filter
+            if (filterType === 'date' && value) {
+                const dateObj = new Date(value);
+                if (!isNaN(dateObj.getTime())) {
+                    const month = (dateObj.getMonth() + 1).toString();
+                    const day = dateObj.getDate().toString();
+                    const year = dateObj.getFullYear().toString();
+                    value = `${month}/${day}/${year}`;
+                }
+            }
+            
+            // Apply filter
+            if (filterType === 'daterange') {
+                dt.column(columnIndex).search(value, true, false).draw();
+            } else {
+                dt.column(columnIndex).search(value).draw();
+            }
+        });
+        
+        // Clear all filters
+        $('.clear-filters').on('click', function() {
+            $('.column-filter').val('');
+            dt.search('').columns().search('').draw();
+        });
+        
+        // ============================================
+        // ADDITIONAL EVENT HANDLERS
+        // ============================================
+        $table.on('draw.dt', function() {
+            // Table redrawn event
+        });
+        
+        $table.on('search.dt order.dt', function() {
+            dt.processing(true);
+            setTimeout(function() {
+                dt.processing(false);
+            }, 200);
+        });
+        
+    } catch (e) {
+        console.error('[DataTable] Initialization error:', e);
+    }
+});
 </script>
 @endpush

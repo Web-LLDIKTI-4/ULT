@@ -59,9 +59,9 @@ class ChangePasswordController extends Controller
                 'min:8',
                 'confirmed:password_confirmation',
                 'regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
-                'different:current_password'
+                'different:current_password',
             ],
-            'password_confirmation' => 'required'
+            'password_confirmation' => 'required',
         ], [
             'current_password.required' => 'Kata sandi saat ini tidak boleh kosong.',
             'new_password.required' => 'Kata sandi baru tidak boleh kosong.',
@@ -69,13 +69,13 @@ class ChangePasswordController extends Controller
             'new_password.confirmed' => 'Konfirmasi kata sandi baru tidak cocok.',
             'new_password.regex' => 'Kata sandi baru harus mengandung setidaknya satu huruf besar, satu huruf kecil, dan satu angka.',
             'new_password.different' => 'Kata sandi baru harus berbeda dari kata sandi saat ini.',
-            'password_confirmation.required' => 'Konfirmasi kata sandi tidak boleh kosong.'
+            'password_confirmation.required' => 'Konfirmasi kata sandi tidak boleh kosong.',
         ]);
 
         $user = auth()->user();
 
-        if (!password_verify($request->current_password, $user->password)) {
-            return back()->with('error', 'Kata sandi saat ini salah.');
+        if (! password_verify($request->current_password, $user->password)) {
+            return back()->with('error', 'Kata sandi sebelumnya tidak sesuai.');
         }
 
         $user->password = Hash::make($request->new_password);
