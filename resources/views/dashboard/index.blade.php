@@ -123,7 +123,7 @@
     @endif
 
     {{-- Load Dashboard Charts JS --}}
-    <script src="{{ asset('js/dashboard-charts.js') }}"></script>
+    <script src="{{ asset('js/dashboard-charts.js') }}?v={{ filemtime(public_path('js/dashboard-charts.js')) }}"></script>
 
     {{-- Initialize Charts --}}
     <script>

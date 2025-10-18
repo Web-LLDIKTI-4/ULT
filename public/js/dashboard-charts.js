@@ -225,6 +225,13 @@ function renderStatusPengaduan(data) {
     const labels = data.map(item => item.status);
     const values = data.map(item => item.jumlah);
 
+    // Map colors based on status name
+    const colors = labels.map(status => {
+        if (status === 'Tutup') return CHART_COLORS.danger; // Red for Tutup
+        if (status === 'Buka') return CHART_COLORS.success; // Green for Buka
+        return CHART_COLORS.primary; // Default color
+    });
+
     new ApexCharts(element, {
         ...commonChartOptions,
         chart: {
@@ -234,7 +241,7 @@ function renderStatusPengaduan(data) {
         },
         series: values,
         labels: labels,
-        colors: [CHART_COLORS.primary, CHART_COLORS.success, CHART_COLORS.warning, CHART_COLORS.danger, CHART_COLORS.secondary],
+        colors: colors,
         plotOptions: {
             pie: {
                 donut: {
