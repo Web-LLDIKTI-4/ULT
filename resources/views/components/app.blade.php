@@ -30,7 +30,7 @@
     {{-- Template CSS --}}
     <link rel="stylesheet" href="{{ asset('css/template/kaiadmin.min.css') }}">
     {{-- Custom Style CSS --}}
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/app.css') }}?v={{ filemtime(public_path('css/app.css')) }}">
 
     {{-- Dynamic Theme Color Override --}}
     <style>
