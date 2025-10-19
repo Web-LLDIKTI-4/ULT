@@ -13,6 +13,12 @@ const echo = new Echo({
     wssPort: import.meta.env.VITE_REVERB_PORT ?? 443,
     forceTLS: (import.meta.env.VITE_REVERB_SCHEME ?? "https") === "https",
     enabledTransports: ["ws", "wss"],
+    // TAMBAHKAN INI untuk override path default
+    cluster: '',
+    encrypted: true,
+    disableStats: true,
+    // Ini yang penting
+    authEndpoint: '/broadcasting/auth',
 });
 
 // Make sure it's available globally
