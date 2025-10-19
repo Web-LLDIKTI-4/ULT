@@ -382,10 +382,14 @@
                 </tr>
                 <tr>
                     <td class="left">
-                        <div class="sign-name">{{ $tanda_terima->layananULT->nama }}</div>
+                        <div class="sign-name">
+                            <b>{{ $tanda_terima->layananULT->nama }}</b>
+                        </div>
                     </td>
                     <td class="right">
-                        <div class="sign-name sign-name-right">{{ $tanda_terima->layananULT->user->name }}</div>
+                        <div class="sign-name sign-name-right">
+                            <b>{{ $tanda_terima->layananULT->user->name }}</b>
+                        </div>
                     </td>
                 </tr>
             </table>

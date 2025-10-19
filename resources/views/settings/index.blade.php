@@ -95,7 +95,7 @@
 
                     @php
                         $presetColors = ['#14438b', '#ffc108', '#1572e8', '#6711f2'];
-                        $serverSelected = old('color', $setting->color ?? '#14438b');
+                        $serverSelected = old('color', $setting->theme_color ?? '#14438b');
                         $isPreset = in_array(strtolower($serverSelected), array_map('strtolower', $presetColors));
                         $initialCustom = old('custom_color', $serverSelected);
                     @endphp
@@ -115,7 +115,7 @@
                                         style="--color-value: {{ $color }};"
                                         data-color="{{ $color }}">
                                         <input type="radio" name="color" value="{{ $color }}" class="d-none"
-                                            @checked(strtolower($serverSelected) === strtolower($color)) aria-label="Warna {{ $color }}">
+                                            {{ strtolower($serverSelected) == strtolower($color) ? 'checked' : '' }} aria-label="Warna {{ $color }}">
                                         <span class="color-swatch" style="background: {{ $color }};"></span>
                                         <span class="color-check"><i class="ti ti-check"></i></span>
                                     </label>

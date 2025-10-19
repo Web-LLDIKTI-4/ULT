@@ -53,20 +53,13 @@
             </div>
             <div id="chart-bar-top-kategori-pelapor" class="chart-container"></div>
         </div>
-
-        <div class="section-divider">
-            <span class="section-divider-label">Data Layanan Tamu</span>
-        </div>
     @endif
 
     {{-- DATA LAYANAN TAMU SECTION --}}
     @if (in_array(auth()->user()->roleid, [1, 4, 5, 7]))
-        @if (!in_array(auth()->user()->roleid, [1, 3, 5, 7]))
-            <div class="dashboard-header">
-                <h1><i class="ti ti-users me-2"></i>Data Layanan Tamu</h1>
-                <p class="subtitle mb-0">Unit Layanan Terpadu {{ $setting->instansi }}</p>
-            </div>
-        @endif
+        <div class="section-divider">
+            <span class="section-divider-label">Data Layanan Tamu</span>
+        </div>
 
         <div class="chart-card">
             <div class="chart-card-title">
@@ -96,22 +89,13 @@
                 </div>
             </div>
         </div>
-
-        @if (in_array(auth()->user()->roleid, [1, 2]))
-            <div class="section-divider">
-                <span class="section-divider-label">Data Rekapitulasi Audiensi</span>
-            </div>
-        @endif
     @endif
 
     {{-- DATA REKAPITULASI AUDIENSI SECTION --}}
     @if (in_array(auth()->user()->roleid, [1, 2]))
-        @if (!in_array(auth()->user()->roleid, [1, 3, 4, 5, 7]))
-            <div class="dashboard-header">
-                <h1><i class="ti ti-chart-line me-2"></i>Data Rekapitulasi Audiensi</h1>
-                <p class="subtitle mb-0">Unit Layanan Terpadu {{ $setting->instansi }}</p>
-            </div>
-        @endif
+        <div class="section-divider">
+            <span class="section-divider-label">Data Rekapitulasi Audiensi</span>
+        </div>
 
         <div class="chart-card">
             <div class="chart-card-title">

@@ -209,12 +209,15 @@ class LayananULTController extends Controller
         }
 
         if ($title && $message) {
-            \App\Events\NewNotification::dispatch(
-                1, // user dengan role 1 SUPERADMIN
-                '/ult/'.$layananULT->id.'/show',
-                $title,
-                $message
-            );
+            $users = \App\Models\User::whereIn('roleid', [1, 7])->get();
+            foreach ($users as $user) {
+                \App\Events\NewNotification::dispatch(
+                    $user->id,
+                    '/pengaduan/'.$pengaduan->id.'/show',
+                    $title,
+                    $message
+                );
+            }
         }
 
         return redirect()->route('ult.index')->with('success', 'Layanan ULT berhasil ditambahkan.');
@@ -391,8 +394,6 @@ class LayananULTController extends Controller
             }
         }
 
-        
-
         // Handle TandaTerima update/create
         if ($dokumenFlag === 'YA') {
             $tandaTerima = \App\Models\TandaTerima::where('layananultid', $layananULT->id)->first();
@@ -444,12 +445,15 @@ class LayananULTController extends Controller
         }
 
         if ($title && $message) {
-            \App\Events\NewNotification::dispatch(
-                1, // user dengan role 1 SUPERADMIN
-                '/ult/'.$layananULT->id.'/show',
-                $title,
-                $message
-            );
+            $users = \App\Models\User::whereIn('roleid', [1, 7])->get();
+            foreach ($users as $user) {
+                \App\Events\NewNotification::dispatch(
+                    $user->id,
+                    '/pengaduan/'.$pengaduan->id.'/show',
+                    $title,
+                    $message
+                );
+            }
         }
 
         return redirect()->route('ult.index')->with('success', 'Layanan ULT berhasil diperbarui.');
@@ -658,7 +662,7 @@ class LayananULTController extends Controller
         if (! is_dir($path)) {
             return;
         }
-        
+
         $it = new \RecursiveIteratorIterator(
             new \RecursiveDirectoryIterator($path, \FilesystemIterator::SKIP_DOTS),
             \RecursiveIteratorIterator::CHILD_FIRST

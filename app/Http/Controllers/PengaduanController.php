@@ -222,12 +222,15 @@ class PengaduanController extends Controller
         }
 
         if ($title && $message) {
-            \App\Events\NewNotification::dispatch(
-                1, // user dengan role 1 SUPERADMIN
-                '/pengaduan/'.$pengaduan->id.'/show',
-                $title,
-                $message
-            );
+            $users = \App\Models\User::whereIn('roleid', [1, 7])->get();
+            foreach ($users as $user) {
+                \App\Events\NewNotification::dispatch(
+                    $user->id,
+                    '/pengaduan/'.$pengaduan->id.'/show',
+                    $title,
+                    $message
+                );
+            }
         }
 
         // Log the activity
@@ -471,12 +474,15 @@ class PengaduanController extends Controller
         }
 
         if ($title && $message) {
-            \App\Events\NewNotification::dispatch(
-                1, // user dengan role 1 SUPERADMIN
-                '/pengaduan/'.$pengaduan->id.'/show',
-                $title,
-                $message
-            );
+            $users = \App\Models\User::whereIn('roleid', [1, 7])->get();
+            foreach ($users as $user) {
+                \App\Events\NewNotification::dispatch(
+                    $user->id,
+                    '/pengaduan/'.$pengaduan->id.'/show',
+                    $title,
+                    $message
+                );
+            }
         }
 
         LogPengaduan::create([
