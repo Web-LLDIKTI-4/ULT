@@ -74,7 +74,7 @@ class LayananULTController extends Controller
             'statuspengaduanid' => 'required_if:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
-            'file_penyelesaian_list.0' => 'required_if:sertakan_file_penyelesaian,YA|mimes:jpg,jpeg,png,pdf,doc,docx,zip|max:10240',
+            'file_penyelesaian_list.0' => 'required_if:sertakan_file_penyelesaian,YA|mimes:jpg,jpeg,png,pdf,doc,docx,xlsx,mp3,mp4,zip|max:10240',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
@@ -105,7 +105,7 @@ class LayananULTController extends Controller
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian harus diisi saat status pengaduan selesai.',
 
             'file_penyelesaian_list.0.required_if' => 'File penyelesaian harus diunggah.',
-            'file_penyelesaian_list.0.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, zip.',
+            'file_penyelesaian_list.0.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, xlsx, mp3, mp4, zip.',
             'file_penyelesaian_list.0.max' => 'Ukuran file penyelesaian maksimal 10MB.',
 
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
@@ -276,7 +276,7 @@ class LayananULTController extends Controller
             'statuspengaduanid' => 'required_if:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
-            'file_penyelesaian_list.0' => 'mimes:jpg,jpeg,png,pdf,doc,docx,zip|max:10240',
+            'file_penyelesaian_list.0' => 'mimes:jpg,jpeg,png,pdf,doc,docx,xlsx,mp3,mp4,zip|max:10240',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
@@ -306,7 +306,7 @@ class LayananULTController extends Controller
             'deskripsi_pengaduan.required_if' => 'Deskripsi pengaduan harus diisi untuk jenis layanan Pengaduan.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian harus diisi saat status pengaduan selesai.',
 
-            'file_penyelesaian_list.0.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, zip.',
+            'file_penyelesaian_list.0.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, xlsx, mp3, mp4, zip.',
             'file_penyelesaian_list.0.max' => 'Ukuran file penyelesaian maksimal 10MB.',
 
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
