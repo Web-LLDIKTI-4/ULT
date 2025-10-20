@@ -53,11 +53,10 @@
                         <td>{{ $item->roles->jenis_role }}</td>
                         <td>
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('users.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
-                                </x-button>
-
                                 @if ($item->roleid > 1)
+                                    <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('users.edit', $item->id) }}'">
+                                        <i class="ti ti-pencil"></i>
+                                    </x-button>
                                     <x-button
                                         type="button"
                                         class="btn-danger"
@@ -66,6 +65,8 @@
                                     >
                                         <i class="ti ti-trash"></i>
                                     </x-button>
+                                @else 
+                                    <span class="badge bg-secondary w-100">Tidak ada aksi</span>
                                 @endif
                             </div>
                         </td>
