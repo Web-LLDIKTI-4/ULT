@@ -48,7 +48,7 @@ class Queue extends Model
                 }
             } catch (\Exception $e) {
                 Log::error('Failed to sync queue to production', [
-                    'queueid' => $queue->id,
+                    'queue_id' => $queue->id,
                     'error' => $e->getMessage(),
                 ]);
             }

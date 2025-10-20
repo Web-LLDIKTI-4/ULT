@@ -198,10 +198,10 @@ class ProductionApiClient
                 ])
                 ->post($this->apiUrl, [
                     'action' => 'query',
-                    'sql' => 'INSERT INTO queues (number, counter_id, jenis_layanan_id, status, called_at, finished_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE status=VALUES(status), called_at=VALUES(called_at), finished_at=VALUES(finished_at), updated_at=VALUES(updated_at)',
+                    'sql' => 'INSERT INTO queues (number, counterid, jenis_layanan_id, status, called_at, finished_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE status=VALUES(status), called_at=VALUES(called_at), finished_at=VALUES(finished_at), updated_at=VALUES(updated_at)',
                     'params' => [
                         $queueData['number'],
-                        $queueData['counter_id'],
+                        $queueData['counterid'] ?? null,
                         $queueData['jenis_layanan_id'] ?? null,
                         $queueData['status'] ?? 'waiting',
                         $queueData['called_at'] ?? null,

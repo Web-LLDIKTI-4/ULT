@@ -48,7 +48,7 @@ class LoketController extends Controller
                     foreach ($lokets as $loket) {
                         $localQueueNumbers = $loket->queues->pluck('number');
                         $additionalQueues = collect($productionQueues)->filter(function($queue) use ($localQueueNumbers, $loket) {
-                            return $queue['counter_id'] == $loket->id && !$localQueueNumbers->contains($queue['number']);
+                            return $queue['counterid'] == $loket->id && !$localQueueNumbers->contains($queue['number']);
                         });
 
                         if ($additionalQueues->isNotEmpty()) {
