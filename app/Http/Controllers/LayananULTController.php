@@ -74,7 +74,7 @@ class LayananULTController extends Controller
             'statuspengaduanid' => 'required_if:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
-            'file_penyelesaian_list.*' => 'required_if:statuspengaduanid,2|mimes:jpg,jpeg,png,pdf,doc,docx,zip|max:10240',
+            'file_penyelesaian_list.0' => 'required_if:sertakan_file_penyelesaian,YA|mimes:jpg,jpeg,png,pdf,doc,docx,zip|max:10240',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
@@ -104,9 +104,9 @@ class LayananULTController extends Controller
             'deskripsi_pengaduan.required_if' => 'Deskripsi pengaduan harus diisi untuk jenis layanan Pengaduan.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian harus diisi saat status pengaduan selesai.',
 
-            'file_penyelesaian_list.*.required_if' => 'File penyelesaian harus diunggah saat status pengaduan selesai.',
-            'file_penyelesaian_list.*.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, zip.',
-            'file_penyelesaian_list.*.max' => 'Ukuran file penyelesaian maksimal 10MB.',
+            'file_penyelesaian_list.0.required_if' => 'File penyelesaian harus diunggah.',
+            'file_penyelesaian_list.0.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, zip.',
+            'file_penyelesaian_list.0.max' => 'Ukuran file penyelesaian maksimal 10MB.',
 
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
             'nama_berkas.max' => 'Nama berkas maksimal 100 karakter.',
@@ -130,7 +130,7 @@ class LayananULTController extends Controller
             'tanggal' => $request->tanggal,
             'nama' => $request->nama,
             'asal' => $request->asal,
-            'deskripsi_layanan' => $isPengaduan ? null : ($request->deskripsi_layanan ?? null),
+            'deskripsi_layanan' => $request->deskripsi_layanan,
 
             'statustindaklanjutid' => $request->statustindaklanjutid,
             'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut ?: null,
@@ -213,7 +213,7 @@ class LayananULTController extends Controller
             foreach ($users as $user) {
                 \App\Events\NewNotification::dispatch(
                     $user->id,
-                    '/pengaduan/'.$pengaduan->id.'/show',
+                    '/pengaduan/'.$layananULT->id.'/show',
                     $title,
                     $message
                 );
@@ -276,7 +276,7 @@ class LayananULTController extends Controller
             'statuspengaduanid' => 'required_if:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
-            'file_penyelesaian_list.*' => 'required_if:statuspengaduanid,2|mimes:jpg,jpeg,png,pdf,doc,docx,zip|max:10240',
+            'file_penyelesaian_list.0' => 'mimes:jpg,jpeg,png,pdf,doc,docx,zip|max:10240',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
@@ -306,9 +306,8 @@ class LayananULTController extends Controller
             'deskripsi_pengaduan.required_if' => 'Deskripsi pengaduan harus diisi untuk jenis layanan Pengaduan.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian harus diisi saat status pengaduan selesai.',
 
-            'file_penyelesaian_list.*.required_if' => 'File penyelesaian harus diunggah saat status pengaduan selesai.',
-            'file_penyelesaian_list.*.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, zip.',
-            'file_penyelesaian_list.*.max' => 'Ukuran file penyelesaian maksimal 10MB.',
+            'file_penyelesaian_list.0.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, zip.',
+            'file_penyelesaian_list.0.max' => 'Ukuran file penyelesaian maksimal 10MB.',
 
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
             'nama_berkas.max' => 'Nama berkas maksimal 100 karakter.',
@@ -330,7 +329,7 @@ class LayananULTController extends Controller
             'tanggal' => $request->tanggal,
             'nama' => $request->nama,
             'asal' => $request->asal,
-            'deskripsi_layanan' => $isPengaduan ? null : ($request->deskripsi_layanan ?? null),
+            'deskripsi_layanan' => $request->deskripsi_layanan,
 
             'statustindaklanjutid' => $request->statustindaklanjutid,
             'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut ?: null,
@@ -449,7 +448,7 @@ class LayananULTController extends Controller
             foreach ($users as $user) {
                 \App\Events\NewNotification::dispatch(
                     $user->id,
-                    '/pengaduan/'.$pengaduan->id.'/show',
+                    '/pengaduan/'.$layananULT->id.'/show',
                     $title,
                     $message
                 );

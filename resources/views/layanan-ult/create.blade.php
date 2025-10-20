@@ -186,16 +186,16 @@
                         <div class="form-check mb-3">
                             <input type="checkbox" 
                                 class="form-check-input" 
-                                id="checkbox_file_penyelesaian" 
+                                id="sertakan_file_penyelesaian" 
                                 name="sertakan_file_penyelesaian" 
-                                value="1" 
+                                value="YA" 
                                 {{ old('sertakan_file_penyelesaian') ? 'checked' : '' }}>
-                            <label for="checkbox_file_penyelesaian" class="form-check-label">
+                            <label for="sertakan_file_penyelesaian" class="form-check-label">
                                 <i class="ti ti-file-upload me-1"></i>Sertakan File Penyelesaian Pengaduan
                             </label>
                         </div>
                     </div>
-                    <div class="{{ old('checkbox_file_penyelesaian') ? '' : 'd-none' }}" id="file_penyelesaian_div">
+                    <div class="{{ old('sertakan_file_penyelesaian') ? '' : 'd-none' }}" id="file_penyelesaian_div">
                         <div class="card border-info">
                             <div class="card-header bg-light-info">
                                 <h6 class="card-title mb-0">
@@ -208,7 +208,7 @@
                                         <input type="file" 
                                             class="form-control @error('file_penyelesaian_list.0') is-invalid @enderror" 
                                             name="file_penyelesaian_list[]" 
-                                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx,.mp3,.mp4,.zip">
                                         <button type="button" class="btn btn-danger btn-sm d-none remove-file_penyelesaian">
                                             <i class="ti ti-x"></i>
                                         </button>
@@ -221,7 +221,7 @@
                                     <i class="ti ti-plus"></i> Tambah File
                                 </button>
                                 <small class="text-muted d-block mt-2">
-                                    <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,zip
+                                    <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,xlsx,mp3,mp4,zip
                                 </small>
                             </div>
                         </div>
@@ -588,7 +588,7 @@
             
             // File penyelesaian pengaduan elements
             const checkboxSertakanFilePenyelesaianDiv = document.getElementById('checkbox_sertakan_file_penyelesaian_div');
-            const checkFilePenyelesaianCheckbox = document.getElementById('checkbox_file_penyelesaian');
+            const checkFilePenyelesaianCheckbox = document.getElementById('sertakan_file_penyelesaian');
             const filePenyelesaianDiv = document.getElementById('file_penyelesaian_div');
 
             // ============================================

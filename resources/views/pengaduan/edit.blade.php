@@ -362,7 +362,7 @@
                                     id="checkbox_bukti_tindaklanjut" 
                                     name="sertakan_bukti_tindaklanjut" 
                                     value="1" 
-                                    {{ old('sertakan_bukti_tindaklanjut', $pengaduan->bukti_dokumen_tindaklanjut === 'ADA') ? 'checked' : '' }}>
+                                    {{ old('sertakan_bukti_tindaklanjut', $pengaduan->bukti_tindaklanjut && $pengaduan->bukti_tindaklanjut->count() > 0) ? 'checked' : '' }}>
                                 <label for="checkbox_bukti_tindaklanjut" class="form-check-label">
                                     <i class="ti ti-file-upload me-1"></i>Sertakan Bukti Tindak Lanjut
                                 </label>
@@ -381,7 +381,7 @@
                                             <input type="file" 
                                                 class="form-control @error('bukti_tindaklanjut_file_list.0') is-invalid @enderror" 
                                                 name="bukti_tindaklanjut_file_list[]" 
-                                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx">
+                                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx,.mp3,.mp4,.zip" >
                                             <button type="button" class="btn btn-danger btn-sm d-none remove-bukti-tindaklanjut_file">
                                                 <i class="ti ti-x"></i>
                                             </button>
@@ -408,11 +408,11 @@
                                             </div>
                                         @endif
                                     </div>
-                                    <button type="button" class="btn btn-info btn-sm mb-3" id="add_bukti_tindaklanjut_file">
+                                    <button type="button" class="btn btn-info btn-sm" id="add_bukti_tindaklanjut_file">
                                         <i class="ti ti-plus"></i> Tambah Bukti
                                     </button>
                                     <small class="text-muted d-block mt-2">
-                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip
+                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip
                                     </small>
                                 </div>
                             </div>
@@ -447,7 +447,7 @@
                                             <input type="file" 
                                                 class="form-control @error('file_penyelesaian_list.0') is-invalid @enderror" 
                                                 name="file_penyelesaian_list[]" 
-                                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx,.mp3,.mp4,.zip">
                                             <button type="button" class="btn btn-danger btn-sm d-none remove-file_penyelesaian">
                                                 <i class="ti ti-x"></i>
                                             </button>
@@ -478,7 +478,7 @@
                                         <i class="ti ti-plus"></i> Tambah File
                                     </button>
                                     <small class="text-muted d-block mt-2">
-                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip
+                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip
                                     </small>
                                 </div>
                             </div>

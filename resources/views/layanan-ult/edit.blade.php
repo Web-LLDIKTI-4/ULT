@@ -187,16 +187,16 @@
                         <div class="form-check mb-3">
                             <input type="checkbox" 
                                 class="form-check-input" 
-                                id="checkbox_file_penyelesaian" 
+                                id="sertakan_file_penyelesaian" 
                                 name="sertakan_file_penyelesaian" 
-                                value="1" 
-                                {{ old('sertakan_file_penyelesaian') || $layananULT->file_penyelesaian_list->count() > 0 ? 'checked' : '' }}>
-                            <label for="checkbox_file_penyelesaian" class="form-check-label">
+                                value="YA" 
+                                {{ old('sertakan_file_penyelesaian', $layananULT->file_penyelesaian_list && $layananULT->file_penyelesaian_list->count() > 0) ? 'checked' : '' }}>
+                            <label for="sertakan_file_penyelesaian" class="form-check-label">
                                 <i class="ti ti-file-upload me-1"></i>Sertakan File Penyelesaian Pengaduan
                             </label>
                         </div>
                     </div>
-                    <div class="{{ old('sertakan_file_penyelesaian') || $layananULT->file_penyelesaian_list->count() > 0 ? '' : 'd-none' }}" id="file_penyelesaian_div">
+                    <div class="{{ old('sertakan_file_penyelesaian', $layananULT->file_penyelesaian_list && $layananULT->file_penyelesaian_list->count() > 0) ? '' : 'd-none' }}" id="file_penyelesaian_div">
                         <div class="card border-info">
                             <div class="card-header bg-light-info">
                                 <h6 class="card-title mb-0">
@@ -228,7 +228,7 @@
                                                             <input type="checkbox" class="delete-penyelesaian-checkbox" name="delete_penyelesaian_ids[]" value="{{ $file->id }}">
                                                             <span>{{ $file->nama_file }}</span>
                                                         </label>
-                                                        <a class="text-decoration-underline" target="_blank" href="{{ asset('storage/dokumen-file-penyelesaian/'.$file->nama_file) }}">Lihat</a>
+                                                        <a class="text-decoration-underline" target="_blank" href="{{ asset('storage/'.$file->path_file) }}">Lihat</a>
                                                     </li>
                                                 @endforeach
                                             </ul>
@@ -626,7 +626,7 @@
             
             // File penyelesaian pengaduan elements
             const checkboxSertakanFilePenyelesaianDiv = document.getElementById('checkbox_sertakan_file_penyelesaian_div');
-            const checkFilePenyelesaianCheckbox = document.getElementById('checkbox_file_penyelesaian');
+            const checkFilePenyelesaianCheckbox = document.getElementById('sertakan_file_penyelesaian');
             const filePenyelesaianDiv = document.getElementById('file_penyelesaian_div');
 
             // ============================================

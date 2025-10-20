@@ -96,9 +96,9 @@ class PengaduanController extends Controller
             'tanggal_pengaduan' => 'required',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
 
-            'bukti_tindaklanjut_file_list.*' => 'required_if:bukti_tindaklanjut,1|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
+            'bukti_tindaklanjut_file_list.0' => 'required_if:sertakan_bukti_tindaklanjut,YA|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip',
 
-            'file_penyelesaian_list.*' => 'required_if:sertakan_file_penyelesaian,1|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
+            'file_penyelesaian_list.0' => 'required_if:sertakan_file_penyelesaian,YA|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip',
         ], [
             'platformid.required' => 'Platform harus dipilih.',
             'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
@@ -128,10 +128,12 @@ class PengaduanController extends Controller
             'tanggal_pengaduan.required' => 'Tanggal pengaduan harus diisi.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
 
-            'bukti_tindaklanjut_file_list.*.max' => 'Ukuran file maksimal 10MB.',
-            'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xls, xlsx, zip.',
-            'file_penyelesaian_list.*.max' => 'Ukuran file maksimal 10MB.',
-            'file_penyelesaian_list.*.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xls, xlsx, zip.',
+            'bukti_tindaklanjut_file_list.0.required_if' => 'Bukti tindak lanjut harus diisi.',
+            'bukti_tindaklanjut_file_list.0.max' => 'Ukuran file maksimal 10MB.',
+            'bukti_tindaklanjut_file_list.0.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xlsx, zip.',
+            'file_penyelesaian_list.0.required_if' => 'File penyelesaian harus diisi.',
+            'file_penyelesaian_list.0.max' => 'Ukuran file maksimal 10MB.',
+            'file_penyelesaian_list.0.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xlsx, zip.',
         ]);
 
         $identitasMap = [
@@ -314,9 +316,9 @@ class PengaduanController extends Controller
             'tanggal_pengaduan' => 'required',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
 
-            'bukti_tindaklanjut_file_list.*' => 'required_if:bukti_tindaklanjut,1|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
+            'bukti_tindaklanjut_file_list.0' => 'max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip',
 
-            'file_penyelesaian_list.*' => 'required_if:sertakan_file_penyelesaian,1|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xls,xlsx,zip',
+            'file_penyelesaian_list.0' => 'max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip',
         ], [
             'platformid.required' => 'Platform harus dipilih.',
             'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
@@ -346,10 +348,10 @@ class PengaduanController extends Controller
             'tanggal_pengaduan.required' => 'Tanggal pengaduan harus diisi.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian pengaduan harus diisi.',
 
-            'bukti_tindaklanjut_file_list.*.max' => 'Ukuran file maksimal 10MB.',
-            'bukti_tindaklanjut_file_list.*.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xls, xlsx, zip.',
-            'file_penyelesaian_list.*.max' => 'Ukuran file maksimal 10MB.',
-            'file_penyelesaian_list.*.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xls, xlsx, zip.',
+            'bukti_tindaklanjut_file_list.0.max' => 'Ukuran file maksimal 10MB.',
+            'bukti_tindaklanjut_file_list.0.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xlsx, zip.',
+            'file_penyelesaian_list.0.max' => 'Ukuran file maksimal 10MB.',
+            'file_penyelesaian_list.0.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xlsx, zip.',
         ]);
 
         $identitasMap = [

@@ -361,7 +361,7 @@
                                     class="form-check-input" 
                                     id="checkbox_bukti_tindaklanjut" 
                                     name="sertakan_bukti_tindaklanjut" 
-                                    value="1" 
+                                    value="YA" 
                                     {{ old('sertakan_bukti_tindaklanjut') ? 'checked' : '' }}>
                                 <label for="checkbox_bukti_tindaklanjut" class="form-check-label">
                                     <i class="ti ti-file-upload me-1"></i>Sertakan Bukti Tindak Lanjut
@@ -381,7 +381,7 @@
                                             <input type="file" 
                                                 class="form-control @error('bukti_tindaklanjut_file_list.0') is-invalid @enderror" 
                                                 name="bukti_tindaklanjut_file_list[]" 
-                                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx">
+                                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx,.mp3,.mp4,.zip">
                                             <button type="button" class="btn btn-danger btn-sm d-none remove-bukti-tindaklanjut_file">
                                                 <i class="ti ti-x"></i>
                                             </button>
@@ -394,7 +394,7 @@
                                         <i class="ti ti-plus"></i> Tambah File
                                     </button>
                                     <small class="text-muted d-block mt-2">
-                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: PDF, JPG, PNG, DOC, DOCX, XLSX
+                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip
                                     </small>
                                 </div>
                             </div>
@@ -410,7 +410,7 @@
                                     class="form-check-input" 
                                     id="checkbox_file_penyelesaian" 
                                     name="sertakan_file_penyelesaian" 
-                                    value="1" 
+                                    value="YA" 
                                     {{ old('sertakan_file_penyelesaian') ? 'checked' : '' }}>
                                 <label for="checkbox_file_penyelesaian" class="form-check-label">
                                     <i class="ti ti-file-upload me-1"></i>Sertakan File Penyelesaian Pengaduan
@@ -430,7 +430,7 @@
                                             <input type="file" 
                                                 class="form-control @error('file_penyelesaian_list.0') is-invalid @enderror" 
                                                 name="file_penyelesaian_list[]" 
-                                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx,.mp3,.mp4,.zip">
                                             <button type="button" class="btn btn-danger btn-sm d-none remove-file_penyelesaian">
                                                 <i class="ti ti-x"></i>
                                             </button>
@@ -443,7 +443,7 @@
                                         <i class="ti ti-plus"></i> Tambah File
                                     </button>
                                     <small class="text-muted d-block mt-2">
-                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: PDF, JPG, PNG, DOC, DOCX
+                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip
                                     </small>
                                 </div>
                             </div>
