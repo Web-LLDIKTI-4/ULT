@@ -1,5 +1,5 @@
 <x-app-login>
-    <x-slot:title>Login - {{ $setting->app_name }}</x-slot:title>
+    <x-slot:title>Login - {{ $setting->app_name_singkatan }} {{ $setting->instansi_singkatan }}</x-slot:title>
     <x-slot:text_header>Silahkan Login untuk masuk ke Dashboard</x-slot:text_header>
 
     <form action="{{ route('login.authenticate') }}" method="POST" id="loginForm">
