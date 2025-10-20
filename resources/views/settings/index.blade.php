@@ -30,40 +30,80 @@
                         @method('PUT')
                         <input type="hidden" name="form_type" value="app_name" />
                         
-                        <div class="modern-form-group">
-                            <label for="app_name" class="modern-label">
-                                <i class="ti ti-app-window me-2"></i>
-                                Nama Aplikasi <span class="text-danger">*</span>
-                            </label>
-                            <input 
-                                type="text" 
-                                name="app_name" 
-                                id="app_name"
-                                class="modern-input @error('app_name') is-invalid @enderror"
-                                placeholder="Masukkan nama aplikasi"
-                                value="{{ old('app_name', $setting->app_name) }}"
-                            >
-                            @error('app_name')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                        <div class="d-flex flex-column flex-md-row gap-3 mb-3">
+                            <div class="modern-form-group col">
+                                <label for="app_name" class="modern-label">
+                                    <i class="ti ti-app-window me-2"></i>
+                                    Nama Aplikasi <span class="text-danger">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    name="app_name" 
+                                    id="app_name"
+                                    class="modern-input @error('app_name') is-invalid @enderror"
+                                    placeholder="Masukkan nama aplikasi"
+                                    value="{{ old('app_name', $setting->app_name) }}"
+                                >
+                                @error('app_name')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                            
+                            <div class="modern-form-group col">
+                                <label for="app_name_singkatan" class="modern-label">
+                                    <i class="ti ti-app-window me-2"></i>
+                                    Nama Aplikasi (Singkatan) <span class="text-danger">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    name="app_name_singkatan" 
+                                    id="app_name_singkatan"
+                                    class="modern-input @error('app_name_singkatan') is-invalid @enderror"
+                                    placeholder="Masukkan nama aplikasi"
+                                    value="{{ old('app_name_singkatan', $setting->app_name_singkatan) }}"
+                                >
+                                @error('app_name_singkatan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
                         </div>
                         
-                        <div class="modern-form-group">
-                            <label for="instansi" class="modern-label">
-                                <i class="ti ti-building me-2"></i>
-                                Nama Instansi <span class="text-danger">*</span>
-                            </label>
-                            <input 
-                                type="text" 
-                                name="instansi"
-                                id="instansi" 
-                                class="modern-input @error('instansi') is-invalid @enderror"
-                                placeholder="Masukkan nama instansi"
-                                value="{{ old('instansi', $setting->instansi) }}"
-                            >
-                            @error('instansi')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
+                        <div class="d-flex flex-column flex-md-row gap-3">
+                            <div class="modern-form-group col">
+                                <label for="instansi" class="modern-label">
+                                    <i class="ti ti-building me-2"></i>
+                                    Nama Instansi <span class="text-danger">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    name="instansi"
+                                    id="instansi" 
+                                    class="modern-input @error('instansi') is-invalid @enderror"
+                                    placeholder="Masukkan nama instansi"
+                                    value="{{ old('instansi', $setting->instansi) }}"
+                                >
+                                @error('instansi')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+
+                            <div class="modern-form-group col">
+                                <label for="instansi_singkatan" class="modern-label">
+                                    <i class="ti ti-building me-2"></i>
+                                    Nama Instansi (Singkatan) <span class="text-danger">*</span>
+                                </label>
+                                <input 
+                                    type="text" 
+                                    name="instansi_singkatan"
+                                    id="instansi_singkatan" 
+                                    class="modern-input @error('instansi_singkatan') is-invalid @enderror"
+                                    placeholder="Masukkan nama instansi"
+                                    value="{{ old('instansi_singkatan', $setting->instansi_singkatan) }}"
+                                >
+                                @error('instansi_singkatan')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
                         </div>
 
                         <div class="modern-card-footer">

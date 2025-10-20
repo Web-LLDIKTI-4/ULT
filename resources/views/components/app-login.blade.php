@@ -57,9 +57,9 @@
                         </div>
                     </div>
                     <h1 class="main-title">
-                        Selamat Datang di {{ $setting->app_name }}
+                        Selamat Datang di {{ $setting->app_name_singkatan }} {{ $setting->instansi_singkatan }}
                     </h1>
-                    <p class="subtitle">{{ $setting->instansi }}</p>
+                    <p class="subtitle">{{ $setting->app_name }} {{ $setting->instansi }}</p>
                     @php
                         $hasSocialMedia =
                             $setting->link_facebook ||

@@ -133,7 +133,7 @@
 
                     {{-- copyright --}}
                     <div class="copyright ms-auto">
-                        Copyrights &copy; {{ date('Y') }} - <a href="#" class="fw-semibold" style="color: {{ $setting->theme_color }};">{{ $setting->app_name }}, {{ $setting->instansi }}</a>.
+                        Copyrights &copy; {{ date('Y') }} - <a href="#" class="fw-semibold" style="color: {{ $setting->theme_color }};">{{ $setting->app_name_singkatan }}, {{ $setting->instansi_singkatan }}</a>.
                     </div>
                 </div>
             </footer>

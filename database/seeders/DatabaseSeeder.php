@@ -251,6 +251,7 @@ class DatabaseSeeder extends Seeder
             ['settingsid' => 1],
             [
                 'app_name' => 'Sistem Penerima Layanan Tamu',
+                'app_name_singkatan' => 'SPLT',
                 'instansi' => 'LLDIKTI Wilayah IV',
                 'theme_color' => '#1570e8',
                 'link_tiktok' => 'https://www.tiktok.com/@lldiktiwilayah4',

@@ -2,16 +2,20 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 
 class Settings extends Model
 {
     use HasFactory;
+
     protected $table = 'settings';
+
     protected $fillable = [
         'app_name',
+        'app_name_singkatan',
         'instansi',
+        'instansi_singkatan',
         'theme_color',
         'favicon',
         'logo',

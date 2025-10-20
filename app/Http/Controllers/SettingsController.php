@@ -13,6 +13,7 @@ class SettingsController extends Controller
     public function index()
     {
         $setting = Settings::first();
+
         return view('settings.index', compact('setting'));
     }
 
@@ -25,17 +26,25 @@ class SettingsController extends Controller
         if ($request->form_type === 'app_name') {
             $request->validate([
                 'app_name' => 'required|max:100',
+                'app_name_singkatan' => 'required|max:50',
                 'instansi' => 'required|max:100',
+                'instansi_singkatan' => 'required|max:50',
             ], [
-                'app_name.required' => 'Form tidak boleh kosong!',
+                'app_name.required' => 'Nama Aplikasi tidak boleh kosong!',
                 'app_name.max' => 'Maksimal 100 karakter!',
-                'instansi.required' => 'Form tidak boleh kosong!',
+                'app_name_singkatan.required' => 'Nama Aplikasi Singkatan tidak boleh kosong!',
+                'app_name_singkatan.max' => 'Maksimal 50 karakter!',
+                'instansi.required' => 'Nama Instansi tidak boleh kosong!',
                 'instansi.max' => 'Maksimal 100 karakter!',
+                'instansi_singkatan.required' => 'Nama Instansi Singkatan tidak boleh kosong!',
+                'instansi_singkatan.max' => 'Maksimal 50 karakter!',
             ]);
 
             $updated = Settings::where('settingsid', $id)->update([
                 'app_name' => $request->app_name,
+                'app_name_singkatan' => $request->app_name_singkatan,
                 'instansi' => $request->instansi,
+                'instansi_singkatan' => $request->instansi_singkatan,
             ]);
 
             if ($updated) {
