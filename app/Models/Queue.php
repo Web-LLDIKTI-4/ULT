@@ -1,9 +1,10 @@
 <?php
 
 namespace App\Models;
+
+use App\Services\ProductionApiClient;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Log;
-use App\Services\ProductionApiClient;
 
 class Queue extends Model
 {
@@ -14,7 +15,7 @@ class Queue extends Model
         'called_at',
         'served_at',
         'canceled_at',
-        'finished_at'
+        'finished_at',
     ];
 
     public function counter()
@@ -32,7 +33,7 @@ class Queue extends Model
         // Sync to production after create
         static::created(function ($queue) {
             try {
-                $api = new ProductionApiClient();
+                $api = new ProductionApiClient;
                 if ($api->isEnabled()) {
                     $api->syncQueue([
                         'number' => $queue->number,
@@ -48,7 +49,7 @@ class Queue extends Model
             } catch (\Exception $e) {
                 Log::error('Failed to sync queue to production', [
                     'queueid' => $queue->id,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
         });
@@ -56,7 +57,7 @@ class Queue extends Model
         // Sync to production after update
         static::updated(function ($queue) {
             try {
-                $api = new ProductionApiClient();
+                $api = new ProductionApiClient;
                 if ($api->isEnabled()) {
                     $api->updateQueueStatus(
                         $queue->number,
@@ -68,7 +69,7 @@ class Queue extends Model
             } catch (\Exception $e) {
                 Log::error('Failed to update queue in production', [
                     'queueid' => $queue->id,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
         });
