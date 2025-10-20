@@ -128,10 +128,10 @@ class RekapitulasiAudiensiController extends Controller
     public function importRekapAudiensi(Request $request)
     {
         $request->validate([
-            'file' => 'required|mimes:xlsx,xls,csv|max:2048',
+            'file' => 'required|mimes:xlsx|max:2048',
         ], [
             'file.required' => 'File wajib diunggah.',
-            'file.mimes' => 'Format file harus berupa xlsx, xls, atau csv.',
+            'file.mimes' => 'Format file harus berupa xlsx.',
             'file.max' => 'Ukuran file maksimal 2MB.',
         ]);
 

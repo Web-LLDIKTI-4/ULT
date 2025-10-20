@@ -7,7 +7,7 @@
             :create_route="'panduan.create'" 
             :import_route="'panduan.import'"
             :title="'Import Data Panduan'"
-            :accept="'.xlsx,.xls,.csv'"
+            :accept="'.xlsx,.csv'"
             :label="'Pilih file Excel/CSV'"
             :template="'template_panduan.xlsx'"
             :template_zip="'template_panduan.zip'"

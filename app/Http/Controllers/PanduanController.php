@@ -110,11 +110,11 @@ class PanduanController extends Controller
     public function import(Request $request)
     {
         $request->validate([
-            'file' => 'required|mimes:xlsx,xls,csv|max:2048',
+            'file' => 'required|mimes:xlsx|max:2048',
         ], [
             'file.required' => 'File harus diunggah.',
             'file.file' => 'File yang diunggah tidak valid.',
-            'file.mimes' => 'File harus berupa file Excel (xlsx) atau CSV.',
+            'file.mimes' => 'File harus berupa file Excel (xlsx).',
         ]);
 
         \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\PanduanImport, $request->file('file'));

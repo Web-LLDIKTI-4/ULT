@@ -482,10 +482,10 @@ class LayananULTController extends Controller
     public function import(Request $request)
     {
         $request->validate([
-            'file' => 'required|mimes:xlsx,xls,csv,zip|max:51200', // allow zip up to 50MB
+            'file' => 'required|mimes:xlsx,zip|max:51200', // allow zip up to 50MB
         ], [
             'file.required' => 'File tidak boleh kosong.',
-            'file.mimes' => 'File harus berupa Excel (xlsx/xls/csv) atau ZIP (berisi Excel + folder dokumen-penyelesaian-pengaduan).',
+            'file.mimes' => 'File harus berupa Excel (xlsx) atau ZIP (berisi Excel + folder dokumen-penyelesaian-pengaduan).',
             'file.max' => 'Ukuran file tidak boleh lebih dari 50MB.',
         ]);
 

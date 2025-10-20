@@ -116,10 +116,10 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
     public function import(Request $request)
     {
         $request->validate([
-            'file' => 'required|mimes:xlsx,xls,csv|max:2048', // allow zip up to 2MB
+            'file' => 'required|mimes:xlsx|max:2048', // allow zip up to 2MB
         ], [
             'file.required' => 'File tidak boleh kosong.',
-            'file.mimes' => 'File harus berupa Excel (xlsx/xls/csv).',
+            'file.mimes' => 'File harus berupa Excel (xlsx).',
             'file.max' => 'Ukuran file tidak boleh lebih dari 2MB.',
         ]);
 
