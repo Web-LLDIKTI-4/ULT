@@ -60,7 +60,29 @@ class PrintAntrianController extends Controller
             'status' => 'waiting',
         ]);
 
-        // Queue akan otomatis sync ke production melalui model event (boot method)
+        // ✅ MANUAL SYNC ke production (hanya saat print struk)
+        try {
+            if ($this->productionApi->isEnabled()) {
+                $synced = $this->productionApi->syncQueue([
+                    'number' => $queue->number,
+                    'counterid' => $queue->counterid,
+                    'status' => $queue->status,
+                    'called_at' => $queue->called_at,
+                    'finished_at' => $queue->finished_at,
+                ]);
+                
+                if ($synced) {
+                    Log::info('✅ Queue printed and synced to production', ['number' => $queue->number]);
+                } else {
+                    Log::warning('⚠️ Queue printed but sync to production failed', ['number' => $queue->number]);
+                }
+            }
+        } catch (\Exception $e) {
+            Log::error('❌ Failed to sync queue after print', [
+                'number' => $queue->number,
+                'error' => $e->getMessage()
+            ]);
+        }
 
         $statusUrl = route('antrian.status', ['id' => $queue->id]);
 

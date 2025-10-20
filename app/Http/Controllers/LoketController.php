@@ -46,15 +46,27 @@ class LoketController extends Controller
                 if (!empty($productionQueues)) {
                     // Merge queue dari production ke loket
                     foreach ($lokets as $loket) {
-                        $localQueueNumbers = $loket->queues->pluck('number');
+                        $localQueueNumbers = $loket->queues->pluck('number')->toArray();
+                        
                         $additionalQueues = collect($productionQueues)->filter(function($queue) use ($localQueueNumbers, $loket) {
-                            return $queue['counterid'] == $loket->id && !$localQueueNumbers->contains($queue['number']);
+                            return $queue['counterid'] == $loket->id && !in_array($queue['number'], $localQueueNumbers);
                         });
 
                         if ($additionalQueues->isNotEmpty()) {
-                            // Convert array to object untuk compatibility
+                            // Convert array to Queue model instances untuk compatibility
                             $additionalQueues = $additionalQueues->map(function($q) {
-                                return (object) $q;
+                                $queueModel = new \App\Models\Queue();
+                                $queueModel->id = $q['id'];
+                                $queueModel->number = $q['number'];
+                                $queueModel->counterid = $q['counterid'];
+                                $queueModel->status = $q['status'];
+                                $queueModel->called_at = $q['called_at'];
+                                $queueModel->served_at = $q['served_at'] ?? null;
+                                $queueModel->finished_at = $q['finished_at'];
+                                $queueModel->created_at = $q['created_at'];
+                                $queueModel->updated_at = $q['updated_at'];
+                                $queueModel->exists = true; // Mark as existing record
+                                return $queueModel;
                             });
                             // Merge dengan queues yang ada
                             $loket->queues = $loket->queues->merge($additionalQueues);
@@ -164,21 +176,85 @@ class LoketController extends Controller
     {
         $loket = \App\Models\Counter::findOrFail($id);
 
-        // Ambil antrian pertama yang belum memiliki counterid dan status 'waiting'
+        // Ambil antrian dari LOCAL yang belum dipanggil (counterid null, status waiting)
         $antrian = \App\Models\Queue::whereNull('counterid')
             ->where('status', 'waiting')
             ->whereDate('created_at', now()->toDateString())
             ->orderBy('id', 'asc')
             ->first();
 
+        // Jika tidak ada di local, coba cek dari PRODUCTION
+        if (!$antrian && $this->productionApi->isEnabled()) {
+            try {
+                $productionQueues = $this->productionApi->getQueues(now()->toDateString());
+                
+                // Filter: hanya yang counterid=null dan status=waiting
+                $availableQueue = collect($productionQueues)
+                    ->where('counterid', null)
+                    ->where('status', 'waiting')
+                    ->sortBy('id')
+                    ->first();
+
+                if ($availableQueue) {
+                    // Buat queue di local berdasarkan data production
+                    $antrian = \App\Models\Queue::create([
+                        'number' => $availableQueue['number'],
+                        'counterid' => $loket->id,
+                        'status' => 'served',
+                        'called_at' => now(),
+                    ]);
+
+                    // Update juga di production
+                    $this->productionApi->updateQueueStatus(
+                        $availableQueue['number'],
+                        'served',
+                        now()->format('Y-m-d H:i:s'),
+                        null
+                    );
+
+                    Log::info('✅ Called queue from production', [
+                        'number' => $antrian->number,
+                        'counter' => $loket->name
+                    ]);
+
+                    return back()->with('success', 'Antrian berhasil dipanggil (dari production).');
+                }
+            } catch (\Exception $e) {
+                Log::error('Failed to call queue from production', [
+                    'error' => $e->getMessage()
+                ]);
+            }
+        }
+
+        // Jika ada di local, update local + production
         if ($antrian) {
             $antrian->update([
                 'counterid' => $loket->id,
                 'status' => 'served',
                 'called_at' => now(),
-                'served_at' => now(),
             ]);
-            // Update akan otomatis sync ke production melalui model event
+
+            // Update juga di production
+            if ($this->productionApi->isEnabled()) {
+                try {
+                    $this->productionApi->updateQueueStatus(
+                        $antrian->number,
+                        'served',
+                        now()->format('Y-m-d H:i:s'),
+                        null
+                    );
+                    
+                    Log::info('✅ Called queue and synced to production', [
+                        'number' => $antrian->number,
+                        'counter' => $loket->name
+                    ]);
+                } catch (\Exception $e) {
+                    Log::warning('Queue called locally but failed to sync to production', [
+                        'number' => $antrian->number,
+                        'error' => $e->getMessage()
+                    ]);
+                }
+            }
 
             return back()->with('success', 'Antrian berhasil dipanggil.');
         }
@@ -201,7 +277,28 @@ class LoketController extends Controller
                 'status' => 'finished',
                 'finished_at' => now(),
             ]);
-            // Update akan otomatis sync ke production melalui model event
+
+            // Update juga di production
+            if ($this->productionApi->isEnabled()) {
+                try {
+                    $this->productionApi->updateQueueStatus(
+                        $antrian->number,
+                        'finished',
+                        null,
+                        now()->format('Y-m-d H:i:s')
+                    );
+                    
+                    Log::info('✅ Finished queue and synced to production', [
+                        'number' => $antrian->number,
+                        'counter' => $loket->name
+                    ]);
+                } catch (\Exception $e) {
+                    Log::warning('Queue finished locally but failed to sync to production', [
+                        'number' => $antrian->number,
+                        'error' => $e->getMessage()
+                    ]);
+                }
+            }
             
             return back()->with('success', 'Antrian telah diselesaikan.');
         }

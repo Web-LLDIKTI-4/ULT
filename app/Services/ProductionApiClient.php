@@ -160,7 +160,7 @@ class ProductionApiClient
                 ])
                 ->post($this->apiUrl, [
                     'action' => 'query',
-                    'sql' => 'INSERT INTO counters (name, code, is_active) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE name=VALUES(name), is_active=VALUES(is_active)',
+                    'sql' => 'INSERT INTO counters (name, code, is_active, created_at, updated_at) VALUES (?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE name=VALUES(name), is_active=VALUES(is_active), updated_at=NOW()',
                     'params' => [
                         $counterData['name'],
                         $counterData['code'],
@@ -207,7 +207,7 @@ class ProductionApiClient
                 ])
                 ->post($this->apiUrl, [
                     'action' => 'query',
-                    'sql' => 'INSERT INTO queues (number, counterid, status, called_at, finished_at) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE status=VALUES(status), called_at=VALUES(called_at), finished_at=VALUES(finished_at)',
+                    'sql' => 'INSERT INTO queues (number, counterid, status, called_at, finished_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE status=VALUES(status), called_at=VALUES(called_at), finished_at=VALUES(finished_at), updated_at=NOW()',
                     'params' => [
                         $queueData['number'],
                         $queueData['counterid'] ?? null,
@@ -252,8 +252,8 @@ class ProductionApiClient
         }
 
         try {
-            $params = [$status, now()];
-            $sql = 'UPDATE queues SET status = ?, updated_at = ?';
+            $params = [$status];
+            $sql = 'UPDATE queues SET status = ?, updated_at = NOW()';
 
             if ($calledAt) {
                 $sql .= ', called_at = ?';
@@ -279,7 +279,22 @@ class ProductionApiClient
                     'params' => $params
                 ]);
 
-            return $response->successful();
+            if ($response->successful()) {
+                $result = $response->json();
+                Log::info('✅ Queue status updated in production', [
+                    'number' => $number,
+                    'status' => $status,
+                    'result' => $result
+                ]);
+                return true;
+            }
+
+            Log::error('❌ Failed to update queue status - HTTP Error', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+                'number' => $number
+            ]);
+            return false;
 
         } catch (\Exception $e) {
             Log::error('Failed to update queue status in production', [

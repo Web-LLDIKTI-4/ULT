@@ -35,15 +35,27 @@ class RuangTungguController extends Controller
                 if (! empty($productionQueues)) {
                     // Merge queue dari production ke loket
                     foreach ($lokets as $loket) {
-                        $localQueueNumbers = $loket->queues->pluck('number');
+                        $localQueueNumbers = $loket->queues->pluck('number')->toArray();
+                        
                         $additionalQueues = collect($productionQueues)->filter(function ($queue) use ($localQueueNumbers, $loket) {
-                            return $queue['counterid'] == $loket->id && ! $localQueueNumbers->contains($queue['number']);
+                            return $queue['counterid'] == $loket->id && !in_array($queue['number'], $localQueueNumbers);
                         });
 
                         if ($additionalQueues->isNotEmpty()) {
-                            // Convert array to object untuk compatibility
+                            // Convert array to Queue model instances untuk compatibility
                             $additionalQueues = $additionalQueues->map(function ($q) {
-                                return (object) $q;
+                                $queueModel = new \App\Models\Queue();
+                                $queueModel->id = $q['id'];
+                                $queueModel->number = $q['number'];
+                                $queueModel->counterid = $q['counterid'];
+                                $queueModel->status = $q['status'];
+                                $queueModel->called_at = $q['called_at'];
+                                $queueModel->served_at = $q['served_at'] ?? null;
+                                $queueModel->finished_at = $q['finished_at'];
+                                $queueModel->created_at = $q['created_at'];
+                                $queueModel->updated_at = $q['updated_at'];
+                                $queueModel->exists = true;
+                                return $queueModel;
                             });
                             // Merge dengan queues yang ada
                             $loket->queues = $loket->queues->merge($additionalQueues);

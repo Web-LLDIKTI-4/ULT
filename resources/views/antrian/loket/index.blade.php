@@ -104,6 +104,7 @@
                                 @endif
                             @endif
                         </td>
+                        <td></td>
                     </tr>
                 @endforeach
             </x-slot:body>
