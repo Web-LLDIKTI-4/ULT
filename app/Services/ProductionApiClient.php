@@ -160,13 +160,11 @@ class ProductionApiClient
                 ])
                 ->post($this->apiUrl, [
                     'action' => 'query',
-                    'sql' => 'INSERT INTO counters (name, code, is_active, created_at, updated_at) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE name=VALUES(name), is_active=VALUES(is_active), updated_at=VALUES(updated_at)',
+                    'sql' => 'INSERT INTO counters (name, code, is_active) VALUES (?, ?, ?) ON DUPLICATE KEY UPDATE name=VALUES(name), is_active=VALUES(is_active)',
                     'params' => [
                         $counterData['name'],
                         $counterData['code'],
                         $counterData['is_active'] ?? 1,
-                        $counterData['created_at'] ?? now(),
-                        $counterData['updated_at'] ?? now(),
                     ]
                 ]);
 
@@ -191,6 +189,17 @@ class ProductionApiClient
         }
 
         try {
+            // Convert Carbon instances to MySQL datetime format if needed
+            $calledAt = $queueData['called_at'] ?? null;
+            if ($calledAt && ($calledAt instanceof \Carbon\Carbon || $calledAt instanceof \Illuminate\Support\Carbon)) {
+                $calledAt = $calledAt->format('Y-m-d H:i:s');
+            }
+            
+            $finishedAt = $queueData['finished_at'] ?? null;
+            if ($finishedAt && ($finishedAt instanceof \Carbon\Carbon || $finishedAt instanceof \Illuminate\Support\Carbon)) {
+                $finishedAt = $finishedAt->format('Y-m-d H:i:s');
+            }
+
             $response = Http::timeout(10)
                 ->withHeaders([
                     'Authorization' => 'Bearer ' . $this->apiToken,
@@ -198,20 +207,31 @@ class ProductionApiClient
                 ])
                 ->post($this->apiUrl, [
                     'action' => 'query',
-                    'sql' => 'INSERT INTO queues (number, counterid, jenis_layanan_id, status, called_at, finished_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE status=VALUES(status), called_at=VALUES(called_at), finished_at=VALUES(finished_at), updated_at=VALUES(updated_at)',
+                    'sql' => 'INSERT INTO queues (number, counterid, status, called_at, finished_at) VALUES (?, ?, ?, ?, ?) ON DUPLICATE KEY UPDATE status=VALUES(status), called_at=VALUES(called_at), finished_at=VALUES(finished_at)',
                     'params' => [
                         $queueData['number'],
                         $queueData['counterid'] ?? null,
-                        $queueData['jenis_layanan_id'] ?? null,
                         $queueData['status'] ?? 'waiting',
-                        $queueData['called_at'] ?? null,
-                        $queueData['finished_at'] ?? null,
-                        $queueData['created_at'] ?? now(),
-                        $queueData['updated_at'] ?? now(),
+                        $calledAt,
+                        $finishedAt,
                     ]
                 ]);
 
-            return $response->successful();
+            if ($response->successful()) {
+                $result = $response->json();
+                Log::info('✅ Queue synced to production', [
+                    'number' => $queueData['number'],
+                    'result' => $result
+                ]);
+                return true;
+            }
+
+            Log::error('❌ Failed to sync queue - HTTP Error', [
+                'status' => $response->status(),
+                'body' => $response->body(),
+                'data' => $queueData
+            ]);
+            return false;
 
         } catch (\Exception $e) {
             Log::error('Failed to sync queue to production', [

@@ -8,12 +8,12 @@ echo "============================================\n";
 echo "  Test Create Queue & Sync to Production\n";
 echo "============================================\n\n";
 
-$api = new \App\Services\ProductionApiClient();
+$api = new \App\Services\ProductionApiClient;
 
 echo "[1] Check Production API Status...\n";
 if ($api->isEnabled()) {
     echo "   ✅ Production API is enabled\n";
-    echo "   URL: " . env('PRODUCTION_API_URL') . "\n\n";
+    echo '   URL: '.env('PRODUCTION_API_URL')."\n\n";
 } else {
     echo "   ❌ Production API is disabled\n\n";
 }
@@ -23,7 +23,7 @@ $lastLocal = \App\Models\Queue::whereDate('created_at', now()->format('Y-m-d'))
     ->orderByDesc('created_at')
     ->first();
 $lastNumberLocal = $lastLocal ? (int) substr($lastLocal->number, 3) : 0;
-echo "   Last local: " . ($lastLocal ? $lastLocal->number : 'none') . " (number: $lastNumberLocal)\n\n";
+echo '   Last local: '.($lastLocal ? $lastLocal->number : 'none')." (number: $lastNumberLocal)\n\n";
 
 echo "[3] Get last queue number from production...\n";
 $lastNumberProduction = 0;
@@ -32,14 +32,14 @@ if ($api->isEnabled()) {
     if ($lastQueueNumberProduction) {
         $lastNumberProduction = (int) substr($lastQueueNumberProduction, 3);
     }
-    echo "   Last production: " . ($lastQueueNumberProduction ?: 'none') . " (number: $lastNumberProduction)\n\n";
+    echo '   Last production: '.($lastQueueNumberProduction ?: 'none')." (number: $lastNumberProduction)\n\n";
 } else {
     echo "   Skipped (API disabled)\n\n";
 }
 
 echo "[4] Determine next queue number...\n";
 $lastNumber = max($lastNumberLocal, $lastNumberProduction);
-$nextNumber = 'ULT' . str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT);
+$nextNumber = 'ULT'.str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT);
 echo "   Next number: $nextNumber\n\n";
 
 echo "[5] Creating new queue in LOCAL database...\n";
@@ -59,7 +59,7 @@ echo "   Done\n\n";
 echo "[7] Verify sync to PRODUCTION...\n";
 if ($api->isEnabled()) {
     $productionQueues = $api->getQueues(date('Y-m-d'));
-    
+
     // Cari queue dengan number yang sama
     $synced = false;
     foreach ($productionQueues as $pQueue) {
@@ -72,24 +72,24 @@ if ($api->isEnabled()) {
             break;
         }
     }
-    
-    if (!$synced) {
+
+    if (! $synced) {
         echo "   ⚠️  NOT FOUND in production!\n";
-        echo "   Total queues in production today: " . count($productionQueues) . "\n";
+        echo '   Total queues in production today: '.count($productionQueues)."\n";
         echo "\n   Checking sync manually...\n";
-        
+
         // Try manual sync
         $result = $api->syncQueue([
             'number' => $queue->number,
-            'counter_id' => $queue->counterid,
-            'jenis_layanan_id' => null,
+            'counterid' => $queue->counterid,
+            'jenislayananid' => null,
             'status' => $queue->status,
             'called_at' => $queue->called_at,
             'finished_at' => $queue->finished_at,
             'created_at' => $queue->created_at,
             'updated_at' => $queue->updated_at,
         ]);
-        
+
         if ($result) {
             echo "   ✅ Manual sync successful!\n";
         } else {
@@ -107,7 +107,7 @@ echo "============================================\n\n";
 
 echo "Summary:\n";
 echo "  Local Queue: {$queue->number} (ID: {$queue->id})\n";
-echo "  Production Sync: " . ($synced ? "✅ SUCCESS" : "⚠️  CHECK LOGS") . "\n\n";
+echo '  Production Sync: '.($synced ? '✅ SUCCESS' : '⚠️  CHECK LOGS')."\n\n";
 
 echo "Next: Try print struk via web interface\n";
 echo "  URL: http://127.0.0.1:8000/antrian/print\n\n";

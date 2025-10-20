@@ -38,12 +38,10 @@ class Queue extends Model
                     $api->syncQueue([
                         'number' => $queue->number,
                         'counterid' => $queue->counterid,
-                        'jenis_layanan_id' => null,
+                        'jenislayananid' => null,
                         'status' => $queue->status,
                         'called_at' => $queue->called_at,
                         'finished_at' => $queue->finished_at,
-                        'created_at' => $queue->created_at,
-                        'updated_at' => $queue->updated_at,
                     ]);
                 }
             } catch (\Exception $e) {

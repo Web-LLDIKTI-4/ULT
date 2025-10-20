@@ -11,12 +11,10 @@ $api = new \App\Services\ProductionApiClient();
 $testData = [
     'number' => 'TEST999',
     'counterid' => null,
-    'jenis_layanan_id' => null,
+    'jenislayananid' => null,
     'status' => 'waiting',
     'called_at' => null,
     'finished_at' => null,
-    'created_at' => now(),
-    'updated_at' => now(),
 ];
 
 echo "Data to sync:\n";
@@ -27,6 +25,18 @@ echo "Attempting sync...\n";
 try {
     $result = $api->syncQueue($testData);
     echo "Result: " . ($result ? "✅ SUCCESS" : "❌ FAILED") . "\n";
+    
+    // Check log untuk error detail
+    $log = file_get_contents('storage/logs/laravel.log');
+    $lines = explode("\n", $log);
+    $lastLines = array_slice($lines, -5);
+    
+    echo "\nLast log entries:\n";
+    foreach ($lastLines as $line) {
+        if (!empty(trim($line))) {
+            echo $line . "\n";
+        }
+    }
 } catch (\Exception $e) {
     echo "❌ Exception: " . $e->getMessage() . "\n";
     echo "Trace:\n" . $e->getTraceAsString() . "\n";

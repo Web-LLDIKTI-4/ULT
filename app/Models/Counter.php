@@ -36,8 +36,6 @@ class Counter extends Model
                         'name' => $counter->name,
                         'code' => $counter->id,
                         'is_active' => $counter->is_active,
-                        'created_at' => $counter->created_at,
-                        'updated_at' => $counter->updated_at,
                     ]);
                 }
             } catch (\Exception $e) {
@@ -57,8 +55,6 @@ class Counter extends Model
                         'name' => $counter->name,
                         'code' => $counter->id,
                         'is_active' => $counter->is_active,
-                        'created_at' => $counter->created_at,
-                        'updated_at' => $counter->updated_at,
                     ]);
                 }
             } catch (\Exception $e) {
