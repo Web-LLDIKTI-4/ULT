@@ -44,11 +44,11 @@
                 label="{{ $label }}"
                 template_link="{{ asset('templates/' . $template) }}"
                 template_link_zip="{{ $template_zip ? asset('templates/' . $template_zip) : null }}"
-                :mapping_data="$mapping_data"
             />
             <x-export-button 
                 tableId="{{ $table_id }}"
                 exportUrl="{{ route($export_route) }}"
+                :mapping_data="$mapping_data"
             />
         </div>
     @endif

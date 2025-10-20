@@ -8,9 +8,18 @@ use Illuminate\Http\Request;
 use Mike42\Escpos\EscposImage;
 use Mike42\Escpos\PrintConnectors\NetworkPrintConnector;
 use Mike42\Escpos\Printer;
+use App\Services\ProductionApiClient;
+use Illuminate\Support\Facades\Log;
 
 class PrintAntrianController extends Controller
 {
+    protected $productionApi;
+
+    public function __construct()
+    {
+        $this->productionApi = new ProductionApiClient();
+    }
+
     public function index()
     {
         // $services = \App\Models\Services::where('is_active', true)->get();
@@ -20,17 +29,38 @@ class PrintAntrianController extends Controller
     public function printStruk(Request $request)
     {
         $setting = Settings::first();
+        
         // Buat nomor antrian baru
-        $lastQueue = Queue::whereDate('created_at', now()->format('Y-m-d'))
+        // Cek dari lokal untuk nomor terakhir
+        $lastQueueLocal = Queue::whereDate('created_at', now()->format('Y-m-d'))
             ->orderByDesc('created_at')
             ->first();
 
-        $lastNumber = $lastQueue ? (int) substr($lastQueue->number, 3) : 0;
+        $lastNumberLocal = $lastQueueLocal ? (int) substr($lastQueueLocal->number, 3) : 0;
+        
+        // Cek juga dari production via API
+        $lastNumberProduction = 0;
+        if ($this->productionApi->isEnabled()) {
+            try {
+                $lastQueueNumberProduction = $this->productionApi->getLastQueueNumber('ULT');
+                
+                if ($lastQueueNumberProduction) {
+                    $lastNumberProduction = (int) substr($lastQueueNumberProduction, 3);
+                }
+            } catch (\Exception $e) {
+                Log::warning('Failed to check production queue: ' . $e->getMessage());
+            }
+        }
+
+        // Gunakan nomor terbesar antara lokal dan production
+        $lastNumber = max($lastNumberLocal, $lastNumberProduction);
 
         $queue = Queue::create([
             'number' => 'ULT'.str_pad($lastNumber + 1, 3, '0', STR_PAD_LEFT),
             'status' => 'waiting',
         ]);
+
+        // Queue akan otomatis sync ke production melalui model event (boot method)
 
         $statusUrl = route('antrian.status', ['id' => $queue->id]);
 

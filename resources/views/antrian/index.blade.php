@@ -2,6 +2,20 @@
     <x-slot:title>Data Antrian</x-slot:title>
 
     <x-alert />
+    
+    @if(env('SYNC_TO_PRODUCTION', false))
+    <div class="alert alert-info alert-dismissible fade show mb-3" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="ti ti-database-import me-2 fs-4"></i>
+            <div>
+                <strong>Production Sync Aktif</strong>
+                <p class="mb-0 small">Data antrian tersinkronisasi dengan database production secara real-time</p>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @endif
+
     <div class="card p-3">
         {{-- Datatables --}}
         <x-datatable

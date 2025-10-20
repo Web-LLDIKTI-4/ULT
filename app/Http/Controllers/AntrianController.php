@@ -5,15 +5,48 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Mike42\Escpos\Printer;
 use Mike42\Escpos\PrintConnectors\WindowsPrintConnector;
+use App\Services\ProductionApiClient;
 
 class AntrianController extends Controller
 {
+    protected $productionApi;
+
+    public function __construct()
+    {
+        $this->productionApi = new ProductionApiClient();
+    }
+
     public function index(Request $request)
     {
-        $query = \App\Models\Queue::whereDate('created_at', now()->toDateString())
-            ->orderBy('created_at', 'desc');
+        // Ambil data dari lokal database
+        $queuesLocal = \App\Models\Queue::whereDate('created_at', now()->toDateString())
+            ->orderBy('created_at', 'desc')
+            ->with('counter.user')
+            ->get();
 
-        $queues = $query->get();
+        // Coba ambil data dari production via API
+        $queues = $queuesLocal;
+        
+        if ($this->productionApi->isEnabled()) {
+            try {
+                $queuesProduction = $this->productionApi->getQueues(now()->toDateString());
+
+                if (!empty($queuesProduction)) {
+                    // Merge data (unique by number, prioritas lokal)
+                    $mergedNumbers = $queuesLocal->pluck('number');
+                    $additionalQueues = collect($queuesProduction)->filter(function($queue) use ($mergedNumbers) {
+                        return !$mergedNumbers->contains($queue['number']);
+                    });
+
+                    if ($additionalQueues->isNotEmpty()) {
+                        $queues = $queuesLocal->merge($additionalQueues);
+                    }
+                }
+            } catch (\Exception $e) {
+                // Jika production gagal, tetap gunakan data lokal
+                \Log::warning('Failed to fetch from production: ' . $e->getMessage());
+            }
+        }
 
         return view('antrian.index', compact('queues'));
     }

@@ -2,6 +2,20 @@
     <x-slot:title>Loket</x-slot:title>
 
     <x-alert />
+    
+    @if(env('SYNC_TO_PRODUCTION', false))
+    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+        <div class="d-flex align-items-center">
+            <i class="ti ti-cloud-check me-2 fs-4"></i>
+            <div>
+                <strong>Sync Production Aktif</strong>
+                <p class="mb-0 small">Semua perubahan antrian otomatis tersinkronisasi ke database production</p>
+            </div>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+    @endif
+
     <div class="card p-3">
         <x-header-button-data 
             :create_route="'antrian.loket.create'" 
