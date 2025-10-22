@@ -238,50 +238,78 @@
             cetakForm.addEventListener('submit', function (e) {
                 e.preventDefault();
                 
+                console.log('🖨️ Starting print request...');
+                
                 // Show loading state
                 cetakButton.disabled = true;
                 cetakButton.innerHTML = '<i class="ti ti-loader-2 me-2"></i>Memproses...';
+                
+                const formData = new FormData(cetakForm);
+                const csrfToken = document.querySelector('input[name="_token"]').value;
+                
+                console.log('📝 Form action:', cetakForm.action);
+                console.log('🔑 CSRF Token:', csrfToken);
                 
                 fetch(cetakForm.action, {
                     method: 'POST',
                     headers: {
                         'X-Requested-With': 'XMLHttpRequest',
-                        'X-CSRF-TOKEN': document.querySelector('input[name="_token"]').value,
+                        'X-CSRF-TOKEN': csrfToken,
                         'Accept': 'application/json',
                     },
-                    body: new FormData(cetakForm)
+                    body: formData
                 })
                 .then(response => {
-                    if (!response.ok) {
-                        throw new Error('Network response was not ok');
-                    }
-                    return response.json();
+                    console.log('📡 Response status:', response.status);
+                    console.log('📡 Response OK:', response.ok);
+                    
+                    // Clone response untuk bisa dibaca 2x
+                    return response.clone().json().catch(() => {
+                        // Jika bukan JSON, log raw response
+                        return response.text().then(text => {
+                            console.error('❌ Non-JSON response:', text.substring(0, 500));
+                            throw new Error('Server tidak mengembalikan JSON. Status: ' + response.status);
+                        });
+                    });
                 })
                 .then(data => {
-                    // Success feedback
-                    cetakButton.innerHTML = '<i class="ti ti-check me-2"></i>Berhasil!';
-                    cetakButton.style.background = '#28a745';
+                    console.log('✅ Response data:', data);
                     
-                    // Reset after 2 seconds
-                    setTimeout(() => {
-                        cetakButton.innerHTML = '<i class="ti ti-printer me-2"></i>Cetak Nomor Antrian';
-                        cetakButton.style.background = '';
-                        cetakButton.disabled = false;
-                    }, 2000);
+                    if (data.status === 'success') {
+                        // Success feedback
+                        cetakButton.innerHTML = '<i class="ti ti-check me-2"></i>Berhasil! ' + data.queue_number;
+                        cetakButton.style.background = '#28a745';
+                        
+                        console.log('✅ Print success:', data.queue_number);
+                        
+                        // Reset after 2 seconds
+                        setTimeout(() => {
+                            cetakButton.innerHTML = '<i class="ti ti-printer me-2"></i>Cetak Nomor Antrian';
+                            cetakButton.style.background = '';
+                            cetakButton.disabled = false;
+                        }, 2000);
+                    } else {
+                        // Error dari server
+                        console.error('❌ Server error:', data.message);
+                        throw new Error(data.message || 'Gagal mencetak struk');
+                    }
                 })
                 .catch(error => {
-                    console.error('Error:', error);
+                    console.error('❌ Fetch error:', error);
                     
-                    // Error feedback
-                    cetakButton.innerHTML = '<i class="ti ti-x me-2"></i>Gagal!';
+                    // Error feedback dengan detail
+                    let errorMsg = error.message || 'Network error';
+                    cetakButton.innerHTML = '<i class="ti ti-x me-2"></i>' + errorMsg.substring(0, 50);
                     cetakButton.style.background = '#dc3545';
+                    cetakButton.style.fontSize = '1.2rem'; // Smaller font for long error
                     
-                    // Reset after 2 seconds
+                    // Reset after 3 seconds
                     setTimeout(() => {
                         cetakButton.innerHTML = '<i class="ti ti-printer me-2"></i>Cetak Nomor Antrian';
                         cetakButton.style.background = '';
+                        cetakButton.style.fontSize = '';
                         cetakButton.disabled = false;
-                    }, 2000);
+                    }, 3000);
                 });
             });
 

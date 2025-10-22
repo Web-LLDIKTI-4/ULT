@@ -13,14 +13,16 @@
     @endif
     <div class="card p-3">
         <x-header-button-data 
+            title="Buku Register Pelayanan Informasi Publik"
+            :is_import="true"
+            :is_export="true"
             :create_route="'buku-register-pelayanan-informasi-publik.create'" 
             :import_route="'buku-register-pelayanan-informasi-publik.import'" 
+            accept=".xlsx"
             :template="'template_buku-register-pelayanan-informasi-publik.xlsx'"
             :export_route="'buku-register-pelayanan-informasi-publik.export'"
             table_id="bukuRegisterPelayananInformasiPublikTable"
-            :role_akses="[7]"
-            :can_create="[7]"
-            :is_import_export="true"
+            accessName="manage-buku-register-pelayanan-informasi-publik"
         />
         
         {{-- Datatable --}}
@@ -38,6 +40,7 @@
                 ['title' => 'Nama Pemohon', 'priority' => 2],
                 ['title' => 'Alamat Pemohon'],
                 ['title' => 'Kontak Pemohon'],
+                ['title' => 'Kategori Informasi'],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false],
             ]"
@@ -51,27 +54,14 @@
                         <td>{{ $item->nomor_register }}</td>
                         <td>{{ $item->nama_pemohon }}</td>
                         <td>{{ $item->alamat_pemohon }}</td>
-                        <td>{{ $item->kontak_pemohon }}</td>
+                        <td class="text-start">{{ $item->kontak_pemohon }}</td>
+                        <td>{{ $item->kategori_informasi->nama_kategori_informasi ?? '-' }}</td>
                         <td>
-                            <div class="d-flex justify-content-center gap-2">
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('buku-register-pelayanan-informasi-publik.show', $item->id) }}'">
-                                    <i class="ti ti-eye"></i>
-                                </x-button>
-
-                                @if (in_array(auth()->user()->roleid, [7]))
-                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('buku-register-pelayanan-informasi-publik.edit', $item->id) }}'">
-                                        <i class="ti ti-pencil"></i>
-                                    </x-button>
-                                    <x-button 
-                                        type="button" 
-                                        class="btn-danger"  
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#modalDataDelete{{ $item->id }}"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
-                                @endif
-                            </div>
+                            <x-button-control-data 
+                                :item="$item"
+                                accessName="manage-buku-register-pelayanan-informasi-publik"
+                                prefixRoute="buku-register-pelayanan-informasi-publik"
+                            /> 
                         </td>
                         <td></td> {{-- Empty cell for responsive control --}}
                     </tr>
@@ -79,8 +69,5 @@
             </x-slot:body>
         </x-datatable>
     </div>
-    {{-- Modal Array --}}
-    @foreach ($data as $item)
-        <x-modal-delete id="modalDataDelete{{ $item->id }}" url_route="{{ route('buku-register-pelayanan-informasi-publik.destroy', $item->id) }}" />
-    @endforeach
+    
 </x-app>

@@ -9,6 +9,7 @@ class JenisLayananController extends Controller
     public function index()
     {
         $jenis_layanan = \App\Models\JenisLayanan::orderByDesc('created_at')->get();
+
         return view('jenis-layanan.index', compact('jenis_layanan'));
     }
 
@@ -79,6 +80,10 @@ class JenisLayananController extends Controller
     public function destroy(string $id)
     {
         $jenis_layanan = \App\Models\JenisLayanan::findOrFail($id);
+
+        if ($jenis_layanan->id == 1) {
+            return back()->with('error', 'Jenis layanan ini tidak dapat dihapus.');
+        }
         $jenis_layanan->delete();
 
         return back()->with('success', 'Jenis layanan berhasil dihapus.');

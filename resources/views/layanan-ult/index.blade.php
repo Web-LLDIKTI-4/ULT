@@ -13,15 +13,17 @@
     @enderror
     <div class="card p-3">
         <x-header-button-data 
+            :is_import="true"
+            :is_export="true"
             :create_route="'ult.create'" 
             :import_route="'ult.import'" 
             title="Import Data Layanan ULT"
             accept=".xlsx,.zip"
             label="Pilih file Excel/ZIP"
-            :export_route="'ult.export'" 
             :template="'template_layanan-ult.xlsx'"
             :template_zip="'template_layanan-ult.zip'"
             table_id="ultTable"
+            :export_route="'ult.export'" 
             :mapping_data="[
                 'jenis_layanan' => [
                     'collection' => $jenis_layanan,
@@ -30,9 +32,7 @@
                     'paramName' => 'jenislayananid'
                 ]
             ]"
-            :role_akses="[4]"
-            :can_create="[4]"
-            :is_import_export="true"
+            accessName="manage-ult"
         />
         
         {{-- Datatables --}}
@@ -102,19 +102,11 @@
                             @endif
                         </td>
                         <td>
-                            <div class="d-flex gap-1 justify-content-start justify-content-md-center">
-                                <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('ult.show', $item->id) }}'" title="Lihat Detail">
-                                    <i class="ti ti-eye"></i>
-                                </button>
-                                @if (in_array(auth()->user()->roles->id, [4, 7]))
-                                    <button type="button" class="btn btn-primary btn-sm" onclick="window.location.href='{{ route('ult.edit', $item->id) }}'" title="Edit">
-                                        <i class="ti ti-pencil"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modalDeleteData{{ $item->id }}" title="Hapus">
-                                        <i class="ti ti-trash"></i>
-                                    </button>
-                                @endif
-                            </div>
+                            <x-button-control-data 
+                                :item="$item"
+                                accessName="manage-ult"
+                                prefixRoute="ult"
+                            />
                         </td>
                         <td></td>
                     </tr>

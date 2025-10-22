@@ -5,7 +5,8 @@
     
     <div class="card p-3">
         <x-header-button-data 
-            table_id="pengaduanTable"   
+            :is_import="true"
+            :is_export="true"
             create_route="pengaduan.create" 
             import_route="pengaduan.import"
             title="Import Data Pengaduan"
@@ -13,22 +14,23 @@
             label="Pilih file Excel/ZIP" 
             template="template_pengaduan.xlsx" 
             template_zip="template_pengaduan.zip" 
+            table_id="pengaduanTable"   
             export_route="pengaduan.export" 
-            :mappingData="[
+            :mapping_data="[
                 'platform' => [
                     'collection' => $platform_pengaduan,
-                    'value_field' => 'nama_platform',
-                    'display_field' => 'nama_platform'
+                    'keyField' => 'id',
+                    'nameField' => 'nama_platform',
+                    'paramName' => 'platformid'
                 ],
                 'status' => [
                     'collection' => $status_pengaduan,
-                    'value_field' => 'nama_status_pengaduan',
-                    'display_field' => 'nama_status_pengaduan'
+                    'keyField' => 'id',
+                    'nameField' => 'nama_status_pengaduan',
+                    'paramName' => 'statuspengaduanid'
                 ]
             ]"
-            :role_akses="[3]"
-            :can_create="[3]"
-            :is_import_export="true"
+            accessName="manage-pengaduan"
         />
 
         <!-- Datatable -->
@@ -65,7 +67,7 @@
             :columns="[
                 ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Identitas Pelapor', 'priority' => 1],
-                ['title' => 'Asal / Nama Instansi / Nama PT', 'priority' => 2],
+                ['title' => 'Asal Pelapor', 'priority' => 2],
                 ['title' => 'Tanggal Pengaduan'],
                 ['title' => 'Platform Pengaduan'],
                 ['title' => 'Status'],
@@ -91,19 +93,11 @@
                             @endif
                         </td>
                         <td class="text-center">
-                            <div class="d-flex gap-1 justify-content-start justify-content-md-center">
-                                <button type="button" class="btn btn-info btn-sm" onclick="window.location.href='{{ route('pengaduan.show', $item->id) }}'" title="Lihat Detail">
-                                    <i class="ti ti-eye"></i>
-                                </button>
-                                @if (in_array(auth()->user()->roles->id, [3, 7]))
-                                    <button type="button" class="btn btn-primary btn-sm" onclick="window.location.href='{{ route('pengaduan.edit', $item->id) }}'" title="Edit">
-                                        <i class="ti ti-pencil"></i>
-                                    </button>
-                                    <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#modalDeleteData{{ $item->id }}" title="Hapus">
-                                        <i class="ti ti-trash"></i>
-                                    </button>
-                                @endif
-                            </div>
+                            <x-button-control-data 
+                                :item="$item"
+                                accessName="manage-pengaduan"
+                                prefixRoute="pengaduan"
+                            />
                         </td>
                         <td></td> {{-- Kolom kosong untuk control icon --}}
                     </tr>

@@ -1,5 +1,6 @@
 @props([
-    'is_import_export' => true,
+    'is_import' => false,
+    'is_export' => false,
     'create_route' => 'dashboard.index',
     'import_route' => 'dashboard.index',
     'title' => 'Data',
@@ -10,13 +11,17 @@
     'export_route' => 'dashboard.index',
     'table_id' => 'dataTable',
     'mapping_data' => [],
-    'role_akses' => [],
-    'can_create' => [],
+    'accessName' => null, // New: permission group name
 ])
 
-@if (!empty($role_akses) && in_array(auth()->user()->roles->id, $role_akses))
-<div class="d-flex @if (!empty($can_create) && in_array(auth()->user()->roles->id, $can_create)) justify-content-center justify-content-md-between @else justify-content-end @endif gap-3 mb-5">
-    @if (!empty($can_create) && in_array(auth()->user()->roles->id, $can_create))
+@php
+    $access = auth()->user()->getPermissionAccess($accessName);
+    $hasAccess = $access->has_permission;
+    $canCreate = $access->can_create;
+@endphp
+
+<div class="d-flex @if ($canCreate) justify-content-center justify-content-md-between @else justify-content-end @endif gap-3 mb-5">
+    @if ($canCreate)
         <x-button 
             type="button" 
             class="btn btn-primary" 
@@ -26,16 +31,19 @@
         </x-button>
     @endif
 
-    @if ($is_import_export)
-        <div class="d-flex justify-content-end gap-3">
+    <div class="d-flex justify-content-end gap-3">
+        @if ($canCreate && $is_import)
             <x-button 
                 type="button"
                 class="btn btn-primary"
                 data-bs-toggle="modal"
                 data-bs-target="#modalFileImport"
-            >
+                >
                 <i class="ti ti-file-import"></i> Import
             </x-button>
+        @endif
+        
+        @if ($is_export)
             <x-modal-file-import 
                 action="{{ route($import_route) }}" 
                 id="modalFileImport" 
@@ -50,7 +58,6 @@
                 exportUrl="{{ route($export_route) }}"
                 :mapping_data="$mapping_data"
             />
-        </div>
-    @endif
+        @endif
+    </div>
 </div>
-@endif

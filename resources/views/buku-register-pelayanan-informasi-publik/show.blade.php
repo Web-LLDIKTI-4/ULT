@@ -21,6 +21,11 @@
                     <td>{{ $data->kontak_pemohon }}</td>
                 </tr>
                 <tr>
+                    <td class="fw-semibold" style="width: 200px;">Kategori Informasi</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $data->kategori_informasi->nama_kategori_informasi ?? '-' }}</td>
+                </tr>
+                <tr>
                     <td class="fw-semibold" style="width: 300px;">Alamat Pemohon</td>
                     <td style="width: 10px;">:</td>
                     <td>{!! format_text($data->alamat_pemohon) !!}</td>
@@ -85,17 +90,11 @@
                     <td>{{ $data->ma_kasasi ? $data->ma_kasasi : '-' }}</td>
                 </tr>
             </table>
-            <div class="text-end">
-                @if (in_array(auth()->user()->roles->id, [1, 4, 7]))
-                    <x-button type="button" onclick="window.location.href='{{ route('buku-register-pelayanan-informasi-publik.edit', $data->id) }}'" class="btn btn-primary">
-                        <i class="ti ti-pencil"></i> Edit
-                    </x-button>
-                @endif
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('buku-register-pelayanan-informasi-publik.index') }}'">
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
-            </div>
+            <x-button-control-show
+                :item="$data"
+                accessName="manage-buku-register-pelayanan-informasi-publik"
+                prefixRoute="buku-register-pelayanan-informasi-publik"
+            />
         </div>
     </div>
 </x-app>

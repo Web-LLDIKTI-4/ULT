@@ -31,5 +31,22 @@ class AppServiceProvider extends ServiceProvider
         View::composer('*', function ($view) {
             $view->with('setting', \App\Models\Settings::first());
         });
+
+        // Blade directive for permission access check
+        \Blade::if('canAccess', function ($permissionName, $action = null) {
+            if (!auth()->check()) {
+                return false;
+            }
+            
+            $access = auth()->user()->getPermissionAccess($permissionName);
+            
+            if (!$action) {
+                return $access->has_permission;
+            }
+            
+            // Check specific action (create, show, update, delete)
+            $actionKey = 'can_' . $action;
+            return $access->has_permission && ($access->{$actionKey} ?? false);
+        });
     }
 }

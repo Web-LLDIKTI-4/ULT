@@ -40,21 +40,10 @@
                 </td>
             </tr>
         </table>
-        <div class="ms-auto d-flex gap-2">
-            @if (in_array(auth()->user()->roleid, [2]))
-                <x-button 
-                    type="button" 
-                    class="btn-primary" onclick="window.location.href='{{ route('rekapitulasi-audiensi.edit', $rekap->id) }}'"
-                >
-                    <i class="ti ti-pencil me-1"></i> Edit
-                </x-button>
-            @endif
-            <x-button 
-                type="button" 
-                class="btn-danger" onclick="window.location.href='{{ route('rekapitulasi-audiensi.index') }}'"
-            >
-                <i class="ti ti-arrow-left me-1"></i> Kembali
-            </x-button>
-        </div>
+        <x-button-control-show
+            :item="$rekap"
+            accessName="manage-rekapitulasi-audiensi"
+            :prefixRoute="'rekapitulasi-audiensi'"
+        />
     </div>
 </x-app>

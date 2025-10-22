@@ -10,6 +10,7 @@ class BukuRegisterPelayananInformasiPublik extends Model
 
     protected $fillable = [
         'userid',
+        'kategoriinformasiid',
         'nomor_register',
         'nama_pemohon',
         'alamat_pemohon',
@@ -29,5 +30,10 @@ class BukuRegisterPelayananInformasiPublik extends Model
     public function user()
     {
         return $this->belongsTo(User::class, 'userid');
+    }
+
+    public function kategori_informasi()
+    {
+        return $this->belongsTo(KategoriInformasi::class, 'kategoriinformasiid');
     }
 }

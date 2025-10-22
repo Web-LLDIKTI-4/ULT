@@ -21,7 +21,6 @@ class Pengaduan extends Model
         'nama_instansi',
         'nomor_agenda',
         'tanggal_tindaklanjut',
-        'bukti_dokumen_tindaklanjut',
         'deskripsi_tindaklanjut',
         'deskripsi_pengaduan',
         'tanggal_pengaduan',
@@ -82,10 +81,6 @@ class Pengaduan extends Model
 
     public function log_pengaduan(): HasMany {
         return $this->hasMany(LogPengaduan::class, 'pengaduanid');
-    }
-
-    public function bukti_tindaklanjut(): HasMany {
-        return $this->hasMany(BuktiTindakLanjut::class, 'pengaduanid');
     }
 
     /**

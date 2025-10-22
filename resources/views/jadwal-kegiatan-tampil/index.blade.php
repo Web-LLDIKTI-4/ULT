@@ -407,7 +407,7 @@
                 </div>
                 <div class="header-title">
                     <h1>Jadwal Kegiatan Hari Ini</h1>
-                    <p>{{ $setting->app_name }} di Unit Layanan Terpadu {{ $setting->instansi }}</p>
+                    <p>{{ strtoupper('Unit Layanan Terpadu') }} DI {{ strtoupper($setting->instansi_singkatan) }}</p>
                 </div>
             </div>
             <div class="header-right">
@@ -427,13 +427,11 @@
             <x-datatable 
                 id="jadwalKegiatanTable" 
                 :data="$jadwal_kegiatan" 
+                pageLength="100"
                 :columns="[
-                    ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '60px'],
-                    ['title' => 'Nama Kegiatan', 'priority' => 1],
-                    ['title' => 'Penanggung Jawab', 'priority' => 2],
-                    ['title' => 'Lokasi'],
-                    ['title' => 'Waktu Pelaksanaan'],
-                    ['title' => 'Keterangan'],
+                    ['title' => 'No.', 'class' => 'text-center fs-5', 'orderable' => false, 'searchable' => false, 'width' => '60px'],
+                    ['title' => 'Nama Kegiatan', 'priority' => 1, 'class' => 'fs-5'],
+                    ['title' => 'Lokasi dan Waktu Pelaksanaan', 'priority' => 2, 'class' => 'fs-5']
                 ]"
                 :ordering="true" 
                 :responsive="true"
@@ -441,33 +439,19 @@
             >
                 <x-slot:body>
                     @forelse ($jadwal_kegiatan as $item)
-                        <tr>
+                        <tr class="fs-5">
                             <td class="text-center fw-semibold">
                                 {{ $loop->iteration }}
                             </td>
                             <td>
-                                <div class="fw-semibold text-dark">{{ $item->nama_kegiatan }}</div>
+                                <div class="fw-semibold text-dark">{{ $item->nama_kegiatan }} <br /> ({{ $item->pj_kegiatan->nama_pj }})</div>
                             </td>
                             <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="ti ti-user text-primary"></i>
-                                    <span>{{ $item->pj_kegiatan->nama_pj }}</span>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="ti ti-map-pin text-danger"></i>
-                                    <span>{{ $item->lokasi }}</span>
-                                </div>
-                            </td>
-                            <td>
-                                <div class="d-flex align-items-center gap-2">
-                                    <i class="ti ti-clock text-success"></i>
-                                    <span>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</span>
-                                </div>
-                            </td>
-                            <td>
-                                <span class="text-muted">{{ $item->keterangan ?: '-' }}</span>
+                                {{ $item->lokasi }}
+                                <br />
+                                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB
+                                <br />
+                                <span class="text-muted">{{ $item->keterangan ?: '' }}</span>
                             </td>
                         </tr>
                     @empty

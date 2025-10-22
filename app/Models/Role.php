@@ -24,4 +24,10 @@ class Role extends Model
     public function permissions() {
         return $this->belongsToMany(Permissions::class, 'role_permissions', 'roleid', 'permissionid');
     }
+
+    // Get permission accesses for permissions assigned to this role
+    public function permissionAccesses() {
+        $permissionIds = $this->permissions()->pluck('permissions.id')->toArray();
+        return PermissionAccess::whereIn('permissionsid', $permissionIds);
+    }
 }

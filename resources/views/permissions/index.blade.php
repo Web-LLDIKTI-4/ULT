@@ -6,6 +6,9 @@
         <x-datatable 
             id="tablePermissions"
             :data="$permissions"
+            pageLength="10"
+            paging="true"
+            themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Hak Akses', 'priority' => 1],

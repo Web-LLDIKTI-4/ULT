@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Jadwal Kegiatan</x-slot:title>
+    <x-slot:title>Jadwal Kegiatan LLDIKTI</x-slot:title>
 
     <x-alert />
     <div class="card p-3">
@@ -23,9 +23,7 @@
         <x-header-button-data 
             :create_route="'jadwal-kegiatan.create'" 
             table_id="jadwalKegiatanTable"
-            :role_akses="[2]"
-            :can_create="[2]"
-            :is_import_export="false"
+            accessName="manage-jadwal-kegiatan"
         />
 
         {{-- Datatable --}}
@@ -61,19 +59,11 @@
                         <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
                         <td>{{ $item->keterangan }}</td>
                         <td>
-                            <div class="d-flex gap-3 justify-content-start justify-content-md-center align-items-center">
-                                <x-button type="button" class="btn-info text-white" onclick="window.location.href='{{ route('jadwal-kegiatan.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
-                                </x-button>
-                                <x-button 
-                                    type="button" 
-                                    class="btn-danger text-white"  
-                                    data-bs-toggle="modal" 
-                                    data-bs-target="#modalDataDelete{{ $item->id }}"
-                                >
-                                    <i class="ti ti-trash"></i>
-                                </x-button>
-                            </div>
+                            <x-button-control-data 
+                                :item="$item"
+                                accessName="manage-jadwal-kegiatan"
+                                prefixRoute="jadwal-kegiatan"
+                            />
                         </td>
                         <td></td> {{-- Kolom kosong untuk control icon --}}
                     </tr>
@@ -81,9 +71,4 @@
             </x-slot:body>
         </x-datatable>
     </div>
-
-    {{-- Modal Array --}}
-    @foreach ($jadwal_kegiatan as $item)
-        <x-modal-delete id="modalDataDelete{{ $item->id }}" url_route="{{ route('jadwal-kegiatan.destroy', $item->id) }}" />
-    @endforeach
 </x-app>

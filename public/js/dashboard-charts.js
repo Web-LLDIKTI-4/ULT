@@ -718,6 +718,135 @@ function renderRekapAudiensi(rekapAudiensi, customLabels, seriesLabel) {
     }).render();
 }
 
+/**
+ * Render chart buku register pelayanan informasi publik per bulan
+ */
+function renderBukuRegisterPelayananInformasiPublik(bukuRegister, customLabels, seriesLabel) {
+    const element = document.getElementById('chart-line-total-buku-register-every-month-this-year');
+    if (!window.ApexCharts || !element) return;
+
+    const now = new Date();
+    const year = now.getFullYear();
+
+    const finalMonthLabels = (Array.isArray(customLabels) && customLabels.length === 12) ? customLabels : MONTH_LABELS;
+
+    const totalPerMonth = Array.from({ length: 12 }, (_, i) => {
+        const monthNum = (i + 1).toString().padStart(2, '0');
+        return bukuRegister.filter(item => {
+            if (!item?.created_at) return false;
+            const parts = item.created_at.split('-');
+            return parts[0] == year && parts[1] == monthNum;
+        }).length;
+    });
+
+    new ApexCharts(element, {
+        ...commonChartOptions,
+        chart: {
+            ...commonChartOptions.chart,
+            type: "area",
+            height: 350,
+        },
+        stroke: { width: 3, curve: "smooth" },
+        series: [{
+            name: seriesLabel || 'Total Buku Register Pelayanan Informasi Publik',
+            data: totalPerMonth
+        }],
+        xaxis: {
+            categories: finalMonthLabels,
+            labels: { style: { fontSize: '12px' } }
+        },
+        yaxis: {
+            labels: {
+                formatter: (val) => Math.floor(val)
+            }
+        },
+        colors: [CHART_COLORS.info],
+        fill: {
+            type: 'gradient',
+            gradient: {
+                shadeIntensity: 1,
+                opacityFrom: 0.7,
+                opacityTo: 0.2,
+                stops: [0, 90, 100]
+            }
+        },
+        dataLabels: { enabled: false }
+    }).render();
+}
+
+/**
+ * Render chart top 10 kategori informasi (horizontal bar)
+ */
+function renderTopKategoriInformasi(data) {
+    const element = document.getElementById('chart-bar-top-kategori-informasi');
+    if (!window.ApexCharts || !element) return;
+
+    const labels = data.map(item => item.nama_kategori);
+    const values = data.map(item => item.jumlah);
+
+    new ApexCharts(element, {
+        ...commonChartOptions,
+        chart: {
+            ...commonChartOptions.chart,
+            type: "bar",
+            height: 400,
+        },
+        plotOptions: {
+            bar: {
+                horizontal: true,
+                borderRadius: 8,
+                distributed: true,
+                barHeight: '70%'
+            }
+        },
+        dataLabels: { 
+            enabled: true,
+            style: {
+                fontSize: '12px',
+                fontWeight: 'bold',
+                colors: ['#fff']
+            },
+            offsetX: 30
+        },
+        series: [{
+            name: "Jumlah",
+            data: values
+        }],
+        xaxis: {
+            categories: labels,
+            labels: { 
+                style: { fontSize: '12px' }
+            }
+        },
+        yaxis: {
+            labels: {
+                style: { fontSize: '11px' },
+                maxWidth: 200
+            }
+        },
+        colors: [
+            CHART_COLORS.primary, 
+            CHART_COLORS.success, 
+            CHART_COLORS.warning, 
+            CHART_COLORS.danger, 
+            CHART_COLORS.secondary,
+            CHART_COLORS.purple,
+            CHART_COLORS.pink,
+            CHART_COLORS.orange,
+            CHART_COLORS.info,
+            '#17a2b8'
+        ],
+        legend: { show: false },
+        tooltip: {
+            y: {
+                formatter: function(val) {
+                    return val + " dokumen"
+                }
+            }
+        }
+    }).render();
+}
+
 // ============================================
 // EXPORT FUNCTIONS
 // ============================================
@@ -741,5 +870,9 @@ window.DashboardCharts = {
     renderTotalPengajuan,
     
     // Rekap Audiensi
-    renderRekapAudiensi
+    renderRekapAudiensi,
+
+    // Buku Register Pelayanan Informasi Publik
+    renderBukuRegisterPelayananInformasiPublik,
+    renderTopKategoriInformasi
 };

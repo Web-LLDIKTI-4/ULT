@@ -5,13 +5,14 @@ return [
         'title' => 'Dashboard',
         'route' => 'dashboard.index',
         'icon' => 'ti ti-layout-dashboard',
-        'roles' => [1, 2, 3, 4, 5, 7], // optional
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
         // 'permission' => 'view-dashboard', // optional
     ],
     [
         'section' => 'Master Data',
         'permission' => [
             'manage-kategori-tamu',
+            'manage-kategori-informasi',
             'manage-klasifikasi-layanan',
             'manage-jenis-layanan',
             'manage-platform-pengaduan',
@@ -26,6 +27,13 @@ return [
         'icon' => 'ti ti-user',
         // 'roles' => [1], // optional
         'permission' => 'manage-kategori-tamu', // optional
+    ],
+    [
+        'title' => 'Kategori Informasi',
+        'route' => 'kategori-informasi.index',
+        'icon' => 'ti ti-info-hexagon',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-kategori-informasi', // optional
     ],
     [
         'title' => 'Klasifikasi Layanan',
@@ -125,14 +133,21 @@ return [
     ],
     [
         'section' => 'Jadwal Kegiatan',
-        'permission' => ['manage-jadwal-kegiatan'], // optional
+        'permission' => ['manage-jadwal-kegiatan', 'manage-jadwal-kegiatan-pimpinan'], // optional
     ],
     [
-        'title' => 'Jadwal Kegiatan',
+        'title' => 'Jadwal Kegiatan LLDIKTI',
         'route' => 'jadwal-kegiatan.data',
         'icon' => 'ti ti-calendar-event',
         // 'roles' => [1, 2, 3, 4, 5, 7], // optional
         'permission' => 'manage-jadwal-kegiatan', // optional
+    ],
+    [
+        'title' => 'Jadwal Kegiatan Pimpinan',
+        'route' => 'jadwal-kegiatan-pimpinan.index',
+        'icon' => 'ti ti-calendar-event',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-jadwal-kegiatan-pimpinan', // optional
     ],
     [
         'section' => 'Pengaduan Pelayanan Publik',

@@ -4,13 +4,16 @@
     <x-alert />
     <div class="card p-3">
         <x-header-button-data 
+            title="Rekapitulasi Audiensi"
+            :is_import="true"
+            :is_export="true"
+            accept=".xlsx"
             :create_route="'rekapitulasi-audiensi.create'"
             :import_route="'rekapitulasi-audiensi.import'" 
             :export_route="'rekapitulasi-audiensi.export'" 
             :template="'template_rekapitulasi-audiensi.xlsx'"
             table_id="rekapitulasiAudiensiTable"
-            :role_akses="[2]"
-            :can_create="[2]"
+            accessName="manage-rekapitulasi-audiensi"
         />
 
         <!-- Datatable -->
@@ -43,24 +46,11 @@
                         <td class="text-start">{{ $item->kontak }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal_audiensi)->translatedFormat('d F Y') }}</td>
                         <td>
-                            <div class="d-flex justify-content-start justify-content-md-center gap-3">
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('rekapitulasi-audiensi.show', $item->id) }}'">
-                                    <i class="ti ti-eye"></i>
-                                </x-button>
-                                @if (in_array(auth()->user()->roleid, [2]))
-                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('rekapitulasi-audiensi.edit', $item->id) }}'">
-                                        <i class="ti ti-pencil"></i>
-                                    </x-button>
-                                    <x-button
-                                        type="button"
-                                        class="btn-danger"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalDataDelete{{ $item->id }}"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
-                                @endif
-                            </div>
+                            <x-button-control-data 
+                                :item="$item"
+                                accessName="manage-rekapitulasi-audiensi"
+                                prefixRoute="rekapitulasi-audiensi"
+                            />
                         </td>
                         <td></td> {{-- Empty cell for responsive control --}}
                     </tr>

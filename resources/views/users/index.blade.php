@@ -7,9 +7,7 @@
         <x-header-button-data 
             :create_route="'users.create'" 
             table_id="tableUsers"
-            :role_akses="[1]"
-            :can_create="[1]"
-            :is_import_export="false"
+            accessName="manage-users"
         />
 
         {{-- Datatable --}}
@@ -53,21 +51,11 @@
                         <td>{{ $item->roles->jenis_role }}</td>
                         <td>
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">
-                                @if ($item->roleid > 1)
-                                    <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('users.edit', $item->id) }}'">
-                                        <i class="ti ti-pencil"></i>
-                                    </x-button>
-                                    <x-button
-                                        type="button"
-                                        class="btn-danger"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalDataDelete{{ $item->id }}"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
-                                @else 
-                                    <span class="badge bg-secondary w-100">Tidak ada aksi</span>
-                                @endif
+                                <x-button-control-data 
+                                    :item="$item"
+                                    accessName="manage-users"
+                                    prefixRoute="users"
+                                />
                             </div>
                         </td>
                         <td></td> {{-- Empty cell for responsive control --}}

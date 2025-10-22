@@ -20,9 +20,7 @@
         <x-header-button-data 
             :create_route="'antrian.loket.create'" 
             table_id="loketTable"
-            :role_akses="[1]"
-            :can_create="[1]"
-            :is_import_export="false"
+            accessName="manage-antrian"
         />
 
         {{-- Datables --}}
@@ -67,40 +65,28 @@
                             @endif
                         </td>
                         <td class="d-flex gap-3 justify-content-center">
-                            @if (auth()->user()->roles->id == 1)
-                                <x-button 
-                                    type="button" 
-                                    class="btn-primary text-white"
-                                    onclick="window.location.href='{{ route('antrian.loket.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
-                                </x-button>
-                                <x-button 
-                                    type="button" 
-                                    class="btn-danger text-white"  
-                                    data-bs-toggle="modal" 
-                                    data-bs-target="#modalDataDelete{{ $item->id }}"
-                                >
-                                    <i class="ti ti-trash"></i>
-                                </x-button>
-                            @else 
-                                @if ($item->is_active)
-                                    @if (!$item->servingQueue)
-                                        <x-button 
-                                            type="button" 
-                                            id="btnCalled"
-                                            class="btn-success col text-white"
-                                            component_type="loading"
-                                            onclick="window.location.href='{{ route('antrian.loket.called', $item->id) }}'">
-                                            Panggil Antrian Berikutnya
-                                        </x-button>
-                                    @else
-                                        <x-button 
-                                            type="button" 
-                                            class="btn-success col text-white"
-                                            onclick="window.location.href='{{ route('antrian.loket.finished', $item->id) }}'">
-                                            Selesai Melayani
-                                        </x-button>
-                                    @endif
+                            <x-button-control-data 
+                                :item="$item"
+                                accessName="manage-antrian"
+                                prefixRoute="antrian.loket"
+                            />
+                            @if ($item->is_active && auth()->user()->roleid != 1)
+                                @if (!$item->servingQueue)
+                                    <x-button 
+                                        type="button" 
+                                        id="btnCalled"
+                                        class="btn-success col text-white"
+                                        component_type="loading"
+                                        onclick="window.location.href='{{ route('antrian.loket.called', $item->id) }}'">
+                                        Panggil Antrian Berikutnya
+                                    </x-button>
+                                @else
+                                    <x-button 
+                                        type="button" 
+                                        class="btn-success col text-white"
+                                        onclick="window.location.href='{{ route('antrian.loket.finished', $item->id) }}'">
+                                        Selesai Melayani
+                                    </x-button>
                                 @endif
                             @endif
                         </td>

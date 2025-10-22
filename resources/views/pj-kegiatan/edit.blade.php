@@ -8,7 +8,7 @@
             @method('PUT')
             <div class="mb-3">
                 <label for="nama_pj" class="form-label">Nama PJ Kegiatan</label>
-                <input type="text" class="form-control @if($errors->has('nama_pj')) is-invalid @endif" id="nama_pj" name="nama_pj" value="{{ old('nama_pj', $pj_kegiatan->nama_pj) }}">
+                <input type="text" class="form-control select2-single @if($errors->has('nama_pj')) is-invalid @endif" id="nama_pj" name="nama_pj" value="{{ old('nama_pj', $pj_kegiatan->nama_pj) }}">
                 @if($errors->has('nama_pj'))
                     <div class="invalid-feedback">
                         {{ $errors->first('nama_pj') }}

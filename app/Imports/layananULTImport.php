@@ -15,7 +15,6 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
@@ -75,8 +74,8 @@ class layananULTImport implements ToCollection, WithHeadingRow
                 $statusTLName = trim((string) $this->col($row, ['status_tindak_lanjut', 'status-tindak-lanjut', 'Status Tindak Lanjut']));
                 $timKerjaName = trim((string) $this->col($row, ['tim_kerja', 'pic_tim_kerja', 'pic-tim-kerja', 'Tim Kerja']));
                 $tanggalMasukRaw = $this->col($row, ['tanggal', 'tanggal_masuk', 'tanggal-masuk', 'Tanggal']);
-                $nama = $this->col($row, ['nama', 'Nama']);
-                $asal = $this->col($row, ['asal', 'nama_instansi', 'nama-instansi', 'Asal']);
+                $nama = $this->col($row, ['nama_tamu', 'nama-tamu', 'Nama Tamu', 'nama']);
+                $asal = $this->col($row, ['asal_tamu', 'asal-tamu', 'Asal Tamu', 'asal', 'nama_instansi', 'nama-instansi']);
                 $deskripsiLayanan = $this->col($row, ['deskripsi_layanan', 'deskripsi-layanan', 'Deskripsi Layanan']);
                 $deskripsiPeng = $this->col($row, ['deskripsi_pengaduan', 'deskripsi-pengaduan', 'Deskripsi Pengaduan']);
                 $tglTutupRaw = $this->col($row, ['tanggal_penyelesaian_pengaduan', 'tanggal-penyelesaian-pengaduan', 'Tanggal Penyelesaian Pengaduan']);
@@ -105,10 +104,10 @@ class layananULTImport implements ToCollection, WithHeadingRow
                     $requiredMissing[] = 'Tim Kerja';
                 }
                 if ($nama === null || $nama === '') {
-                    $requiredMissing[] = 'Nama';
+                    $requiredMissing[] = 'Nama Tamu';
                 }
                 if ($asal === null || $asal === '') {
-                    $requiredMissing[] = 'Asal';
+                    $requiredMissing[] = 'Asal Tamu';
                 }
                 if ($requiredMissing) {
                     $this->errors[] = "Baris {$rowNumber}: Kolom wajib tidak boleh kosong: ".implode(', ', $requiredMissing);
@@ -197,7 +196,7 @@ class layananULTImport implements ToCollection, WithHeadingRow
                     'nama' => $nama,
                     'asal' => $asal, // menggunakan asal
                     'tanggal' => $tanggalMasuk,
-                    'deskripsi_layanan' =>  $deskripsiLayanan ?: null,
+                    'deskripsi_layanan' => $deskripsiLayanan ?: null,
                     'statustindaklanjutid' => $statusTL ? $statusTL->id : null,
                     'deskripsi_tindaklanjut' => $deskripsiTL ?: null,
                     'statuspengaduanid' => $statusPeng ? $statusPeng->id : null,
@@ -279,7 +278,8 @@ class layananULTImport implements ToCollection, WithHeadingRow
                         $publicStoragePath2 = public_path('storage/dokumen-penyelesaian-pengaduan');
                         $isAlreadyInTarget = str_starts_with($source, $publicStoragePath1) || str_starts_with($source, $publicStoragePath2);
 
-                        $finalName = $isAlreadyInTarget ? basename($source) : (Str::random(6).'_'.basename($source));
+                        // Gunakan nama asli file tanpa generate random
+                        $finalName = basename($source);
                         if (! $isAlreadyInTarget) {
                             $dirTarget = 'dokumen-penyelesaian-pengaduan';
                             if (! Storage::disk('public')->exists($dirTarget)) {

@@ -34,15 +34,51 @@ class RoleController extends Controller
         $request->validate([
             'jenis_role' => 'required|max:100',
             'permissions' => 'required|array',
+            'permission_accesses' => 'nullable|array',
+            'permission_accesses.*.can_create' => 'nullable|boolean',
+            'permission_accesses.*.can_show' => 'nullable|boolean',
+            'permission_accesses.*.can_update' => 'nullable|boolean',
+            'permission_accesses.*.can_delete' => 'nullable|boolean',
         ], [
             'jenis_role.required' => 'Jenis role harus diisi.',
             'permissions.required' => 'Pilih minimal satu hak akses.',
         ]);
 
-        $role = \App\Models\Role::create(['jenis_role' => $request->jenis_role]);
-        $role->permissions()->sync($request->permissions);
+        \DB::beginTransaction();
+        try {
+            $role = \App\Models\Role::create(['jenis_role' => $request->jenis_role]);
+            $role->permissions()->sync($request->permissions);
 
-        return redirect()->route('roles.index')->with('success', 'Role berhasil ditambahkan.');
+            // Save permission accesses (now with roleid for role-specific access)
+            // Loop through all selected permissions
+            foreach ($request->permissions as $permissionId) {
+                $accesses = $request->input('permission_accesses.' . $permissionId, []);
+                
+                \App\Models\PermissionAccess::updateOrCreate(
+                    [
+                        'roleid' => $role->id,
+                        'permissionsid' => $permissionId
+                    ],
+                    [
+                        'can_create' => !empty($accesses['can_create']),
+                        'can_show' => !empty($accesses['can_show']),
+                        'can_update' => !empty($accesses['can_update']),
+                        'can_delete' => !empty($accesses['can_delete']),
+                    ]
+                );
+            }
+
+            // Delete permission accesses for permissions that are no longer selected
+            \App\Models\PermissionAccess::where('roleid', $role->id)
+                ->whereNotIn('permissionsid', $request->permissions)
+                ->delete();
+
+            \DB::commit();
+            return redirect()->route('roles.index')->with('success', 'Role berhasil ditambahkan.');
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -50,7 +86,15 @@ class RoleController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $role = \App\Models\Role::with('permissions')->findOrFail($id);
+        
+        // Get permission accesses for this role
+        $permissionAccesses = \App\Models\PermissionAccess::where('roleid', $role->id)
+            ->with('permission')
+            ->get()
+            ->keyBy('permissionsid');
+
+        return view('roles.show', compact('role', 'permissionAccesses'));
     }
 
     /**
@@ -73,16 +117,52 @@ class RoleController extends Controller
         $request->validate([
             'jenis_role' => 'required|max:100',
             'permissions' => 'required|array',
+            'permission_accesses' => 'nullable|array',
+            'permission_accesses.*.can_create' => 'nullable|boolean',
+            'permission_accesses.*.can_show' => 'nullable|boolean',
+            'permission_accesses.*.can_update' => 'nullable|boolean',
+            'permission_accesses.*.can_delete' => 'nullable|boolean',
         ], [
             'jenis_role.required' => 'Jenis role harus diisi.',
             'permissions.required' => 'Pilih minimal satu hak akses.',
         ]);
 
-        $role = \App\Models\Role::findOrFail($id);
-        $role->update(['jenis_role' => $request->jenis_role]);
-        $role->permissions()->sync($request->permissions);
+        \DB::beginTransaction();
+        try {
+            $role = \App\Models\Role::findOrFail($id);
+            $role->update(['jenis_role' => $request->jenis_role]);
+            $role->permissions()->sync($request->permissions);
 
-        return redirect()->route('roles.index')->with('success', 'Role berhasil diperbarui.');
+            // Update permission accesses (now with roleid for role-specific access)
+            // Loop through all selected permissions
+            foreach ($request->permissions as $permissionId) {
+                $accesses = $request->input('permission_accesses.' . $permissionId, []);
+                
+                \App\Models\PermissionAccess::updateOrCreate(
+                    [
+                        'roleid' => $role->id,
+                        'permissionsid' => $permissionId
+                    ],
+                    [
+                        'can_create' => !empty($accesses['can_create']),
+                        'can_show' => !empty($accesses['can_show']),
+                        'can_update' => !empty($accesses['can_update']),
+                        'can_delete' => !empty($accesses['can_delete']),
+                    ]
+                );
+            }
+
+            // Delete permission accesses for permissions that are no longer selected
+            \App\Models\PermissionAccess::where('roleid', $role->id)
+                ->whereNotIn('permissionsid', $request->permissions)
+                ->delete();
+
+            \DB::commit();
+            return redirect()->route('roles.index')->with('success', 'Role berhasil diperbarui.');
+        } catch (\Exception $e) {
+            \DB::rollBack();
+            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+        }
     }
 
     /**
@@ -91,6 +171,11 @@ class RoleController extends Controller
     public function destroy(string $id)
     {
         $role = \App\Models\Role::findOrFail($id);
+
+        if ($role->id == 1) {
+            return redirect()->route('roles.index')->with('error', 'Role Administrator tidak dapat dihapus.');
+        }
+
         $role->delete();
         $role->permissions()->detach();
 

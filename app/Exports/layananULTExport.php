@@ -48,8 +48,8 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             'Klasifikasi Layanan',
             'Tim Kerja',
             'Tanggal',
-            'Nama',
-            'Asal',
+            'Nama Tamu',
+            'Asal Tamu',
             'Deskripsi Layanan',
             'Status Pengaduan',
             'Tanggal Penyelesaian Pengaduan',
@@ -62,7 +62,7 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             'Jumlah Berkas',
             'Lampiran',
             'Kelengkapan',
-            'Kekurangan Berkas',
+            'Kekurangan Berkas'
         ];
     }
 

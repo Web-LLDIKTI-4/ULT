@@ -7,9 +7,7 @@
         <x-header-button-data 
             :create_route="'kategori-tamu.create'" 
             table_id="tableKategoriTamu"
-            :role_akses="[1]"
-            :can_create="[1]"
-            :is_import_export="false"
+            accessName="manage-kategori-tamu"
         />
 
         {{-- Datatable --}}
@@ -36,22 +34,11 @@
                         <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->nama_kategori }}</td>
                         <td>
-                            <div class="d-flex justify-content-start justify-content-md-center gap-3">
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('kategori-tamu.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
-                                </x-button>
-                                
-                                @if ($item->id > 5)
-                                    <x-button 
-                                        type="button" 
-                                        class="btn-danger"  
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#modalDataDelete{{ $item->id }}"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
-                                @endif
-                            </div>
+                            <x-button-control-data 
+                                :item="$item"
+                                accessName="manage-kategori-tamu"
+                                prefixRoute="kategori-tamu"
+                            />
                         </td>
                         <td></td> {{-- Empty cell for responsive control --}}
                     </tr>

@@ -7,9 +7,7 @@
         <x-header-button-data 
             :create_route="'roles.create'" 
             table_id="tableRoles"
-            :role_akses="[1]"
-            :can_create="[1]"
-            :is_import_export="false"
+            accessName="manage-roles"
         />
 
         {{-- Datatable --}}
@@ -37,20 +35,11 @@
                         <td>{{ $item->jenis_role }}</td>
                         <td>
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('roles.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
-                                </x-button>
-
-                                @if ($item->id > 7)
-                                    <x-button
-                                        type="button"
-                                        class="btn-danger"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalDataDelete{{ $item->id }}"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
-                                @endif
+                                <x-button-control-data 
+                                    :item="$item"
+                                    accessName="manage-roles"
+                                    prefixRoute="roles"
+                                />
                             </div>
                         </td>
                         <td></td> {{-- Empty cell for responsive control --}}

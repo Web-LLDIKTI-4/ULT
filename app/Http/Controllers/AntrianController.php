@@ -82,12 +82,4 @@ class AntrianController extends Controller
 
         return back()->with('success', 'Data antrian berhasil dihapus.');
     }
-
-    public function status ($id) {
-        $status = \App\Models\Queue::where('id', $id)
-            ->where('status', '!=', 'waiting')
-            ->exists();
-        
-        return view('antrian.status', compact('status'));
-    }
 }

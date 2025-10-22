@@ -8,7 +8,11 @@
     </div>
 
     {{-- DATA PENGADUAN SECTION --}}
-    @if (in_array(auth()->user()->roleid, [1, 3, 5, 7]))
+    @if (auth()->user()->hasPermission('manage-pengaduan'))
+        <div class="section-divider">
+            <span class="section-divider-label">Data Pengaduan</span>
+        </div>
+
         <div class="chart-card">
             <div class="chart-card-title">
                 <i class="ti ti-trending-up"></i>
@@ -56,7 +60,7 @@
     @endif
 
     {{-- DATA LAYANAN TAMU SECTION --}}
-    @if (in_array(auth()->user()->roleid, [1, 4, 5, 7]))
+    @if (auth()->user()->hasPermission('manage-ult'))
         <div class="section-divider">
             <span class="section-divider-label">Data Layanan Tamu</span>
         </div>
@@ -92,7 +96,7 @@
     @endif
 
     {{-- DATA REKAPITULASI AUDIENSI SECTION --}}
-    @if (in_array(auth()->user()->roleid, [1, 2]))
+    @if (auth()->user()->hasPermission('manage-rekapitulasi-audiensi'))
         <div class="section-divider">
             <span class="section-divider-label">Data Rekapitulasi Audiensi</span>
         </div>
@@ -106,6 +110,29 @@
         </div>
     @endif
 
+    {{-- DATA BUKU REGISTER PELAYANAN INFORMASI PUBLIK SECTION --}}
+    @if (auth()->user()->hasPermission('manage-buku-register-pelayanan-informasi-publik'))
+        <div class="section-divider">
+            <span class="section-divider-label">Data Buku Register Pelayanan Informasi Publik</span>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-card-title">
+                <i class="ti ti-report-analytics"></i>
+                <span>Total Buku Register Pelayanan Informasi Publik Tiap Bulan Tahun {{ date('Y') }}</span>
+            </div>
+            <div id="chart-line-total-buku-register-every-month-this-year" class="chart-container"></div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-card-title">
+                <i class="ti ti-chart-bar"></i>
+                <span>10 Kategori Informasi Terbanyak</span>
+            </div>
+            <div id="chart-bar-top-kategori-informasi" class="chart-container"></div>
+        </div>
+    @endif
+
     {{-- Load Dashboard Charts JS --}}
     <script src="{{ asset('js/dashboard-charts.js') }}?v={{ filemtime(public_path('js/dashboard-charts.js')) }}"></script>
 
@@ -113,7 +140,7 @@
     <script>
         document.addEventListener("DOMContentLoaded", function () {
             // Data Pengaduan Charts
-            @if (in_array(auth()->user()->roleid, [1, 3, 5, 7]))
+            @if (auth()->user()->hasPermission('manage-pengaduan'))
                 DashboardCharts.renderPengaduanBulanan(@json($pengaduan_bulanan ?? []));
                 DashboardCharts.renderPengaduanPerPlatform(@json($pengaduan_per_jenis_bulanan ?? []));
                 DashboardCharts.renderTopKategoriPelapor(@json($kategori_tamu ?? []));
@@ -122,7 +149,7 @@
             @endif
 
             // Data Layanan ULT Charts
-            @if (in_array(auth()->user()->roleid, [1, 4, 5, 7]))
+            @if (auth()->user()->hasPermission('manage-ult'))
                 DashboardCharts.renderLayananBulanan(@json($dataPerBulan ?? []));
                 DashboardCharts.renderTopJenisLayanan(@json($topKlasifikasi ?? []));
                 DashboardCharts.renderTimKerja(@json($timkerja_chart ?? []));
@@ -134,12 +161,22 @@
             // DashboardCharts.renderTotalPengajuan(@json($pengajuan ?? []), @json($customMonthLabels ?? []), @json($totalPengajuanLabel ?? 'Total Pengajuan'));
 
             // Data Rekapitulasi Audiensi Charts
-            @if (in_array(auth()->user()->roleid, [1, 2]))
+            @if (auth()->user()->hasPermission('manage-rekapitulasi-audiensi'))
                 DashboardCharts.renderRekapAudiensi(
                     @json($rekapAudiensi ?? []),
                     @json($customMonthLabels ?? []),
                     @json($totalrekapAudiensiLabel ?? 'Total Rekapitulasi Audiensi')
                 );
+            @endif
+
+            // Data Buku Register Pelayanan Informasi Publik Charts
+            @if (auth()->user()->hasPermission('manage-buku-register-pelayanan-informasi-publik'))
+                DashboardCharts.renderBukuRegisterPelayananInformasiPublik(
+                    @json($bukuRegister ?? []),
+                    @json($customMonthLabels ?? []),
+                    @json($totalBukuRegisterPelayananInformasiPublikLabel ?? 'Total Buku Register Pelayanan Informasi Publik')
+                );
+                DashboardCharts.renderTopKategoriInformasi(@json($topKategoriInformasi ?? []));
             @endif
         });
     </script>

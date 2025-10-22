@@ -54,6 +54,20 @@
                     @enderror
                 </div>
             </div>
+            <div class="">
+                <label for="kategoriinformasiid" class="form-label">Kategori Informasi <span class="text-danger">*</span></label>
+                <select class="form-select @error('kategoriinformasiid') is-invalid @enderror" id="kategoriinformasiid" name="kategoriinformasiid">
+                    <option value="">- Pilih Kategori Informasi -</option>
+                    @foreach ($kategoriInformasi as $item)
+                        <option value="{{ $item->id }}" {{ old('kategoriinformasiid') == $item->id ? 'selected' : '' }}>
+                            {{ $item->nama_kategori_informasi }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('kategoriinformasiid')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
             <div>
                 <label for="alamat_pemohon" class="form-label">Alamat Pemohon <span class="text-danger">*</span></label>
                 <textarea 

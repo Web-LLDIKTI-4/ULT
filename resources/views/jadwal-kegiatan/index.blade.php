@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Jadwal Kegiatan</x-slot:title>
+    <x-slot:title>Jadwal Kegiatan LLDIKTI</x-slot:title>
 
     <div class="card p-3">
         <div id="calendar"></div>

@@ -2,39 +2,158 @@
     <x-slot:title>Tambah Data</x-slot:title>
 
     <x-alert />
+
+    {{-- @if ($errors->any())
+        <div class="alert alert-danger">
+            <ul>
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif --}}
     
     <div class="card p-3">
         <form action="{{ route('roles.store') }}" method="POST" class="d-flex flex-column gap-3">
             @csrf
-            <div>
-                <label for="jenis_role" class="form-label">Nama Role<span class="text-danger">*</span></label>
-                <input type="text" name="jenis_role" id="jenis_role" class="form-control @if($errors->has('jenis_role')) is-invalid @endif" placeholder="Masukkan Nama Role" value="{{ old('jenis_role') }}">
-                @error('jenis_role')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
+            <div class="d-flex flex-column flex-md-row gap-3">
+                <div class="col">
+                    <label for="jenis_role" class="form-label">Nama Role<span class="text-danger">*</span></label>
+                    <input type="text" name="jenis_role" id="jenis_role" class="form-control @if($errors->has('jenis_role')) is-invalid @endif" placeholder="Masukkan Nama Role" value="{{ old('jenis_role') }}">
+                    @error('jenis_role')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <x-select-multiple
+                    name="permissions"
+                    label="Pilih Hak Akses"
+                    placeholder="Pilih hak akses..."
+                    :options="$permissions->map(fn($p) => ['id' => $p->id, 'text' => $p->permission_name])->toArray()"
+                    :selected="old('permissions', [])"
+                    required
+                    searchable
+                    clearable
+                    wrapperClass="col"
+                />
             </div>
+            
             <div>
-                <label for="permissions" class="form-label">Pilih Hak Akses<span class="text-danger">*</span></label>
-                @if ($errors->has('permissions'))
-                    <div class="invalid-feedback d-block">{{ $errors->first('permissions') }}</div>
-                @endif
-
-                <div class="row">
-                    @foreach ($permissions as $index => $permission)
-                        <div class="col-md-4">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" name="permissions[]" value="{{ $permission->id }}" id="permission_{{ $permission->id }}">
-                                <label class="form-check-label" for="permission_{{ $permission->id }}">
-                                    {{ $permission->permission_name }}
-                                </label>
-                            </div>
-                        </div>
-                        @if(($index + 1) % 3 == 0)
-                            </div><div class="row">
-                        @endif
-                    @endforeach
+                <label for="permission_accesses" class="form-label">Hak Akses (Opsional)</label>
+                <p class="text-muted small mb-2">Hanya menampilkan hak akses yang dipilih di atas</p>
+                
+                <div class="table-responsive border rounded-3">
+                    <table class="table table-bordered table-sm mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th style="width: 40%">HAK AKSES</th>
+                                <th class="text-center" style="width: 15%">Menambahkan</th>
+                                <th class="text-center" style="width: 15%">Tampilkan / Detail</th>
+                                <th class="text-center" style="width: 15%">Memperbarui</th>
+                                <th class="text-center" style="width: 15%">Menghapus</th>
+                            </tr>
+                        </thead>
+                        <tbody id="crudAccessBody">
+                            @foreach ($permissions as $permission)
+                            <tr class="permission-row" 
+                                data-permission-id="{{ $permission->id }}"
+                                data-permission-name="{{ strtolower($permission->permission_name) }}"
+                                style="display: none;">
+                                <td>{{ $permission->permission_name }}</td>
+                                <td class="text-center">
+                                    <input type="checkbox" 
+                                        class="form-check-input" 
+                                        name="permission_accesses[{{ $permission->id }}][can_create]" 
+                                        value="1"
+                                        {{ old("permission_accesses.{$permission->id}.can_create") ? 'checked' : '' }}>
+                                </td>
+                                <td class="text-center">
+                                    <input type="checkbox" 
+                                        class="form-check-input" 
+                                        name="permission_accesses[{{ $permission->id }}][can_show]" 
+                                        value="1"
+                                        {{ old("permission_accesses.{$permission->id}.can_show") ? 'checked' : '' }}>
+                                </td>
+                                <td class="text-center">
+                                    <input type="checkbox" 
+                                        class="form-check-input" 
+                                        name="permission_accesses[{{ $permission->id }}][can_update]" 
+                                        value="1"
+                                        {{ old("permission_accesses.{$permission->id}.can_update") ? 'checked' : '' }}>
+                                </td>
+                                <td class="text-center">
+                                    <input type="checkbox" 
+                                        class="form-check-input" 
+                                        name="permission_accesses[{{ $permission->id }}][can_delete]" 
+                                        value="1"
+                                        {{ old("permission_accesses.{$permission->id}.can_delete") ? 'checked' : '' }}>
+                                </td>
+                            </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                    <div id="noPermissionMessage" class="text-center text-muted py-3">
+                        <i class="ti ti-info-circle"></i> Tidak ada hak aksese yang dipilih
+                    </div>
                 </div>
             </div>
+            
+            <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const crudAccessBody = document.getElementById('crudAccessBody');
+                const noPermissionMessage = document.getElementById('noPermissionMessage');
+                
+                // Function to get selected permission IDs
+                function getSelectedPermissions() {
+                    const hiddenInputs = document.querySelectorAll('input[name="permissions[]"]');
+                    return Array.from(hiddenInputs).map(input => input.value);
+                }
+                
+                // Function to update visible rows based on selected permissions
+                function updateCrudAccessTable() {
+                    const selectedIds = getSelectedPermissions();
+                    const rows = crudAccessBody.querySelectorAll('.permission-row');
+                    let visibleCount = 0;
+                    
+                    rows.forEach(row => {
+                        const permissionId = row.dataset.permissionId;
+                        const isSelected = selectedIds.includes(permissionId);
+                        
+                        if (isSelected) {
+                            row.style.display = '';
+                            visibleCount++;
+                        } else {
+                            row.style.display = 'none';
+                        }
+                    });
+                    
+                    // Show/hide message
+                    if (visibleCount === 0) {
+                        noPermissionMessage.style.display = 'block';
+                    } else {
+                        noPermissionMessage.style.display = 'none';
+                    }
+                }
+                
+                // Find the hidden inputs container for permissions
+                const selectMultipleContainer = document.querySelector('[data-name="permissions"]');
+                if (selectMultipleContainer) {
+                    const componentId = selectMultipleContainer.id;
+                    const hiddenContainer = document.getElementById(componentId + '_hidden');
+                    
+                    if (hiddenContainer) {
+                        const observer = new MutationObserver(updateCrudAccessTable);
+                        observer.observe(hiddenContainer, {
+                            childList: true,
+                            subtree: true
+                        });
+                    }
+                }
+                
+                // Initial update
+                setTimeout(updateCrudAccessTable, 300);
+            });
+            </script>
+            
             <div class="d-flex justify-content-end mt-3 gap-3">
                 <x-button
                     type="submit"

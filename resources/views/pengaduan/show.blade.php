@@ -23,12 +23,12 @@
                     </tr>
                 @endif
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Asal / Nama Instansi / Nama PT</td>
+                    <td class="fw-semibold" style="width: 300px;">Asal Pelapor</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $pengaduan->nama_instansi }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 200px;">Kategori Tamu</td>
+                    <td class="fw-semibold" style="width: 200px;">Kategori Pelapor</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $pengaduan->kategori_tamu->nama_kategori }}</td>
                 </tr>
@@ -77,25 +77,6 @@
                     <td style="width: 10px;">:</td>
                     <td>{{ $pengaduan->tanggal_tindaklanjut ? \Carbon\Carbon::parse($pengaduan->tanggal_tindaklanjut)->translatedFormat('d F Y') : '-' }}</td>
                 </tr>
-                @if ($pengaduan->bukti_dokumen_tindaklanjut == 'ADA' && $pengaduan->bukti_tindaklanjut->isNotEmpty())
-                    <tr>
-                        <td class="fw-semibold" style="width: 300px; vertical-align: top;">Bukti Tindak Lanjut</td>
-                        <td style="width: 10px; vertical-align: top;">:</td>
-                        <td class="d-flex flex-column gap-2">
-                            {{-- List all files --}}
-                            @foreach ($pengaduan->bukti_tindaklanjut as $file)
-                                <x-button 
-                                    type="button" 
-                                    onclick="window.open('{{ asset('storage/dokumen-bukti-tindaklanjut/' . $file->file_name) }}', '_blank')" 
-                                    rel="noopener noreferrer"
-                                    class="btn btn-outline-primary"
-                                >
-                                    Dokumen Bukti Tindak Lanjut {{ $loop->iteration }}
-                                </x-button>
-                            @endforeach
-                        </td>
-                    </tr>
-                @endif
                 <tr>
                     <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Pengaduan</td>
                 </tr>
@@ -106,7 +87,7 @@
                         @if($pengaduan->statuspengaduanid == 1)
                             <span class="badge bg-success">Buka</span>
                         @else
-                            <span class="badge bg-danger">Tutup</span>
+                            <span class="badge bg-warning">Tutup</span>
                         @endif
                     </td>
                 </tr>
@@ -137,36 +118,27 @@
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($pengaduan->file_penyelesaian->isNotEmpty())
-                            <div class="d-flex flex-column gap-2">
-                                @foreach($pengaduan->file_penyelesaian as $file)
-                                    <a href="{{ asset('storage/' . $file->path_file) }}" target="_blank" class="btn btn-outline-primary btn-sm">
-                                        Dokumen Penyelesaian Pengaduan {{ $loop->iteration }}
-                                    </a>
-                                @endforeach
-                            </div>
+                            @foreach($pengaduan->file_penyelesaian as $file)
+                                <a href="{{ asset('storage/' . $file->path_file) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                    {{ $file->nama_file }}
+                                </a>
+                            @endforeach
                         @else
                             <span class="text-muted">Tidak ada file penyelesaian</span>
                         @endif
                     </td>
                 </tr>
             </table>
-            <div class="text-end">
-                @if (in_array(auth()->user()->roles->id, [3, 7]))
-                    {{-- Show edit button if status is Buka or Ditolak and user is admin --}}
-                    <x-button type="button" onclick="window.location.href='{{ route('pengaduan.edit', $pengaduan->id) }}'" class="btn btn-primary">
-                        <i class="ti ti-pencil"></i> Edit
-                    </x-button>
-                @endif
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('pengaduan.index') }}'">
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
-            </div>
+            <x-button-control-show
+                :item="$pengaduan"
+                accessName="manage-pengaduan"
+                prefixRoute="pengaduan"
+            />
         </div>
         <div class="card p-3 align-self-start" style="max-height: 700px; overflow-y: auto;">
-            <h5 class="mb-3">Log Aktivitas Pengaduan</h5>
+            <h5 class="mb-3">Log Aktivitas</h5>
             @if($logs->isEmpty())
-                <p class="text-muted">Tidak ada log aktivitas untuk pengaduan ini.</p>
+                <p class="text-muted">Tidak ada log aktivitas.</p>
             @else
                 <ul class="list-group">
                     @foreach($logs as $log)

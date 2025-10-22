@@ -228,7 +228,7 @@
         <div class="content">
             <table>
                 <tr>
-                    <td class="judul" colspan="3">TANDA TERIMA BERKAS/DOKUMEN <br> DI UNIT LAYANAN TERPADU {{ $setting->instansi }}</td>
+                    <td class="judul" colspan="3">TANDA TERIMA BERKAS/DOKUMEN <br> DI UNIT LAYANAN TERPADU <br> {{ strtoupper($setting->instansi) }}</td>
                 </tr>
             </table>
 
@@ -260,17 +260,17 @@
                     <td>{{ $tanda_terima->jumlah_berkas }}</td>
                 </tr>
                 <tr>
-                    <td class="label">Lampiran</td>
+                    <td class="label">Lampiran Berkas</td>
                     <td class="width-titik-2">:</td>
                     <td>{!! format_text($tanda_terima->lampiran) ?: '-' !!}</td>
                 </tr>
                 <tr>
-                    <td class="label">Kelengkapan</td>
+                    <td class="label">Kelengkapan Berkas</td>
                     <td class="width-titik-2">:</td>
                     <td>{{ $tanda_terima->kelengkapan }}</td>
                 </tr>
                 <tr>
-                    <td class="label">Kekurangan</td>
+                    <td class="label">Kekurangan Berkas</td>
                     <td class="width-titik-2">:</td>
                     <td>{!! format_text($tanda_terima->kekurangan) ?: '-' !!}</td>
                 </tr>
@@ -285,7 +285,7 @@
             <table class="sign-table">
                 <tr>
                     <td class="left"><span class="sign-title">Yang menyerahkan,</span></td>
-                    <td class="right"><span class="sign-title">Penerima</span></td>
+                    <td class="right"><span class="sign-title">Penerima,</span></td>
                 </tr>
                 <tr>
                     <td class="left">
@@ -400,11 +400,11 @@
             <table width="100%">
                 <tr>
                     <td style="text-align: left;">
-                        <strong>{{ $setting->app_name }}</strong><br>
-                        {{ $setting->instansi }}<br>
+                        <strong>Unit Layanan Terpadu</strong><br>
+                        {{ $setting->instansi_singkatan }}<br>
                     </td>
                     <td style="text-align: right; font-style: italic;">
-                        {{ now()->locale('id')->translatedFormat('d F Y') }}
+                        {{ now()->timezone('Asia/Jakarta')->locale('id')->translatedFormat('d F Y, H:i') }} WIB
                     </td>
                 </tr>
             </table>

@@ -15,7 +15,7 @@ class JadwalKegiatanController extends Controller
         $jadwal_kegiatan = \App\Models\JadwalKegiatan::all();
         foreach ($jadwal_kegiatan as $appointment) {
             $events[] = [
-                'title' => $appointment->nama_kegiatan . ' ('.$appointment->pj_kegiatan->nama_pj.')',
+                'title' => $appointment->nama_kegiatan.' ('.$appointment->pj_kegiatan->nama_pj.')',
                 'start' => $appointment->tanggal,
                 'end' => $appointment->tanggal,
             ];
@@ -35,18 +35,21 @@ class JadwalKegiatanController extends Controller
 
     public function tampil()
     {
-        $jadwal_kegiatan = \App\Models\JadwalKegiatan::where('created_at', '>=', now()->startOfDay())
-            ->where('created_at', '<=', now()->endOfDay())
+        $jadwal_kegiatan = \App\Models\JadwalKegiatan::where('tanggal', '>=', now()->startOfDay())
+            ->where('tanggal', '<=', now()->endOfDay())
             ->get();
+
         return view('jadwal-kegiatan-tampil.index', compact('jadwal_kegiatan'));
     }
 
     /**
      * Show the form for creating a new resource.
      */
-    public function create() {
+    public function create()
+    {
         $users = \App\Models\User::all();
         $pj_kegiatan = \App\Models\PJKegiatan::all();
+
         return view('jadwal-kegiatan.create', compact('users', 'pj_kegiatan'));
     }
 
@@ -59,12 +62,12 @@ class JadwalKegiatanController extends Controller
             'tanggal' => 'required|date',
             'nama_kegiatan' => 'required|max:100',
             'pj_kegiatan' => 'required|exists:pj_kegiatan,id',
-            'lokasi' => 'required'
+            'lokasi' => 'required',
         ], [
             'tanggal.required' => 'Tanggal tidak boleh kosong.',
             'nama_kegiatan.required' => 'Nama kegiatan tidak boleh kosong.',
             'pj_kegiatan.required' => 'PJ Kegiatan tidak boleh kosong.',
-            'lokasi.required' => 'Lokasi tidak boleh kosong.'
+            'lokasi.required' => 'Lokasi tidak boleh kosong.',
         ]);
 
         \App\Models\JadwalKegiatan::create([
@@ -73,7 +76,7 @@ class JadwalKegiatanController extends Controller
             'tanggal' => $request->tanggal,
             'nama_kegiatan' => $request->nama_kegiatan,
             'lokasi' => $request->lokasi,
-            'keterangan' => $request->keterangan
+            'keterangan' => $request->keterangan,
         ]);
 
         return redirect()->route('jadwal-kegiatan.data')->with('success', 'Jadwal kegiatan berhasil dibuat.');
@@ -82,10 +85,7 @@ class JadwalKegiatanController extends Controller
     /**
      * Display the specified resource.
      */
-    public function show(string $id)
-    {
-        
-    }
+    public function show(string $id) {}
 
     /**
      * Show the form for editing the specified resource.
@@ -94,6 +94,7 @@ class JadwalKegiatanController extends Controller
     {
         $jadwal_kegiatan = \App\Models\JadwalKegiatan::with('pj_kegiatan')->findOrFail($id);
         $pj_kegiatan = \App\Models\PJKegiatan::all();
+
         return view('jadwal-kegiatan.edit', compact('jadwal_kegiatan', 'pj_kegiatan'));
     }
 
@@ -106,13 +107,13 @@ class JadwalKegiatanController extends Controller
             'tanggal' => 'required|date',
             'nama_kegiatan' => 'required|max:100',
             'pj_kegiatan' => 'required|exists:pj_kegiatan,id',
-            'lokasi' => 'required'
+            'lokasi' => 'required',
         ], [
             'tanggal.required' => 'Jadwal mulai tidak boleh kosong.',
             'nama_kegiatan.required' => 'Nama kegiatan tidak boleh kosong.',
             'pj_kegiatan.required' => 'PJ Kegiatan tidak boleh kosong.',
             'pj_kegiatan.exists' => 'PJ Kegiatan tidak valid.',
-            'lokasi.required' => 'Lokasi tidak boleh kosong.'
+            'lokasi.required' => 'Lokasi tidak boleh kosong.',
         ]);
 
         $jadwal_kegiatan = \App\Models\JadwalKegiatan::findOrFail($id);
@@ -121,7 +122,7 @@ class JadwalKegiatanController extends Controller
             'nama_kegiatan' => $request->nama_kegiatan,
             'pj_kegiatan' => $request->pj_kegiatan,
             'lokasi' => $request->lokasi,
-            'keterangan' => $request->keterangan
+            'keterangan' => $request->keterangan,
         ]);
 
         return redirect()->route('jadwal-kegiatan.data')->with('success', 'Jadwal kegiatan berhasil diperbarui.');

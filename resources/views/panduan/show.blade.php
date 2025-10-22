@@ -2,19 +2,13 @@
     <x-slot:title>Detail Panduan</x-slot:title>
 
     <div class="card p-3">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-            <h4 class="mb-0">{{ $panduan->judul }}</h4>
-            <x-button 
-                type="button" 
-                class="btn-danger" 
-                onclick="window.location.href='{{ route('panduan.index') }}'"
-            >
-                <i class="ti ti-arrow-left me-1"></i>
-                Kembali
-            </x-button>
-        </div>
+        <h4 class="mb-0">{{ $panduan->judul }}</h4>
         <hr>
         <p class="mb-0 rounded-lg bg-light p-3">{!! format_text($panduan->deskripsi ?? '-') !!}</p>
-
+        <x-button-control-show
+            :item="$panduan"
+            accessName="manage-panduan"
+            prefixRoute="panduan"
+        />
     </div>
 </x-app>

@@ -2,17 +2,18 @@
 
 namespace App\Exports;
 
+use Illuminate\Contracts\Auth\Authenticatable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
-use Illuminate\Contracts\Auth\Authenticatable;
 
 class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithHeadings, WithMapping, WithStyles
 {
     protected Authenticatable $user;
+
     protected array $filters;
 
     public function __construct(Authenticatable $user, array $filters = [])
@@ -35,6 +36,7 @@ class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithHeadings
                     ->orWhere('nama_pemohon', 'like', "%$search%")
                     ->orWhere('alamat_pemohon', 'like', "%$search%")
                     ->orWhere('kontak_pemohon', 'like', "%$search%")
+                    ->orwhere('kategoriinformasiid', 'like', "%$search%")
                     ->orWhere('informasi_yang_diminta', 'like', "%$search%")
                     ->orWhere('tujuan_permintaan_informasi', 'like', "%$search%")
                     ->orWhere('komisi_informasi', 'like', "%$search%")
@@ -54,6 +56,7 @@ class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithHeadings
             'Nama Pemohon',
             'Alamat Pemohon',
             'Kontak Pemohon',
+            'Kategori Informasi',
             'Informasi yang Diminta',
             'Tujuan Permintaan Informasi',
             'Tanggal Permintaan Informasi',
@@ -78,6 +81,7 @@ class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithHeadings
             $row->nama_pemohon,
             $row->alamat_pemohon,
             $row->kontak_pemohon,
+            $row->kategori_informasi->nama_kategori_informasi ?? '',
             $row->informasi_yang_diminta,
             $row->tujuan_permintaan_informasi,
             $row->tanggal_permintaan_informasi,
@@ -94,7 +98,7 @@ class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithHeadings
     public function styles(Worksheet $sheet)
     {
         // Header: bold, center, background color
-        $headerRange = 'A1:O1';
+        $headerRange = 'A1:P1';
         $sheet->getStyle($headerRange)->getFont()->setBold(true);
         $sheet->getStyle($headerRange)->getAlignment()->setHorizontal('center');
         $sheet->getStyle($headerRange)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)

@@ -10,7 +10,6 @@ use App\Models\StatusPengaduan;
 use App\Models\StatusTindakLanjut;
 use App\Models\TimKerja;
 use App\Models\User;
-use App\Models\BuktiTindakLanjut;
 use App\Models\PengaduanFilePenyelesaian;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\ToCollection;
@@ -68,8 +67,6 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                 $nomorAgenda     = $this->col($row, ['nomor_agenda','nomor-agenda','Nomor Agenda']);
                 $deskripsiTL     = $this->col($row, ['deskripsi_tindak_lanjut','deskripsi-tindak-lanjut','Deskripsi Tindak Lanjut']);
                 $deskripsiPeng   = $this->col($row, ['deskripsi_pengaduan','deskripsi-pengaduan','Deskripsi Pengaduan']);
-                $buktiFlagRaw    = $this->col($row, ['bukti_dokumen_tindak_lanjut','bukti-dokumen-tindak-lanjut','Bukti Dokumen Tindak Lanjut','bukti_dokumen','bukti-dokumen']);
-                $fileListRaw     = $this->col($row, ['daftar_nama_file_tindak_lanjut','daftar-nama-file-tindak-lanjut','Daftar Nama File Tindak Lanjut','daftar_nama_file_bukti','daftar-nama-file-bukti']);
                 $filePenyelesaianRaw = $this->col($row, ['daftar_nama_file_penyelesaian_pengaduan','daftar-nama-file-penyelesaian-pengaduan','Daftar Nama File Penyelesaian Pengaduan']);
                 $tglPengRaw      = $this->col($row, ['tanggal_pengaduan','tanggal-pengaduan','Tanggal Pengaduan']);
                 $tglTutupRaw     = $this->col($row, [
@@ -120,14 +117,6 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                 $tglTutup     = $this->parseDate($tglTutupRaw);
                 $tglTL        = $this->parseDate($tglTLRaw);
 
-                $buktiFlag = strtoupper(trim((string)($buktiFlagRaw ?? '')));
-                if ($buktiFlag === '') $buktiFlag = 'TIDAK';
-                if (!in_array($buktiFlag, ['ADA','TIDAK'])) { $this->errors[] = "Baris {$rowNumber}: Nilai 'Bukti Dokumen' tidak valid (ADA/TIDAK)."; continue; }
-
-                // Jika flag ADA tapi list file kosong -> error
-                if ($buktiFlag === 'ADA' && (empty($fileListRaw))) {
-                    $this->errors[] = "Baris {$rowNumber}: Bukti Dokumen = ADA tetapi 'Daftar Nama File Bukti' kosong."; continue; }
-
                 $pengaduan = Pengaduan::create([
                     'userid' => $userId,
                     'platformid' => $platform->id,
@@ -140,7 +129,7 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                     'nomor_agenda' => $nomorAgenda ?: null,
                     'tanggal_penyelesaian_pengaduan' => $tglTutup,
                     'tanggal_tindaklanjut' => $tglTL,
-                    'bukti_dokumen_tindaklanjut' => $buktiFlag,
+                    'bukti_dokumen_tindaklanjut' => 'TIDAK', // Feature removed
                     'deskripsi_tindaklanjut' => $deskripsiTL ?: null,
                     'deskripsi_pengaduan' => $deskripsiPeng,
                 ]);
@@ -156,65 +145,6 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                 }
 
                 $this->importedCount++;
-
-                // File bukti
-                if (!empty($fileListRaw)) {
-                    $names = array_filter(array_map('trim', preg_split('/[;,]+/', (string)$fileListRaw)));
-                    $foundCount = 0;
-                    foreach ($names as $fnOriginal) {
-                        if ($fnOriginal === '') continue;
-                        $fn = $this->sanitizeListedFileName($fnOriginal);
-                        if ($fn === '') continue;
-                        $normalized = $this->normalizeFileName($fn);
-                        $source = $this->fileIndex[$normalized] ?? null;
-
-                        // Jika tidak ketemu, coba fallback hapus spasi ganda & karakter kutip
-                        if (!$source) {
-                            $alt = $this->normalizeFileName(str_replace(['"', "'"], '', preg_replace('/\s+/', ' ', $fn)));
-                            if (isset($this->fileIndex[$alt])) { $source = $this->fileIndex[$alt]; $normalized = $alt; }
-                        }
-
-                        if (!$source) {
-                            // Cari sugesti mirip (berbagi prefix)
-                            $suggest = [];
-                            foreach ($this->fileIndex as $k=>$p) { if (str_contains($k, substr($normalized,0, min(3, strlen($normalized))))) { $suggest[] = $k; if (count($suggest)>=3) break; } }
-                            $msg = "Baris {$rowNumber}: File bukti '{$fnOriginal}' tidak ditemukan.";
-                            if ($suggest) $msg .= ' Contoh nama tersedia: ' . implode(', ', $suggest);
-                            $this->errors[] = $msg;
-                            continue;
-                        }
-
-                        // Perbaikan: hanya anggap sudah di target jika benar berada di storage public resmi
-                        $publicStoragePath1 = storage_path('app/public/dokumen-bukti-tindaklanjut');
-                        $publicStoragePath2 = public_path('storage/dokumen-bukti-tindaklanjut');
-                        $isAlreadyInTarget = str_starts_with($source, $publicStoragePath1) || str_starts_with($source, $publicStoragePath2);
-
-                        $finalName = $isAlreadyInTarget ? basename($source) : (Str::random(6) . '_' . basename($source));
-                        if (!$isAlreadyInTarget) {
-                            $dirTarget = 'dokumen-bukti-tindaklanjut';
-                            if (!Storage::disk('public')->exists($dirTarget)) {
-                                Storage::disk('public')->makeDirectory($dirTarget);
-                            }
-                            $target = $dirTarget . '/' . $finalName;
-                            try {
-                                Storage::disk('public')->put($target, file_get_contents($source));
-                            } catch (\Throwable $fe) {
-                                $this->errors[] = "Baris {$rowNumber}: Gagal salin file '{$fnOriginal}' => " . $fe->getMessage();
-                                continue;
-                            }
-                        }
-
-                        $exists = \App\Models\BuktiTindakLanjut::where('pengaduanid',$pengaduan->id)->where('file_name',$finalName)->exists();
-                        if (!$exists) {
-                            BuktiTindakLanjut::create(['pengaduanid'=>$pengaduan->id,'file_name'=>$finalName]);
-                        }
-                        $foundCount++;
-                    }
-                    if ($buktiFlag === 'ADA' && $foundCount === 0) {
-                        $pengaduan->update(['bukti_dokumen_tindaklanjut' => 'TIDAK']);
-                        $this->errors[] = "Baris {$rowNumber}: Semua file bukti gagal / tidak ditemukan, flag diubah ke TIDAK.";
-                    }
-                }
 
                 // File penyelesaian pengaduan
                 if (!empty($filePenyelesaianRaw)) {
@@ -239,7 +169,8 @@ class PengaduanImport implements ToCollection, WithHeadingRow
                         $publicStoragePath2 = public_path('storage/dokumen-penyelesaian-pengaduan');
                         $isAlreadyInTarget = str_starts_with($source, $publicStoragePath1) || str_starts_with($source, $publicStoragePath2);
 
-                        $finalName = $isAlreadyInTarget ? basename($source) : (Str::random(6) . '_' . basename($source));
+                        // Gunakan nama asli file tanpa generate random
+                        $finalName = basename($source);
                         if (!$isAlreadyInTarget) {
                             $dirTarget = 'dokumen-penyelesaian-pengaduan';
                             if (!Storage::disk('public')->exists($dirTarget)) {
@@ -279,8 +210,6 @@ class PengaduanImport implements ToCollection, WithHeadingRow
         if ($this->fileIndexBuilt) return;
         $dirs = array_merge($this->extraFileDirs, [
             storage_path('app/import_bukti'),
-            storage_path('app/public/dokumen-bukti-tindaklanjut'),
-            public_path('storage/dokumen-bukti-tindaklanjut'),
             storage_path('app/public/dokumen-penyelesaian-pengaduan'),
             public_path('storage/dokumen-penyelesaian-pengaduan'),
         ]);

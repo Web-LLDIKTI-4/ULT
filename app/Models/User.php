@@ -76,6 +76,45 @@ class User extends Authenticatable
         return $this->roles->permissions->contains('group_name', $permission);
     }
 
+    public function getPermissionAccess($permissionGroupName) {
+        // Check if user has the permission
+        if (!$this->roles) {
+            return (object)[
+                'has_permission' => false,
+                'can_create' => false,
+                'can_show' => false,
+                'can_update' => false,
+                'can_delete' => false,
+            ];
+        }
+
+        $permission = $this->roles->permissions->firstWhere('group_name', $permissionGroupName);
+        
+        if (!$permission) {
+            return (object)[
+                'has_permission' => false,
+                'can_create' => false,
+                'can_show' => false,
+                'can_update' => false,
+                'can_delete' => false,
+            ];
+        }
+
+        // Get permission access from permission_accesses table
+        // Now using BOTH roleid AND permissionsid for specific role access
+        $permissionAccess = \App\Models\PermissionAccess::where('roleid', $this->roles->id)
+            ->where('permissionsid', $permission->id)
+            ->first();
+
+        return (object)[
+            'has_permission' => true,
+            'can_create' => $permissionAccess?->can_create ?? false,
+            'can_show' => $permissionAccess?->can_show ?? false,
+            'can_update' => $permissionAccess?->can_update ?? false,
+            'can_delete' => $permissionAccess?->can_delete ?? false,
+        ];
+    }
+
     public function pengaduan() {
         return $this->hasMany(Pengaduan::class, 'userid');
     }
@@ -104,7 +143,7 @@ class User extends Authenticatable
     public function rekap_audiensi() {
         return $this->hasMany(RekapitulasiAudiensi::class, 'userid');
     }
-    public function buku_register_pelayanan_informasi_publik() {
+    public function buku_register() {
         return $this->hasMany(BukuRegisterPelayananInformasiPublik::class, 'userid');
     }
 }

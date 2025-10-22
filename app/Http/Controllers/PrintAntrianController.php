@@ -43,119 +43,163 @@ class PrintAntrianController extends Controller
 
     public function printStruk(Request $request)
     {
-        // Generate queue number dengan query yang lebih efisien
-        $today = now()->format('Y-m-d');
-
-        // Optimasi: select only number, tidak ambil semua kolom
-        $lastQueueLocal = Queue::whereDate('created_at', $today)
-            ->orderByDesc('id')
-            ->value('number');
-
-        $lastNumberLocal = $lastQueueLocal ? (int) substr($lastQueueLocal, 3) : 0;
-
-        // Cek production via API (non-blocking jika gagal)
-        $lastNumberProduction = 0;
-        if ($this->productionApi->isEnabled()) {
-            try {
-                $lastQueueNumberProduction = $this->productionApi->getLastQueueNumber('ULT');
-                if ($lastQueueNumberProduction) {
-                    $lastNumberProduction = (int) substr($lastQueueNumberProduction, 3);
-                }
-            } catch (\Exception $e) {
-                // Silent fail - production check tidak critical
-            }
-        }
-
-        // Generate nomor baru
-        $nextNumber = max($lastNumberLocal, $lastNumberProduction) + 1;
-        $queueNumber = 'ULT'.str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
-
-        // Create queue
-        $queue = Queue::create([
-            'number' => $queueNumber,
-            'status' => 'waiting',
-        ]);
-
-        $statusUrl = route('antrian.status', ['id' => $queue->id]);
-
-        // Sync ke production (async - tidak block print)
-        // Jalankan setelah response dikirim
-        register_shutdown_function(function () use ($queue) {
-            try {
-                if ($this->productionApi->isEnabled()) {
-                    $this->productionApi->syncQueue([
-                        'number' => $queue->number,
-                        'counterid' => $queue->counterid,
-                        'status' => $queue->status,
-                        'called_at' => $queue->called_at,
-                        'finished_at' => $queue->finished_at,
-                    ]);
-                }
-            } catch (\Exception $e) {
-                // Log only critical errors
-                Log::error('Sync queue failed', [
-                    'number' => $queue->number,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-        });
-
-        // Print struk
         try {
-            $connector = new NetworkPrintConnector($this->printerIp, $this->printerPort);
-            $printer = new Printer($connector);
+            // Generate queue number dengan query yang lebih efisien
+            $today = now()->format('Y-m-d');
 
-            // Print logo (dengan cache)
-            $this->printLogo($printer);
+            // LOGIC PENTING:
+            // Jika sync to production ENABLED -> ambil dari production SAJA
+            // Jika sync to production DISABLED -> ambil dari lokal SAJA
+            $lastNumber = 0;
 
-            // Print header
-            $printer->setJustification(Printer::JUSTIFY_CENTER);
-            $printer->setEmphasis(true);
-            $printer->text(($this->setting->instansi_singkatan ?? 'INSTANSI')."\n");
-            $printer->setEmphasis(false);
-            $printer->text(($this->setting->app_name_singkatan ?? 'SISTEM ANTRIAN')."\n");
-            $printer->text("-----------------------------\n");
-
-            // Print nomor antrian (lebih efisien)
-            $printer->setTextSize(1, 1);
-            $printer->setEmphasis(true);
-            $printer->text("NOMOR ANTRIAN\n");
-            $printer->setTextSize(2, 2);
-            $printer->text($queue->number."\n");
-            $printer->setTextSize(1, 1);
-            $printer->setEmphasis(false);
-            $printer->text(now()->format('d-m-Y H:i')."\n");
-            $printer->text("-----------------------------\n");
-
-            // QR Code (optional - bisa disable untuk speed)
-            if (env('PRINT_QR_CODE', true)) {
-                $printer->text("Scan QR untuk cek status\n");
-                $printer->qrCode($statusUrl, Printer::QR_ECLEVEL_L, 6);
-                $printer->feed();
+            if ($this->productionApi->isEnabled()) {
+                // Sync enabled: Ambil dari PRODUCTION saja (ignore local)
+                try {
+                    $lastQueueNumberProduction = $this->productionApi->getLastQueueNumber('ULT');
+                    if ($lastQueueNumberProduction) {
+                        $lastNumber = (int) substr($lastQueueNumberProduction, 3);
+                    }
+                } catch (\Exception $e) {
+                    // Fallback ke local jika production gagal
+                    Log::warning('Production API failed, using local', ['error' => $e->getMessage()]);
+                    $lastQueueLocal = Queue::whereDate('created_at', $today)
+                        ->orderByDesc('id')
+                        ->value('number');
+                    $lastNumber = $lastQueueLocal ? (int) substr($lastQueueLocal, 3) : 0;
+                }
+            } else {
+                // Sync disabled: Ambil dari LOCAL saja
+                $lastQueueLocal = Queue::whereDate('created_at', $today)
+                    ->orderByDesc('id')
+                    ->value('number');
+                $lastNumber = $lastQueueLocal ? (int) substr($lastQueueLocal, 3) : 0;
             }
 
-            // Footer
-            $printer->text("Terima kasih\n");
-            $printer->feed(3);
-            $printer->cut();
-            $printer->close();
+            // Generate nomor baru
+            $nextNumber = $lastNumber + 1;
+            $queueNumber = 'ULT'.str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
 
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Struk berhasil dicetak',
-                'queue_number' => $queue->number,
+            // ANTI-DUPLIKAT: Cek dan hapus/skip nomor yang sudah ada
+            // Cari nomor yang belum dipakai (baik di local maupun yang akan di-sync ke production)
+            $maxAttempts = 100; // Prevent infinite loop
+            $attempts = 0;
+            
+            while ($attempts < $maxAttempts) {
+                $existingQueue = Queue::where('number', $queueNumber)
+                    ->whereDate('created_at', $today)
+                    ->first();
+
+                if ($existingQueue) {
+                    // Nomor sudah ada di local, increment dan coba lagi
+                    $nextNumber++;
+                    $queueNumber = 'ULT'.str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
+                    $attempts++;
+                } else {
+                    // Nomor belum ada, aman untuk digunakan
+                    break;
+                }
+            }
+            
+            if ($attempts >= $maxAttempts) {
+                throw new \Exception('Tidak dapat menemukan nomor antrian yang tersedia');
+            }
+
+            // Create queue
+            $queue = Queue::create([
+                'number' => $queueNumber,
+                'status' => 'waiting',
             ]);
 
+            // Sync ke production (async - tidak block print)
+            // Jalankan setelah response dikirim
+            register_shutdown_function(function () use ($queue) {
+                try {
+                    if ($this->productionApi->isEnabled()) {
+                        $this->productionApi->syncQueue([
+                            'number' => $queue->number,
+                            'counterid' => $queue->counterid,
+                            'status' => $queue->status,
+                            'called_at' => $queue->called_at,
+                            'finished_at' => $queue->finished_at,
+                        ]);
+                    }
+                } catch (\Exception $e) {
+                    // Log only critical errors
+                    Log::error('Sync queue failed', [
+                        'number' => $queue->number,
+                        'error' => $e->getMessage(),
+                    ]);
+                }
+            });
+
+            // Print struk
+            try {
+                // Set timeout yang lebih pendek untuk avoid hanging
+                $connector = new NetworkPrintConnector($this->printerIp, $this->printerPort, 5); // 5 second timeout
+                $printer = new Printer($connector);
+
+                // Print logo (dengan cache)
+                $this->printLogo($printer);
+
+                // Print header
+                $printer->setJustification(Printer::JUSTIFY_CENTER);
+                $printer->setEmphasis(true);
+                $printer->text(($this->setting->instansi_singkatan ?? 'INSTANSI')."\n");
+                $printer->setEmphasis(false);
+                $printer->text(($this->setting->app_name_singkatan ?? 'SISTEM ANTRIAN')."\n");
+                $printer->text("-----------------------------\n");
+
+                // Print nomor antrian (lebih efisien)
+                $printer->setTextSize(1, 1);
+                $printer->setEmphasis(true);
+                $printer->text("NOMOR ANTRIAN\n");
+                $printer->setTextSize(2, 2);
+                $printer->text($queue->number."\n");
+                $printer->setTextSize(1, 1);
+                $printer->setEmphasis(false);
+                $printer->text(now()->format('d-m-Y H:i')."\n");
+                $printer->text("-----------------------------\n");
+
+                // Footer
+                $printer->text("Terima kasih\n");
+                $printer->feed(3);
+                $printer->cut();
+                $printer->close();
+
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Struk berhasil dicetak',
+                    'queue_number' => $queue->number,
+                ]);
+
+            } catch (\Exception $e) {
+                // Print error - tetap buat queue tapi gagal print
+                Log::error('Print failed', [
+                    'queue' => $queue->number,
+                    'error' => $e->getMessage(),
+                    'printer_ip' => $this->printerIp,
+                    'printer_port' => $this->printerPort,
+                ]);
+
+                // Return error tapi dengan status yang lebih informatif
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Gagal mencetak struk: '.$e->getMessage(),
+                    'queue_number' => $queue->number,
+                    'detail' => 'Queue sudah dibuat, tapi printer gagal terkoneksi',
+                ], 500);
+            }
+
         } catch (\Exception $e) {
-            // Log error untuk debugging
-            Log::error('Print failed', [
-                'queue' => $queue->number,
+            // General error (database, dll)
+            Log::error('Queue creation failed', [
                 'error' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
             ]);
 
             return response()->json([
                 'status' => 'error',
-                'message' => 'Gagal mencetak struk',
+                'message' => 'Gagal membuat antrian: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -259,6 +303,7 @@ class PrintAntrianController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Image optimization failed', ['error' => $e->getMessage()]);
+
             return null;
         }
     }

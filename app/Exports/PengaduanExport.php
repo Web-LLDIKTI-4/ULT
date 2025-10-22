@@ -49,9 +49,8 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
             'status_pengaduan',
             'status_tindak_lanjut',
             'tim_kerja',
-            'bukti_tindaklanjut',
-            'file_penyelesaian', // tambahkan relasi file penyelesaian
-            'user', // load user untuk nama pegawai
+            'file_penyelesaian',
+            'user',
         ])->orderByDesc('created_at');
 
         // Role restriction (role id 1 / 5 = admin level, others only own data)
@@ -101,26 +100,23 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
             'Status Tindak Lanjut',
             'Tanggal Tindak Lanjut',
             'Deskripsi Tindak Lanjut',
-            'Bukti Dokumen Tindak Lanjut',
-            'Daftar Nama File Tindak Lanjut',
             'Daftar Nama File Penyelesaian Pengaduan',
         ];
     }
 
     public function map($row): array
     {
-        $this->rowNumber++; // increment counter for each row
+        $this->rowNumber++;
         $tglPengaduan = $row->tanggal_pengaduan ? $row->tanggal_pengaduan->format('d-m-Y') : null;
         $tglPenyelesaian = $row->tanggal_penyelesaian_pengaduan ? $row->tanggal_penyelesaian_pengaduan->format('d-m-Y') : null;
         $tglTL = $row->tanggal_tindaklanjut ? $row->tanggal_tindaklanjut->format('d-m-Y') : null;
-        $files = $row->bukti_tindaklanjut ? $row->bukti_tindaklanjut->pluck('file_name') : collect();
 
-        // Handle multiple klasifikasi layanan (separated by comma)
+        // Handle multiple klasifikasi layanan
         $klasifikasiLayanan = $row->klasifikasi_layanan
             ? $row->klasifikasi_layanan->pluck('nama_klasifikasi')->implode(', ')
             : '';
 
-        // Handle multiple PIC tim kerja (separated by comma)
+        // Handle multiple PIC tim kerja
         $picTimKerja = $row->tim_kerja
             ? $row->tim_kerja->pluck('nama_tim')->implode(', ')
             : '';
@@ -136,7 +132,7 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
             optional($row->platform_pengaduan)->nama_platform,
             $row->identitas_pelapor,
             $row->nomor_agenda,
-            $row->nama_instansi, // Asal
+            $row->nama_instansi,
             optional($row->kategori_tamu)->nama_kategori,
             $klasifikasiLayanan,
             $tglPengaduan,
@@ -147,8 +143,6 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
             optional($row->status_tindak_lanjut)->nama_status_tindaklanjut,
             $tglTL,
             $row->deskripsi_tindaklanjut,
-            $row->bukti_dokumen_tindaklanjut,
-            $files->implode(', '),
             $filePenyelesaian,
         ];
     }
@@ -158,7 +152,7 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
         return [
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $lastColumn = 'S'; // 19 kolom A-S
+                $lastColumn = 'Q'; // 17 kolom A-Q
                 $highestRow = $sheet->getHighestRow();
 
                 // Style header: bold + background color + center

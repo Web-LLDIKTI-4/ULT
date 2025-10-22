@@ -166,7 +166,7 @@ class DashboardController extends Controller
         
         $pengajuan = $pengajuanQuery->get();
 
-        // Data pengajuan audiensi (untuk chart pengajuan)
+        // Data rekapitulasi audiensi (untuk chart)
         $rekapAudiensiQuery = \App\Models\RekapitulasiAudiensi::whereYear('created_at', date('Y'));
         
         if (!$isAdminOrSuperAdmin) {
@@ -174,6 +174,32 @@ class DashboardController extends Controller
         }
         
         $rekapAudiensi = $rekapAudiensiQuery->get();
+
+        // Data buku register pelayanan informasi publik (untuk chart)
+        $bukuRegisterQuery = \App\Models\BukuRegisterPelayananInformasiPublik::whereYear('created_at', date('Y'));
+        
+        if (!$isAdminOrSuperAdmin) {
+            $bukuRegisterQuery->where('userid', $currentUser->id);
+        }
+        
+        $bukuRegister = $bukuRegisterQuery->get();
+
+        // Top 10 kategori informasi terbanyak (horizontal bar chart)
+        $topKategoriInformasiQuery = \App\Models\KategoriInformasi::withCount(['buku_register' => function($query) use ($isAdminOrSuperAdmin, $currentUser) {
+            if (!$isAdminOrSuperAdmin) {
+                $query->where('userid', $currentUser->id);
+            }
+        }]);
+        
+        $topKategoriInformasi = $topKategoriInformasiQuery->having('buku_register_count', '>', 0)
+            ->orderByDesc('buku_register_count')
+            ->limit(10)
+            ->get()
+            ->map(fn($item) => [
+                'nama_kategori' => $item->nama_kategori_informasi,
+                'jumlah' => $item->buku_register_count
+            ])
+            ->toArray();
 
         return view('dashboard.index', [
             'pengaduan_bulanan' => $layanan_bulanan,
@@ -186,6 +212,8 @@ class DashboardController extends Controller
             'timkerja_chart' => $timkerja_chart,
             'pengajuan' => $pengajuan,
             'rekapAudiensi' => $rekapAudiensi,
+            'bukuRegister' => $bukuRegister,
+            'topKategoriInformasi' => $topKategoriInformasi,
         ]);
     }
 }

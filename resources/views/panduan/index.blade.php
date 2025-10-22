@@ -4,18 +4,17 @@
     <x-alert />
     <div class="card p-3">
         <x-header-button-data 
+            :is_import="true"
+            :is_export="true"
             :create_route="'panduan.create'" 
             :import_route="'panduan.import'"
             :title="'Import Data Panduan'"
             :accept="'.xlsx,.csv'"
             :label="'Pilih file Excel/CSV'"
             :template="'template_panduan.xlsx'"
-            :template_zip="'template_panduan.zip'"
             :export_route="'panduan.export'"
             table_id="panduanTable"
-            :role_akses="[1]"
-            :can_create="[1]"
-            :is_import_export="true"
+            accessName="manage-panduan"
         />
         
         {{-- Datatable --}}
@@ -44,25 +43,11 @@
                         </td>
                         <td>{{ $item->judul }}</td>
                         <td>
-                            <div class="d-flex gap-3 justify-content-start justify-content-md-center align-items-center">
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('panduan.show', $item->id) }}'">
-                                    <i class="ti ti-eye"></i>
-                                </x-button>
-
-                                @if (auth()->user()->roles->id === 1)
-                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('panduan.edit', $item->id) }}'">
-                                        <i class="ti ti-pencil"></i>
-                                    </x-button>
-                                    <x-button 
-                                        type="button" 
-                                        class="btn-danger"
-                                        data-bs-toggle="modal" 
-                                        data-bs-target="#modalDataDelete{{ $item->id }}"
-                                    >
-                                        <i class="ti ti-trash"></i>
-                                    </x-button>
-                                @endif
-                            </div>
+                            <x-button-control-data 
+                                :item="$item"
+                                accessName="manage-panduan"
+                                prefixRoute="panduan"
+                            />
                         </td>
                         <td></td> {{-- Kolom kosong untuk control icon --}}
                     </tr>

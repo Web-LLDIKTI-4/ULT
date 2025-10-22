@@ -11,12 +11,12 @@
                     <td>{{ $layananULT->jenis_layanan->nama_layanan }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Nama Lengkap</td>
+                    <td class="fw-semibold" style="width: 300px;">Nama Tamu</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $layananULT->nama }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Asal / Nama Instansi / Nama PT</td>
+                    <td class="fw-semibold" style="width: 300px;">Asal Tamu</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $layananULT->nama_instansi ?? $layananULT->asal ?? '-' }}</td>
                 </tr>
@@ -117,13 +117,11 @@
                             <td style="width: 10px;">:</td>
                             <td>
                                 @if($layananULT->file_penyelesaian_list->isNotEmpty())
-                                    <div class="d-flex flex-column gap-2">
-                                        @foreach($layananULT->file_penyelesaian_list as $file)
-                                            <a href="{{ asset('storage/' . $file->path_file) }}" target="_blank" class="btn btn-outline-primary btn-sm">
-                                                File {{ $loop->iteration }}
-                                            </a>
-                                        @endforeach
-                                    </div>
+                                    @foreach($layananULT->file_penyelesaian_list as $item)
+                                        <a href="{{ asset('storage/' . $item->path_file) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                            {{ $item->nama_file }}
+                                        </a>
+                                    @endforeach
                                 @else
                                     <span class="text-muted">Tidak ada file penyelesaian</span>
                                 @endif
@@ -152,22 +150,16 @@
                     </td>
                 </tr>
             </table>
-            <div class="text-end">
-                @if (in_array(auth()->user()->roles->id, [4, 7]))
-                    <x-button type="button" onclick="window.location.href='{{ route('ult.edit', $layananULT->id) }}'" class="btn btn-primary">
-                        <i class="ti ti-pencil"></i> Edit
-                    </x-button>
-                @endif
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('ult.index') }}'">
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
-            </div>
+            <x-button-control-show 
+                :item="$layananULT"
+                accessName="manage-ult"
+                prefixRoute="ult"
+            />
         </div>
         <div class="card p-3 align-self-start" style="max-height: 700px; overflow-y: auto;">
-            <h5 class="mb-3">Log Aktivitas Layanan ULT</h5>
+            <h5 class="mb-3">Log Aktivitas</h5>
             @if($logs->isEmpty())
-                <p class="text-muted">Tidak ada log aktivitas untuk layanan ult ini.</p>
+                <p class="text-muted">Tidak ada log aktivitas.</p>
             @else
                 <ul class="list-group">
                     @foreach($logs as $log)

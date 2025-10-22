@@ -11,17 +11,18 @@ Route::get('/', function () {
     }
 
     if ($user->roles && $user->roleid) {
-        switch ($user->roleid) {
-            case 1: // SUPERADMIN
-            case 2: // Sekretaris
-            case 3: // Operator pengaduan
-            case 4: // Operator ULT
-            case 5: // KABAG
-            case 7: // Admin Pengaduan dan ULT
-                return redirect()->route('dashboard.index');
-            default:
-                return redirect()->route('pengusul.index');
-        }
+        return redirect()->route('dashboard.index');
+        // switch ($user->roleid) {
+        //     case 1: // SUPERADMIN
+        //     case 2: // Sekretaris
+        //     case 3: // Operator pengaduan
+        //     case 4: // Operator ULT
+        //     case 5: // KABAG
+        //     case 7: // Admin Pengaduan dan ULT
+        //         return redirect()->route('dashboard.index');
+        //     default:
+        //         return redirect()->route('pengusul.index');
+        // }
     }
 })->name('index');
 
@@ -117,6 +118,7 @@ Route::middleware('auth')->group(function () {
         Route::get('roles', [\App\Http\Controllers\RoleController::class, 'index'])->name('roles.index');
         Route::get('roles/create', [\App\Http\Controllers\RoleController::class, 'create'])->name('roles.create');
         Route::post('roles/store', [\App\Http\Controllers\RoleController::class, 'store'])->name('roles.store');
+        Route::get('roles/{id}', [\App\Http\Controllers\RoleController::class, 'show'])->name('roles.show');
         Route::get('roles/{id}/edit', [\App\Http\Controllers\RoleController::class, 'edit'])->name('roles.edit');
         Route::put('roles/{id}/update', [\App\Http\Controllers\RoleController::class, 'update'])->name('roles.update');
         Route::delete('roles/{id}/delete', [\App\Http\Controllers\RoleController::class, 'destroy'])->name('roles.destroy');
@@ -157,6 +159,16 @@ Route::middleware('auth')->group(function () {
         Route::delete('jadwal-kegiatan/{id}/delete', [\App\Http\Controllers\JadwalKegiatanController::class, 'destroy'])->name('jadwal-kegiatan.destroy');
     });
 
+    // Jadwal Kegiatan Pimpinan Management
+    Route::middleware('permissions:manage-jadwal-kegiatan-pimpinan')->group(function () {
+        Route::get('jadwal-kegiatan-pimpinan', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'index'])->name('jadwal-kegiatan-pimpinan.index');
+        Route::get('jadwal-kegiatan-pimpinan/create', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'create'])->name('jadwal-kegiatan-pimpinan.create');
+        Route::post('jadwal-kegiatan-pimpinan/store', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'store'])->name('jadwal-kegiatan-pimpinan.store');
+        Route::get('jadwal-kegiatan-pimpinan/{id}/edit', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'edit'])->name('jadwal-kegiatan-pimpinan.edit');
+        Route::put('jadwal-kegiatan-pimpinan/{id}/update', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'update'])->name('jadwal-kegiatan-pimpinan.update');
+        Route::delete('jadwal-kegiatan-pimpinan/{id}/delete', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'destroy'])->name('jadwal-kegiatan-pimpinan.destroy');
+    });
+
     // Penanggung Jawab Kegiatan Management
     Route::middleware('permissions:manage-penanggung-jawab-kegiatan')->group(function () {
         Route::get('penanggung-jawab-kegiatan', [\App\Http\Controllers\PJKegiatanController::class, 'index'])->name('penanggung-jawab-kegiatan.index');
@@ -185,6 +197,16 @@ Route::middleware('auth')->group(function () {
         Route::get('kategori-tamu/{id}/edit', [\App\Http\Controllers\KategoriTamuController::class, 'edit'])->name('kategori-tamu.edit');
         Route::put('kategori-tamu/{id}/update', [\App\Http\Controllers\KategoriTamuController::class, 'update'])->name('kategori-tamu.update');
         Route::delete('kategori-tamu/{id}/delete', [\App\Http\Controllers\KategoriTamuController::class, 'destroy'])->name('kategori-tamu.destroy');
+    });
+
+    // Kategori Informasi Management
+    Route::middleware('permissions:manage-kategori-informasi')->group(function () {
+        Route::get('kategori-informasi', [\App\Http\Controllers\KategoriInformasiController::class, 'index'])->name('kategori-informasi.index');
+        Route::get('kategori-informasi/create', [\App\Http\Controllers\KategoriInformasiController::class, 'create'])->name('kategori-informasi.create');
+        Route::post('kategori-informasi/store', [\App\Http\Controllers\KategoriInformasiController::class, 'store'])->name('kategori-informasi.store');
+        Route::get('kategori-informasi/{id}/edit', [\App\Http\Controllers\KategoriInformasiController::class, 'edit'])->name('kategori-informasi.edit');
+        Route::put('kategori-informasi/{id}/update', [\App\Http\Controllers\KategoriInformasiController::class, 'update'])->name('kategori-informasi.update');
+        Route::delete('kategori-informasi/{id}/delete', [\App\Http\Controllers\KategoriInformasiController::class, 'destroy'])->name('kategori-informasi.destroy');
     });
 
     // Platform Pengaduan Management
@@ -283,7 +305,6 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permissions:manage-antrian')->group(function () {
         // Antrian
         Route::get('antrian', [\App\Http\Controllers\AntrianController::class, 'index'])->name('antrian.index');
-        Route::get('antrian/status/{id}', [\App\Http\Controllers\AntrianController::class, 'status'])->name('antrian.status');
         Route::delete('antrian/{id}/delete', [\App\Http\Controllers\AntrianController::class, 'destroy'])->name('antrian.destroy');
 
         // Loket

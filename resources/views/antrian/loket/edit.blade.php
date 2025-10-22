@@ -17,9 +17,9 @@
                 <div class="mb-3 col">
                     <label for="userid" class="form-label">Operator <span class="text-danger">*</span></label>
                     <select id="userid" name="userid" class="form-select select2-single @error('userid') is-invalid @enderror">
-                        <option value="" disabled selected>-- Pilih Operator --</option>
+                        <option value="">-- Pilih Operator --</option>
                         @foreach ($operators as $item)
-                            <option value="{{ $item->id }}" {{ old('userid', $loket->userid) == $item->id ? 'selected' : '' }}>
+                            <option value="{{ $item->id }}" {{ old('userid', $item->id) == $item->id ? 'selected' : '' }}>
                                 {{ $item->name }}
                             </option>
                         @endforeach

@@ -65,15 +65,11 @@
                     </x-button>
                 </form>
             @endif
-            @if ($user->roleid != 6)
-                <x-button 
-                    type="button" 
-                    onclick="window.location.href='{{ route('users.edit', $user->id) }}'" 
-                    class="btn btn-primary"
-                >
-                    <i class="ti ti-edit"></i> Edit
-                </x-button>
-            @endif
+            <x-button-control-show
+                :item="$user"
+                accessName="manage-users"
+                :prefixRoute="'users'"
+            />
         </div>
     </div>
 </x-app>

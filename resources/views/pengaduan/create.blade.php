@@ -351,101 +351,48 @@
                         </div>
                     </div>
                 </div>
-                <div class="d-flex flex-column flex-md-row gap-3">
-                    {{-- Form Upload Bukti Tindak Lanjut --}}
-                    {{-- Checkbox untuk Bukti Tindak Lanjut (muncul jika status = 1) --}}
-                    <div class="col">
-                        <div class="d-none" id="checkbox_bukti_tindaklanjut_wrapper">
-                            <div class="form-check mb-3">
-                                <input type="checkbox" 
-                                    class="form-check-input" 
-                                    id="checkbox_bukti_tindaklanjut" 
-                                    name="sertakan_bukti_tindaklanjut" 
-                                    value="YA" 
-                                    {{ old('sertakan_bukti_tindaklanjut') ? 'checked' : '' }}>
-                                <label for="checkbox_bukti_tindaklanjut" class="form-check-label">
-                                    <i class="ti ti-file-upload me-1"></i>Sertakan Bukti Tindak Lanjut
-                                </label>
-                            </div>
-                        </div>
-                        <div class="d-none" id="bukti_tindaklanjut_upload_wrapper">
-                            <div class="card border-success">
-                                <div class="card-header bg-light-info">
-                                    <h6 class="card-title mb-0">
-                                        <i class="ti ti-file-upload me-2"></i>Upload Bukti Tindak Lanjut
-                                    </h6>
-                                </div>
-                                <div class="card-body">
-                                    <div id="multiple_bukti_tindaklanjut_file_wrapper">
-                                        <div class="bukti-tindaklanjut-file-group mb-2 d-flex align-items-center gap-2">
-                                            <input type="file" 
-                                                class="form-control @error('bukti_tindaklanjut_file_list.0') is-invalid @enderror" 
-                                                name="bukti_tindaklanjut_file_list[]" 
-                                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx,.mp3,.mp4,.zip">
-                                            <button type="button" class="btn btn-danger btn-sm d-none remove-bukti-tindaklanjut_file">
-                                                <i class="ti ti-x"></i>
-                                            </button>
-                                        </div>
-                                        @error('bukti_tindaklanjut_file_list.*')
-                                            <div class="invalid-feedback d-block">{{ $message }}</div>
-                                        @enderror
-                                    </div>
-                                    <button type="button" class="btn btn-info btn-sm" id="add_bukti_tindaklanjut_file">
-                                        <i class="ti ti-plus"></i> Tambah File
-                                    </button>
-                                    <small class="text-muted d-block mt-2">
-                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip
-                                    </small>
-                                </div>
-                            </div>
+                <div>
+                    <div class="d-none" id="checkbox_sertakan_file_penyelesaian_div">
+                        <div class="form-check mb-3">
+                            <input type="checkbox" 
+                                class="form-check-input" 
+                                id="checkbox_file_penyelesaian" 
+                                name="sertakan_file_penyelesaian" 
+                                value="YA" 
+                                {{ old('sertakan_file_penyelesaian') ? 'checked' : '' }}>
+                            <label for="checkbox_file_penyelesaian" class="form-check-label">
+                                <i class="ti ti-file-upload me-1"></i>Sertakan File Penyelesaian Pengaduan
+                            </label>
                         </div>
                     </div>
-
-                    {{-- Form Upload File Penyelesaian --}}
-                    {{-- Checkbox untuk File Penyelesaian (muncul jika status = 2) --}}
-                    <div class="col">
-                        <div class="d-none" id="checkbox_sertakan_file_penyelesaian_div">
-                            <div class="form-check mb-3">
-                                <input type="checkbox" 
-                                    class="form-check-input" 
-                                    id="checkbox_file_penyelesaian" 
-                                    name="sertakan_file_penyelesaian" 
-                                    value="YA" 
-                                    {{ old('sertakan_file_penyelesaian') ? 'checked' : '' }}>
-                                <label for="checkbox_file_penyelesaian" class="form-check-label">
-                                    <i class="ti ti-file-upload me-1"></i>Sertakan File Penyelesaian Pengaduan
-                                </label>
+                    <div class="d-none" id="file_penyelesaian_upload_wrapper">
+                        <div class="card border-info">
+                            <div class="card-header bg-light-info">
+                                <h6 class="card-title mb-0">
+                                    <i class="ti ti-file-check me-2"></i>Upload File Penyelesaian Pengaduan
+                                </h6>
                             </div>
-                        </div>
-                        <div class="d-none" id="file_penyelesaian_upload_wrapper">
-                            <div class="card border-info">
-                                <div class="card-header bg-light-info">
-                                    <h6 class="card-title mb-0">
-                                        <i class="ti ti-file-check me-2"></i>Upload File Penyelesaian Pengaduan
-                                    </h6>
-                                </div>
-                                <div class="card-body">
-                                    <div id="multiple_file_penyelesaian_wrapper">
-                                        <div class="file-penyelesaian-group mb-2 d-flex align-items-center gap-2">
-                                            <input type="file" 
-                                                class="form-control @error('file_penyelesaian_list.0') is-invalid @enderror" 
-                                                name="file_penyelesaian_list[]" 
-                                                accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx,.mp3,.mp4,.zip">
-                                            <button type="button" class="btn btn-danger btn-sm d-none remove-file_penyelesaian">
-                                                <i class="ti ti-x"></i>
-                                            </button>
-                                        </div>
-                                        @error('file_penyelesaian_list.*')
-                                            <div class="invalid-feedback d-block">{{ $message }}</div>
-                                        @enderror
+                            <div class="card-body">
+                                <div id="multiple_file_penyelesaian_wrapper">
+                                    <div class="file-penyelesaian-group mb-2 d-flex align-items-center gap-2">
+                                        <input type="file" 
+                                            class="form-control @error('file_penyelesaian_list.0') is-invalid @enderror" 
+                                            name="file_penyelesaian_list[]" 
+                                            accept=".pdf,.jpg,.jpeg,.png,.doc,.docx,.xlsx,.mp3,.mp4,.zip">
+                                        <button type="button" class="btn btn-danger btn-sm d-none remove-file_penyelesaian">
+                                            <i class="ti ti-x"></i>
+                                        </button>
                                     </div>
-                                    <button type="button" class="btn btn-info btn-sm" id="add_file_penyelesaian">
-                                        <i class="ti ti-plus"></i> Tambah File
-                                    </button>
-                                    <small class="text-muted d-block mt-2">
-                                        <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip
-                                    </small>
+                                    @error('file_penyelesaian_list.*')
+                                        <div class="invalid-feedback d-block">{{ $message }}</div>
+                                    @enderror
                                 </div>
+                                <button type="button" class="btn btn-info btn-sm" id="add_file_penyelesaian">
+                                    <i class="ti ti-plus"></i> Tambah File
+                                </button>
+                                <small class="text-muted d-block mt-2">
+                                    <i class="ti ti-info-circle me-1"></i>Format yang didukung: jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip
+                                </small>
                             </div>
                         </div>
                     </div>
@@ -546,56 +493,6 @@
             handlePlatformChange(); // Initialize
 
             // ========================================
-            // STATUS TINDAK LANJUT LOGIC
-            // ========================================
-            const statusTindakLanjutSelect = document.getElementById('statustindaklanjutid');
-            const checkboxBuktiTindakLanjutWrapper = document.getElementById('checkbox_bukti_tindaklanjut_wrapper');
-            const checkboxBuktiTindakLanjut = document.getElementById('checkbox_bukti_tindaklanjut');
-            const buktiTindakLanjutUploadWrapper = document.getElementById('bukti_tindaklanjut_upload_wrapper');
-
-            function handleStatusTindakLanjutChange() {
-                const selectedValue = statusTindakLanjutSelect.value;
-                
-                if (selectedValue === '1') {
-                    // Show checkbox for bukti tindak lanjut
-                    if (checkboxBuktiTindakLanjutWrapper) {
-                        checkboxBuktiTindakLanjutWrapper.classList.remove('d-none');
-                    }
-                    handleBuktiTindakLanjutCheckbox(); // Check current checkbox state
-                } else {
-                    // Hide checkbox and upload form
-                    if (checkboxBuktiTindakLanjutWrapper) {
-                        checkboxBuktiTindakLanjutWrapper.classList.add('d-none');
-                    }
-                    if (buktiTindakLanjutUploadWrapper) {
-                        buktiTindakLanjutUploadWrapper.classList.add('d-none');
-                    }
-                    if (checkboxBuktiTindakLanjut) {
-                        checkboxBuktiTindakLanjut.checked = false;
-                    }
-                }
-            }
-
-            function handleBuktiTindakLanjutCheckbox() {
-                if (checkboxBuktiTindakLanjut && buktiTindakLanjutUploadWrapper) {
-                    if (checkboxBuktiTindakLanjut.checked) {
-                        buktiTindakLanjutUploadWrapper.classList.remove('d-none');
-                    } else {
-                        buktiTindakLanjutUploadWrapper.classList.add('d-none');
-                    }
-                }
-            }
-
-            if (statusTindakLanjutSelect) {
-                statusTindakLanjutSelect.addEventListener('change', handleStatusTindakLanjutChange);
-                handleStatusTindakLanjutChange(); // Initialize
-            }
-
-            if (checkboxBuktiTindakLanjut) {
-                checkboxBuktiTindakLanjut.addEventListener('change', handleBuktiTindakLanjutCheckbox);
-            }
-
-            // ========================================
             // STATUS PENGADUAN LOGIC
             // ========================================
             const statusPengaduanSelect = document.getElementById('statuspengaduanid');
@@ -639,46 +536,6 @@
 
             if (checkboxFilePenyelesaian) {
                 checkboxFilePenyelesaian.addEventListener('change', handleFilePenyelesaianCheckbox);
-            }
-
-            // ========================================
-            // MULTIPLE FILE UPLOAD - BUKTI TINDAK LANJUT
-            // ========================================
-            const buktiTindakLanjutWrapper = document.getElementById('multiple_bukti_tindaklanjut_file_wrapper');
-            const addBuktiTindakLanjutBtn = document.getElementById('add_bukti_tindaklanjut_file');
-
-            if (addBuktiTindakLanjutBtn && buktiTindakLanjutWrapper) {
-                addBuktiTindakLanjutBtn.addEventListener('click', function () {
-                    const originalGroup = buktiTindakLanjutWrapper.querySelector('.bukti-tindaklanjut-file-group');
-                    if (!originalGroup) return;
-
-                    const newGroup = originalGroup.cloneNode(true);
-                    const input = newGroup.querySelector('input[type="file"]');
-                    const removeBtn = newGroup.querySelector('.remove-bukti-tindaklanjut_file');
-
-                    if (input) {
-                        input.value = '';
-                        input.classList.remove('is-invalid');
-                    }
-                    if (removeBtn) {
-                        removeBtn.classList.remove('d-none');
-                    }
-
-                    buktiTindakLanjutWrapper.appendChild(newGroup);
-                });
-
-                buktiTindakLanjutWrapper.addEventListener('click', function (e) {
-                    if (e.target.classList.contains('remove-bukti-tindaklanjut_file') || 
-                        e.target.closest('.remove-bukti-tindaklanjut_file')) {
-                        const group = e.target.closest('.bukti-tindaklanjut-file-group');
-                        const allGroups = buktiTindakLanjutWrapper.querySelectorAll('.bukti-tindaklanjut-file-group');
-                        
-                        // Don't remove if it's the last group
-                        if (allGroups.length > 1) {
-                            group.remove();
-                        }
-                    }
-                });
             }
 
             // ========================================
