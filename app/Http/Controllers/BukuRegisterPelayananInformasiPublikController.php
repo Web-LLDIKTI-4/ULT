@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Facades\Excel;
-use App\Exceptions\ImportException;
 
 class BukuRegisterPelayananInformasiPublikController extends Controller
 {
@@ -37,7 +36,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
             'kategoriinformasiid' => 'required|exists:kategori_informasi,id',
             'nomor_register' => 'required|unique:buku_register_pelayanan_informasi_publik,nomor_register',
             'nama_pemohon' => 'required|max:100',
-            'alamat_pemohon' => 'required',
+            'asal_pemohon' => 'required',
             'kontak_pemohon' => 'required|max:100',
             'informasi_yang_diminta' => 'required',
             'tujuan_permintaan_informasi' => 'required',
@@ -49,7 +48,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
             'nomor_register.required' => 'Nomor register harus diisi.',
             'nomor_register.unique' => 'Nomor register sudah digunakan.',
             'nama_pemohon.required' => 'Nama pemohon harus diisi.',
-            'alamat_pemohon.required' => 'Alamat pemohon harus diisi.',
+            'asal_pemohon.required' => 'Asal pemohon harus diisi.',
             'kontak_pemohon.required' => 'Kontak pemohon harus diisi.',
             'informasi_yang_diminta.required' => 'Informasi yang diminta harus diisi.',
             'tujuan_permintaan_informasi.required' => 'Tujuan permintaan informasi harus diisi.',
@@ -86,7 +85,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
             'kategoriinformasiid' => 'required|exists:kategori_informasi,id',
             'nomor_register' => 'required',
             'nama_pemohon' => 'required|max:100',
-            'alamat_pemohon' => 'required',
+            'asal_pemohon' => 'required',
             'kontak_pemohon' => 'required|max:100',
             'informasi_yang_diminta' => 'required',
             'tujuan_permintaan_informasi' => 'required',
@@ -96,8 +95,9 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
             'kategoriinformasiid.required' => 'Kategori informasi harus dipilih.',
             'kategoriinformasiid.exists' => 'Kategori informasi yang dipilih tidak valid.',
             'nomor_register.required' => 'Nomor register harus diisi.',
+            'nomor_register.unique' => 'Nomor register sudah digunakan.',
             'nama_pemohon.required' => 'Nama pemohon harus diisi.',
-            'alamat_pemohon.required' => 'Alamat pemohon harus diisi.',
+            'asal_pemohon.required' => 'Asal pemohon harus diisi.',
             'kontak_pemohon.required' => 'Kontak pemohon harus diisi.',
             'informasi_yang_diminta.required' => 'Informasi yang diminta harus diisi.',
             'tujuan_permintaan_informasi.required' => 'Tujuan permintaan informasi harus diisi.',
@@ -137,27 +137,8 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
 
             Excel::import(new \App\Imports\BukuRegisterImport, $file);
 
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Data berhasil diimpor.'
-                ]);
-            }
-
             return redirect()->route('buku-register-pelayanan-informasi-publik.index')
                 ->with('success', 'Data berhasil diimpor.');
-        } catch (ImportException $e) {
-            \Log::error('Import buku register error: '.$e->getMessage(), ['errors' => $e->getErrors()]);
-
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $e->getMessage(),
-                    'errors' => $e->getErrors()
-                ], 422);
-            }
-
-            return redirect()->back()->withInput()->with('error', $e->getMessage())->with('import_errors', $e->getErrors());
         } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
             $failures = $e->failures();
             $errorMessages = [];
@@ -170,24 +151,17 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
                 }
             }
 
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Validasi gagal',
-                    'errors' => $errorMessages
-                ], 422);
-            }
-
             return redirect()->back()->withInput()->withErrors($errorMessages);
-        } catch (\Exception $e) {
-            \Log::error('Import buku register error: '.$e->getMessage());
+        } catch (\App\Exceptions\ImportException $e) {
+            \Log::error('Import buku register error: '.$e->getMessage(), ['errors' => $e->getErrors()]);
 
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Import gagal: '.$e->getMessage()
-                ], 500);
-            }
+            return redirect()->back()->withInput()->withErrors($e->getErrors());
+        } catch (\Exception $e) {
+            \Log::error('Import buku register error: '.$e->getMessage(), [
+                'file' => $e->getFile(),
+                'line' => $e->getLine(),
+                'trace' => $e->getTraceAsString(),
+            ]);
 
             return redirect()->back()->withInput()->with('error', 'Import gagal: '.$e->getMessage());
         }

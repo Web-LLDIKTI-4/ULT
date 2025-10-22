@@ -69,14 +69,14 @@
                 @enderror
             </div>
             <div>
-                <label for="alamat_pemohon" class="form-label">Alamat Pemohon <span class="text-danger">*</span></label>
+                <label for="asal_pemohon" class="form-label">Asal Pemohon <span class="text-danger">*</span></label>
                 <textarea 
-                    name="alamat_pemohon" 
-                    id="alamat_pemohon" 
-                    class="form-control @error('alamat_pemohon') is-invalid @enderror" 
+                    name="asal_pemohon" 
+                    id="asal_pemohon" 
+                    class="form-control @error('asal_pemohon') is-invalid @enderror" 
                     rows="3"
-                >{{ old('alamat_pemohon') }}</textarea>
-                @error('alamat_pemohon')
+                >{{ old('asal_pemohon') }}</textarea>
+                @error('asal_pemohon')
                     <div class="invalid-feedback">
                         {{ $message }}
                     </div>

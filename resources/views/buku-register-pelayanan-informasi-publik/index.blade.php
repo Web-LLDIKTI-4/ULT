@@ -38,7 +38,7 @@
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nomor Register', 'priority' => 1],
                 ['title' => 'Nama Pemohon', 'priority' => 2],
-                ['title' => 'Alamat Pemohon'],
+                ['title' => 'Asal Pemohon'],
                 ['title' => 'Kontak Pemohon'],
                 ['title' => 'Kategori Informasi'],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
@@ -53,7 +53,7 @@
                         <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->nomor_register }}</td>
                         <td>{{ $item->nama_pemohon }}</td>
-                        <td>{{ $item->alamat_pemohon }}</td>
+                        <td>{{ $item->asal_pemohon }}</td>
                         <td class="text-start">{{ $item->kontak_pemohon }}</td>
                         <td>{{ $item->kategori_informasi->nama_kategori_informasi ?? '-' }}</td>
                         <td>

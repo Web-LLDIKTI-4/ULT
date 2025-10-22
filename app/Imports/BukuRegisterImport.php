@@ -34,8 +34,9 @@ class BukuRegisterImport implements ToCollection, WithHeadingRow
         $rowNum = 2; // Start from 2 considering header row
         foreach ($rows as $row) {
             // Skip empty rows
-            if ($row->filter(fn($v) => !is_null($v) && $v !== '')->isEmpty()) {
+            if ($row->filter(fn ($v) => ! is_null($v) && $v !== '')->isEmpty()) {
                 $rowNum++;
+
                 continue;
             }
 
@@ -43,7 +44,7 @@ class BukuRegisterImport implements ToCollection, WithHeadingRow
                 // Get values with flexible column names
                 $nomorRegister = $this->col($row, ['nomor_register', 'nomor-register', 'Nomor Register']);
                 $namaPemohon = $this->col($row, ['nama_pemohon', 'nama-pemohon', 'Nama Pemohon']);
-                $alamatPemohon = $this->col($row, ['alamat_pemohon', 'alamat-pemohon', 'Alamat Pemohon']);
+                $asalPemohon = $this->col($row, ['asal_pemohon', 'asal-pemohon', 'Asal Pemohon']);
                 $kontakPemohon = $this->col($row, ['kontak_pemohon', 'kontak-pemohon', 'Kontak Pemohon']);
                 $kategoriInformasiName = trim((string) $this->col($row, ['kategori_informasi', 'kategori-informasi', 'Kategori Informasi']));
                 $informasiYangDiminta = $this->col($row, ['informasi_yang_diminta', 'informasi-yang-diminta', 'Informasi Yang Diminta']);
@@ -69,7 +70,7 @@ class BukuRegisterImport implements ToCollection, WithHeadingRow
                     'kategoriinformasiid' => $kategoriInformasiId,
                     'nomor_register' => $nomorRegister,
                     'nama_pemohon' => $namaPemohon,
-                    'alamat_pemohon' => $alamatPemohon,
+                    'asal_pemohon' => $asalPemohon,
                     'kontak_pemohon' => $kontakPemohon,
                     'informasi_yang_diminta' => $informasiYangDiminta,
                     'tujuan_permintaan_informasi' => $tujuanPermintaan,

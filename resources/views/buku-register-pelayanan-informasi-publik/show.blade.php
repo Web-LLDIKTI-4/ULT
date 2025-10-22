@@ -26,9 +26,9 @@
                     <td>{{ $data->kategori_informasi->nama_kategori_informasi ?? '-' }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Alamat Pemohon</td>
+                    <td class="fw-semibold" style="width: 300px;">Asal Pemohon</td>
                     <td style="width: 10px;">:</td>
-                    <td>{!! format_text($data->alamat_pemohon) !!}</td>
+                    <td>{!! format_text($data->asal_pemohon) !!}</td>
                 </tr>
                 <tr>
                     <td class="fw-semibold" style="width: 300px;">Informasi yang Diminta</td>

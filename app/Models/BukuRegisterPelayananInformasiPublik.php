@@ -13,7 +13,7 @@ class BukuRegisterPelayananInformasiPublik extends Model
         'kategoriinformasiid',
         'nomor_register',
         'nama_pemohon',
-        'alamat_pemohon',
+        'asal_pemohon',
         'kontak_pemohon',
         'informasi_yang_diminta',
         'tujuan_permintaan_informasi',
