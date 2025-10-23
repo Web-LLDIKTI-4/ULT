@@ -62,7 +62,9 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             'Jumlah Berkas',
             'Lampiran',
             'Kelengkapan',
-            'Kekurangan Berkas'
+            'Kekurangan Berkas',
+            'Status Penerimaan Berkas',
+            'Tanggal Berkas Diterima',
         ];
     }
 
@@ -157,6 +159,10 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             optional($tanda)->kelengkapan,
             // 23 Kekurangan Berkas - dari layanan_ult langsung
             optional($tanda)->kekurangan,
+            // 24 Status Penerimaan Berkas - dari layanan_ult langsung
+            optional($tanda)->status_penerimaan_berkas,
+            // 25 Tanggal Berkas Diterima - dari layanan_ult langsung
+            optional($tanda)->tanggal_berkas_diterima,
         ];
     }
 

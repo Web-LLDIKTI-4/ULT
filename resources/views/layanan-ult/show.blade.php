@@ -129,24 +129,30 @@
                         </tr>
                     @endif
                 @endif
-                <tr>
-                    <td class="fw-semibold" style="width: 300px;">Status Penerimaan Berkas</td>
-                    <td style="width: 10px;">:</td>
-                    <td>
-                        @if($layananULT->status_penerimaan_berkas == "Sudah Diterima")
-                            <span class="badge bg-secondary"><i class="ti ti-circle-dashed-check me-1"></i> Sudah Diterima</span>
-                        @else
-                            <span class="badge bg-secondary"><i class="ti ti-circle-dashed-x me-1"></i> Belum Diterima</span>
-                        @endif
-                    </td>
-                </tr>
-                <tr>
-                    <td class="fw-semibold" style="width: 300px;">Tanggal Berkas Diterima</td>
-                    <td style="width: 10px;">:</td>
-                    <td>
-                        {{ \Carbon\Carbon::parse($layananULT->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB
-                    </td>
-                </tr>
+                @if ($layananULT->dokumen == 'YA')
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Status Penerimaan Berkas</td>
+                        <td style="width: 10px;">:</td>
+                        <td>
+                            @if($layananULT->status_penerimaan_berkas == "Sudah Diterima")
+                                <span class="badge bg-secondary"><i class="ti ti-circle-dashed-check me-1"></i> Sudah Diterima</span>
+                            @else
+                                <span class="badge bg-secondary"><i class="ti ti-circle-dashed-x me-1"></i> Belum Diterima</span>
+                            @endif
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Tanggal Berkas Diterima</td>
+                        <td style="width: 10px;">:</td>
+                        <td>
+                            @if ($layananULT->tanggal_diterima)
+                                {{ \Carbon\Carbon::parse($layananULT->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB
+                            @else
+                                -
+                            @endif
+                        </td>
+                    </tr>
+                @endif
                 <tr>
                     <td colspan="3">
                         @if ($layananULT->dokumen == 'YA' && $layananULT->tanda_terima && $layananULT->tanda_terima->layananultid == $layananULT->id)

@@ -252,6 +252,14 @@ class LayananULTController extends Controller
             ]);
         }
 
+        // Create log entry
+        \App\Models\LogLayananULT::create([
+            'layananultid' => $layananULT->id,
+            'userid' => auth()->user()->id,
+            'activity' => 'updated',
+            'description' => 'status penerimaan berkas telah diperbarui oleh '.auth()->user()->name.'.',
+        ]);
+
         return back()->with('success', 'Status penerimaan berkas berhasil diperbarui.');
     }
 

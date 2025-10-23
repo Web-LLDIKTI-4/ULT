@@ -88,6 +88,8 @@ class layananULTImport implements ToCollection, WithHeadingRow
                 $lampiran = $this->col($row, ['lampiran', 'Lampiran']);
                 $kelengkapan = $this->col($row, ['kelengkapan', 'Kelengkapan']);
                 $kekurangan = $this->col($row, ['kekurangan_berkas', 'kekurangan-berkas', 'Kekurangan Berkas']);
+                $statusPenerimaanBerkas = $this->col($row, ['status_penerimaan_berkas', 'status-penerimaan-berkas', 'Status Penerimaan Berkas']);
+                $tanggalDiterimaRaw = $this->col($row, ['tanggal_berkas_diterima', 'tanggal-berkas-diterima', 'Tanggal Berkas Diterima']);
 
                 // REQUIRED minimal (sesuai kebutuhan aplikasi)
                 $requiredMissing = [];
@@ -203,6 +205,8 @@ class layananULTImport implements ToCollection, WithHeadingRow
                     'deskripsi_pengaduan' => $deskripsiPeng ?: null,
                     'tanggal_penyelesaian_pengaduan' => $tglTutup,
                     'dokumen' => $ajukanBerkas,
+                    'status_penerimaan_berkas' => $statusPenerimaanBerkas ?: null,
+                    'tanggal_diterima' => $this->parseDate($tanggalDiterimaRaw),
                 ]);
 
                 // Attach klasifikasi layanan (many-to-many)
