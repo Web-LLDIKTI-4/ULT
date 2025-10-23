@@ -31,11 +31,12 @@
                     <table class="table table-bordered table-sm mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th style="width: 40%">HAK AKSES</th>
-                                <th class="text-center" style="width: 15%">Menambahkan</th>
-                                <th class="text-center" style="width: 15%">Tampilkan / Detail</th>
-                                <th class="text-center" style="width: 15%">Memperbarui</th>
-                                <th class="text-center" style="width: 15%">Menghapus</th>
+                                <th style="width: 30%">HAK AKSES</th>
+                                <th class="text-center" style="width: 14%">Menambahkan</th>
+                                <th class="text-center" style="width: 14%">Tampilkan / Detail</th>
+                                <th class="text-center" style="width: 14%">Memperbarui</th>
+                                <th class="text-center" style="width: 14%">Menghapus</th>
+                                <th class="text-center" style="width: 14%">Update Status Berkas</th>
                             </tr>
                         </thead>
                         <tbody id="crudAccessBody">
@@ -78,6 +79,17 @@
                                         value="1"
                                         {{ old('permission_accesses.'.$permission->id.'.can_delete', $access?->can_delete ?? false) ? 'checked' : '' }}
                                         class="form-check-input">
+                                </td>
+                                <td class="text-center">
+                                    @if(strtolower($permission->group_name) === 'update-status-penerimaan-berkas-ult')
+                                        <input type="checkbox" 
+                                            name="permission_accesses[{{ $permission->id }}][can_update_status_penerimaan_berkas_ult]" 
+                                            value="1"
+                                            {{ old('permission_accesses.'.$permission->id.'.can_update_status_penerimaan_berkas_ult', $access?->can_update_status_penerimaan_berkas_ult ?? false) ? 'checked' : '' }}
+                                            class="form-check-input">
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
                                 </td>
                             </tr>
                             @endforeach

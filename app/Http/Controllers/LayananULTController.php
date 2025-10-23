@@ -16,7 +16,7 @@ class LayananULTController extends Controller
     {
         $jenis_layanan = \App\Models\JenisLayanan::all();
 
-        if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
+        if (in_array(auth()->user()->roles->id, [1, 5, 7]) || auth()->user()->hasPermission('update-status-penerimaan-berkas-ult')) {
             $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian']);
         } else {
             $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian'])
@@ -133,7 +133,7 @@ class LayananULTController extends Controller
             'deskripsi_layanan' => $request->deskripsi_layanan,
 
             'statustindaklanjutid' => $request->statustindaklanjutid,
-            'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut ?: null,
+            'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut,
 
             'statuspengaduanid' => $isPengaduan ? $statusId : null,
             'deskripsi_pengaduan' => $isPengaduan ? ($request->deskripsi_pengaduan ?? null) : null,
@@ -234,6 +234,25 @@ class LayananULTController extends Controller
             ->get();
 
         return view('layanan-ult.show', compact('layananULT', 'logs'));
+    }
+
+    public function updateStatusPenerimaanBerkas(string $id)
+    {
+        $layananULT = \App\Models\LayananULT::findOrFail($id);
+
+        if ($layananULT->status_penerimaan_berkas === 'Belum Diterima') {
+            $layananULT->update([
+                'status_penerimaan_berkas' => 'Sudah Diterima',
+                'tanggal_diterima' => now('Asia/Jakarta'),
+            ]);
+        } else {
+            $layananULT->update([
+                'status_penerimaan_berkas' => 'Belum Diterima',
+                'tanggal_diterima' => null,
+            ]);
+        }
+
+        return back()->with('success', 'Status penerimaan berkas berhasil diperbarui.');
     }
 
     /**

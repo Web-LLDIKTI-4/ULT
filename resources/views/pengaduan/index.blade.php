@@ -87,9 +87,9 @@
                         <td>{{ $item->platform_pengaduan->nama_platform ?? '' }}</td>
                         <td class="text-center">
                             @if($item->statuspengaduanid == 1)
-                                <span class="badge bg-success">Buka</span>
+                                <span class="badge bg-success"><i class="ti ti-circle-dashed-check me-1"></i> Buka</span>
                             @else
-                                <span class="badge bg-danger">Tutup</span>
+                                <span class="badge bg-danger"><i class="ti ti-circle-dashed-x me-1"></i> Tutup</span>
                             @endif
                         </td>
                         <td class="text-center">

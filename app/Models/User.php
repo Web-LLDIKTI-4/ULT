@@ -85,6 +85,7 @@ class User extends Authenticatable
                 'can_show' => false,
                 'can_update' => false,
                 'can_delete' => false,
+                'can_update_status_penerimaan_berkas_ult' => false,
             ];
         }
 
@@ -97,6 +98,7 @@ class User extends Authenticatable
                 'can_show' => false,
                 'can_update' => false,
                 'can_delete' => false,
+                'can_update_status_penerimaan_berkas_ult' => false,
             ];
         }
 
@@ -112,6 +114,7 @@ class User extends Authenticatable
             'can_show' => $permissionAccess?->can_show ?? false,
             'can_update' => $permissionAccess?->can_update ?? false,
             'can_delete' => $permissionAccess?->can_delete ?? false,
+            'can_update_status_penerimaan_berkas_ult' => $permissionAccess?->can_update_status_penerimaan_berkas_ult ?? false,
         ];
     }
 

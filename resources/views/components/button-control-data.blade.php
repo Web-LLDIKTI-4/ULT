@@ -1,18 +1,33 @@
 @props([
     'item' => null,           // The data item (object)
-    'accessName' => '',       // Permission name (e.g., 'manage-buku-register')
+    'accessName' => '',      // Permission name (e.g., 'manage-buku-register')
     'prefixRoute' => '#',     // Route prefix (e.g., 'buku-register')
 ])
 
 @php
     // Get permission access for current user's role
     $access = auth()->user()->getPermissionAccess($accessName);
+    $accessStatusPenerimaanBerkasUlt = auth()->user()->getPermissionAccess('update-status-penerimaan-berkas-ult');
     
     // Get item ID
     $itemId = $item->id ?? null;
 @endphp
 
 <div class="d-flex justify-content-center gap-2">
+    {{-- Update Status Penerimaan Berkas --}}
+    @if ($accessStatusPenerimaanBerkasUlt->has_permission && $accessStatusPenerimaanBerkasUlt->can_update_status_penerimaan_berkas_ult && $itemId && Route::has($prefixRoute . '.update-status-penerimaan-berkas') && $item->status_penerimaan_berkas == "Belum Diterima" && $item->dokumen == "YA")
+        <x-button 
+            type="button" 
+            class="btn-success" 
+            onclick="window.location.href='{{ route($prefixRoute . '.update-status-penerimaan-berkas', $itemId) }}'"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Ubah Status Penerimaan Berkas"
+        >
+            <i class="ti ti-file-check"></i>
+        </x-button>
+    @endif
+
     {{-- Show Button --}}
     @if ($access->has_permission && $access->can_show && $itemId && Route::has($prefixRoute . '.show'))
         <x-button 
@@ -25,7 +40,7 @@
     @endif
     
     {{-- Edit Button --}}
-    @if ($access->has_permission && $access->can_update && $itemId)
+    @if ($access->has_permission && $access->can_update && $itemId && Route::has($prefixRoute . '.edit'))
         <x-button 
             type="button" 
             class="btn-primary" 
@@ -36,7 +51,7 @@
     @endif
 
     {{-- Delete Button with Modal --}}
-    @if ($access->has_permission && $access->can_delete && $itemId)
+    @if ($access->has_permission && $access->can_delete && $itemId && Route::has($prefixRoute . '.destroy'))
         <x-button 
             type="button" 
             class="btn-danger"  

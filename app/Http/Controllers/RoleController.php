@@ -64,6 +64,7 @@ class RoleController extends Controller
                         'can_show' => !empty($accesses['can_show']),
                         'can_update' => !empty($accesses['can_update']),
                         'can_delete' => !empty($accesses['can_delete']),
+                        'can_update_status_penerimaan_berkas_ult' => !empty($accesses['can_update_status_penerimaan_berkas_ult']),
                     ]
                 );
             }
@@ -122,6 +123,7 @@ class RoleController extends Controller
             'permission_accesses.*.can_show' => 'nullable|boolean',
             'permission_accesses.*.can_update' => 'nullable|boolean',
             'permission_accesses.*.can_delete' => 'nullable|boolean',
+            'permission_accesses.*.can_update_status_penerimaan_berkas_ult' => 'nullable|boolean',
         ], [
             'jenis_role.required' => 'Jenis role harus diisi.',
             'permissions.required' => 'Pilih minimal satu hak akses.',
@@ -148,6 +150,7 @@ class RoleController extends Controller
                         'can_show' => !empty($accesses['can_show']),
                         'can_update' => !empty($accesses['can_update']),
                         'can_delete' => !empty($accesses['can_delete']),
+                        'can_update_status_penerimaan_berkas_ult' => !empty($accesses['can_update_status_penerimaan_berkas_ult']),
                     ]
                 );
             }

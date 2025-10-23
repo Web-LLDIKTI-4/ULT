@@ -66,9 +66,9 @@
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($pengaduan->statustindaklanjutid == 1)
-                            <span class="badge bg-success">Sudah Ditindaklanjuti</span>
+                            <span class="badge bg-success"><i class="ti ti-circle-dashed-check me-1"></i> Sudah Ditindaklanjuti</span>
                         @else
-                            <span class="badge bg-danger">Belum Ditindaklanjuti</span>
+                            <span class="badge bg-danger"><i class="ti ti-circle-dashed-x me-1"></i> Belum Ditindaklanjuti</span>
                         @endif
                     </td>
                 </tr>
@@ -85,9 +85,9 @@
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($pengaduan->statuspengaduanid == 1)
-                            <span class="badge bg-success">Buka</span>
+                            <span class="badge bg-success"><i class="ti ti-circle-dashed-check me-1"></i> Buka</span>
                         @else
-                            <span class="badge bg-warning">Tutup</span>
+                            <span class="badge bg-warning"><i class="ti ti-circle-dashed-x me-1"></i> Tutup</span>
                         @endif
                     </td>
                 </tr>

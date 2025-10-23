@@ -69,9 +69,9 @@
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($layananULT->statustindaklanjutid == 1)
-                            <span class="badge bg-success">Sudah Ditindaklanjuti</span>
+                            <span class="badge bg-success"><i class="ti ti-circle-dashed-check me-1"></i> Sudah Ditindaklanjuti</span>
                         @else
-                            <span class="badge bg-danger">Belum Ditindaklanjuti</span>
+                            <span class="badge bg-danger"><i class="ti ti-circle-dashed-x me-1"></i> Belum Ditindaklanjuti</span>
                         @endif
                     </td>
                 </tr>
@@ -94,9 +94,9 @@
                         <td style="width: 10px;">:</td>
                         <td>
                             @if($layananULT->statuspengaduanid == 1)
-                                <span class="badge bg-success">Buka</span>
+                                <span class="badge bg-success"><i class="ti ti-circle-dashed-check me-1"></i> Buka</span>
                             @else
-                                <span class="badge bg-danger">Tutup</span>
+                                <span class="badge bg-danger"><i class="ti ti-circle-dashed-x me-1"></i> Tutup</span>
                             @endif
                         </td>
                     </tr>
@@ -129,6 +129,24 @@
                         </tr>
                     @endif
                 @endif
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Status Penerimaan Berkas</td>
+                    <td style="width: 10px;">:</td>
+                    <td>
+                        @if($layananULT->status_penerimaan_berkas == "Sudah Diterima")
+                            <span class="badge bg-secondary"><i class="ti ti-circle-dashed-check me-1"></i> Sudah Diterima</span>
+                        @else
+                            <span class="badge bg-secondary"><i class="ti ti-circle-dashed-x me-1"></i> Belum Diterima</span>
+                        @endif
+                    </td>
+                </tr>
+                <tr>
+                    <td class="fw-semibold" style="width: 300px;">Tanggal Berkas Diterima</td>
+                    <td style="width: 10px;">:</td>
+                    <td>
+                        {{ \Carbon\Carbon::parse($layananULT->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB
+                    </td>
+                </tr>
                 <tr>
                     <td colspan="3">
                         @if ($layananULT->dokumen == 'YA' && $layananULT->tanda_terima && $layananULT->tanda_terima->layananultid == $layananULT->id)

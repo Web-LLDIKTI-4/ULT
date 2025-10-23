@@ -300,6 +300,11 @@ Route::middleware('auth')->group(function () {
         Route::post('ult/import', [\App\Http\Controllers\LayananULTController::class, 'import'])->name('ult.import');
         Route::get('ult/export', [\App\Http\Controllers\LayananULTController::class, 'export'])->name('ult.export');
     });
+    
+    // Layanan ULT Management
+    Route::middleware('permissions:update-status-penerimaan-berkas-ult')->group(function () {
+        Route::get('ult/update-status-penerimaan-berkas/{id}', [\App\Http\Controllers\LayananULTController::class, 'updateStatusPenerimaanBerkas'])->name('ult.update-status-penerimaan-berkas');
+    });
 
     // Antrian Management
     Route::middleware('permissions:manage-antrian')->group(function () {

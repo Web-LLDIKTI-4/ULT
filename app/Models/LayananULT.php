@@ -23,6 +23,8 @@ class LayananULT extends Model
         'statuspengaduanid',
         'deskripsi_pengaduan',
         'tanggal_penyelesaian_pengaduan',
+        'status_penerimaan_berkas',
+        'tanggal_diterima',
         'dokumen',
         'signature_menyerahkan',
         'signature_penerima',
@@ -31,6 +33,7 @@ class LayananULT extends Model
     protected $casts = [
         'tanggal' => 'date',
         'tanggal_penyelesaian_pengaduan' => 'date',
+        'tanggal_diterima' => 'datetime',
     ];  
 
     public function user()

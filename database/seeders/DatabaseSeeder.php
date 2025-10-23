@@ -102,6 +102,9 @@ class DatabaseSeeder extends Seeder
         $permKategoriInformasi = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Kategori Informasi', 'group_name' => 'manage-kategori-informasi'], []
         );
+        $updateStatusPenerimaanBerkas = Permissions::firstOrCreate(
+            ['permission_name' => 'Update Status Penerimaan Berkas', 'group_name' => 'update-status-penerimaan-berkas-ult'], []
+        );
 
         echo "Seeding Data Berhasil...! \n";
     }

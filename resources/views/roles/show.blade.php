@@ -91,16 +91,19 @@
                                 <th style="width: 5%">#</th>
                                 <th style="width: 40%">Hak Akses</th>
                                 <th class="text-center" style="width: 13.75%">
-                                    <i class="ti ti-plus me-1"></i>Create
+                                    <i class="ti ti-plus me-1"></i>Menambahkan
                                 </th>
                                 <th class="text-center" style="width: 13.75%">
-                                    <i class="ti ti-eye me-1"></i>Show
+                                    <i class="ti ti-eye me-1"></i>Menampilkan / Detail
                                 </th>
                                 <th class="text-center" style="width: 13.75%">
-                                    <i class="ti ti-pencil me-1"></i>Update
+                                    <i class="ti ti-pencil me-1"></i>Mengubah
                                 </th>
                                 <th class="text-center" style="width: 13.75%">
-                                    <i class="ti ti-trash me-1"></i>Delete
+                                    <i class="ti ti-trash me-1"></i>Menghapus
+                                </th>
+                                <th class="text-center" style="width: 13.75%">
+                                    <i class="ti ti-trash me-1"></i>Mengubah Status Berkas ULT
                                 </th>
                             </tr>
                         </thead>
@@ -151,6 +154,17 @@
                                     </td>
                                     <td class="text-center">
                                         @if($access && $access->can_delete)
+                                            <span class="badge bg-success">
+                                                <i class="ti ti-check"></i> Yes
+                                            </span>
+                                        @else
+                                            <span class="badge bg-secondary">
+                                                <i class="ti ti-x"></i> No
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="text-center">
+                                        @if($access && ($access->can_update_status_penerimaan_berkas_ult ?? false))
                                             <span class="badge bg-success">
                                                 <i class="ti ti-check"></i> Yes
                                             </span>
