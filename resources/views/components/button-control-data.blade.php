@@ -34,6 +34,9 @@
             type="button" 
             class="btn-info" 
             onclick="window.location.href='{{ route($prefixRoute . '.show', $itemId) }}'"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Lihat Detail"
         >
             <i class="ti ti-eye"></i>
         </x-button>
@@ -45,6 +48,9 @@
             type="button" 
             class="btn-primary" 
             onclick="window.location.href='{{ route($prefixRoute . '.edit', $itemId) }}'"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Ubah Data"
         >
             <i class="ti ti-pencil"></i>
         </x-button>
@@ -57,6 +63,9 @@
             class="btn-danger"  
             data-bs-toggle="modal" 
             data-bs-target="#modalDataDelete{{ $itemId }}"
+            data-bs-toggle="tooltip"
+            data-bs-placement="top"
+            title="Hapus Data"
         >
             <i class="ti ti-trash"></i>
         </x-button>
