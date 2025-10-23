@@ -36,6 +36,24 @@
         />
         
         {{-- Datatables --}}
+        @php
+            $columns = [
+                ['title' => 'No.', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Nama Tamu', 'priority' => 1],
+                ['title' => 'Asal Tamu', 'priority' => 2],
+                ['title' => 'Jenis Layanan'],
+                ['title' => 'Tanggal'],
+                ['title' => 'Dokumen', 'orderable' => false, 'searchable' => false],
+            ];
+            
+            if (auth()->user()->hasPermission('update-status-penerimaan-berkas-ult')) {
+                $columns[] = ['title' => 'Tanggal Berkas Diterima'];
+            }
+            
+            $columns[] = ['title' => 'Aksi', 'orderable' => false, 'searchable' => false];
+            $columns[] = ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'];
+        @endphp
+        
         <x-datatable
             id="ultTable"
             :data="$layananULT"
@@ -56,16 +74,7 @@
                     })->toArray()
                 ]
             ]"
-            :columns="[
-                ['title' => 'No.', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Tamu', 'priority' => 1],
-                ['title' => 'Asal Tamu', 'priority' => 2],
-                ['title' => 'Jenis Layanan'],
-                ['title' => 'Tanggal'],
-                ['title' => 'Dokumen'],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
-                ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
-            ]"
+            :columns="$columns"
             :ordering="true"
             :responsive="true"
         >
@@ -101,6 +110,13 @@
                                 </x-button>
                             @endif
                         </td>
+                        @if (auth()->user()->hasPermission('update-status-penerimaan-berkas-ult'))
+                            <td>
+                                @if ($item->tanggal_diterima)
+                                    {{ \Carbon\Carbon::parse($item->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB
+                                @endif
+                            </td>
+                        @endif
                         <td>
                             <x-button-control-data 
                                 :item="$item"

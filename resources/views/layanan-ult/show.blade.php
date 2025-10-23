@@ -141,17 +141,15 @@
                             @endif
                         </td>
                     </tr>
-                    <tr>
-                        <td class="fw-semibold" style="width: 300px;">Tanggal Berkas Diterima</td>
-                        <td style="width: 10px;">:</td>
-                        <td>
-                            @if ($layananULT->tanggal_diterima)
+                    @if ($layananULT->tanggal_diterima)
+                        <tr>
+                            <td class="fw-semibold" style="width: 300px;">Tanggal Berkas Diterima</td>
+                            <td style="width: 10px;">:</td>
+                            <td>
                                 {{ \Carbon\Carbon::parse($layananULT->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB
-                            @else
-                                -
-                            @endif
-                        </td>
-                    </tr>
+                            </td>
+                        </tr>
+                    @endif
                 @endif
                 <tr>
                     <td colspan="3">
