@@ -10,7 +10,7 @@ class JadwalKegiatanPimpinanController extends Controller
     {
         $jadwal_kegiatan_pimpinan = [];
 
-        if (auth()->user()->id == 1) {
+        if (auth()->user()->id != 1) {
             $jadwal_kegiatan_pimpinan = \App\Models\JadwalKegiatanPimpinan::where('userid', auth()->user()->id)->orderBy('created_at', 'desc')->get();
         } else {
             $jadwal_kegiatan_pimpinan = \App\Models\JadwalKegiatanPimpinan::orderBy('created_at', 'desc')->get();
