@@ -2,6 +2,7 @@
     'item' => null,           // The data item (object)
     'accessName' => '',      // Permission name (e.g., 'manage-buku-register')
     'prefixRoute' => '#',     // Route prefix (e.g., 'buku-register')
+    'showButton' => true,    // Control whether buttons are shown (default: true)
 ])
 
 @php
@@ -27,7 +28,7 @@
                                   $item->status_penerimaan_berkas == "Belum Diterima";
     @endphp
 
-    @if ($showUpdateStatusButton)
+    @if ($showButton && $showUpdateStatusButton)
         <x-button 
             type="button" 
             class="btn-success" 
@@ -41,7 +42,7 @@
     @endif
 
     {{-- Show Button --}}
-    @if ($access->has_permission && $access->can_show && $itemId && Route::has($prefixRoute . '.show'))
+    @if ($showButton && $access->has_permission && $access->can_show && $itemId && Route::has($prefixRoute . '.show'))
         <x-button 
             type="button" 
             class="btn-info" 
@@ -55,7 +56,7 @@
     @endif
     
     {{-- Edit Button --}}
-    @if ($access->has_permission && $access->can_update && $itemId && Route::has($prefixRoute . '.edit'))
+    @if ($showButton && $access->has_permission && $access->can_update && $itemId && Route::has($prefixRoute . '.edit'))
         <x-button 
             type="button" 
             class="btn-primary" 
@@ -69,7 +70,7 @@
     @endif
 
     {{-- Delete Button with Modal --}}
-    @if ($access->has_permission && $access->can_delete && $itemId && Route::has($prefixRoute . '.destroy'))
+    @if ($showButton && $access->has_permission && $access->can_delete && $itemId && Route::has($prefixRoute . '.destroy'))
         <x-button 
             type="button" 
             class="btn-danger"  

@@ -144,6 +144,7 @@
                                     :item="$item"
                                     accessName="manage-penerimaan-berkas-ult"
                                     prefixRoute="penerimaan-berkas-ult"
+                                    :showButton="!auth()->user()->hasPermission('manage-ult')"
                                 />
                             @endif
                         </td>
