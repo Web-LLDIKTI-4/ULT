@@ -848,6 +848,108 @@ function renderTopKategoriInformasi(data) {
 }
 
 // ============================================
+// PENERIMAAN BERKAS CHARTS
+// ============================================
+
+/**
+ * Render chart penerimaan berkas ULT per bulan
+ */
+function renderPenerimaanBerkasULT(data) {
+    const element = document.getElementById('chart-line-total-penerimaan-berkas-ult-every-month-this-year');
+    if (!window.ApexCharts || !element) return;
+
+    new ApexCharts(element, {
+        ...commonChartOptions,
+        chart: {
+            ...commonChartOptions.chart,
+            type: "area",
+            height: 350,
+        },
+        stroke: { width: 3, curve: "smooth" },
+        series: [{
+            name: "Jumlah Penerimaan Berkas ULT",
+            data: data || []
+        }],
+        xaxis: {
+            categories: MONTH_LABELS,
+            labels: { style: { fontSize: '12px' } }
+        },
+        yaxis: {
+            labels: {
+                formatter: (val) => Math.floor(val)
+            }
+        },
+        colors: [CHART_COLORS.purple],
+        fill: {
+            type: 'gradient',
+            gradient: {
+                shadeIntensity: 1,
+                opacityFrom: 0.7,
+                opacityTo: 0.2,
+                stops: [0, 90, 100]
+            }
+        },
+        dataLabels: { enabled: false },
+        tooltip: {
+            y: {
+                formatter: function(val) {
+                    return val + " berkas"
+                }
+            }
+        }
+    }).render();
+}
+
+/**
+ * Render chart penerimaan berkas Non-ULT per bulan
+ */
+function renderPenerimaanBerkasNonULT(data) {
+    const element = document.getElementById('chart-line-total-penerimaan-berkas-non-ult-every-month-this-year');
+    if (!window.ApexCharts || !element) return;
+
+    new ApexCharts(element, {
+        ...commonChartOptions,
+        chart: {
+            ...commonChartOptions.chart,
+            type: "area",
+            height: 350,
+        },
+        stroke: { width: 3, curve: "smooth" },
+        series: [{
+            name: "Jumlah Penerimaan Berkas NON-ULT",
+            data: data || []
+        }],
+        xaxis: {
+            categories: MONTH_LABELS,
+            labels: { style: { fontSize: '12px' } }
+        },
+        yaxis: {
+            labels: {
+                formatter: (val) => Math.floor(val)
+            }
+        },
+        colors: [CHART_COLORS.pink],
+        fill: {
+            type: 'gradient',
+            gradient: {
+                shadeIntensity: 1,
+                opacityFrom: 0.7,
+                opacityTo: 0.2,
+                stops: [0, 90, 100]
+            }
+        },
+        dataLabels: { enabled: false },
+        tooltip: {
+            y: {
+                formatter: function(val) {
+                    return val + " berkas"
+                }
+            }
+        }
+    }).render();
+}
+
+// ============================================
 // EXPORT FUNCTIONS
 // ============================================
 
@@ -874,5 +976,9 @@ window.DashboardCharts = {
 
     // Buku Register Pelayanan Informasi Publik
     renderBukuRegisterPelayananInformasiPublik,
-    renderTopKategoriInformasi
+    renderTopKategoriInformasi,
+
+    // Penerimaan Berkas
+    renderPenerimaanBerkasULT,
+    renderPenerimaanBerkasNonULT
 };

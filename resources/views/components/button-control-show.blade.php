@@ -2,6 +2,7 @@
     'accessName' => '',       // Permission name (e.g., 'manage-buku-register
     'item' => null,           // The data item (object
     'prefixRoute' => '#',     // Route prefix (e.g., 'buku-register'
+    'showBackButton' => true, // Control whether back button is shown (default: true)
 ])
 
 @php
@@ -15,8 +16,11 @@
             <i class="ti ti-pencil me-1"></i> Edit
         </x-button>
     @endif
-    <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route($prefixRoute . '.index') }}'">
-        <i class="ti ti-arrow-left me-1"></i>
-        Kembali
-    </x-button>
+    
+    @if ($showBackButton)
+        <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route($prefixRoute . '.index') }}'">
+            <i class="ti ti-arrow-left me-1"></i>
+            Kembali
+        </x-button>
+    @endif
 </div>

@@ -1,5 +1,9 @@
 <x-app>
-    <x-slot:title>Data Layanan ULT</x-slot:title>
+    @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
+        <x-slot:title>Data Berkas ULT</x-slot:title>
+    @else
+        <x-slot:title>Data Layanan ULT</x-slot:title>
+    @endif
 
     <x-alert />
     @error('file')
@@ -14,7 +18,7 @@
     <div class="card p-3">
         <x-header-button-data 
             :is_import="true"
-            :is_export="true"
+            :is_export="!auth()->user()->hasPermission('manage-penerimaan-berkas-ult')"
             :create_route="'ult.create'" 
             :import_route="'ult.import'" 
             title="Import Data Layanan ULT"
@@ -41,12 +45,17 @@
                 ['title' => 'No.', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Tamu', 'priority' => 1],
                 ['title' => 'Asal Tamu', 'priority' => 2],
-                ['title' => 'Jenis Layanan'],
-                ['title' => 'Tanggal'],
-                ['title' => 'Dokumen', 'orderable' => false, 'searchable' => false],
             ];
+
+            if (!auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
+                $columns[] = ['title' => 'Jenis Layanan'];
+            }
+
+            $columns[] = ['title' => 'Tanggal'];
+            $columns[] = ['title' => 'Dokumen Tanda Terima', 'orderable' => false, 'searchable' => false];
+            $columns[] = ['title' => 'Nama Berkas'];
             
-            if (auth()->user()->hasPermission('update-status-penerimaan-berkas-ult')) {
+            if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
                 $columns[] = ['title' => 'Tanggal Berkas Diterima'];
             }
             
@@ -86,7 +95,9 @@
                         </td>
                         <td>{{ $item->nama }}</td>
                         <td>{{ $item->asal }}</td>
-                        <td>{{ $item->jenis_layanan->nama_layanan }}</td>
+                        @if (!auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
+                            <td>{{ $item->jenis_layanan->nama_layanan }}</td>
+                        @endif
                         <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
                         <td class="text-left text-md-center">
                             @if($item->dokumen === 'YA')
@@ -110,7 +121,10 @@
                                 </x-button>
                             @endif
                         </td>
-                        @if (auth()->user()->hasPermission('update-status-penerimaan-berkas-ult'))
+                        <td>
+                            {{ $item->tanda_terima->nama_berkas }}
+                        </td>
+                        @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
                             <td>
                                 @if ($item->tanggal_diterima)
                                     {{ \Carbon\Carbon::parse($item->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB
@@ -118,11 +132,20 @@
                             </td>
                         @endif
                         <td>
-                            <x-button-control-data 
-                                :item="$item"
-                                accessName="manage-ult"
-                                prefixRoute="ult"
-                            />
+                            @if (auth()->user()->hasPermission('manage-ult'))
+                                <x-button-control-data 
+                                    :item="$item"
+                                    accessName="manage-ult"
+                                    prefixRoute="ult"
+                                />
+                            @endif
+                            @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
+                                <x-button-control-data 
+                                    :item="$item"
+                                    accessName="manage-penerimaan-berkas-ult"
+                                    prefixRoute="penerimaan-berkas-ult"
+                                />
+                            @endif
                         </td>
                         <td></td>
                     </tr>

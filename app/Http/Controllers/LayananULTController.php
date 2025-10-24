@@ -16,8 +16,11 @@ class LayananULTController extends Controller
     {
         $jenis_layanan = \App\Models\JenisLayanan::all();
 
-        if (in_array(auth()->user()->roles->id, [1, 5, 7]) || auth()->user()->hasPermission('update-status-penerimaan-berkas-ult')) {
+        if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
             $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian']);
+        } elseif(auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
+            $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian'])
+                ->where('dokumen', 'YA');
         } else {
             $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian'])
                 ->where('userid', auth()->user()->id);
@@ -234,33 +237,6 @@ class LayananULTController extends Controller
             ->get();
 
         return view('layanan-ult.show', compact('layananULT', 'logs'));
-    }
-
-    public function updateStatusPenerimaanBerkas(string $id)
-    {
-        $layananULT = \App\Models\LayananULT::findOrFail($id);
-
-        if ($layananULT->status_penerimaan_berkas === 'Belum Diterima') {
-            $layananULT->update([
-                'status_penerimaan_berkas' => 'Sudah Diterima',
-                'tanggal_diterima' => now('Asia/Jakarta'),
-            ]);
-        } else {
-            $layananULT->update([
-                'status_penerimaan_berkas' => 'Belum Diterima',
-                'tanggal_diterima' => null,
-            ]);
-        }
-
-        // Create log entry
-        \App\Models\LogLayananULT::create([
-            'layananultid' => $layananULT->id,
-            'userid' => auth()->user()->id,
-            'activity' => 'updated',
-            'description' => 'status penerimaan berkas telah diperbarui oleh '.auth()->user()->name.'.',
-        ]);
-
-        return back()->with('success', 'Status penerimaan berkas berhasil diperbarui.');
     }
 
     /**

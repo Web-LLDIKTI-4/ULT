@@ -133,6 +133,36 @@
         </div>
     @endif
 
+    {{-- DATA PENERIMAAN BERKAS ULT --}}
+    @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
+        <div class="section-divider">
+            <span class="section-divider-label">Data Penerimaan Berkas ULT</span>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-card-title">
+                <i class="ti ti-report-analytics"></i>
+                <span>Total Penerimaan Berkas ULT Tiap Bulan Tahun {{ date('Y') }}</span>
+            </div>
+            <div id="chart-line-total-penerimaan-berkas-ult-every-month-this-year" class="chart-container"></div>
+        </div>
+    @endif
+
+    {{-- DATA PENERIMAAN BERKAS NON ULT --}}
+    @if (auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult'))
+        <div class="section-divider">
+            <span class="section-divider-label">Data Penerimaan Berkas NON ULT</span>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-card-title">
+                <i class="ti ti-report-analytics"></i>
+                <span>Total Penerimaan Berkas NON ULT Tiap Bulan Tahun {{ date('Y') }}</span>
+            </div>
+            <div id="chart-line-total-penerimaan-berkas-non-ult-every-month-this-year" class="chart-container"></div>
+        </div>
+    @endif
+
     {{-- Load Dashboard Charts JS --}}
     <script src="{{ asset('js/dashboard-charts.js') }}?v={{ filemtime(public_path('js/dashboard-charts.js')) }}"></script>
 
@@ -177,6 +207,16 @@
                     @json($totalBukuRegisterPelayananInformasiPublikLabel ?? 'Total Buku Register Pelayanan Informasi Publik')
                 );
                 DashboardCharts.renderTopKategoriInformasi(@json($topKategoriInformasi ?? []));
+            @endif
+
+            // Data Penerimaan Berkas ULT Charts
+            @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
+                DashboardCharts.renderPenerimaanBerkasULT(@json($penerimaanBerkasULT ?? []));
+            @endif
+
+            // Data Penerimaan Berkas NON-ULT Charts
+            @if (auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult'))
+                DashboardCharts.renderPenerimaanBerkasNonULT(@json($penerimaanBerkasNonULT ?? []));
             @endif
         });
     </script>

@@ -9,7 +9,7 @@
             <div class="d-flex flex-column flex-md-row gap-3 mb-3">
                 <div class="col">
                     <label for="jenis_role" class="form-label">Jenis Role<span class="text-danger">*</span></label>
-                    <input type="text" name="jenis_role" id="jenis_role" class="form-control @if($errors->has('jenis_role')) is-invalid @endif" placeholder="Masukkan Nama Role" value="{{ old('jenis_role', $role->jenis_role) }}" @if($role->id <= 4) readonly @endif>
+                    <input type="text" name="jenis_role" id="jenis_role" class="form-control @if($errors->has('jenis_role')) is-invalid @endif" placeholder="Masukkan Nama Role" value="{{ old('jenis_role', $role->jenis_role) }}">
                     @error('jenis_role')
                         <div class="invalid-feedback">{{ $message }} </div>
                     @enderror
@@ -81,11 +81,11 @@
                                         class="form-check-input">
                                 </td>
                                 <td class="text-center">
-                                    @if(strtolower($permission->group_name) === 'update-status-penerimaan-berkas-ult')
+                                    @if(strtolower($permission->group_name) === 'manage-penerimaan-berkas-ult' || strtolower($permission->group_name) === 'manage-penerimaan-berkas-non-ult')
                                         <input type="checkbox" 
-                                            name="permission_accesses[{{ $permission->id }}][can_update_status_penerimaan_berkas_ult]" 
+                                            name="permission_accesses[{{ $permission->id }}][can_update_status_penerimaan_berkas]" 
                                             value="1"
-                                            {{ old('permission_accesses.'.$permission->id.'.can_update_status_penerimaan_berkas_ult', $access?->can_update_status_penerimaan_berkas_ult ?? false) ? 'checked' : '' }}
+                                            {{ old('permission_accesses.'.$permission->id.'.can_update_status_penerimaan_berkas', $access?->can_update_status_penerimaan_berkas ?? false) ? 'checked' : '' }}
                                             class="form-check-input">
                                     @else
                                         <span class="text-muted">-</span>

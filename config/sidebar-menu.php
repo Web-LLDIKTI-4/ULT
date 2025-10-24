@@ -172,6 +172,24 @@ return [
         'permission' => 'manage-ult', // optional
     ],
     [
+        'section' => 'Penerimaan Berkas',
+        'permission' => ['manage-penerimaan-berkas-ult', 'manage-penerimaan-berkas-non-ult'], // optional
+    ],
+    [
+        'title' => 'Berkas ULT',
+        'route' => 'penerimaan-berkas-ult.index',
+        'icon' => 'ti ti-files',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-penerimaan-berkas-ult', // optional
+    ],
+    [
+        'title' => 'Berkas Non ULT',
+        'route' => 'penerimaan-berkas-non-ult.index',
+        'icon' => 'ti ti-files',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-penerimaan-berkas-non-ult', // optional
+    ],
+    [
         'section' => 'Antrian',
         'permission' => ['manage-antrian'], // optional
     ],

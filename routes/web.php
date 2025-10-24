@@ -300,10 +300,24 @@ Route::middleware('auth')->group(function () {
         Route::post('ult/import', [\App\Http\Controllers\LayananULTController::class, 'import'])->name('ult.import');
         Route::get('ult/export', [\App\Http\Controllers\LayananULTController::class, 'export'])->name('ult.export');
     });
-    
-    // Layanan ULT Management
-    Route::middleware('permissions:update-status-penerimaan-berkas-ult')->group(function () {
-        Route::get('ult/update-status-penerimaan-berkas/{id}', [\App\Http\Controllers\LayananULTController::class, 'updateStatusPenerimaanBerkas'])->name('ult.update-status-penerimaan-berkas');
+
+    // Penerimaan Berkas ULT Management
+    Route::middleware('permissions:manage-penerimaan-berkas-ult')->group(function () {
+        Route::get('penerimaan-berkas-ult', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'index'])->name('penerimaan-berkas-ult.index');
+        Route::get('penerimaan-berkas-ult/{id}/show', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'show'])->name('penerimaan-berkas-ult.show');
+        Route::get('penerimaan-berkas-ult/{id}/update-status', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'updateStatusPenerimaanBerkasULT'])->name('penerimaan-berkas-ult.updateStatus');
+    });
+
+    // Penerimaan Berkas Non ULT Management
+    Route::middleware('permissions:manage-penerimaan-berkas-non-ult')->group(function () {
+        Route::get('penerimaan-berkas-non-ult', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'index'])->name('penerimaan-berkas-non-ult.index');
+        Route::get('penerimaan-berkas-non-ult/{id}/update-status', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'updateStatusPenerimaanBerkasNonULT'])->name('penerimaan-berkas-non-ult.updateStatus');
+        Route::get('penerimaan-berkas-non-ult/{id}/show', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'show'])->name('penerimaan-berkas-non-ult.show');
+        Route::get('penerimaan-berkas-non-ult/create', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'create'])->name('penerimaan-berkas-non-ult.create');
+        Route::post('penerimaan-berkas-non-ult/store', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'store'])->name('penerimaan-berkas-non-ult.store');
+        Route::get('penerimaan-berkas-non-ult/{id}/edit', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'edit'])->name('penerimaan-berkas-non-ult.edit');
+        Route::put('penerimaan-berkas-non-ult/{id}/update', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'update'])->name('penerimaan-berkas-non-ult.update');
+        Route::delete('penerimaan-berkas-non-ult/{id}/delete', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'destroy'])->name('penerimaan-berkas-non-ult.destroy');
     });
 
     // Antrian Management

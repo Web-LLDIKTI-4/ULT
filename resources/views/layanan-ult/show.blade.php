@@ -131,6 +131,9 @@
                 @endif
                 @if ($layananULT->dokumen == 'YA')
                     <tr>
+                        <td class="fw-semibold border-bottom-0" style="width: 200px;">Pemberkasan</td>
+                    </tr>
+                    <tr>
                         <td class="fw-semibold" style="width: 300px;">Status Penerimaan Berkas</td>
                         <td style="width: 10px;">:</td>
                         <td>
@@ -150,10 +153,23 @@
                             </td>
                         </tr>
                     @endif
-                @endif
-                <tr>
-                    <td colspan="3">
-                        @if ($layananULT->dokumen == 'YA' && $layananULT->tanda_terima && $layananULT->tanda_terima->layananultid == $layananULT->id)
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Nama Berkas</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{{ $layananULT->tanda_terima->nama_berkas }}</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Jumlah Berkas</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{{ $layananULT->tanda_terima->jumlah_berkas }}</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-semibold" style="width: 300px;">Lampiran</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{!! format_text($layananULT->tanda_terima->lampiran) !!}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3">
                             <div id="qrCodeContainer{{ $layananULT->id }}" class="d-flex flex-column align-items-start mt-2">
                                 <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $layananULT->id)) }}&size=200x200" alt="QR Code" class="mb-3">
                                 <div class="d-flex flex-column flex-md-row align-items-start mt-2 gap-2">
@@ -168,17 +184,28 @@
                                     </x-button>
                                 </div>
                             </div>
-                        @endif
-                    </td>
-                </tr>
+                        </td>
+                    </tr>
+                @endif
             </table>
-            <x-button-control-show 
-                :item="$layananULT"
-                accessName="manage-ult"
-                prefixRoute="ult"
-            />
+            
+            @if (auth()->user()->hasPermission('manage-ult'))
+                <x-button-control-show 
+                    :item="$item"
+                    accessName="manage-ult"
+                    prefixRoute="ult"
+                />
+            @endif
+            @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
+                <x-button-control-show 
+                    :item="$item"
+                    accessName="manage-penerimaan-berkas-ult"
+                    prefixRoute="penerimaan-berkas-ult"
+                    :showBackButton="!auth()->user()->hasPermission('manage-ult')"
+                />
+            @endif
         </div>
-        <div class="card p-3 align-self-start" style="max-height: 700px; overflow-y: auto;">
+        <div class="card p-3 align-self-start col col-md-4" style="max-height: 700px; overflow-y: auto;">
             <h5 class="mb-3">Log Aktivitas</h5>
             @if($logs->isEmpty())
                 <p class="text-muted">Tidak ada log aktivitas.</p>

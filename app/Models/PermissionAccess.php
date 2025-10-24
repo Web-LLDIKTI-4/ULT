@@ -15,7 +15,7 @@ class PermissionAccess extends Model
         'can_show',
         'can_delete',
         'can_update',
-        'can_update_status_penerimaan_berkas_ult',
+        'can_update_status_penerimaan_berkas',
     ];
 
     protected $casts = [
@@ -23,7 +23,7 @@ class PermissionAccess extends Model
         'can_show' => 'boolean',
         'can_delete' => 'boolean',
         'can_update' => 'boolean',
-        'can_update_status_penerimaan_berkas_ult' => 'boolean',
+        'can_update_status_penerimaan_berkas' => 'boolean',
     ];
 
     public function permission()

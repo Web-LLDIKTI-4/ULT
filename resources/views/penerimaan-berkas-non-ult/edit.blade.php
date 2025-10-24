@@ -1,0 +1,186 @@
+<x-app>
+    <x-slot:title>Edit Data</x-slot:title>
+                
+    <x-alert />
+    @if ($errors->any())
+        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
+            <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
+            <div>
+                <strong>Gagal!</strong> Ada beberapa masalah dengan input Anda.
+                <ul class="mb-0">
+                    @foreach ($errors->all() as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            </div>
+            <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
+        </div>
+    @endif
+    <div class="card p-3">
+        <form action="{{ route('penerimaan-berkas-non-ult.update', $berkasNonULT->id) }}" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-4">
+            @csrf
+            @method('PUT')
+            
+            {{-- ===== INFORMASI DASAR ===== --}}
+            <div class="d-flex flex-column flex-md-row gap-3 mt-3">
+                <div class="col">
+                    <label for="nama_pengirim" class="form-label">Nama Pengirim <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('nama_pengirim') is-invalid @enderror" id="nama_pengirim" name="nama_pengirim" placeholder="Masukkan nama lengkap" value="{{ old('nama_pengirim', $berkasNonULT->nama_pengirim) }}">
+                    @error('nama_pengirim')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="col">
+                    <label for="tujuan" class="form-label">Tujuan <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('tujuan') is-invalid @enderror" id="tujuan" name="tujuan" placeholder="Masukkan tujuan" value="{{ old('tujuan', $berkasNonULT->tujuan) }}">
+                    @error('tujuan')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+                    
+            {{-- Tanda Tangan --}}
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="border rounded p-3">
+                        <label for="tanda_tangan" class="form-label">Tanda Tangan <span class="text-danger">*</span></label>
+                        <small class="text-muted d-block mb-2">Tanda tangan petugas yang menerima berkas</small>
+                        @error('tanda_tangan')
+                            <div class="text-danger small">{{ $message }}</div>
+                        @enderror
+                        
+                        <div style="border:2px solid #ddd; border-radius:8px; width:100%; height:300px; background:#f8f9fa; position:relative; cursor:crosshair;">
+                            <canvas id="tanda-tangan-pad" width="300" height="300" style="width:100%;height:100%; border-radius:6px; display:block; touch-action: none; cursor:crosshair; position:absolute; top:0; left:0;"></canvas>
+                            <input type="hidden" name="tanda_tangan" id="tanda_tangan" value="{{ old('tanda_tangan', $berkasNonULT->tanda_tangan) }}">
+                        </div>
+                        <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
+                            <i class="ti ti-refresh me-1"></i>Tanda Tangan Ulang
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-3 mt-4">
+                <x-button id="save-btn" type="submit" class="btn-primary ms-auto d-block" component_type="loading">
+                    <i class="ti ti-check me-1"></i>
+                    Simpan
+                </x-button>
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('penerimaan-berkas-non-ult.index') }}'">
+                    <i class="ti ti-arrow-left me-1"></i>
+                    Kembali
+                </x-button>
+            </div>
+        </form>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+
+    <script>
+        // ============================================
+        // SIGNATURE PAD CONFIGURATION
+        // ============================================
+        let signaturePad = null;
+
+        function resizeCanvas(canvas, pad) {
+            if (!canvas) return;
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            const rect = canvas.getBoundingClientRect();
+            
+            canvas.width = rect.width * ratio;
+            canvas.height = rect.height * ratio;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.scale(ratio, ratio);
+            
+            if (pad) {
+                pad.clear();
+                const data = pad.toData();
+                if (data.length > 0) {
+                    pad.fromData(data);
+                }
+            }
+        }
+
+        function initializeSignaturePad() {
+            const canvas = document.getElementById('tanda-tangan-pad');
+            const input = document.getElementById('tanda_tangan');
+            const existingSignature = @json($berkasNonULT->tanda_tangan ?? null);
+            const oldSignature = @json(old('tanda_tangan'));
+
+            if (canvas && !signaturePad) {
+                canvas.style.width = '100%';
+                canvas.style.height = '300px';
+                canvas.width = 300;
+                canvas.height = 300;
+                
+                signaturePad = new SignaturePad(canvas, {
+                    backgroundColor: 'rgba(255, 255, 255, 0)',
+                    penColor: 'rgb(0, 0, 0)',
+                    minWidth: 0.5,
+                    maxWidth: 2.5,
+                    throttle: 16,
+                    minDistance: 5
+                });
+                
+                // Prioritize old signature (from validation error) over existing signature
+                const signatureToLoad = oldSignature || existingSignature;
+                
+                // Load signature if available
+                if (signatureToLoad) {
+                    signaturePad.fromDataURL(signatureToLoad);
+                    if (input) input.value = signatureToLoad;
+                }
+                
+                setTimeout(() => {
+                    if (signaturePad) {
+                        resizeCanvas(canvas, signaturePad);
+                        // Reload signature after resize
+                        if (signatureToLoad) {
+                            signaturePad.fromDataURL(signatureToLoad);
+                        }
+                    }
+                }, 50);
+                
+                signaturePad.addEventListener('endStroke', function() {
+                    if (input && !signaturePad.isEmpty()) {
+                        input.value = signaturePad.toDataURL('image/png');
+                    }
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', function () {
+            // Initialize signature pad
+            initializeSignaturePad();
+
+            // Resize handler
+            window.addEventListener('resize', () => {
+                const canvas = document.getElementById('tanda-tangan-pad');
+                if (canvas && signaturePad) {
+                    resizeCanvas(canvas, signaturePad);
+                }
+            });
+
+            // Clear signature button
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.clear-signature')) {
+                    if (signaturePad) {
+                        signaturePad.clear();
+                        const input = document.getElementById('tanda_tangan');
+                        if (input) input.value = '';
+                    }
+                }
+            });
+
+            // Form submit handler
+            const form = document.querySelector('form[action="{{ route('penerimaan-berkas-non-ult.update', $berkasNonULT->id) }}"]');
+            if (form) {
+                form.addEventListener('submit', function (e) {
+                    const input = document.getElementById('tanda_tangan');
+                    if (input && signaturePad && !signaturePad.isEmpty()) {
+                        input.value = signaturePad.toDataURL('image/png');
+                    }
+                });
+            }
+        });
+    </script>
+</x-app>

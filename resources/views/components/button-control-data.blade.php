@@ -6,20 +6,32 @@
 
 @php
     // Get permission access for current user's role
-    $access = auth()->user()->getPermissionAccess($accessName);
-    $accessStatusPenerimaanBerkasUlt = auth()->user()->getPermissionAccess('update-status-penerimaan-berkas-ult');
-    
+    $access = auth()->user()->getPermissionAccess($accessName);    
     // Get item ID
     $itemId = $item->id ?? null;
 @endphp
 
 <div class="d-flex justify-content-center gap-2">
     {{-- Update Status Penerimaan Berkas --}}
-    @if ($accessStatusPenerimaanBerkasUlt->has_permission && $accessStatusPenerimaanBerkasUlt->can_update_status_penerimaan_berkas_ult && $itemId && Route::has($prefixRoute . '.update-status-penerimaan-berkas') && $item->status_penerimaan_berkas == "Belum Diterima" && $item->dokumen == "YA")
+    @php
+        $canUpdateStatusUlt = $access->has_permission && 
+                              $access->can_update_status_penerimaan_berkas && 
+                              $item->dokumen == "YA";
+        
+        $canUpdateStatusNonUlt = $access->has_permission && 
+                                 $access->can_update_status_penerimaan_berkas;
+        
+        $showUpdateStatusButton = ($canUpdateStatusUlt || $canUpdateStatusNonUlt) && 
+                                  $itemId && 
+                                  Route::has($prefixRoute . '.updateStatus') && 
+                                  $item->status_penerimaan_berkas == "Belum Diterima";
+    @endphp
+
+    @if ($showUpdateStatusButton)
         <x-button 
             type="button" 
             class="btn-success" 
-            onclick="window.location.href='{{ route($prefixRoute . '.update-status-penerimaan-berkas', $itemId) }}'"
+            onclick="window.location.href='{{ route($prefixRoute . '.updateStatus', $itemId) }}'"
             data-bs-toggle="tooltip"
             data-bs-placement="top"
             title="Ubah Status Penerimaan Berkas"
@@ -63,11 +75,8 @@
             class="btn-danger"  
             data-bs-toggle="modal" 
             data-bs-target="#modalDataDelete{{ $itemId }}"
-            data-bs-toggle="tooltip"
-            data-bs-placement="top"
-            title="Hapus Data"
         >
-            <i class="ti ti-trash"></i>
+            <i class="ti ti-trash" data-bs-toggle="tooltip" data-bs-placement="top" title="Hapus Data"></i>
         </x-button>
 
         {{-- Delete Confirmation Modal (1 per item) --}}

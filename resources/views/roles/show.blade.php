@@ -164,7 +164,7 @@
                                         @endif
                                     </td>
                                     <td class="text-center">
-                                        @if($access && ($access->can_update_status_penerimaan_berkas_ult ?? false))
+                                        @if($access && ($access->can_update_status_penerimaan_berkas ?? false))
                                             <span class="badge bg-success">
                                                 <i class="ti ti-check"></i> Yes
                                             </span>
