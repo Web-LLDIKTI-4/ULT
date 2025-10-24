@@ -189,21 +189,11 @@
                 @endif
             </table>
             
-            @if (auth()->user()->hasPermission('manage-ult'))
-                <x-button-control-show 
-                    :item="$item"
-                    accessName="manage-ult"
-                    prefixRoute="ult"
-                />
-            @endif
-            @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
-                <x-button-control-show 
-                    :item="$item"
-                    accessName="manage-penerimaan-berkas-ult"
-                    prefixRoute="penerimaan-berkas-ult"
-                    :showBackButton="!auth()->user()->hasPermission('manage-ult')"
-                />
-            @endif
+            <x-button-control-show 
+                :item="$item"
+                accessName="manage-ult"
+                prefixRoute="ult"
+            />
         </div>
         <div class="card p-3 align-self-start col col-md-4" style="max-height: 700px; overflow-y: auto;">
             <h5 class="mb-3">Log Aktivitas</h5>

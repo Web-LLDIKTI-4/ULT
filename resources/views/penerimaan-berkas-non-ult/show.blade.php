@@ -18,7 +18,7 @@
                 <tr>
                     <td class="fw-semibold" style="width: 300px;">Nama Penerima</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ $berkasNonULT->nama_penerima }}</td>
+                    <td>{{ $berkasNonULT->user->name }}</td>
                 </tr>
                 <tr>
                     <td class="fw-semibold" style="width: 200px;">Tanda Tangan</td>
