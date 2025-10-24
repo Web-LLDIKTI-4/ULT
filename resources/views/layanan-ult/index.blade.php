@@ -122,7 +122,7 @@
                             @endif
                         </td>
                         <td>
-                            {{ $item->tanda_terima->nama_berkas }}
+                            {{ $item->tanda_terima->nama_berkas ?? '' }}
                         </td>
                         @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
                             <td>
