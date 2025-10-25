@@ -41,6 +41,7 @@ class UsersController extends Controller
     public function create()
     {
         $roles = \App\Models\Role::get();
+
         return view('users.create', compact('roles'));
     }
 
@@ -51,7 +52,7 @@ class UsersController extends Controller
     {
         $request->validate([
             'name' => 'required|max:100',
-            'username' => 'required|min:3|unique:users,username',
+            'username' => 'required|min:3|unique:users,username|regex:/^\S+$/',
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|max:15|unique:users,phone',
             'role' => 'required|exists:role,id',
@@ -63,6 +64,7 @@ class UsersController extends Controller
             'username.required' => 'Username tidak boleh kosong.',
             'username.min' => 'Username minimal 3 karakter.',
             'username.unique' => 'Username sudah terdaftar.',
+            'username.regex' => 'Username tidak boleh mengandung spasi.',
             'email.required' => 'Email tidak boleh kosong.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
@@ -75,7 +77,7 @@ class UsersController extends Controller
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'password.regex' => 'Password harus mengandung setidaknya satu huruf besar, satu angka, dan satu karakter khusus.',
-            'password_confirmation.required' => 'Konfirmasi password tidak boleh kosong.'
+            'password_confirmation.required' => 'Konfirmasi password tidak boleh kosong.',
         ]);
 
         // Proses pendaftaran pengguna
@@ -85,8 +87,8 @@ class UsersController extends Controller
             'username' => $request->username,
             'email' => $request->email,
             'phone' => $request->phone,
-            'status_account' => $request->status ?? 'inactive',
-            'password' => Hash::make($request->password)
+            'password' => Hash::make($request->password),
+            'status_account' => null,
         ]);
 
         return redirect()->route('users.create')->with('success', 'User berhasil ditambahkan.');
@@ -99,7 +101,7 @@ class UsersController extends Controller
     {
         $user = \App\Models\User::with('roles')->findOrFail($id);
 
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('users.index')->with('error', 'User tidak ditemukan.');
         } elseif ($user->roles->id === 1) {
             return redirect()->route('users.index')->with('error', 'Tidak dapat melihat detail Superadmin.');
@@ -116,7 +118,7 @@ class UsersController extends Controller
         $user = \App\Models\User::with('roles')->findOrFail($id);
         $roles = \App\Models\Role::get();
 
-        if (!$user) {
+        if (! $user) {
             return redirect()->route('users.index')->with('error', 'User tidak ditemukan.');
         } elseif ($user->roles->id === 1) {
             return redirect()->route('users.index')->with('error', 'Tidak dapat mengedit Superadmin.');
@@ -132,16 +134,19 @@ class UsersController extends Controller
     {
         $request->validate([
             'name' => 'required|max:100',
-            'username' => 'required|min:3|unique:users,username,' . $id,
-            'email' => 'required|email|unique:users,email,' . $id,
-            'phone' => 'required|max:15|unique:users,phone,' . $id,
-            'role' => 'required|exists:role,id'
+            'username' => 'required|min:3|unique:users,username,'.$id.'|regex:/^\S+$/',
+            'email' => 'required|email|unique:users,email,'.$id,
+            'phone' => 'required|max:15|unique:users,phone,'.$id,
+            'role' => 'required|exists:role,id',
+            'password' => 'required_if:change_password,YA|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
+            'password_confirmation' => 'required_if:change_password,YA',
         ], [
             'name.required' => 'Nama tidak boleh kosong.',
             'name.max' => 'Nama maksimal 100 karakter.',
             'username.required' => 'Username tidak boleh kosong.',
             'username.min' => 'Username minimal 3 karakter.',
             'username.unique' => 'Username sudah terdaftar.',
+            'username.regex' => 'Username tidak boleh mengandung spasi.',
             'email.required' => 'Email tidak boleh kosong.',
             'email.email' => 'Format email tidak valid.',
             'email.unique' => 'Email sudah terdaftar.',
@@ -149,7 +154,12 @@ class UsersController extends Controller
             'phone.max' => 'Nomor telepon maksimal 15 karakter.',
             'phone.unique' => 'Nomor telepon sudah terdaftar.',
             'role.required' => 'Role harus dipilih.',
-            'role.exists' => 'Role tidak valid.'
+            'role.exists' => 'Role tidak valid.',
+            'password.required_if' => 'Password tidak boleh kosong.',
+            'password.min' => 'Password minimal 8 karakter.',
+            'password.confirmed' => 'Konfirmasi password tidak cocok.',
+            'password.regex' => 'Password harus mengandung setidaknya satu huruf besar, satu angka, dan satu karakter khusus.',
+            'password_confirmation.required_if' => 'Konfirmasi password tidak boleh kosong.',
         ]);
 
         $user = \App\Models\User::findOrFail($id);
@@ -161,20 +171,20 @@ class UsersController extends Controller
             'email' => $request->email,
             'phone' => $request->phone,
             'roleid' => $request->role,
-            'status_account' => $request->status
+            'status_account' => null,
         ];
 
         // Jika ada request untuk ganti password
         if ($request->has('change_password') && $request->change_password) {
             $request->validate([
                 'password' => 'required|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
-                'password_confirmation' => 'required'
+                'password_confirmation' => 'required',
             ], [
                 'password.required' => 'Password tidak boleh kosong.',
                 'password.min' => 'Password minimal 8 karakter.',
                 'password.confirmed' => 'Konfirmasi password tidak cocok.',
                 'password.regex' => 'Password harus mengandung setidaknya satu huruf besar, satu angka, dan satu karakter khusus.',
-                'password_confirmation.required' => 'Konfirmasi password tidak boleh kosong.'
+                'password_confirmation.required' => 'Konfirmasi password tidak boleh kosong.',
             ]);
 
             $updateData['password'] = Hash::make($request->password);
@@ -193,19 +203,22 @@ class UsersController extends Controller
         $user = \App\Models\User::findOrFail($id);
         $user->status_account = $request->status;
         $user->save();
+
         return back()->with('success', 'Status akun berhasil diperbarui.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id) {
+    public function destroy(string $id)
+    {
         $user = \App\Models\User::findOrFail($id);
         if ($user->roles->id === 1) {
             return redirect()->back()->withErrors(['error' => 'Tidak dapat menghapus Superadmin.']);
         }
 
         $user->delete();
+
         return back()->with('success', 'User berhasil dihapus.');
     }
 }

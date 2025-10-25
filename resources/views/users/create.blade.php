@@ -15,21 +15,21 @@
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="col">
                     <label for="username" class="form-label">Username <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control @if($errors->has('username')) is-invalid @endif" id="username" name="username" placeholder="Masukkan Username" value="{{ old('username') }}">
+                    <input type="text" class="form-control @error('username') is-invalid @enderror" id="username" name="username" placeholder="Masukkan Username" value="{{ old('username') }}">
                     @error('username')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col">
                     <label for="email" class="form-label">Email <span class="text-danger">*</span></label>
-                    <input type="email" class="form-control @if($errors->has('email')) is-invalid @endif" id="email" name="email" placeholder="Masukkan Email" value="{{ old('email') }}">
+                    <input type="email" class="form-control @error('email') is-invalid @enderror" id="email" name="email" placeholder="Masukkan Email" value="{{ old('email') }}">
                     @error('email')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col">
                     <label for="phone" class="form-label">Nomor Telepon <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control @if($errors->has('phone')) is-invalid @endif" id="phone" name="phone" placeholder="Masukkan Nomor Telepon +62" value="{{ old('phone') }}">
+                    <input type="text" class="form-control @error('phone') is-invalid @enderror" id="phone" name="phone" placeholder="Masukkan Nomor Telepon +62" value="{{ old('phone') }}">
                     @error('phone')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -52,7 +52,7 @@
                 </div>
                 <div class="col d-none">
                     <label for="status" class="form-label">Status Akun</label>
-                    <select class="form-select @error('status') is-invalid @enderror" id="status" name="status" value="{{ old('status') }}">
+                    <select class="form-select @error('status') is-invalid @enderror" id="status" name="status" value="{{ old('status') }}" readonly hidden>
                         <option value="inactive" @if(old('status')=='inactive') selected @endif>Tidak Aktif</option>
                         <option value="active" @if(old('status')=='active') selected @endif>Aktif</option>
                     </select>

@@ -33,7 +33,7 @@
                 <strong>Tanggal Daftar:</strong><br>
                 {{ $user->created_at ?? '-' }}
             </div>
-            <div class="col-6 mb-2">
+            {{-- <div class="col-6 mb-2">
                 <strong>Status Akun:</strong><br>
                 @if ($user->status_account === 'active')
                     <span class="badge border-0 bg-success">Aktif</span>
@@ -42,11 +42,11 @@
                 @else
                     <span class="badge border-0 bg-secondary">-</span>
                 @endif
-            </div>
+            </div> --}}
         </div>
         <hr>
         <div class="d-flex justify-content-end gap-3">
-            @if ($user->status_account === 'active')
+            {{-- @if ($user->status_account === 'active')
                 <form action="{{ route('users.update_status', $user->id) }}" method="POST" class="">
                     @csrf
                     @method('PUT')
@@ -64,7 +64,7 @@
                         Aktifkan
                     </x-button>
                 </form>
-            @endif
+            @endif --}}
             <x-button-control-show
                 :item="$user"
                 accessName="manage-users"

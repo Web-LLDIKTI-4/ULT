@@ -54,9 +54,9 @@
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
-                <div class="col">
+                <div class="col d-none">
                     <label for="status" class="form-label">Status Akun</label>
-                    <select class="form-select @error('status') is-invalid @enderror" id="status" name="status">
+                    <select class="form-select @error('status') is-invalid @enderror" id="status" name="status" readonly hidden>
                         <option value="inactive" @if(old('status', $user->status_account) == 'inactive') selected @endif>Tidak Aktif</option>
                         <option value="active" @if(old('status', $user->status_account) == 'active') selected @endif>Aktif</option>
                     </select>
@@ -66,7 +66,7 @@
                 </div>
             </div>
             <div class="form-check">
-                <input class="form-check-input" type="checkbox" id="passwordCheckbox" name="change_password" {{ old('change_password') ? 'checked' : '' }}>
+                <input class="form-check-input" type="checkbox" id="passwordCheckbox" name="change_password" value="YA" {{ old('change_password') ? 'checked' : '' }}>
                 <label class="form-check-label" for="passwordCheckbox">
                     Ubah Password
                 </label>
@@ -75,7 +75,7 @@
                 <div class="d-flex flex-column flex-md-row gap-3">
                     <div class="col">
                         <label for="form-password" class="form-label">Password <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control @error('password') is-invalid @enderror" id="form-password" name="password" placeholder="Masukkan Password Baru (Opsional)" oninput="validatePassword()">
+                        <input type="password" class="form-control @error('password') is-invalid @enderror" id="form-password" name="password" placeholder="Masukkan Password Baru" oninput="validatePassword()">
                         @error('password')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -94,7 +94,7 @@
                     </div>
                     <div class="col">
                         <label for="confirmPassword" class="form-label">Konfirmasi Password <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control @error('password_confirmation') is-invalid @enderror" id="confirmPassword" name="password_confirmation" placeholder="Konfirmasi Password Baru (Opsional)">
+                        <input type="password" class="form-control @error('password_confirmation') is-invalid @enderror" id="confirmPassword" name="password_confirmation" placeholder="Konfirmasi Password Baru">
                         @error('password_confirmation')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
