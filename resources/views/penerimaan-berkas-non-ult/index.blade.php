@@ -1,16 +1,7 @@
 <x-app>
-    <x-slot:title>Data Berkas Non ULT</x-slot:title>
+    <x-slot:title>Data Penerimaan Berkas Non ULT</x-slot:title>
 
     <x-alert />
-    @error('file')
-        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
-            <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
-            <div>
-                <strong>Gagal!</strong> {{ $message }}
-            </div>
-            <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
-        </div>
-    @enderror
     <div class="card p-3">
         <x-header-button-data 
             table_id="berkasNonULTTable"

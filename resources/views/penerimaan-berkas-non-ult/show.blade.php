@@ -1,27 +1,27 @@
 <x-app>
-    <x-slot:title>Detail Berkas Non ULT</x-slot:title>
+    <x-slot:title>Detail Penerimaan Berkas Non ULT</x-slot:title>
 
     <x-alert />
     <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
         <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
             <table class="table table-borderless mb-4">
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Nama Pengirim</td>
+                    <td class="fw-bold" style="width: 300px;">Nama Pengirim</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $berkasNonULT->nama_pengirim }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Tujuan</td>
+                    <td class="fw-bold" style="width: 300px;">Tujuan</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $berkasNonULT->tujuan }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Nama Penerima</td>
+                    <td class="fw-bold" style="width: 300px;">Nama Penerima</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $berkasNonULT->user->name }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 200px;">Tanda Tangan</td>
+                    <td class="fw-bold" style="width: 200px;">Tanda Tangan</td>
                     <td style="width: 10px;">:</td>
                     <td>
                         @if(!empty($berkasNonULT->tanda_tangan))
@@ -87,10 +87,10 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold border-bottom-0" style="width: 200px;">Pemberkasan</td>
+                    <td class="fw-bold border-bottom-0 text-uppercase" style="width: 200px;">Pemberkasan</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Status Penerimaan Berkas</td>
+                    <td class="fw-bold" style="width: 300px;">Status Penerimaan Berkas</td>
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($berkasNonULT->status_penerimaan_berkas == "Sudah Diterima")
@@ -102,7 +102,7 @@
                 </tr>
                 @if ($berkasNonULT->tanggal_diterima)
                     <tr>
-                        <td class="fw-semibold" style="width: 300px;">Tanggal Berkas Diterima</td>
+                        <td class="fw-bold" style="width: 300px;">Tanggal Berkas Diterima</td>
                         <td style="width: 10px;">:</td>
                         <td>
                             {{ \Carbon\Carbon::parse($berkasNonULT->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB

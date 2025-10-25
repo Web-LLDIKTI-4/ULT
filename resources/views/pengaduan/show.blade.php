@@ -6,34 +6,34 @@
         <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
             <table class="table table-borderless mb-4">
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Platform Pengaduan</td>
+                    <td class="fw-bold" style="width: 300px;">Platform Pengaduan</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $pengaduan->platform_pengaduan->nama_platform }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Identitas Pelapor</td>
+                    <td class="fw-bold" style="width: 300px;">Identitas Pelapor</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $pengaduan->identitas_pelapor }}</td>
                 </tr>
                 @if ($pengaduan->nomor_agenda)
                     <tr>
-                        <td class="fw-semibold" style="width: 300px;">Nomor Agenda</td>
+                        <td class="fw-bold" style="width: 300px;">Nomor Agenda</td>
                         <td style="width: 10px;">:</td>
                         <td>{{ $pengaduan->nomor_agenda }}</td>
                     </tr>
                 @endif
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Asal Pelapor</td>
+                    <td class="fw-bold" style="width: 300px;">Asal Pelapor</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $pengaduan->nama_instansi }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 200px;">Kategori Pelapor</td>
+                    <td class="fw-bold" style="width: 200px;">Kategori Pelapor</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $pengaduan->kategori_tamu->nama_kategori }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 200px;">Klasifikasi Layanan</td>
+                    <td class="fw-bold" style="width: 200px;">Klasifikasi Layanan</td>
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($pengaduan->klasifikasi_layanan->isNotEmpty())
@@ -46,7 +46,7 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 200px;">PIC Tim Kerja</td>
+                    <td class="fw-bold" style="width: 200px;">PIC Tim Kerja</td>
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($pengaduan->tim_kerja->isNotEmpty())
@@ -59,10 +59,10 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Tindak Lanjut</td>
+                    <td class="fw-bold border-bottom-0 text-uppercase" style="width: 200px;">Proses Tindak Lanjut</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Status Tindak Lanjut</td>
+                    <td class="fw-bold" style="width: 300px;">Status Tindak Lanjut</td>
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($pengaduan->statustindaklanjutid == 1)
@@ -73,15 +73,15 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Tanggal Tindak Lanjut</td>
+                    <td class="fw-bold" style="width: 300px;">Tanggal Tindak Lanjut</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $pengaduan->tanggal_tindaklanjut ? \Carbon\Carbon::parse($pengaduan->tanggal_tindaklanjut)->translatedFormat('d F Y') : '-' }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Pengaduan</td>
+                    <td class="fw-bold border-bottom-0 text-uppercase" style="width: 200px;">Proses Pengaduan</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Status Pengaduan</td>
+                    <td class="fw-bold" style="width: 300px;">Status Pengaduan</td>
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($pengaduan->statuspengaduanid == 1)
@@ -92,29 +92,29 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Tanggal Pengaduan</td>
+                    <td class="fw-bold" style="width: 300px;">Tanggal Pengaduan</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ \Carbon\Carbon::parse($pengaduan->tanggal_pengaduan)->translatedFormat('d F Y') }}</td>
                 </tr>
                 @if ($pengaduan->statuspengaduanid == 2)
                     <tr>
-                        <td class="fw-semibold" style="width: 300px;">Tanggal Penyelesaian Pengaduan</td>
+                        <td class="fw-bold" style="width: 300px;">Tanggal Penyelesaian Pengaduan</td>
                         <td style="width: 10px;">:</td>
                         <td>{{ \Carbon\Carbon::parse($pengaduan->tanggal_penyelesaian_pengaduan)->translatedFormat('d F Y') }}</td>
                     </tr>
                     <tr>
-                        <td class="fw-semibold" style="width: 300px;">Rentang Waktu Penyelesaian</td>
+                        <td class="fw-bold" style="width: 300px;">Rentang Waktu Penyelesaian</td>
                         <td style="width: 10px;">:</td>
                         <td>{{ \Carbon\Carbon::parse($pengaduan->tanggal_pengaduan)->diffInDays($pengaduan->tanggal_penyelesaian_pengaduan) }} hari</td>
                     </tr>
                 @endif
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Deskripsi Pengaduan</td>
+                    <td class="fw-bold" style="width: 300px;">Deskripsi Pengaduan</td>
                     <td style="width: 10px;">:</td>
                     <td>{!! format_text($pengaduan->deskripsi_pengaduan) !!}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Bukti Penyelesaian Pengaduan</td>
+                    <td class="fw-bold" style="width: 300px;">Bukti Penyelesaian Pengaduan</td>
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($pengaduan->file_penyelesaian->isNotEmpty())

@@ -1,14 +1,15 @@
 <?php
+
 /**
  * MySQL Proxy API untuk Web-SPLT
- * 
+ *
  * File ini harus di-upload ke server production: https://ult.lldikti4.id/api/mysql-proxy.php
- * 
+ *
  * Fungsi:
  * - Jembatan antara aplikasi lokal dengan database production
  * - Secure access menggunakan API Token
  * - Support CRUD operations untuk tables: counters, queues
- * 
+ *
  * Setup:
  * 1. Upload file ini ke server production
  * 2. Edit database credentials di bawah
@@ -19,7 +20,7 @@
 // ============================================
 // SECURITY SETTINGS
 // ============================================
-define('API_TOKEN', 'sdflksdjfhsdfhsfhiewhwiuf37289728hfbn'); // ⚠️ Token HARUS sama dengan .env!
+define('API_TOKEN', '646f58b8-c0dd-4cb4-b582-b36c182b233e'); // ⚠️ Token HARUS sama dengan .env!
 
 // ============================================
 // DATABASE SETTINGS (Server Production)
@@ -61,7 +62,7 @@ if ($token !== API_TOKEN) {
 // ============================================
 try {
     $pdo = new PDO(
-        "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4",
+        'mysql:host='.DB_HOST.';dbname='.DB_NAME.';charset=utf8mb4',
         DB_USER,
         DB_PASS,
         [
@@ -74,7 +75,7 @@ try {
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'error' => 'Database connection failed: ' . $e->getMessage()
+        'error' => 'Database connection failed: '.$e->getMessage(),
     ]);
     exit;
 }
@@ -93,11 +94,11 @@ try {
                 'success' => true,
                 'message' => 'Connection successful',
                 'database' => DB_NAME,
-                'server_time' => date('Y-m-d H:i:s')
+                'server_time' => date('Y-m-d H:i:s'),
             ]);
             break;
 
-        // Execute custom SQL query
+            // Execute custom SQL query
         case 'query':
             $sql = $input['sql'] ?? '';
             $params = $input['params'] ?? [];
@@ -117,7 +118,7 @@ try {
                 }
             }
 
-            if (!$isAllowed) {
+            if (! $isAllowed) {
                 throw new Exception('Only SELECT, INSERT, UPDATE, DELETE queries are allowed');
             }
 
@@ -129,32 +130,32 @@ try {
             } else {
                 $result = [
                     'affected_rows' => $stmt->rowCount(),
-                    'last_insert_id' => $pdo->lastInsertId()
+                    'last_insert_id' => $pdo->lastInsertId(),
                 ];
             }
 
             echo json_encode([
                 'success' => true,
-                'data' => $result
+                'data' => $result,
             ]);
             break;
 
-        // Get all counters
+            // Get all counters
         case 'counters':
-            $stmt = $pdo->query("SELECT * FROM counters ORDER BY id ASC");
+            $stmt = $pdo->query('SELECT * FROM counters ORDER BY id ASC');
             $counters = $stmt->fetchAll();
 
             echo json_encode([
                 'success' => true,
                 'data' => $counters,
-                'count' => count($counters)
+                'count' => count($counters),
             ]);
             break;
 
-        // Get queues (with optional date filter)
+            // Get queues (with optional date filter)
         case 'queues':
             $date = $input['date'] ?? date('Y-m-d');
-            $stmt = $pdo->prepare("SELECT * FROM queues WHERE DATE(created_at) = ? ORDER BY id DESC");
+            $stmt = $pdo->prepare('SELECT * FROM queues WHERE DATE(created_at) = ? ORDER BY id DESC');
             $stmt->execute([$date]);
             $queues = $stmt->fetchAll();
 
@@ -162,57 +163,57 @@ try {
                 'success' => true,
                 'data' => $queues,
                 'count' => count($queues),
-                'date' => $date
+                'date' => $date,
             ]);
             break;
 
-        // Get single queue by ID
+            // Get single queue by ID
         case 'get_queue':
             $id = $input['id'] ?? null;
-            if (!$id) {
+            if (! $id) {
                 throw new Exception('Queue ID is required');
             }
 
-            $stmt = $pdo->prepare("SELECT * FROM queues WHERE id = ?");
+            $stmt = $pdo->prepare('SELECT * FROM queues WHERE id = ?');
             $stmt->execute([$id]);
             $queue = $stmt->fetch();
 
-            if (!$queue) {
+            if (! $queue) {
                 throw new Exception('Queue not found');
             }
 
             echo json_encode([
                 'success' => true,
-                'data' => $queue
+                'data' => $queue,
             ]);
             break;
 
-        // Get counter by ID
+            // Get counter by ID
         case 'get_counter':
             $id = $input['id'] ?? null;
-            if (!$id) {
+            if (! $id) {
                 throw new Exception('Counter ID is required');
             }
 
-            $stmt = $pdo->prepare("SELECT * FROM counters WHERE id = ?");
+            $stmt = $pdo->prepare('SELECT * FROM counters WHERE id = ?');
             $stmt->execute([$id]);
             $counter = $stmt->fetch();
 
-            if (!$counter) {
+            if (! $counter) {
                 throw new Exception('Counter not found');
             }
 
             echo json_encode([
                 'success' => true,
-                'data' => $counter
+                'data' => $counter,
             ]);
             break;
 
-        // Get statistics
+            // Get statistics
         case 'stats':
             $date = $input['date'] ?? date('Y-m-d');
 
-            $stmt = $pdo->prepare("SELECT COUNT(*) as total FROM queues WHERE DATE(created_at) = ?");
+            $stmt = $pdo->prepare('SELECT COUNT(*) as total FROM queues WHERE DATE(created_at) = ?');
             $stmt->execute([$date]);
             $total = $stmt->fetch()['total'];
 
@@ -236,24 +237,24 @@ try {
                     'waiting' => $waiting,
                     'served' => $served,
                     'finished' => $finished,
-                ]
+                ],
             ]);
             break;
 
         default:
-            throw new Exception('Invalid action: ' . $action);
+            throw new Exception('Invalid action: '.$action);
     }
 
 } catch (PDOException $e) {
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'error' => 'Database error: ' . $e->getMessage()
+        'error' => 'Database error: '.$e->getMessage(),
     ]);
 } catch (Exception $e) {
     http_response_code(400);
     echo json_encode([
         'success' => false,
-        'error' => $e->getMessage()
+        'error' => $e->getMessage(),
     ]);
 }

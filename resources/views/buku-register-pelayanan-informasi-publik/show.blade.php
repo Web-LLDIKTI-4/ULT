@@ -6,62 +6,62 @@
         <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
             <table class="table table-borderless mb-4">
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Nomor Register</td>
+                    <td class="fw-bold" style="width: 300px;">Nomor Register</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $data->nomor_register }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Nama Pemohon</td>
+                    <td class="fw-bold" style="width: 300px;">Nama Pemohon</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $data->nama_pemohon }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 200px;">Kontak Pemohon</td>
+                    <td class="fw-bold" style="width: 200px;">Kontak Pemohon</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $data->kontak_pemohon }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 200px;">Kategori Informasi</td>
+                    <td class="fw-bold" style="width: 200px;">Kategori Informasi</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $data->kategori_informasi->nama_kategori_informasi ?? '-' }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Asal Pemohon</td>
+                    <td class="fw-bold" style="width: 300px;">Asal Pemohon</td>
                     <td style="width: 10px;">:</td>
                     <td>{!! format_text($data->asal_pemohon) !!}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Informasi yang Diminta</td>
+                    <td class="fw-bold" style="width: 300px;">Informasi yang Diminta</td>
                     <td style="width: 10px;">:</td>
                     <td>{!! format_text($data->informasi_yang_diminta) !!}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Tujuan Permintaan Informasi</td>
+                    <td class="fw-bold" style="width: 300px;">Tujuan Permintaan Informasi</td>
                     <td style="width: 10px;">:</td>
                     <td>{!! format_text($data->tujuan_permintaan_informasi) !!}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Tanggal Permintaan Informasi</td>
+                    <td class="fw-bold" style="width: 300px;">Tanggal Permintaan Informasi</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ \Carbon\Carbon::parse($data->tanggal_permintaan_informasi)->translatedFormat('d F Y') }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Tanggal Tanggapan Permohonan</td>
+                    <td class="fw-bold" style="width: 300px;">Tanggal Tanggapan Permohonan</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ \Carbon\Carbon::parse($data->tanggal_tanggapan_permohonan)->translatedFormat('d F Y') }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Tanggal Penerimaan Keberatan</td>
+                    <td class="fw-bold" style="width: 300px;">Tanggal Penerimaan Keberatan</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $data->tanggal_penerimaan_keberatan ? \Carbon\Carbon::parse($data->tanggal_penerimaan_keberatan)->translatedFormat('d F Y') : '-' }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Alasan Pengajuan Keberatan</td>
+                    <td class="fw-bold" style="width: 300px;">Alasan Pengajuan Keberatan</td>
                     <td style="width: 10px;">:</td>
                     <td>{!! format_text($data->alasan_pengajuan_keberatan ? $data->alasan_pengajuan_keberatan : '-') !!}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Tanggal Pemberian dan Tanggapan</td>
+                    <td class="fw-bold" style="width: 300px;">Tanggal Pemberian dan Tanggapan</td>
                     <td style="width: 10px;">:</td>
                     <td>
                         @if ($data->tanggal_pemberian_dan_tanggapan)
@@ -72,20 +72,20 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;" colspan="3">Sengketa Informasi Publik</td>
+                    <td class="fw-bold" style="width: 300px;" colspan="3">Sengketa Informasi Publik</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Komisi Informasi</td>
+                    <td class="fw-bold" style="width: 300px;">Komisi Informasi</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $data->komisi_informasi ? $data->komisi_informasi : '-' }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">PTUN (Banding)</td>
+                    <td class="fw-bold" style="width: 300px;">PTUN (Banding)</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $data->ptun_banding ? $data->ptun_banding : '-' }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">MA (Kasasi)</td>
+                    <td class="fw-bold" style="width: 300px;">MA (Kasasi)</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $data->ma_kasasi ? $data->ma_kasasi : '-' }}</td>
                 </tr>

@@ -152,9 +152,9 @@ class AuthController extends Controller
         // Ambil user berdasarkan username
         $user = \App\Models\User::where('username', $request->input('username'))->first();
         // Cek status akun sebelum autentikasi
-        if ($user && $user->roleid === 6 && $user->status_account === 'inactive') {
-            return back()->with('error', 'Email anda belum terverifikasi.');
-        }
+        // if ($user && $user->roleid === 6 && $user->status_account === 'inactive') {
+        //     return back()->with('error', 'Email anda belum terverifikasi.');
+        // }
 
         // Proses autentikasi
         if (Auth::attempt($request->only('username', 'password'))) {

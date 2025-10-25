@@ -1,9 +1,5 @@
 <x-app>
-    @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
-        <x-slot:title>Data Berkas ULT</x-slot:title>
-    @else
-        <x-slot:title>Data Layanan ULT</x-slot:title>
-    @endif
+    <x-slot:title>Data Layanan ULT</x-slot:title>
 
     <x-alert />
     @error('file')
@@ -45,22 +41,13 @@
                 ['title' => 'No.', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Tamu', 'priority' => 1],
                 ['title' => 'Asal Tamu', 'priority' => 2],
+                ['title' => 'Jenis Layanan'],
+                ['title' => 'Tanggal'],
+                ['title' => 'Dokumen Tanda Terima', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Nama Berkas'],
+                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
+                ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
             ];
-
-            if (!auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
-                $columns[] = ['title' => 'Jenis Layanan'];
-            }
-
-            $columns[] = ['title' => 'Tanggal'];
-            $columns[] = ['title' => 'Dokumen Tanda Terima', 'orderable' => false, 'searchable' => false];
-            $columns[] = ['title' => 'Nama Berkas'];
-            
-            if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
-                $columns[] = ['title' => 'Tanggal Berkas Diterima'];
-            }
-            
-            $columns[] = ['title' => 'Aksi', 'orderable' => false, 'searchable' => false];
-            $columns[] = ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'];
         @endphp
         
         <x-datatable
@@ -95,9 +82,7 @@
                         </td>
                         <td>{{ $item->nama }}</td>
                         <td>{{ $item->asal }}</td>
-                        @if (!auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
-                            <td>{{ $item->jenis_layanan->nama_layanan }}</td>
-                        @endif
+                        <td>{{ $item->jenis_layanan->nama_layanan }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
                         <td class="text-left text-md-center">
                             @if($item->dokumen === 'YA')
@@ -124,29 +109,12 @@
                         <td>
                             {{ $item->tanda_terima->nama_berkas ?? '' }}
                         </td>
-                        @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
-                            <td>
-                                @if ($item->tanggal_diterima)
-                                    {{ \Carbon\Carbon::parse($item->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB
-                                @endif
-                            </td>
-                        @endif
                         <td>
-                            @if (auth()->user()->hasPermission('manage-ult'))
-                                <x-button-control-data 
-                                    :item="$item"
-                                    accessName="manage-ult"
-                                    prefixRoute="ult"
-                                />
-                            @endif
-                            @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
-                                <x-button-control-data 
-                                    :item="$item"
-                                    accessName="manage-penerimaan-berkas-ult"
-                                    prefixRoute="penerimaan-berkas-ult"
-                                    :showButton="!auth()->user()->hasPermission('manage-ult')"
-                                />
-                            @endif
+                            <x-button-control-data 
+                                :item="$item"
+                                accessName="manage-ult"
+                                prefixRoute="ult"
+                            />
                         </td>
                         <td></td>
                     </tr>

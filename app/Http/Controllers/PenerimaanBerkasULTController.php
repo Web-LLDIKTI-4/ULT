@@ -9,33 +9,33 @@ class PenerimaanBerkasULTController extends Controller
     public function index(Request $request)
     {
         $jenis_layanan = \App\Models\JenisLayanan::all();
-        $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian']);
-        $layananULT = $layananULT->where('dokumen', 'YA')->orderByDesc('created_at')->get();
+        $penerimaanBerkasULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian']);
+        $penerimaanBerkasULT = $penerimaanBerkasULT->where('dokumen', 'YA')->orderByDesc('created_at')->get();
 
-        return view('layanan-ult.index', compact('layananULT', 'jenis_layanan'));
+        return view('penerimaan-berkas-ult.index', compact('penerimaanBerkasULT', 'jenis_layanan'));
     }
 
     public function show(string $id)
     {
-        $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian'])->findOrFail($id);
-        $logs = \App\Models\LogLayananULT::where('layananultid', $layananULT->id)
+        $penerimaanBerkasULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian'])->findOrFail($id);
+        $logs = \App\Models\LogLayananULT::where('layananultid', $penerimaanBerkasULT->id)
             ->orderByDesc('created_at')
             ->get();
 
-        return view('layanan-ult.show', compact('layananULT', 'logs'));
+        return view('penerimaan-berkas-ult.show', compact('penerimaanBerkasULT', 'logs'));
     }
 
     public function updateStatusPenerimaanBerkasULT(string $id)
     {
-        $layananULT = \App\Models\LayananULT::findOrFail($id);
+        $penerimaanBerkasULT = \App\Models\LayananULT::findOrFail($id);
 
-        if ($layananULT->status_penerimaan_berkas === 'Belum Diterima') {
-            $layananULT->update([
+        if ($penerimaanBerkasULT->status_penerimaan_berkas === 'Belum Diterima') {
+            $penerimaanBerkasULT->update([
                 'status_penerimaan_berkas' => 'Sudah Diterima',
                 'tanggal_diterima' => now('Asia/Jakarta'),
             ]);
         } else {
-            $layananULT->update([
+            $penerimaanBerkasULT->update([
                 'status_penerimaan_berkas' => 'Belum Diterima',
                 'tanggal_diterima' => null,
             ]);
@@ -43,7 +43,7 @@ class PenerimaanBerkasULTController extends Controller
 
         // Create log entry
         \App\Models\LogLayananULT::create([
-            'layananultid' => $layananULT->id,
+            'layananultid' => $penerimaanBerkasULT->id,
             'userid' => auth()->user()->id,
             'activity' => 'updated',
             'description' => 'status penerimaan berkas telah diperbarui oleh '.auth()->user()->name.'.',

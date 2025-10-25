@@ -19,6 +19,13 @@ class JadwalKegiatanPimpinanController extends Controller
         return view('jadwal-kegiatan-pimpinan.index', compact('jadwal_kegiatan_pimpinan'));
     }
 
+    public function show(string $id)
+    {
+        $jadwal_kegiatan_pimpinan = \App\Models\JadwalKegiatanPimpinan::findOrFail($id);
+
+        return view('jadwal-kegiatan-pimpinan.show', compact('jadwal_kegiatan_pimpinan'));
+    }
+
     public function create()
     {
         return view('jadwal-kegiatan-pimpinan.create');

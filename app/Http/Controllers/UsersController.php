@@ -16,8 +16,8 @@ class UsersController extends Controller
 
         $users = \App\Models\User::with('roles')
             ->where('roleid', '!=', 6) // Exclude users with roleid 6 (PENGUSUL)
-            ->orderByDesc('created_at')
-            ->get();
+            ->get()
+            ->sortBy('roles.jenis_role');
 
         return view('users.index', compact('users', 'roles'));
     }
@@ -91,7 +91,7 @@ class UsersController extends Controller
             'status_account' => null,
         ]);
 
-        return redirect()->route('users.create')->with('success', 'User berhasil ditambahkan.');
+        return redirect()->route('users.index')->with('success', 'User berhasil ditambahkan.');
     }
 
     /**
@@ -192,7 +192,7 @@ class UsersController extends Controller
 
         $user->update($updateData);
 
-        return back()->with('success', 'User berhasil diperbarui.');
+        return redirect()->route('users.index')->with('success', 'User berhasil diperbarui.');
     }
 
     /**
@@ -214,7 +214,7 @@ class UsersController extends Controller
     {
         $user = \App\Models\User::findOrFail($id);
         if ($user->roles->id === 1) {
-            return redirect()->back()->withErrors(['error' => 'Tidak dapat menghapus Superadmin.']);
+            return redirect()->back()->with('error', 'Tidak dapat menghapus Superadmin.');
         }
 
         $user->delete();

@@ -6,27 +6,27 @@
         <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
             <table class="table table-borderless mb-4">
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Jenis Layanan</td>
+                    <td class="fw-bold" style="width: 300px;">Jenis Layanan</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $layananULT->jenis_layanan->nama_layanan }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Nama Tamu</td>
+                    <td class="fw-bold" style="width: 300px;">Nama Tamu</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $layananULT->nama }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Asal Tamu</td>
+                    <td class="fw-bold" style="width: 300px;">Asal Tamu</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $layananULT->nama_instansi ?? $layananULT->asal ?? '-' }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 200px;">Kategori Tamu</td>
+                    <td class="fw-bold" style="width: 200px;">Kategori Tamu</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ $layananULT->kategori_tamu->nama_kategori }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 200px;">Klasifikasi Layanan</td>
+                    <td class="fw-bold" style="width: 200px;">Klasifikasi Layanan</td>
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($layananULT->klasifikasi_layanan->isNotEmpty())
@@ -39,17 +39,17 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Tanggal</td>
+                    <td class="fw-bold" style="width: 300px;">Tanggal</td>
                     <td style="width: 10px;">:</td>
                     <td>{{ \Carbon\Carbon::parse($layananULT->tanggal)->translatedFormat('d F Y') }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Deskripsi Layanan</td>
+                    <td class="fw-bold" style="width: 300px;">Deskripsi Layanan</td>
                     <td style="width: 10px;">:</td>
                     <td>{!! format_text($layananULT->deskripsi_layanan) !!}</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 200px;">PIC Tim Kerja</td>
+                    <td class="fw-bold" style="width: 200px;">PIC Tim Kerja</td>
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($layananULT->tim_kerja->isNotEmpty())
@@ -62,10 +62,10 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Tindak Lanjut</td>
+                    <td class="fw-bold border-bottom-0 text-uppercase" style="width: 200px;">Proses Tindak Lanjut</td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Status Tindak Lanjut</td>
+                    <td class="fw-bold" style="width: 300px;">Status Tindak Lanjut</td>
                     <td style="width: 10px;">:</td>
                     <td>
                         @if($layananULT->statustindaklanjutid == 1)
@@ -76,21 +76,21 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="fw-semibold" style="width: 300px;">Deskripsi Tindak Lanjut</td>
+                    <td class="fw-bold" style="width: 300px;">Deskripsi Tindak Lanjut</td>
                     <td style="width: 10px;">:</td>
                     <td>{!! format_text($layananULT->deskripsi_tindaklanjut) !!}</td>
                 </tr>
                 @if ($layananULT->jenis_layanan->id == 1)
                     <tr>
-                        <td class="fw-semibold border-bottom-0" style="width: 200px;">Proses Pengaduan</td>
+                        <td class="fw-bold border-bottom-0 text-uppercase" style="width: 200px;">Proses Pengaduan</td>
                     </tr>
                     <tr>
-                        <td class="fw-semibold" style="width: 300px;">Deskripsi Pengaduan</td>
+                        <td class="fw-bold" style="width: 300px;">Deskripsi Pengaduan</td>
                         <td style="width: 10px;">:</td>
                         <td>{!! format_text($layananULT->deskripsi_pengaduan) !!}</td>
                     </tr>
                     <tr>
-                        <td class="fw-semibold" style="width: 300px;">Status Pengaduan</td>
+                        <td class="fw-bold" style="width: 300px;">Status Pengaduan</td>
                         <td style="width: 10px;">:</td>
                         <td>
                             @if($layananULT->statuspengaduanid == 1)
@@ -103,17 +103,17 @@
                     
                     @if ($layananULT->statuspengaduanid == 2)
                         <tr>
-                            <td class="fw-semibold" style="width: 300px;">Tanggal Penyelesaian Pengaduan</td>
+                            <td class="fw-bold" style="width: 300px;">Tanggal Penyelesaian Pengaduan</td>
                             <td style="width: 10px;">:</td>
                             <td>{{ \Carbon\Carbon::parse($layananULT->tanggal_penyelesaian_pengaduan)->translatedFormat('d F Y') }}</td>
                         </tr>
                         <tr>
-                            <td class="fw-semibold" style="width: 300px;">Rentang Waktu Penyelesaian</td>
+                            <td class="fw-bold" style="width: 300px;">Rentang Waktu Penyelesaian</td>
                             <td style="width: 10px;">:</td>
                             <td>{{ \Carbon\Carbon::parse($layananULT->tanggal)->diffInDays($layananULT->tanggal_penyelesaian_pengaduan) }} hari</td>
                         </tr>
                         <tr>
-                            <td class="fw-semibold" style="width: 300px;">Bukti Penyelesaian Pengaduan</td>
+                            <td class="fw-bold" style="width: 300px;">Bukti Penyelesaian Pengaduan</td>
                             <td style="width: 10px;">:</td>
                             <td>
                                 @if($layananULT->file_penyelesaian_list->isNotEmpty())
@@ -131,10 +131,10 @@
                 @endif
                 @if ($layananULT->dokumen == 'YA')
                     <tr>
-                        <td class="fw-semibold border-bottom-0" style="width: 200px;">Pemberkasan</td>
+                        <td class="fw-bold border-bottom-0 text-uppercase" style="width: 200px;">Pemberkasan</td>
                     </tr>
                     <tr>
-                        <td class="fw-semibold" style="width: 300px;">Status Penerimaan Berkas</td>
+                        <td class="fw-bold" style="width: 300px;">Status Penerimaan Berkas</td>
                         <td style="width: 10px;">:</td>
                         <td>
                             @if($layananULT->status_penerimaan_berkas == "Sudah Diterima")
@@ -146,7 +146,7 @@
                     </tr>
                     @if ($layananULT->tanggal_diterima)
                         <tr>
-                            <td class="fw-semibold" style="width: 300px;">Tanggal Berkas Diterima</td>
+                            <td class="fw-bold" style="width: 300px;">Tanggal Berkas Diterima</td>
                             <td style="width: 10px;">:</td>
                             <td>
                                 {{ \Carbon\Carbon::parse($layananULT->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB
@@ -154,17 +154,17 @@
                         </tr>
                     @endif
                     <tr>
-                        <td class="fw-semibold" style="width: 300px;">Nama Berkas</td>
+                        <td class="fw-bold" style="width: 300px;">Nama Berkas</td>
                         <td style="width: 10px;">:</td>
                         <td>{{ $layananULT->tanda_terima->nama_berkas }}</td>
                     </tr>
                     <tr>
-                        <td class="fw-semibold" style="width: 300px;">Jumlah Berkas</td>
+                        <td class="fw-bold" style="width: 300px;">Jumlah Berkas</td>
                         <td style="width: 10px;">:</td>
                         <td>{{ $layananULT->tanda_terima->jumlah_berkas }}</td>
                     </tr>
                     <tr>
-                        <td class="fw-semibold" style="width: 300px;">Lampiran</td>
+                        <td class="fw-bold" style="width: 300px;">Lampiran</td>
                         <td style="width: 10px;">:</td>
                         <td>{!! format_text($layananULT->tanda_terima->lampiran) !!}</td>
                     </tr>

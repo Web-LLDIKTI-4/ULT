@@ -42,6 +42,12 @@ class JadwalKegiatanController extends Controller
         return view('jadwal-kegiatan-tampil.index', compact('jadwal_kegiatan'));
     }
 
+    public function show(string $id)
+    {
+        $jadwalKegiatan = \App\Models\JadwalKegiatan::with('pj_kegiatan')->findOrFail($id);
+        return view('jadwal-kegiatan.show', compact('jadwalKegiatan'));
+    }
+
     /**
      * Show the form for creating a new resource.
      */
@@ -81,11 +87,6 @@ class JadwalKegiatanController extends Controller
 
         return redirect()->route('jadwal-kegiatan.data')->with('success', 'Jadwal kegiatan berhasil dibuat.');
     }
-
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id) {}
 
     /**
      * Show the form for editing the specified resource.

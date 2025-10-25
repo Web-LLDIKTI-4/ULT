@@ -152,6 +152,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permissions:manage-jadwal-kegiatan')->group(function () {
         Route::get('jadwal-kegiatan', [\App\Http\Controllers\JadwalKegiatanController::class, 'index'])->name('jadwal-kegiatan.index');
         Route::get('jadwal-kegiatan/data', [\App\Http\Controllers\JadwalKegiatanController::class, 'showAll'])->name('jadwal-kegiatan.data');
+        Route::get('jadwal-kegiatan/{id}/show', [\App\Http\Controllers\JadwalKegiatanController::class, 'show'])->name('jadwal-kegiatan.show');
         Route::get('jadwal-kegiatan/create', [\App\Http\Controllers\JadwalKegiatanController::class, 'create'])->name('jadwal-kegiatan.create');
         Route::post('jadwal-kegiatan/store', [\App\Http\Controllers\JadwalKegiatanController::class, 'store'])->name('jadwal-kegiatan.store');
         Route::get('jadwal-kegiatan/{id}/edit', [\App\Http\Controllers\JadwalKegiatanController::class, 'edit'])->name('jadwal-kegiatan.edit');
@@ -162,6 +163,7 @@ Route::middleware('auth')->group(function () {
     // Jadwal Kegiatan Pimpinan Management
     Route::middleware('permissions:manage-jadwal-kegiatan-pimpinan')->group(function () {
         Route::get('jadwal-kegiatan-pimpinan', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'index'])->name('jadwal-kegiatan-pimpinan.index');
+        Route::get('jadwal-kegiatan-pimpinan/{id}/show', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'show'])->name('jadwal-kegiatan-pimpinan.show');
         Route::get('jadwal-kegiatan-pimpinan/create', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'create'])->name('jadwal-kegiatan-pimpinan.create');
         Route::post('jadwal-kegiatan-pimpinan/store', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'store'])->name('jadwal-kegiatan-pimpinan.store');
         Route::get('jadwal-kegiatan-pimpinan/{id}/edit', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'edit'])->name('jadwal-kegiatan-pimpinan.edit');
