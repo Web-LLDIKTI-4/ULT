@@ -5,7 +5,7 @@
     <div class="card p-3">
         <x-header-button-data 
             :is_import="true"
-            :is_export="!auth()->user()->roleid == 1"
+            :is_export="auth()->user()->roleid == 1"
             :create_route="'panduan.create'" 
             :import_route="'panduan.import'"
             :title="'Import Data Panduan'"

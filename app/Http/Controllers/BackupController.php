@@ -45,7 +45,7 @@ class BackupController extends Controller
         // Optimasi memory dan execution time
         ini_set('memory_limit', '1G'); // Increase untuk database besar
         set_time_limit(600); // 10 menit untuk database sangat besar
-        
+
         // Disable query log untuk performa
         DB::connection()->disableQueryLog();
 
@@ -94,7 +94,8 @@ class BackupController extends Controller
             return redirect()->route('backup.index')->with('error', 'Gagal membuat backup atau backup kosong');
 
         } catch (\Exception $e) {
-            logger()->error('Backup creation error: ' . $e->getMessage());
+            logger()->error('Backup creation error: '.$e->getMessage());
+
             return redirect()->route('backup.index')->with('error', 'Gagal membuat backup: '.$e->getMessage());
         }
     }
@@ -166,11 +167,12 @@ class BackupController extends Controller
 
             if ($returnVar === 0 && file_exists($sqlBackupPath) && filesize($sqlBackupPath) > 100) {
                 // Clean up any warning messages that might have leaked into the file
-                logger()->info('Cleaning backup file: ' . $sqlBackupPath);
+                logger()->info('Cleaning backup file: '.$sqlBackupPath);
                 $this->cleanBackupFile($sqlBackupPath);
-                
+
                 if ($this->compressBackupGzip($sqlBackupPath, $compressedBackupPath)) {
                     unlink($sqlBackupPath);
+
                     return true;
                 }
             }
@@ -191,11 +193,12 @@ class BackupController extends Controller
 
             if ($returnVar === 0 && file_exists($sqlBackupPath) && filesize($sqlBackupPath) > 100) {
                 // Clean up any warning messages
-                logger()->info('Cleaning backup file: ' . $sqlBackupPath);
+                logger()->info('Cleaning backup file: '.$sqlBackupPath);
                 $this->cleanBackupFile($sqlBackupPath);
-                
+
                 if ($this->compressBackupGzip($sqlBackupPath, $compressedBackupPath)) {
                     unlink($sqlBackupPath);
+
                     return true;
                 }
             }
@@ -239,25 +242,25 @@ class BackupController extends Controller
      */
     private function cleanBackupFile($filePath)
     {
-        if (!file_exists($filePath)) {
+        if (! file_exists($filePath)) {
             return false;
         }
 
-        $tempFile = $filePath . '.tmp';
+        $tempFile = $filePath.'.tmp';
         $sourceFile = fopen($filePath, 'r');
         $targetFile = fopen($tempFile, 'w');
-        
-        if (!$sourceFile || !$targetFile) {
+
+        if (! $sourceFile || ! $targetFile) {
             return false;
         }
 
         $inCreateTable = false;
         $previousLineEmpty = false;
-        
+
         // Streaming line by line untuk memory efficiency
         while (($line = fgets($sourceFile)) !== false) {
             $trimmed = trim($line);
-            
+
             // Skip warning lines (fastest checks first)
             if (
                 strpos($line, 'mysqldump:') !== false ||
@@ -268,25 +271,25 @@ class BackupController extends Controller
             ) {
                 continue;
             }
-            
+
             // Track CREATE TABLE state
             if (stripos($trimmed, 'CREATE TABLE') === 0) {
                 $inCreateTable = true;
             }
-            
+
             // Skip orphaned character_set_client in CREATE TABLE
-            if ($inCreateTable && 
-                strpos($line, '/*!40101 SET character_set_client') !== false && 
+            if ($inCreateTable &&
+                strpos($line, '/*!40101 SET character_set_client') !== false &&
                 strpos($trimmed, 'CREATE TABLE') === false &&
-                !preg_match('/\);\s*$/', $trimmed)) {
+                ! preg_match('/\);\s*$/', $trimmed)) {
                 continue;
             }
-            
+
             // Detect end of CREATE TABLE
             if ($inCreateTable && preg_match('/\).*;/', $trimmed)) {
                 $inCreateTable = false;
             }
-            
+
             // Handle empty lines (prevent multiple consecutive)
             if (empty($trimmed)) {
                 if ($previousLineEmpty) {
@@ -296,26 +299,27 @@ class BackupController extends Controller
             } else {
                 $previousLineEmpty = false;
             }
-            
+
             // Write valid line
             fwrite($targetFile, $line);
         }
-        
+
         fclose($sourceFile);
         fclose($targetFile);
-        
+
         // Replace original with cleaned file
         if (file_exists($tempFile) && filesize($tempFile) > 100) {
             unlink($filePath);
             rename($tempFile, $filePath);
+
             return true;
         }
-        
+
         // Cleanup temp file if something went wrong
         if (file_exists($tempFile)) {
             unlink($tempFile);
         }
-        
+
         return false;
     }
 
@@ -331,7 +335,7 @@ class BackupController extends Controller
 
             // Open file for streaming write (memory efficient)
             $sqlFile = fopen($sqlBackupPath, 'w');
-            if (!$sqlFile) {
+            if (! $sqlFile) {
                 return false;
             }
 
@@ -371,11 +375,11 @@ class BackupController extends Controller
                         // Optimasi: chunk size lebih besar untuk efisiensi, tapi batch insert lebih kecil
                         $chunkSize = 1000; // Read 1000 rows at a time
                         $batchSize = 100;  // Insert 100 rows per statement
-                        
+
                         DB::table($tableName)->orderBy(DB::raw('1'))->chunk($chunkSize, function ($rows) use ($sqlFile, $tableName, $batchSize) {
                             $batch = [];
                             $batchCount = 0;
-                            
+
                             foreach ($rows as $row) {
                                 $rowData = array_map(function ($value) {
                                     if ($value === null) {
@@ -383,12 +387,13 @@ class BackupController extends Controller
                                     }
                                     // Optimasi: gunakan addslashes yang lebih cepat untuk kebanyakan kasus
                                     $value = addslashes((string) $value);
+
                                     return "'{$value}'";
                                 }, (array) $row);
-                                
+
                                 $batch[] = '('.implode(',', $rowData).')';
                                 $batchCount++;
-                                
+
                                 // Write batch when reaching batch size
                                 if ($batchCount >= $batchSize) {
                                     fwrite($sqlFile, "INSERT INTO `{$tableName}` VALUES\n");
@@ -397,9 +402,9 @@ class BackupController extends Controller
                                     $batchCount = 0;
                                 }
                             }
-                            
+
                             // Write remaining batch
-                            if (!empty($batch)) {
+                            if (! empty($batch)) {
                                 fwrite($sqlFile, "INSERT INTO `{$tableName}` VALUES\n");
                                 fwrite($sqlFile, implode(",\n", $batch).";\n\n");
                             }
@@ -407,7 +412,8 @@ class BackupController extends Controller
                     }
 
                 } catch (\Exception $e) {
-                    logger()->warning("Skipping table {$tableName}: " . $e->getMessage());
+                    logger()->warning("Skipping table {$tableName}: ".$e->getMessage());
+
                     continue;
                 }
             }
@@ -416,20 +422,22 @@ class BackupController extends Controller
             fclose($sqlFile);
 
             // Validate file was created
-            if (!file_exists($sqlBackupPath) || filesize($sqlBackupPath) < 100) {
+            if (! file_exists($sqlBackupPath) || filesize($sqlBackupPath) < 100) {
                 return false;
             }
 
             // Compress with optimized method
             if ($this->compressBackupGzip($sqlBackupPath, $compressedBackupPath)) {
                 unlink($sqlBackupPath);
+
                 return true;
             }
 
             return false;
 
         } catch (\Exception $e) {
-            logger()->error('Backup alternative error: ' . $e->getMessage());
+            logger()->error('Backup alternative error: '.$e->getMessage());
+
             return false;
         }
     }
@@ -449,12 +457,13 @@ class BackupController extends Controller
             $gzipFile = gzopen($compressedPath, 'wb9');
             if (! $gzipFile) {
                 fclose($sourceFile);
+
                 return false;
             }
 
             // Optimasi: buffer lebih besar untuk file besar (64KB chunks)
             $bufferSize = 65536; // 64KB - optimal untuk kebanyakan sistem
-            
+
             while (! feof($sourceFile)) {
                 $chunk = fread($sourceFile, $bufferSize);
                 if ($chunk === false) {
@@ -471,7 +480,8 @@ class BackupController extends Controller
             return $success;
 
         } catch (\Exception $e) {
-            logger()->error('Compression error: ' . $e->getMessage());
+            logger()->error('Compression error: '.$e->getMessage());
+
             return false;
         }
     }
@@ -529,22 +539,22 @@ class BackupController extends Controller
     {
         // Session is closed by StatelessDownload middleware
         // Auth is checked by middleware, so user is guaranteed to be authenticated
-        
+
         // Optimize PHP settings for file downloads
         ini_set('output_buffering', '4096');
         ini_set('implicit_flush', 'Off');
         ini_set('max_execution_time', '300');
-        
+
         try {
             $filename = urldecode($filename);
             $filepath = storage_path('app/backups/'.$filename);
-            
-            if (!file_exists($filepath)) {
+
+            if (! file_exists($filepath)) {
                 abort(404, 'File tidak ditemukan');
             }
-            
+
             $filesize = filesize($filepath);
-            
+
             // Use standard download for all files - simple and fast
             return response()->download($filepath, $filename, [
                 'Content-Type' => 'application/octet-stream',
@@ -552,10 +562,10 @@ class BackupController extends Controller
                 'Cache-Control' => 'no-cache, must-revalidate',
                 'Pragma' => 'public',
             ]);
-            
+
         } catch (\Exception $e) {
-            logger()->error('Download error: ' . $e->getMessage());
-            abort(500, 'Download error: ' . $e->getMessage());
+            logger()->error('Download error: '.$e->getMessage());
+            abort(500, 'Download error: '.$e->getMessage());
         }
     }
 
@@ -573,28 +583,28 @@ class BackupController extends Controller
             // Validate file exists
             if (! file_exists($filepath)) {
                 logger()->warning('File not found');
-                
+
                 if ($request->expectsJson()) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'File backup tidak ditemukan.'
+                        'message' => 'File backup tidak ditemukan.',
                     ], 404);
                 }
-                
+
                 return back()->with('error', 'File backup tidak ditemukan.');
             }
 
             // Validate file is writable
             if (! is_writable($filepath)) {
                 logger()->error('File not writable');
-                
+
                 if ($request->expectsJson()) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'File backup tidak dapat dihapus (permission denied).'
+                        'message' => 'File backup tidak dapat dihapus (permission denied).',
                     ], 403);
                 }
-                
+
                 return back()->with('error', 'File backup tidak dapat dihapus (permission denied).');
             }
 
@@ -603,38 +613,38 @@ class BackupController extends Controller
 
             if ($deleted) {
                 logger()->info('Delete success: '.$filename);
-                
+
                 if ($request->expectsJson()) {
                     return response()->json([
                         'success' => true,
-                        'message' => 'File backup berhasil dihapus.'
+                        'message' => 'File backup berhasil dihapus.',
                     ]);
                 }
-                
+
                 return back()->with('success', 'File backup berhasil dihapus.');
             }
 
             logger()->error('Delete failed');
-            
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Gagal menghapus file backup.'
+                    'message' => 'Gagal menghapus file backup.',
                 ], 500);
             }
-            
+
             return back()->with('error', 'Gagal menghapus file backup.');
 
         } catch (\Exception $e) {
             logger()->error('Delete exception: '.$e->getMessage());
-            
+
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Gagal menghapus file backup: '.$e->getMessage()
+                    'message' => 'Gagal menghapus file backup: '.$e->getMessage(),
                 ], 500);
             }
-            
+
             return back()->with('error', 'Gagal menghapus file backup: '.$e->getMessage());
         }
     }
