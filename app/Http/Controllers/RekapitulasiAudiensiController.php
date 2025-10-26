@@ -127,7 +127,7 @@ class RekapitulasiAudiensiController extends Controller
 
     public function importRekapAudiensi(Request $request)
     {
-        $request->validate([
+        $validator = \Validator::make($request->all(), [
             'file' => 'required|mimes:xlsx|max:2048',
         ], [
             'file.required' => 'File wajib diunggah.',
@@ -135,21 +135,44 @@ class RekapitulasiAudiensiController extends Controller
             'file.max' => 'Ukuran file maksimal 2MB.',
         ]);
 
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Validasi gagal',
+                'errors' => $validator->errors()->all(),
+            ], 422);
+        }
+
         try {
-            \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\RekapitulasiAudiensiImport, $request->file('file'));
+            $import = new \App\Imports\RekapitulasiAudiensiImport(auth()->id());
+            \Maatwebsite\Excel\Facades\Excel::import($import, $request->file('file'));
+
             $rekap = \App\Models\RekapitulasiAudiensi::with('user')->get();
 
             return response()->json([
                 'success' => true,
-                'message' => 'Data audiensi berhasil diimpor.',
+                'message' => "Data audiensi berhasil diimpor. Total: {$import->getImportedCount()} baris.",
+                'imported_count' => $import->getImportedCount(),
                 'rekap' => $rekap,
             ]);
         } catch (\Exception $e) {
-            $errorDetail = $e->getMessage();
+            \Log::error('Import rekapitulasi audiensi error: '.$e->getMessage());
+
+            $errorMessage = $e->getMessage();
+            $errors = [];
+
+            if (strpos($errorMessage, 'Terjadi kesalahan import:') === 0) {
+                $lines = explode("\n", $errorMessage);
+                array_shift($lines);
+                $errors = array_filter($lines);
+            } else {
+                $errors = [$errorMessage];
+            }
 
             return response()->json([
                 'success' => false,
-                'message' => $errorDetail,
+                'message' => 'Import gagal',
+                'errors' => $errors,
             ], 422);
         }
     }
@@ -158,6 +181,6 @@ class RekapitulasiAudiensiController extends Controller
     {
         $filters = $request->only(['query']);
 
-        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\RekapitulasiAudiensiExport(auth()->user(), $filters), 'rekapitulasi_audiensi.xlsx');
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\RekapitulasiAudiensiExport(auth()->user(), $filters), 'rekapitulasi_audiensi_'.date('d-m-Y-His').'.xlsx');
     }
 }

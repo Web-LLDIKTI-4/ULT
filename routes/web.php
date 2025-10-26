@@ -94,10 +94,16 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:1')->group(function () {
         Route::get('backup', [\App\Http\Controllers\BackupController::class, 'index'])->name('backup.index');
         Route::post('backup/create', [\App\Http\Controllers\BackupController::class, 'create'])->name('backup.create');
-        Route::get('backup/download/{filename}', [\App\Http\Controllers\BackupController::class, 'download'])->name('backup.download');
-        Route::get('backup/extract/{filename}', [\App\Http\Controllers\BackupController::class, 'extract'])->name('backup.extract');
-        Route::delete('backup/{filename}', [\App\Http\Controllers\BackupController::class, 'destroy'])->name('backup.destroy');
+        Route::get('backup/download/{filename}', [\App\Http\Controllers\BackupController::class, 'download'])
+            ->name('backup.download')
+            ->where('filename', '.*');
+        Route::get('backup/extract/{filename}', [\App\Http\Controllers\BackupController::class, 'extract'])->name('backup.extract')->where('filename', '.*');
+        Route::delete('backup/{filename}', [\App\Http\Controllers\BackupController::class, 'destroy'])->name('backup.destroy')->where('filename', '.*');
     });
+});
+
+//  Route yang dapat diakses jika user sudah login (continued)
+Route::middleware('auth')->group(function () {
 
     // Logout Route
     Route::post('logout', [\App\Http\Controllers\AuthController::class, 'logout'])->name('logout');

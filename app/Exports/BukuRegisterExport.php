@@ -5,12 +5,16 @@ namespace App\Exports;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithHeadings, WithMapping, WithStyles
+class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping, WithStyles
 {
     protected Authenticatable $user;
 
@@ -84,39 +88,103 @@ class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithHeadings
             $row->kategori_informasi->nama_kategori_informasi ?? '',
             $row->informasi_yang_diminta,
             $row->tujuan_permintaan_informasi,
-            $row->tanggal_permintaan_informasi,
-            $row->tanggal_tanggapan_permohonan,
-            $row->tanggal_penerimaan_keberatan,
+            \Carbon\Carbon::parse($row->tanggal_permintaan_informasi)->format('d-m-Y'),
+            \Carbon\Carbon::parse($row->tanggal_tanggapan_permohonan)->format('d-m-Y'),
+            \Carbon\Carbon::parse($row->tanggal_penerimaan_keberatan)->format('d-m-Y'),
             $row->alasan_pengajuan_keberatan,
-            $row->tanggal_pemberian_dan_tanggapan,
+            optional($row)->tanggal_pemberian_dan_tanggapan ? \Carbon\Carbon::parse($row->tanggal_pemberian_dan_tanggapan)->format('d-m-Y') : '',
             $row->komisi_informasi,
             $row->ptun_banding,
             $row->ma_kasasi,
         ];
     }
 
+    /**
+     * Apply styles to worksheet
+     *
+     * @return array
+     */
     public function styles(Worksheet $sheet)
     {
-        // Header: bold, center, background color
         $headerRange = 'A1:P1';
-        $sheet->getStyle($headerRange)->getFont()->setBold(true);
-        $sheet->getStyle($headerRange)->getAlignment()->setHorizontal('center');
-        $sheet->getStyle($headerRange)->getFill()->setFillType(\PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID)
-            ->getStartColor()->setARGB('FFD700'); // Gold background
+        $highestRow = $sheet->getHighestRow();
+        $dataRange = "A1:P{$highestRow}";
 
-        // Kolom nomor rata tengah
-        $lastRow = $sheet->getHighestRow();
-        $sheet->getStyle('A2:A'.$lastRow)->getAlignment()->setHorizontal('center');
-
-        return [
-            $headerRange => [
-                'font' => ['bold' => true],
-                'alignment' => ['horizontal' => 'center'],
-                'fill' => [
-                    'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
-                    'startColor' => ['argb' => 'FFD700'],
+        // Header styles: bold, centered, with background color
+        $sheet->getStyle($headerRange)->applyFromArray([
+            'font' => [
+                'bold' => true,
+                'color' => ['rgb' => 'FFFFFF'],
+                'size' => 11,
+            ],
+            'fill' => [
+                'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID,
+                'startColor' => ['rgb' => '4472C4'],
+            ],
+            'alignment' => [
+                'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER,
+                'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER,
+                'wrapText' => true,
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => '000000'],
                 ],
             ],
+        ]);
+
+        // Data rows borders
+        if ($highestRow > 1) {
+            $sheet->getStyle($dataRange)->applyFromArray([
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        'color' => ['rgb' => 'CCCCCC'],
+                    ],
+                ],
+            ]);
+        }
+
+        return [];
+    }
+
+    /**
+     * Register events for additional worksheet formatting
+     */
+    public function registerEvents(): array
+    {
+        return [
+            AfterSheet::class => function (AfterSheet $event) {
+                $sheet = $event->sheet->getDelegate();
+                $highestRow = $sheet->getHighestRow();
+
+                // Set header row height
+                $sheet->getRowDimension(1)->setRowHeight(30);
+
+                // Center align No column for all data rows
+                if ($highestRow > 1) {
+                    $sheet->getStyle("A2:A{$highestRow}")
+                        ->getAlignment()
+                        ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+                    // Wrap text for long content columns
+                    $sheet->getStyle("G2:H{$highestRow}")
+                        ->getAlignment()
+                        ->setWrapText(true);
+                    $sheet->getStyle("L2:L{$highestRow}")
+                        ->getAlignment()
+                        ->setWrapText(true);
+
+                    // Vertical center alignment for all data
+                    $sheet->getStyle("A2:P{$highestRow}")
+                        ->getAlignment()
+                        ->setVertical(Alignment::VERTICAL_CENTER);
+                }
+
+                // Freeze first row (header)
+                $sheet->freezePane('A2');
+            },
         ];
     }
 }

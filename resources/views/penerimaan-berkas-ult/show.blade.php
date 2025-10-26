@@ -190,7 +190,7 @@
             </table>
             
             <x-button-control-show 
-                :item="$item"
+                :item="$penerimaanBerkasULT"
                 accessName="manage-penerimaan-berkas-ult"
                 prefixRoute="penerimaan-berkas-ult"
             />

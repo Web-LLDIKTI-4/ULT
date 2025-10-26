@@ -4,7 +4,7 @@
     <x-alert />
     
     @if(env('SYNC_TO_PRODUCTION', false))
-    <div class="alert alert-success alert-dismissible fade show mb-3" role="alert">
+    <div class="alert alert-success alert-dismissible fade show d-flex align-items-start mb-4" role="alert">
         <div class="d-flex align-items-center">
             <i class="ti ti-cloud-check me-2 fs-4"></i>
             <div>
@@ -12,7 +12,7 @@
                 <p class="mb-0 small">Semua perubahan antrian otomatis tersinkronisasi ke database production</p>
             </div>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
     </div>
     @endif
 

@@ -190,7 +190,7 @@
             </table>
             
             <x-button-control-show 
-                :item="$item"
+                :item="$layananULT"
                 accessName="manage-ult"
                 prefixRoute="ult"
             />

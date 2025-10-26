@@ -3,21 +3,38 @@
 namespace App\Imports;
 
 use App\Models\Panduan;
-use Maatwebsite\Excel\Concerns\ToModel;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Illuminate\Support\Collection;
 
-class PanduanImport implements ToModel, WithHeadingRow
+/**
+ * Import Panduan
+ * 
+ * Header columns from Export (must match):
+ * - judul, deskripsi
+ */
+class PanduanImport extends BaseImport
 {
     /**
-    * @param array $row
-    *
-    * @return \Illuminate\Database\Eloquent\Model|null
-    */
-    public function model(array $row)
+     * Process individual row
+     */
+    protected function processRow(Collection $row): void
     {
-        return new Panduan([
-            'judul' => $row['judul'],
-            'deskripsi' => $row['deskripsi'],
+        // Extract data with flexible column name matching
+        $judul = $this->colString($row, ['judul', 'Judul']);
+        $deskripsi = $this->colString($row, ['deskripsi', 'Deskripsi']);
+
+        // Validate required fields
+        $this->validateRequired([
+            'judul' => $judul,
+            'deskripsi' => $deskripsi,
+        ], [
+            'judul' => 'Judul',
+            'deskripsi' => 'Deskripsi',
+        ]);
+
+        // Create record
+        Panduan::create([
+            'judul' => $judul,
+            'deskripsi' => $deskripsi,
         ]);
     }
 }

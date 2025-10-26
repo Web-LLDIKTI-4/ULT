@@ -4,10 +4,13 @@ namespace App\Exports;
 
 use App\Models\PengajuanAudiensi;
 use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\WithHeadings;
-use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithEvents;
+use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 class PengajuanExport implements FromCollection, WithHeadings, ShouldAutoSize, WithEvents
 {
@@ -79,24 +82,82 @@ class PengajuanExport implements FromCollection, WithHeadings, ShouldAutoSize, W
         });
     }
 
+    /**
+     * Register events for additional worksheet formatting
+     *
+     * @return array
+     */
     public function registerEvents(): array
     {
         return [
-            AfterSheet::class => function(AfterSheet $event) {
+            AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
                 $highestRow = $sheet->getHighestRow();
-                // Header style
-                $sheet->getStyle('A1:I1')->applyFromArray([
-                    'font' => [ 'bold' => true ],
-                    'alignment' => [ 'horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER, 'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER ],
-                    'fill' => [ 'fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'startColor' => ['argb' => 'FFE2EFDA'] ],
-                    'borders' => [ 'allBorders' => [ 'borderStyle' => \PhpOffice\PhpSpreadsheet\Style\Border::BORDER_THIN ]]
+                $headerRange = 'A1:I1';
+                $dataRange = "A1:I{$highestRow}";
+
+                // Header styles: bold, centered, with background color
+                $sheet->getStyle($headerRange)->applyFromArray([
+                    'font' => [
+                        'bold' => true,
+                        'color' => ['rgb' => 'FFFFFF'],
+                        'size' => 11,
+                    ],
+                    'fill' => [
+                        'fillType' => Fill::FILL_SOLID,
+                        'startColor' => ['rgb' => '4472C4'],
+                    ],
+                    'alignment' => [
+                        'horizontal' => Alignment::HORIZONTAL_CENTER,
+                        'vertical' => Alignment::VERTICAL_CENTER,
+                        'wrapText' => true,
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            'color' => ['rgb' => '000000'],
+                        ],
+                    ],
                 ]);
-                // Center number column
-                $sheet->getStyle("A2:A{$highestRow}")->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
-                // Auto wrap for text columns (optional for long description)
-                $sheet->getStyle("D2:D{$highestRow}")->getAlignment()->setWrapText(true);
-            }
+
+                // Data rows borders
+                if ($highestRow > 1) {
+                    $sheet->getStyle($dataRange)->applyFromArray([
+                        'borders' => [
+                            'allBorders' => [
+                                'borderStyle' => Border::BORDER_THIN,
+                                'color' => ['rgb' => 'CCCCCC'],
+                            ],
+                        ],
+                    ]);
+                }
+
+                // Set header row height
+                $sheet->getRowDimension(1)->setRowHeight(30);
+
+                // Center align No column for all data rows
+                if ($highestRow > 1) {
+                    $sheet->getStyle("A2:A{$highestRow}")
+                        ->getAlignment()
+                        ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+                    // Wrap text for long content columns
+                    $sheet->getStyle("D2:E{$highestRow}")
+                        ->getAlignment()
+                        ->setWrapText(true);
+                    $sheet->getStyle("I2:I{$highestRow}")
+                        ->getAlignment()
+                        ->setWrapText(true);
+
+                    // Vertical center alignment for all data
+                    $sheet->getStyle("A2:I{$highestRow}")
+                        ->getAlignment()
+                        ->setVertical(Alignment::VERTICAL_CENTER);
+                }
+
+                // Freeze first row (header)
+                $sheet->freezePane('A2');
+            },
         ];
     }
 }

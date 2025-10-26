@@ -4,37 +4,55 @@ namespace App\Exports;
 
 use App\Models\RekapitulasiAudiensi;
 use Maatwebsite\Excel\Concerns\FromCollection;
+use Maatwebsite\Excel\Concerns\ShouldAutoSize;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithStyles;
+use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
-class RekapitulasiAudiensiExport implements \Maatwebsite\Excel\Concerns\WithEvents, FromCollection, WithHeadings, WithStyles
+class RekapitulasiAudiensiExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithStyles
 {
+    /**
+     * Retrieve collection of data for export
+     *
+     * @return \Illuminate\Support\Collection
+     */
     public function collection()
     {
-        $data = RekapitulasiAudiensi::with('user')->get();
+        $data = RekapitulasiAudiensi::with('user')
+            ->orderBy('created_at', 'desc')
+            ->get();
+
         $rows = [];
         $no = 1;
+
         foreach ($data as $item) {
             $rows[] = [
-                'nomor' => $no++,
-                'user_name' => $item->user ? $item->user->name : '',
-                'nama_tamu' => $item->nama_tamu,
-                'asal_tamu' => $item->asal_tamu,
-                'kontak' => $item->kontak,
-                'tanggal_audiensi' => $item->tanggal_audiensi,
-                'hasil' => $item->hasil,
-                'catatan' => $item->catatan,
+                $no++,
+                $item->user ? $item->user->name : '',
+                $item->nama_tamu,
+                $item->asal_tamu,
+                $item->kontak,
+                \Carbon\Carbon::parse($item->tanggal_audiensi)->format('d-m-Y'),
+                $item->hasil,
+                $item->catatan,
             ];
         }
 
         return collect($rows);
     }
 
+    /**
+     * Define column headings
+     */
     public function headings(): array
     {
         return [
-            'No.',
+            'No',
             'Nama Sekretaris',
             'Nama Tamu',
             'Asal Tamu',
@@ -45,35 +63,90 @@ class RekapitulasiAudiensiExport implements \Maatwebsite\Excel\Concerns\WithEven
         ];
     }
 
+    /**
+     * Apply styles to worksheet
+     *
+     * @return array
+     */
     public function styles(Worksheet $sheet)
     {
-        $cellRange = 'A1:H1';
-        $sheet->getStyle($cellRange)->getFont()->setBold(true);
-        $sheet->getStyle($cellRange)->getAlignment()->setHorizontal('center');
-        $sheet->getStyle($cellRange)->getFill()->setFillType('solid')->getStartColor()->setRGB('D9E1F2');
-        // Center align for Nomor column
-        $sheet->getStyle('A')->getAlignment()->setHorizontal('center');
+        $headerRange = 'A1:H1';
+        $highestRow = $sheet->getHighestRow();
+        $dataRange = "A1:H{$highestRow}";
 
-        return [
-            1 => ['font' => ['bold' => true]],
-        ];
+        // Header styles: bold, centered, with background color
+        $sheet->getStyle($headerRange)->applyFromArray([
+            'font' => [
+                'bold' => true,
+                'color' => ['rgb' => 'FFFFFF'],
+                'size' => 11,
+            ],
+            'fill' => [
+                'fillType' => Fill::FILL_SOLID,
+                'startColor' => ['rgb' => '4472C4'],
+            ],
+            'alignment' => [
+                'horizontal' => Alignment::HORIZONTAL_CENTER,
+                'vertical' => Alignment::VERTICAL_CENTER,
+                'wrapText' => true,
+            ],
+            'borders' => [
+                'allBorders' => [
+                    'borderStyle' => Border::BORDER_THIN,
+                    'color' => ['rgb' => '000000'],
+                ],
+            ],
+        ]);
+
+        // Data rows borders
+        if ($highestRow > 1) {
+            $sheet->getStyle($dataRange)->applyFromArray([
+                'borders' => [
+                    'allBorders' => [
+                        'borderStyle' => Border::BORDER_THIN,
+                        'color' => ['rgb' => 'CCCCCC'],
+                    ],
+                ],
+            ]);
+        }
+
+        return [];
     }
 
+    /**
+     * Register events for additional worksheet formatting
+     */
     public function registerEvents(): array
     {
         return [
-            \Maatwebsite\Excel\Events\AfterSheet::class => function (\Maatwebsite\Excel\Events\AfterSheet $event) {
-                $sheet = $event->sheet;
-                $sheet->getDelegate()->getColumnDimension('A')->setWidth(8);    // Nomor
-                $sheet->getDelegate()->getColumnDimension('B')->setWidth(20);   // User Name
-                $sheet->getDelegate()->getColumnDimension('C')->setWidth(20);   // Nama Tamu
-                $sheet->getDelegate()->getColumnDimension('D')->setWidth(20);   // Asal Tamu
-                $sheet->getDelegate()->getColumnDimension('E')->setWidth(18);   // Kontak
-                $sheet->getDelegate()->getColumnDimension('F')->setWidth(16);   // Tanggal Audiensi
-                $sheet->getDelegate()->getColumnDimension('G')->setWidth(25);   // Hasil
-                $sheet->getDelegate()->getColumnDimension('H')->setWidth(30);   // Catatan
-                // Center align for Nomor column
-                $sheet->getDelegate()->getStyle('A:A')->getAlignment()->setHorizontal('center');
+            AfterSheet::class => function (AfterSheet $event) {
+                $sheet = $event->sheet->getDelegate();
+                $highestRow = $sheet->getHighestRow();
+
+                // Set header row height
+                $sheet->getRowDimension(1)->setRowHeight(30);
+
+                // Center align No column for all data rows
+                if ($highestRow > 1) {
+                    $sheet->getStyle("A2:A{$highestRow}")
+                        ->getAlignment()
+                        ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+                }
+
+                // Wrap text for long content columns
+                if ($highestRow > 1) {
+                    $sheet->getStyle("G2:H{$highestRow}")
+                        ->getAlignment()
+                        ->setWrapText(true);
+
+                    // Vertical center alignment for all data
+                    $sheet->getStyle("A2:H{$highestRow}")
+                        ->getAlignment()
+                        ->setVertical(Alignment::VERTICAL_CENTER);
+                }
+
+                // Freeze first row (header)
+                $sheet->freezePane('A2');
             },
         ];
     }

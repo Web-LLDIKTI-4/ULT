@@ -58,14 +58,18 @@
                         <td>{{ \Carbon\Carbon::parse($item['created_at'])->translatedFormat('d F Y, H:i') }} WIB</td>
                         <td>
                             <div class="d-flex gap-2 justify-content-start justify-content-md-center align-items-center">
-                                <x-button type="button" class="btn-secondary text-white btn-sm" onclick="window.location.href='{{ route('backup.download', $item['filename']) }}'" title="Download Backup">
+                                <x-button 
+                                    type="button" 
+                                    class="btn-secondary text-white btn-sm btn-download" 
+                                    data-filename="{{ $item['filename'] }}"
+                                    title="Download Backup"
+                                >
                                     <i class="ti ti-download"></i>
                                 </x-button>
                                 <x-button 
                                     type="button" 
-                                    class="btn-danger text-white btn-sm"  
-                                    data-bs-toggle="modal" 
-                                    data-bs-target="#modalDataDelete{{ $loop->index }}"
+                                    class="btn-danger text-white btn-sm btn-delete"  
+                                    data-filename="{{ $item['filename'] }}"
                                     title="Hapus Backup"
                                 >
                                     <i class="ti ti-trash"></i>
@@ -80,8 +84,104 @@
         </div>
     </div>
 
-    {{-- Modal Array --}}
-    @foreach ($backups as $item)
-        <x-modal-delete id="modalDataDelete{{ $loop->index }}" url_route="{{ route('backup.destroy', $item['filename']) }}" />
-    @endforeach
+    {{-- JavaScript for AJAX Download and Delete --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Download Button Handler
+            document.querySelectorAll('.btn-download').forEach(button => {
+                button.addEventListener('click', function() {
+                    const filename = this.getAttribute('data-filename');
+                    const url = '{{ route("backup.download", ["filename" => ":filename"]) }}'.replace(':filename', filename);
+                    
+                    // Show loading state
+                    const originalHTML = this.innerHTML;
+                    this.innerHTML = '<i class="ti ti-loader-2 ti-spin"></i>';
+                    this.disabled = true;
+                    
+                    // Download via AJAX
+                    fetch(url)
+                        .then(response => {
+                            if (!response.ok) {
+                                throw new Error('Download failed');
+                            }
+                            return response.blob();
+                        })
+                        .then(blob => {
+                            // Create download link
+                            const url = window.URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = filename;
+                            document.body.appendChild(a);
+                            a.click();
+                            window.URL.revokeObjectURL(url);
+                            document.body.removeChild(a);
+                            
+                            // Reset button
+                            this.innerHTML = originalHTML;
+                            this.disabled = false;
+                        })
+                        .catch(error => {
+                            // Reset button
+                            this.innerHTML = originalHTML;
+                            this.disabled = false;
+                            console.log(error);
+                            // Show error
+                            alert('Gagal mendownload file backup');
+                        });
+                });
+            });
+            
+            // Delete Button Handler
+            document.querySelectorAll('.btn-delete').forEach(button => {
+                button.addEventListener('click', function() {
+                    const filename = this.getAttribute('data-filename');
+                    const url = '{{ route("backup.destroy", ["filename" => ":filename"]) }}'.replace(':filename', filename);
+                    
+                    // Show confirmation
+                    if (!confirm(`Apakah Anda yakin ingin menghapus file backup "${filename}"?\n\nFile akan dihapus permanen.`)) {
+                        return;
+                    }
+                    
+                    // Show loading state
+                    const originalHTML = this.innerHTML;
+                    this.innerHTML = '<i class="ti ti-loader-2 ti-spin"></i>';
+                    this.disabled = true;
+                    
+                    // Delete via AJAX
+                    fetch(url, {
+                        method: 'DELETE',
+                        headers: {
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+                            'Accept': 'application/json',
+                            'Content-Type': 'application/json'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            alert('File backup berhasil dihapus');
+                            // Reload page to update list
+                            window.location.reload();
+                        } else {
+                            // Reset button
+                            this.innerHTML = originalHTML;
+                            this.disabled = false;
+                            
+                            alert(data.message || 'Gagal menghapus file backup');
+                        }
+                    })
+                    .catch(error => {
+                        // Reset button
+                        this.innerHTML = originalHTML;
+                        this.disabled = false;
+                        
+                        alert('Terjadi kesalahan saat menghapus file');
+                    });
+                });
+            });
+        });
+    </script>
+
+    {{-- Modal Array tidak diperlukan lagi --}}
 </x-app>

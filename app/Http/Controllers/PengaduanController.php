@@ -478,6 +478,11 @@ class PengaduanController extends Controller
             $import = null;
 
             if ($extension === 'zip') {
+                // Check if ZipArchive is available
+                if (!class_exists('ZipArchive')) {
+                    throw new \Exception('Ekstensi PHP ZIP tidak tersedia. Silakan upload file Excel (.xlsx) saja tanpa ZIP, atau hubungi administrator untuk mengaktifkan ekstensi ZIP.');
+                }
+
                 $uuid = (string) Str::uuid();
                 $baseRel = 'temp_zip_imports/'.$uuid; // relative to storage/app
                 $basePath = storage_path('app/'.$baseRel);
@@ -490,10 +495,10 @@ class PengaduanController extends Controller
                 Storage::disk('local')->putFileAs($baseRel, $uploaded, 'source.zip');
                 $zipPath = storage_path('app/'.$zipStoredRel);
 
-                $zip = new ZipArchive;
+                $zip = new \ZipArchive;
                 if ($zip->open($zipPath) !== true) {
                     $this->recursiveDelete($basePath);
-                    throw new \Exception('Gagal membuka file ZIP.');
+                    throw new \Exception('Gagal membuka file ZIP. Pastikan file ZIP tidak corrupt.');
                 }
                 if (! $zip->extractTo($basePath)) {
                     $zip->close();
@@ -590,8 +595,8 @@ class PengaduanController extends Controller
 
                 return response()->json([
                     'success' => true,
-                    'message' => 'File berhasil diimpor.',
-                    'imported_count' => $import?->importedCount,
+                    'message' => "File berhasil diimpor. Total: {$import->getImportedCount()} baris.",
+                    'imported_count' => $import->getImportedCount(),
                     'html' => $html,
                     'pagination' => [
                         'current_page' => $pengaduan->currentPage(),
@@ -601,16 +606,30 @@ class PengaduanController extends Controller
                 ]);
             }
 
-            return back()->with('success', 'File berhasil diimpor.');
+            return back()->with('success', "File berhasil diimpor. Total: {$import->getImportedCount()} baris.");
         } catch (\Throwable $e) {
+            \Log::error('Import pengaduan error: '.$e->getMessage());
+
+            $errorMessage = $e->getMessage();
+            $errors = [];
+            
+            if (strpos($errorMessage, "Terjadi kesalahan import:") === 0) {
+                $lines = explode("\n", $errorMessage);
+                array_shift($lines);
+                $errors = array_filter($lines);
+            } else {
+                $errors = [$errorMessage];
+            }
+
             if ($request->ajax() || $request->wantsJson()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Import gagal: '.$e->getMessage(),
+                    'message' => 'Import gagal',
+                    'errors' => $errors,
                 ], 422);
             }
 
-            return back()->with('error', 'Import gagal: '.$e->getMessage());
+            return back()->with('errors', $errors)->with('error', 'Import gagal. Lihat detail error di bawah.');
         }
     }
 

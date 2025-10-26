@@ -15,7 +15,7 @@ class UsersController extends Controller
         $roles = \App\Models\Role::all();
 
         $users = \App\Models\User::with('roles')
-            ->where('roleid', '!=', 6) // Exclude users with roleid 6 (PENGUSUL)
+            // ->where('roleid', '!=', 6) // Exclude users with roleid 6 (PENGUSUL)
             ->get()
             ->sortBy('roles.jenis_role');
 
@@ -40,7 +40,7 @@ class UsersController extends Controller
      */
     public function create()
     {
-        $roles = \App\Models\Role::get();
+        $roles = \App\Models\Role::orderBy('jenis_role')->get();
 
         return view('users.create', compact('roles'));
     }
@@ -116,7 +116,7 @@ class UsersController extends Controller
     public function edit(string $id)
     {
         $user = \App\Models\User::with('roles')->findOrFail($id);
-        $roles = \App\Models\Role::get();
+        $roles = \App\Models\Role::orderBy('jenis_role')->get();
 
         if (! $user) {
             return redirect()->route('users.index')->with('error', 'User tidak ditemukan.');

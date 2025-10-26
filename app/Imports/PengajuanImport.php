@@ -1,80 +1,107 @@
 <?php
+
 namespace App\Imports;
 
 use App\Models\PengajuanAudiensi;
 use App\Models\User;
-use Maatwebsite\Excel\Concerns\ToModel;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
-use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
-use PhpOffice\PhpSpreadsheet\Shared\Date as ExcelDate;
+use Illuminate\Support\Collection;
 
-class PengajuanImport implements ToModel, WithHeadingRow, SkipsEmptyRows
+/**
+ * Import Pengajuan Audiensi
+ * 
+ * Header columns from Export (must match):
+ * - No, Pengusul, Tanggal, Perihal, Deskripsi
+ * - Pelaksanaan, Tempat Pertemuan, Link Meeting, Catatan
+ */
+class PengajuanImport extends BaseImport
 {
     /**
-     * NOTE potential masalah sebelumnya:
-     * - 'catatan' di-set walau status paksa 'approved' (di controller, catatan diset null ketika approved) -> disesuaikan: jika approved paksa null.
-     * - Tanggal bisa berupa serial Excel numeric -> sekarang diparse.
-     * - Jika kolom 'status' ada di file import, kita hormati (approved/pending/declined) selain itu fallback approved.
+     * Process individual row
      */
-    public function model(array $row)
+    protected function processRow(Collection $row): void
     {
-        // Aliases fallback nama pengusul
-        $pengusulName = $row['pengusul']
-            ?? $row['nama_pengusul']
-            ?? null;
-        if (!$pengusulName) return null; // skip baris tanpa pengusul
+        // Extract data with flexible column name matching
+        $pengusulName = $this->colString($row, ['pengusul', 'Pengusul', 'nama_pengusul', 'nama-pengusul']);
+        $tanggalRaw = $this->col($row, ['tanggal', 'Tanggal']);
+        $perihal = $this->colString($row, ['perihal', 'Perihal']);
+        $deskripsi = $this->colString($row, ['deskripsi', 'Deskripsi']);
+        $pelaksanaan = $this->colString($row, ['pelaksanaan', 'Pelaksanaan']);
+        $tempatPertemuan = $this->colString($row, ['tempat_pertemuan', 'tempat-pertemuan', 'Tempat Pertemuan']);
+        $linkMeeting = $this->colString($row, ['link_meeting', 'link-meeting', 'Link Meeting']);
+        $catatan = $this->colString($row, ['catatan', 'Catatan', 'catatan_penolakkan', 'catatan-penolakkan']);
+        $status = strtolower($this->colString($row, ['status', 'Status']));
+
+        // Validate pengusul exists
+        if ($pengusulName === '') {
+            throw new \Exception('Nama Pengusul tidak boleh kosong');
+        }
 
         $user = User::where('name', $pengusulName)->first();
-        if (!$user) return null; // skip bila user tidak ditemukan
+        if (!$user) {
+            throw new \Exception("User dengan nama '{$pengusulName}' tidak ditemukan");
+        }
 
-        // Status optional dari file
-        $status = strtolower($row['status'] ?? 'approved');
-        if (!in_array($status, ['approved','pending','declined','canceled'])) {
+        // Validate and normalize status
+        if ($status === '') {
+            $status = 'approved';
+        }
+        if (!in_array($status, ['approved', 'pending', 'declined', 'canceled'])) {
             $status = 'approved';
         }
 
-        $pelaksanaan = $row['pelaksanaan'] ?? null; // daring / luring
-        if ($pelaksanaan && !in_array($pelaksanaan, ['daring','luring'])) {
-            $pelaksanaan = null; // invalid value
+        // Validate and normalize pelaksanaan
+        if ($pelaksanaan !== '' && !in_array(strtolower($pelaksanaan), ['daring', 'luring'])) {
+            throw new \Exception("Pelaksanaan harus 'daring' atau 'luring', ditemukan: '{$pelaksanaan}'");
         }
+        $pelaksanaan = strtolower($pelaksanaan);
 
-        // Tanggal: bisa ISO string atau serial number excel
-        $rawTanggal = $row['tanggal'] ?? null;
-        if (is_numeric($rawTanggal)) {
-            try { $parsedTanggal = ExcelDate::excelToDateTimeObject($rawTanggal)->format('Y-m-d H:i:s'); } catch (\Throwable $e) { $parsedTanggal = now(); }
+        // Parse tanggal
+        $tanggal = $this->parseDate($tanggalRaw);
+        if (!$tanggal) {
+            $tanggal = now()->format('Y-m-d H:i:s');
         } else {
-            $parsedTanggal = $rawTanggal ? date('Y-m-d H:i:s', strtotime($rawTanggal)) : now();
+            // Tambahkan waktu jika hanya tanggal
+            if (strlen($tanggal) === 10) {
+                $tanggal = $tanggal . ' 00:00:00';
+            }
         }
 
-        $tempat = $row['tempat_pertemuan'] ?? null;
-        $link   = $row['link_meeting'] ?? null;
+        // Adjust tempat/link based on pelaksanaan
         if ($pelaksanaan === 'daring') {
-            $tempat = null;
+            $tempatPertemuan = null;
         } elseif ($pelaksanaan === 'luring') {
-            $link = null;
+            $linkMeeting = null;
         } else {
-            $tempat = null; $link = null;
+            // Jika pelaksanaan kosong, kosongkan keduanya
+            $tempatPertemuan = null;
+            $linkMeeting = null;
         }
 
-        $catatan = $row['catatan']
-            ?? $row['catatan_penolakkan']
-            ?? null;
-        if ($status === 'approved') { // sinkron dengan controller (catatan dibersihkan jika approved)
+        // Clear catatan if approved (sync with controller logic)
+        if ($status === 'approved') {
             $catatan = null;
         }
 
-        return new PengajuanAudiensi([
+        // Validate required fields
+        $this->validateRequired([
+            'perihal' => $perihal,
+            'deskripsi' => $deskripsi,
+        ], [
+            'perihal' => 'Perihal',
+            'deskripsi' => 'Deskripsi',
+        ]);
+
+        // Create record
+        PengajuanAudiensi::create([
             'userid' => $user->id,
             'status' => $status,
-            'tanggal' => $parsedTanggal,
-            'perihal' => $row['perihal'] ?? '-',
-            'deskripsi' => $row['deskripsi'] ?? '-',
-            'pelaksanaan' => $pelaksanaan,
-            'tempat_pertemuan' => $tempat,
-            'link_meeting' => $link,
-            'catatan' => $catatan,
+            'tanggal' => $tanggal,
+            'perihal' => $perihal,
+            'deskripsi' => $deskripsi,
+            'pelaksanaan' => $pelaksanaan ?: null,
+            'tempat_pertemuan' => $tempatPertemuan ?: null,
+            'link_meeting' => $linkMeeting ?: null,
+            'catatan' => $catatan ?: null,
         ]);
     }
-
-    public function headingRow(): int { return 1; }
 }

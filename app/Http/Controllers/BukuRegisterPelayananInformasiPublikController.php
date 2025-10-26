@@ -128,46 +128,97 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
 
     public function import(Request $request)
     {
-        $request->validate([
-            'file' => 'required|mimes:xlsx|max:2048', // allow zip up to 2MB
+        // Jika request AJAX, return JSON
+        $isAjax = $request->ajax() || $request->wantsJson();
+
+        $validator = \Validator::make($request->all(), [
+            'file' => 'required|mimes:xlsx|max:2048',
         ], [
             'file.required' => 'File tidak boleh kosong.',
             'file.mimes' => 'File harus berupa Excel (xlsx).',
             'file.max' => 'Ukuran file tidak boleh lebih dari 2MB.',
         ]);
 
+        if ($validator->fails()) {
+            if ($isAjax) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validasi gagal',
+                    'errors' => $validator->errors()->all(),
+                ], 422);
+            }
+            return redirect()->back()->withInput()->withErrors($validator);
+        }
+
         try {
             $file = $request->file('file');
+            $import = new \App\Imports\BukuRegisterImport(auth()->id());
+            
+            Excel::import($import, $file);
 
-            Excel::import(new \App\Imports\BukuRegisterImport, $file);
+            $message = "Data berhasil diimpor. Total: {$import->getImportedCount()} baris.";
+
+            if ($isAjax) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $message,
+                    'imported_count' => $import->getImportedCount(),
+                ]);
+            }
 
             return redirect()->route('buku-register-pelayanan-informasi-publik.index')
-                ->with('success', 'Data berhasil diimpor.');
+                ->with('success', $message);
+                
         } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
             $failures = $e->failures();
             $errorMessages = [];
 
             foreach ($failures as $failure) {
-                $row = $failure->row(); // row yang gagal
-                $attribute = $failure->attribute(); // kolom yang gagal
+                $row = $failure->row();
+                $attribute = $failure->attribute();
                 foreach ($failure->errors() as $error) {
                     $errorMessages[] = "Baris {$row}, Kolom '{$attribute}': {$error}";
                 }
             }
 
-            return redirect()->back()->withInput()->withErrors($errorMessages);
-        } catch (\App\Exceptions\ImportException $e) {
-            \Log::error('Import buku register error: '.$e->getMessage(), ['errors' => $e->getErrors()]);
+            if ($isAjax) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validasi data gagal',
+                    'errors' => $errorMessages,
+                ], 422);
+            }
 
-            return redirect()->back()->withInput()->withErrors($e->getErrors());
+            return redirect()->back()->withInput()->with('errors', $errorMessages)->with('error', 'Validasi data gagal. Lihat detail error di bawah.');
+            
         } catch (\Exception $e) {
             \Log::error('Import buku register error: '.$e->getMessage(), [
                 'file' => $e->getFile(),
                 'line' => $e->getLine(),
-                'trace' => $e->getTraceAsString(),
             ]);
 
-            return redirect()->back()->withInput()->with('error', 'Import gagal: '.$e->getMessage());
+            // Parse error message untuk mendapatkan detail baris
+            $errorMessage = $e->getMessage();
+            $errors = [];
+            
+            // Jika error message mengandung multiple baris error
+            if (strpos($errorMessage, "Terjadi kesalahan import:") === 0) {
+                $lines = explode("\n", $errorMessage);
+                array_shift($lines); // Remove header line
+                $errors = array_filter($lines);
+            } else {
+                $errors = [$errorMessage];
+            }
+
+            if ($isAjax) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Import gagal',
+                    'errors' => $errors,
+                ], 422);
+            }
+
+            return redirect()->back()->withInput()->with('errors', $errors)->with('error', 'Import gagal. Lihat detail error di bawah.');
         }
     }
 

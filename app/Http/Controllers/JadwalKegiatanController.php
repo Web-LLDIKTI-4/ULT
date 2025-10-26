@@ -44,8 +44,8 @@ class JadwalKegiatanController extends Controller
 
     public function show(string $id)
     {
-        $jadwalKegiatan = \App\Models\JadwalKegiatan::with('pj_kegiatan')->findOrFail($id);
-        return view('jadwal-kegiatan.show', compact('jadwalKegiatan'));
+        $jadwal_kegiatan = \App\Models\JadwalKegiatan::with('pj_kegiatan')->findOrFail($id);
+        return view('jadwal-kegiatan.show', compact('jadwal_kegiatan'));
     }
 
     /**

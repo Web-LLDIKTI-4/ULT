@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\PermissionsMiddleware;
+use App\Http\Middleware\StatelessDownload;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -17,6 +18,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'role' => CheckRole::class,
             'permissions' => PermissionsMiddleware::class,
+            'stateless' => StatelessDownload::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {

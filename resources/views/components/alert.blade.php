@@ -1,3 +1,4 @@
+{{-- Success Alert --}}
 @if (session('success'))
     <div class="alert alert-success alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
         <i class="ti ti-circle-check fs-5 me-2"></i>
@@ -6,12 +7,15 @@
         </div>
         <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
     </div>
-@elseif (session('error'))
-    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
-        <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
-        <div>
+@endif
+
+{{-- Error Alert (single message) --}}
+@if (session('error'))
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start mb-4" role="alert">
+        <i class="ti ti-circle-x fs-5 me-2 mt-1"></i>
+        <div class="flex-grow-1">
             <strong>Gagal!</strong> {{ session('error') }}
         </div>
-        <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
+        <i class="ti ti-x fs-5 ms-auto align-self-start" data-bs-dismiss="alert" aria-label="Close"></i>
     </div>
 @endif

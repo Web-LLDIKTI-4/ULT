@@ -14,7 +14,7 @@
     <div class="card p-3">
         <x-header-button-data 
             :is_import="true"
-            :is_export="!auth()->user()->hasPermission('manage-penerimaan-berkas-ult')"
+            :is_export="true"
             :create_route="'ult.create'" 
             :import_route="'ult.import'" 
             title="Import Data Layanan ULT"

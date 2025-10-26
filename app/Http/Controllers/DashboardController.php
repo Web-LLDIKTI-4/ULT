@@ -6,15 +6,20 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        // Check user role untuk filtering data
         $currentUser = auth()->user();
-        $isAdminOrSuperAdmin = in_array($currentUser->roleid, [1, 5, 7]); // 1: SUPERADMIN, 5: KABAG, 7: ADMIN OPERATOR PENGADUAN DAN ULT
+
+        // Helper function: Cek apakah user punya data, jika tidak ada tampilkan semua data
+        $shouldFilterByUser = function($model, $userColumn = 'userid') use ($currentUser) {
+            $hasUserData = $model::where($userColumn, $currentUser->id)->exists();
+            return $hasUserData;
+        };
 
         // Data pengaduan bulanan (line chart)
+        $hasUserPengaduan = $shouldFilterByUser(\App\Models\Pengaduan::class);
         $pengaduanQuery = \App\Models\Pengaduan::selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
             ->whereYear('created_at', date('Y'));
 
-        if (! $isAdminOrSuperAdmin) {
+        if ($hasUserPengaduan) {
             $pengaduanQuery->where('userid', $currentUser->id);
         }
 
@@ -34,7 +39,7 @@ class DashboardController extends Controller
             $platformQuery = \App\Models\Pengaduan::where('platformid', $platform->id)
                 ->whereYear('created_at', date('Y'));
 
-            if (! $isAdminOrSuperAdmin) {
+            if ($hasUserPengaduan) {
                 $platformQuery->where('userid', $currentUser->id);
             }
 
@@ -49,8 +54,8 @@ class DashboardController extends Controller
         }
 
         // Top 5 kategori tamu (bar chart)
-        $kategoriQuery = \App\Models\KategoriTamu::withCount(['pengaduan' => function ($query) use ($isAdminOrSuperAdmin, $currentUser) {
-            if (! $isAdminOrSuperAdmin) {
+        $kategoriQuery = \App\Models\KategoriTamu::withCount(['pengaduan' => function ($query) use ($hasUserPengaduan, $currentUser) {
+            if ($hasUserPengaduan) {
                 $query->where('userid', $currentUser->id);
             }
         }]);
@@ -65,8 +70,8 @@ class DashboardController extends Controller
             ->toArray();
 
         // Pie chart status pengaduan (status_pengaduan)
-        $status_layanan_data = \App\Models\StatusPengaduan::withCount(['pengaduan' => function ($query) use ($isAdminOrSuperAdmin, $currentUser) {
-            if (! $isAdminOrSuperAdmin) {
+        $status_layanan_data = \App\Models\StatusPengaduan::withCount(['pengaduan' => function ($query) use ($hasUserPengaduan, $currentUser) {
+            if ($hasUserPengaduan) {
                 $query->where('userid', $currentUser->id);
             }
         }])
@@ -78,8 +83,8 @@ class DashboardController extends Controller
             ->toArray();
 
         // Pie chart status tindaklanjut
-        $status_tindaklanjut_chart = \App\Models\StatusTindakLanjut::withCount(['pengaduan' => function ($query) use ($isAdminOrSuperAdmin, $currentUser) {
-            if (! $isAdminOrSuperAdmin) {
+        $status_tindaklanjut_chart = \App\Models\StatusTindakLanjut::withCount(['pengaduan' => function ($query) use ($hasUserPengaduan, $currentUser) {
+            if ($hasUserPengaduan) {
                 $query->where('userid', $currentUser->id);
             }
         }])
@@ -91,10 +96,11 @@ class DashboardController extends Controller
             ->toArray();
 
         // Data layanan ULT per bulan (line chart)
+        $hasUserLayananULT = $shouldFilterByUser(\App\Models\LayananULT::class);
         $layananULTQuery = \App\Models\LayananULT::selectRaw('MONTH(tanggal) as bulan, COUNT(*) as jumlah')
             ->whereYear('tanggal', date('Y'));
 
-        if (! $isAdminOrSuperAdmin) {
+        if ($hasUserLayananULT) {
             $layananULTQuery->where('userid', $currentUser->id);
         }
 
@@ -109,8 +115,8 @@ class DashboardController extends Controller
 
         // Top 5 jenis layanan (bar chart) - menggunakan relasi many-to-many
         $topKlasifikasiData = [];
-        $klasifikasiLayanan = \App\Models\KlasifikasiLayanan::with(['layanan_ult' => function ($query) use ($isAdminOrSuperAdmin, $currentUser) {
-            if (! $isAdminOrSuperAdmin) {
+        $klasifikasiLayanan = \App\Models\KlasifikasiLayanan::with(['layanan_ult' => function ($query) use ($hasUserLayananULT, $currentUser) {
+            if ($hasUserLayananULT) {
                 $query->where('userid', $currentUser->id);
             }
         }])->get();
@@ -135,8 +141,8 @@ class DashboardController extends Controller
 
         // Bar chart layanan per tim kerja - menggunakan relasi many-to-many
         $timkerjaData = [];
-        $timKerja = \App\Models\TimKerja::with(['layanan_ult' => function ($query) use ($isAdminOrSuperAdmin, $currentUser) {
-            if (! $isAdminOrSuperAdmin) {
+        $timKerja = \App\Models\TimKerja::with(['layanan_ult' => function ($query) use ($hasUserLayananULT, $currentUser) {
+            if ($hasUserLayananULT) {
                 $query->where('userid', $currentUser->id);
             }
         }])->get();
@@ -154,37 +160,40 @@ class DashboardController extends Controller
         $timkerja_chart = $timkerjaData;
 
         // Data pengajuan audiensi (untuk chart pengajuan)
+        $hasUserPengajuan = $shouldFilterByUser(\App\Models\PengajuanAudiensi::class);
         $pengajuanQuery = \App\Models\PengajuanAudiensi::select('status', 'created_at')
             ->where('status', '!=', 'draft')
             ->whereYear('created_at', date('Y'));
 
-        if (! $isAdminOrSuperAdmin) {
+        if ($hasUserPengajuan) {
             $pengajuanQuery->where('userid', $currentUser->id);
         }
 
         $pengajuan = $pengajuanQuery->get();
 
         // Data rekapitulasi audiensi (untuk chart)
+        $hasUserRekapAudiensi = $shouldFilterByUser(\App\Models\RekapitulasiAudiensi::class);
         $rekapAudiensiQuery = \App\Models\RekapitulasiAudiensi::whereYear('created_at', date('Y'));
 
-        if (! $isAdminOrSuperAdmin) {
+        if ($hasUserRekapAudiensi) {
             $rekapAudiensiQuery->where('userid', $currentUser->id);
         }
 
         $rekapAudiensi = $rekapAudiensiQuery->get();
 
         // Data buku register pelayanan informasi publik (untuk chart)
+        $hasUserBukuRegister = $shouldFilterByUser(\App\Models\BukuRegisterPelayananInformasiPublik::class);
         $bukuRegisterQuery = \App\Models\BukuRegisterPelayananInformasiPublik::whereYear('created_at', date('Y'));
 
-        if (! $isAdminOrSuperAdmin) {
+        if ($hasUserBukuRegister) {
             $bukuRegisterQuery->where('userid', $currentUser->id);
         }
 
         $bukuRegister = $bukuRegisterQuery->get();
 
         // Top 10 kategori informasi terbanyak (horizontal bar chart)
-        $topKategoriInformasiQuery = \App\Models\KategoriInformasi::withCount(['buku_register' => function ($query) use ($isAdminOrSuperAdmin, $currentUser) {
-            if (! $isAdminOrSuperAdmin) {
+        $topKategoriInformasiQuery = \App\Models\KategoriInformasi::withCount(['buku_register' => function ($query) use ($hasUserBukuRegister, $currentUser) {
+            if ($hasUserBukuRegister) {
                 $query->where('userid', $currentUser->id);
             }
         }]);
@@ -200,11 +209,16 @@ class DashboardController extends Controller
             ->toArray();
 
         // Data penerimaan berkas ULT per bulan (line chart)
+        $hasUserPenerimaanBerkasULT = \App\Models\LayananULT::whereNotNull('status_penerimaan_berkas')
+            ->where('status_penerimaan_berkas', 'Sudah Diterima')
+            ->where('userid', $currentUser->id)
+            ->exists();
+            
         $penerimaanBerkasULTQuery = \App\Models\LayananULT::whereNotNull('status_penerimaan_berkas')
             ->where('status_penerimaan_berkas', 'Sudah Diterima')
             ->whereYear('created_at', date('Y'));
 
-        if (! $currentUser->roleid != 1 && ! auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
+        if ($hasUserPenerimaanBerkasULT) {
             $penerimaanBerkasULTQuery->where('userid', $currentUser->id);
         }
 
@@ -220,11 +234,14 @@ class DashboardController extends Controller
         }
 
         // Data penerimaan berkas Non-ULT per bulan (line chart)
+        $hasUserPenerimaanBerkasNonULT = \App\Models\PenerimaanBerkasNonULT::where('status_penerimaan_berkas', 'Sudah Diterima')
+            ->where('userid', $currentUser->id)
+            ->exists();
+            
         $penerimaanBerkasNonULTQuery = \App\Models\PenerimaanBerkasNonULT::where('status_penerimaan_berkas', 'Sudah Diterima')
             ->whereYear('created_at', date('Y'));
 
-        // Hanya role id 1 (SUPERADMIN) atau yang memiliki permission yang bisa melihat semua data
-        if ($currentUser->roleid != 1 && ! auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult')) {
+        if ($hasUserPenerimaanBerkasNonULT) {
             $penerimaanBerkasNonULTQuery->where('userid', $currentUser->id);
         }
 

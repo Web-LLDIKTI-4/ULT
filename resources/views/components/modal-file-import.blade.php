@@ -27,7 +27,12 @@
                         <div class="progress" id="progress" style="display: none;">
                             <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%">0%</div>
                         </div>
-                        <div id="importErrorBox" class="alert alert-danger d-none mt-2 small"></div>
+                        <div id="importErrorBox" class="alert alert-danger d-none mt-2" style="max-height: 300px; overflow-y: auto;">
+                            <div class="d-flex align-items-start">
+                                <i class="ti ti-alert-circle fs-5 me-2 flex-shrink-0"></i>
+                                <div class="flex-grow-1" id="importErrorContent"></div>
+                            </div>
+                        </div>
                         <span>
                             Untuk mengimpor data, pastikan value data sesuai dan tidak salah, pastikan file yang diunggah sesuai dengan format yang telah ditentukan.
                             <br />
@@ -80,13 +85,21 @@
         const progressBarContainer = document.getElementById('progress');
         const progressBar = progressBarContainer ? progressBarContainer.querySelector('.progress-bar') : null;
         const errorBox = document.getElementById('importErrorBox');
+        const errorContent = document.getElementById('importErrorContent');
 
         function showError(msg){
-            if(!errorBox) return; 
+            if(!errorBox || !errorContent) return; 
             errorBox.classList.remove('d-none');
-            errorBox.innerHTML = msg.replace(/\n/g,'<br>');
+            errorContent.innerHTML = msg;
         }
-        function clearError(){ if(errorBox){ errorBox.classList.add('d-none'); errorBox.innerHTML=''; } }
+        function clearError(){ 
+            if(errorBox){ 
+                errorBox.classList.add('d-none'); 
+            }
+            if(errorContent){ 
+                errorContent.innerHTML=''; 
+            } 
+        }
         function resetUI(){
             importBtn.disabled = false;
             importBtn.innerHTML = 'Import';
@@ -126,13 +139,29 @@
                         let msg = 'Upload gagal.';
                         try {
                             const json = JSON.parse(xhr.responseText);
-                            if (json.message) msg = json.message;
-                            if (json.errors) {
-                                msg += '<br>' + Object.values(json.errors).map(a=>a.join('<br>')).join('<br>');
+                            
+                            // Build error message
+                            if (json.message) {
+                                msg = '<strong>' + json.message + '</strong>';
+                            }
+                            
+                            if (json.errors && json.errors.length > 0) {
+                                // Errors adalah array
+                                msg += '<div class="mt-2">';
+                                msg += '<p class="mb-2 small text-muted">Ditemukan ' + json.errors.length + ' error:</p>';
+                                msg += '<ul class="mb-0 ps-3" style="line-height: 1.6; font-size: 0.9rem;">';
+                                json.errors.forEach(error => {
+                                    msg += '<li class="mb-1">' + error + '</li>';
+                                });
+                                msg += '</ul>';
+                                msg += '</div>';
+                            } else if (json.errors && typeof json.errors === 'object') {
+                                // Fallback untuk format object
+                                msg += '<br>' + Object.values(json.errors).map(a => Array.isArray(a) ? a.join('<br>') : a).join('<br>');
                             }
                         } catch(_) {
                             // Jika bukan JSON, pakai raw response
-                            msg += '<br>' + (xhr.responseText || '');
+                            msg = '<strong>Error:</strong><br>' + (xhr.responseText || 'Terjadi kesalahan tidak dikenal.');
                         }
                         showError(msg);
                         resetUI();

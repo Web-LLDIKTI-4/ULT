@@ -6,94 +6,80 @@ use App\Exceptions\ImportException;
 use App\Models\BukuRegisterPelayananInformasiPublik;
 use App\Models\KategoriInformasi;
 use Illuminate\Support\Collection;
-use Maatwebsite\Excel\Concerns\ToCollection;
-use Maatwebsite\Excel\Concerns\WithHeadingRow;
 
-class BukuRegisterImport implements ToCollection, WithHeadingRow
+/**
+ * Import Buku Register Pelayanan Informasi Publik
+ * 
+ * Header columns from Export (must match):
+ * - No, Nomor Register, Nama Pemohon, Asal Pemohon, Kontak Pemohon
+ * - Kategori Informasi, Informasi yang Diminta, Tujuan Permintaan Informasi
+ * - Tanggal Permintaan Informasi, Tanggal Tanggapan Permohonan
+ * - Tanggal Penerimaan Keberatan, Alasan Pengajuan Keberatan
+ * - Tanggal Pemberian dan Tanggapan, Komisi Informasi, PTUN (Banding), MA (Kasasi)
+ */
+class BukuRegisterImport extends BaseImport
 {
     /**
-     * Helper function to get column value with multiple possible keys
+     * Process individual row
      */
-    protected function col($row, array $keys)
+    protected function processRow(Collection $row): void
     {
-        foreach ($keys as $k) {
-            if (isset($row[$k])) {
-                return $row[$k];
-            }
+        // Extract data with flexible column name matching (sesuai export headers)
+        $nomorRegister = $this->colString($row, ['nomor_register', 'nomor-register', 'Nomor Register']);
+        $namaPemohon = $this->colString($row, ['nama_pemohon', 'nama-pemohon', 'Nama Pemohon']);
+        $asalPemohon = $this->colString($row, ['asal_pemohon', 'asal-pemohon', 'Asal Pemohon']);
+        $kontakPemohon = $this->colString($row, ['kontak_pemohon', 'kontak-pemohon', 'Kontak Pemohon']);
+        $kategoriInformasiName = $this->colString($row, ['kategori_informasi', 'kategori-informasi', 'Kategori Informasi']);
+        $informasiYangDiminta = $this->colString($row, ['informasi_yang_diminta', 'informasi-yang-diminta', 'Informasi yang Diminta', 'Informasi Yang Diminta']);
+        $tujuanPermintaan = $this->colString($row, ['tujuan_permintaan_informasi', 'tujuan-permintaan-informasi', 'Tujuan Permintaan Informasi']);
+        
+        // Dates - parse from various formats
+        $tanggalPermintaan = $this->parseDate($this->col($row, ['tanggal_permintaan_informasi', 'tanggal-permintaan-informasi', 'Tanggal Permintaan Informasi']));
+        $tanggalTanggapan = $this->parseDate($this->col($row, ['tanggal_tanggapan_permohonan', 'tanggal-tanggapan-permohonan', 'Tanggal Tanggapan Permohonan']));
+        $tanggalKeberatan = $this->parseDate($this->col($row, ['tanggal_penerimaan_keberatan', 'tanggal-penerimaan-keberatan', 'Tanggal Penerimaan Keberatan']));
+        $tanggalPemberian = $this->parseDate($this->col($row, ['tanggal_pemberian_dan_tanggapan', 'tanggal-pemberian-dan-tanggapan', 'Tanggal Pemberian dan Tanggapan', 'Tanggal Pemberian Dan Tanggapan']));
+        
+        $alasanKeberatan = $this->colString($row, ['alasan_pengajuan_keberatan', 'alasan-pengajuan-keberatan', 'Alasan Pengajuan Keberatan']);
+        $komisiInformasi = $this->colString($row, ['komisi_informasi', 'komisi-informasi', 'Komisi Informasi']);
+        $ptunBanding = $this->colString($row, ['ptun_banding', 'ptun-banding', 'PTUN (Banding)', 'ptun_banding']);
+        $maKasasi = $this->colString($row, ['ma_kasasi', 'ma-kasasi', 'MA (Kasasi)', 'ma_kasasi']);
+
+        // Validate required fields
+        $this->validateRequired([
+            'nama_pemohon' => $namaPemohon,
+            'asal_pemohon' => $asalPemohon,
+        ], [
+            'nama_pemohon' => 'Nama Pemohon',
+            'asal_pemohon' => 'Asal Pemohon',
+        ]);
+
+        // Find or create kategori informasi
+        $kategoriInformasiId = null;
+        if ($kategoriInformasiName !== '') {
+            $kategoriInformasi = KategoriInformasi::firstOrCreate([
+                'nama_kategori_informasi' => $kategoriInformasiName
+            ]);
+            $kategoriInformasiId = $kategoriInformasi->id;
         }
 
-        return null;
-    }
-
-    /**
-     * @param  Collection  $collection
-     */
-    public function collection(Collection $rows)
-    {
-        $errors = [];
-        $rowNum = 2; // Start from 2 considering header row
-        foreach ($rows as $row) {
-            // Skip empty rows
-            if ($row->filter(fn ($v) => ! is_null($v) && $v !== '')->isEmpty()) {
-                $rowNum++;
-
-                continue;
-            }
-
-            try {
-                // Get values with flexible column names
-                $nomorRegister = $this->col($row, ['nomor_register', 'nomor-register', 'Nomor Register']);
-                $namaPemohon = $this->col($row, ['nama_pemohon', 'nama-pemohon', 'Nama Pemohon']);
-                $asalPemohon = $this->col($row, ['asal_pemohon', 'asal-pemohon', 'Asal Pemohon']);
-                $kontakPemohon = $this->col($row, ['kontak_pemohon', 'kontak-pemohon', 'Kontak Pemohon']);
-                $kategoriInformasiName = trim((string) $this->col($row, ['kategori_informasi', 'kategori-informasi', 'Kategori Informasi']));
-                $informasiYangDiminta = $this->col($row, ['informasi_yang_diminta', 'informasi-yang-diminta', 'Informasi Yang Diminta']);
-                $tujuanPermintaan = $this->col($row, ['tujuan_permintaan_informasi', 'tujuan-permintaan-informasi', 'Tujuan Permintaan Informasi']);
-                $tanggalPermintaan = $this->col($row, ['tanggal_permintaan_informasi', 'tanggal-permintaan-informasi', 'Tanggal Permintaan Informasi']);
-                $tanggalTanggapan = $this->col($row, ['tanggal_tanggapan_permohonan', 'tanggal-tanggapan-permohonan', 'Tanggal Tanggapan Permohonan']);
-                $tanggalKeberatan = $this->col($row, ['tanggal_penerimaan_keberatan', 'tanggal-penerimaan-keberatan', 'Tanggal Penerimaan Keberatan']);
-                $alasanKeberatan = $this->col($row, ['alasan_pengajuan_keberatan', 'alasan-pengajuan-keberatan', 'Alasan Pengajuan Keberatan']);
-                $tanggalPemberian = $this->col($row, ['tanggal_pemberian_dan_tanggapan', 'tanggal-pemberian-dan-tanggapan', 'Tanggal Pemberian Dan Tanggapan']);
-                $komisiInformasi = $this->col($row, ['komisi_informasi', 'komisi-informasi', 'Komisi Informasi']);
-                $ptunBanding = $this->col($row, ['ptun_banding', 'ptun-banding', 'PTUN (Banding)']);
-                $maKasasi = $this->col($row, ['ma_kasasi', 'ma-kasasi', 'MA (Kasasi)']);
-
-                // Find or create kategori informasi
-                $kategoriInformasiId = null;
-                if ($kategoriInformasiName !== '') {
-                    $kategoriInformasi = KategoriInformasi::firstOrCreate(['nama_kategori_informasi' => $kategoriInformasiName]);
-                    $kategoriInformasiId = $kategoriInformasi->id;
-                }
-
-                $data = [
-                    'userid' => auth()->id(),
-                    'kategoriinformasiid' => $kategoriInformasiId,
-                    'nomor_register' => $nomorRegister,
-                    'nama_pemohon' => $namaPemohon,
-                    'asal_pemohon' => $asalPemohon,
-                    'kontak_pemohon' => $kontakPemohon,
-                    'informasi_yang_diminta' => $informasiYangDiminta,
-                    'tujuan_permintaan_informasi' => $tujuanPermintaan,
-                    'tanggal_permintaan_informasi' => $tanggalPermintaan,
-                    'tanggal_tanggapan_permohonan' => $tanggalTanggapan,
-                    'tanggal_penerimaan_keberatan' => $tanggalKeberatan,
-                    'alasan_pengajuan_keberatan' => $alasanKeberatan,
-                    'tanggal_pemberian_dan_tanggapan' => $tanggalPemberian,
-                    'komisi_informasi' => $komisiInformasi,
-                    'ptun_banding' => $ptunBanding,
-                    'ma_kasasi' => $maKasasi,
-                ];
-
-                BukuRegisterPelayananInformasiPublik::create($data);
-            } catch (\Exception $e) {
-                $errors[] = 'Baris '.$rowNum.': '.$e->getMessage();
-            }
-
-            $rowNum++;
-        }
-
-        if (! empty($errors)) {
-            throw new ImportException($errors, 'Terjadi kesalahan saat import data');
-        }
+        // Create record
+        BukuRegisterPelayananInformasiPublik::create([
+            'userid' => $this->currentUserId,
+            'kategoriinformasiid' => $kategoriInformasiId,
+            'nomor_register' => $nomorRegister ?: null,
+            'nama_pemohon' => $namaPemohon,
+            'asal_pemohon' => $asalPemohon,
+            'kontak_pemohon' => $kontakPemohon ?: null,
+            'informasi_yang_diminta' => $informasiYangDiminta ?: null,
+            'tujuan_permintaan_informasi' => $tujuanPermintaan ?: null,
+            'tanggal_permintaan_informasi' => $tanggalPermintaan,
+            'tanggal_tanggapan_permohonan' => $tanggalTanggapan,
+            'tanggal_penerimaan_keberatan' => $tanggalKeberatan,
+            'alasan_pengajuan_keberatan' => $alasanKeberatan ?: null,
+            'tanggal_pemberian_dan_tanggapan' => $tanggalPemberian,
+            'komisi_informasi' => $komisiInformasi ?: null,
+            'ptun_banding' => $ptunBanding ?: null,
+            'ma_kasasi' => $maKasasi ?: null,
+        ]);
     }
 }

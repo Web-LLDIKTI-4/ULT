@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Carbon\Carbon;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class BackupController extends Controller
@@ -41,9 +42,12 @@ class BackupController extends Controller
 
     public function create()
     {
-        // Tingkatkan memory limit untuk production
-        ini_set('memory_limit', '512M');
-        set_time_limit(300); // 5 menit
+        // Optimasi memory dan execution time
+        ini_set('memory_limit', '1G'); // Increase untuk database besar
+        set_time_limit(600); // 10 menit untuk database sangat besar
+        
+        // Disable query log untuk performa
+        DB::connection()->disableQueryLog();
 
         try {
             $timestamp = Carbon::now('Asia/Jakarta')->format('d-m-Y_H-i-s');
@@ -61,10 +65,6 @@ class BackupController extends Controller
 
             $mysqldumpPath = $this->findMysqldump();
             $backupCreated = false;
-
-            // TEMPORARY: Force alternative method untuk testing
-            // Uncomment baris ini untuk bypass mysqldump
-            // $mysqldumpPath = false;
 
             if ($mysqldumpPath) {
                 $backupCreated = $this->createBackupWithMysqldump($mysqldumpPath, $sqlBackupPath, $compressedBackupPath);
@@ -94,6 +94,7 @@ class BackupController extends Controller
             return redirect()->route('backup.index')->with('error', 'Gagal membuat backup atau backup kosong');
 
         } catch (\Exception $e) {
+            logger()->error('Backup creation error: ' . $e->getMessage());
             return redirect()->route('backup.index')->with('error', 'Gagal membuat backup: '.$e->getMessage());
         }
     }
@@ -148,12 +149,13 @@ class BackupController extends Controller
         $database = config('database.connections.mysql.database');
 
         if (PHP_OS_FAMILY === 'Windows') {
-            // Windows
+            // Windows - Use environment variable for password (no warning)
+            // Set MYSQL_PWD environment variable
             $sqlCommand = sprintf(
-                '"%s" --user=%s --password=%s --host=%s --port=%s --single-transaction --routines --triggers --set-gtid-purged=OFF --add-drop-table --lock-tables=false --no-tablespaces --default-character-set=utf8mb4 --skip-comments %s > "%s" 2>&1',
+                'SET MYSQL_PWD=%s && "%s" --user=%s --host=%s --port=%s --single-transaction --routines --triggers --set-gtid-purged=OFF --add-drop-table --lock-tables=false --no-tablespaces --default-character-set=utf8mb4 --skip-comments %s > "%s" 2>nul',
+                escapeshellarg($password),
                 $mysqldumpPath,
                 escapeshellarg($username),
-                escapeshellarg($password),
                 escapeshellarg($host),
                 escapeshellarg($port),
                 escapeshellarg($database),
@@ -163,20 +165,22 @@ class BackupController extends Controller
             exec($sqlCommand, $output, $returnVar);
 
             if ($returnVar === 0 && file_exists($sqlBackupPath) && filesize($sqlBackupPath) > 100) {
+                // Clean up any warning messages that might have leaked into the file
+                logger()->info('Cleaning backup file: ' . $sqlBackupPath);
+                $this->cleanBackupFile($sqlBackupPath);
+                
                 if ($this->compressBackupGzip($sqlBackupPath, $compressedBackupPath)) {
                     unlink($sqlBackupPath);
-
                     return true;
                 }
             }
         } else {
-            // Linux/Unix (AAPanel) - Buat SQL dulu, baru compress
-            // Jangan gunakan pipe karena error handling lebih susah
+            // Linux/Unix (AAPanel) - Use environment variable
             $sqlCommand = sprintf(
-                '%s --user=%s --password=%s --host=%s --port=%s --single-transaction --routines --triggers --set-gtid-purged=OFF --add-drop-table --lock-tables=false --no-tablespaces --default-character-set=utf8mb4 --skip-comments %s > %s 2>&1',
+                'MYSQL_PWD=%s %s --user=%s --host=%s --port=%s --single-transaction --routines --triggers --set-gtid-purged=OFF --add-drop-table --lock-tables=false --no-tablespaces --default-character-set=utf8mb4 --skip-comments %s > %s 2>/dev/null',
+                escapeshellarg($password),
                 $mysqldumpPath,
                 escapeshellarg($username),
-                escapeshellarg($password),
                 escapeshellarg($host),
                 $port,
                 escapeshellarg($database),
@@ -186,9 +190,12 @@ class BackupController extends Controller
             exec($sqlCommand, $output, $returnVar);
 
             if ($returnVar === 0 && file_exists($sqlBackupPath) && filesize($sqlBackupPath) > 100) {
+                // Clean up any warning messages
+                logger()->info('Cleaning backup file: ' . $sqlBackupPath);
+                $this->cleanBackupFile($sqlBackupPath);
+                
                 if ($this->compressBackupGzip($sqlBackupPath, $compressedBackupPath)) {
                     unlink($sqlBackupPath);
-
                     return true;
                 }
             }
@@ -226,6 +233,92 @@ class BackupController extends Controller
         return false;
     }
 
+    /**
+     * Clean backup file from any warning messages or non-SQL content
+     * Optimized for performance with streaming
+     */
+    private function cleanBackupFile($filePath)
+    {
+        if (!file_exists($filePath)) {
+            return false;
+        }
+
+        $tempFile = $filePath . '.tmp';
+        $sourceFile = fopen($filePath, 'r');
+        $targetFile = fopen($tempFile, 'w');
+        
+        if (!$sourceFile || !$targetFile) {
+            return false;
+        }
+
+        $inCreateTable = false;
+        $previousLineEmpty = false;
+        
+        // Streaming line by line untuk memory efficiency
+        while (($line = fgets($sourceFile)) !== false) {
+            $trimmed = trim($line);
+            
+            // Skip warning lines (fastest checks first)
+            if (
+                strpos($line, 'mysqldump:') !== false ||
+                strpos($line, '[Warning]') !== false ||
+                strpos($line, 'Warning:') !== false ||
+                strpos($line, 'Using a password') !== false ||
+                strpos($line, 'command line interface can be insecure') !== false
+            ) {
+                continue;
+            }
+            
+            // Track CREATE TABLE state
+            if (stripos($trimmed, 'CREATE TABLE') === 0) {
+                $inCreateTable = true;
+            }
+            
+            // Skip orphaned character_set_client in CREATE TABLE
+            if ($inCreateTable && 
+                strpos($line, '/*!40101 SET character_set_client') !== false && 
+                strpos($trimmed, 'CREATE TABLE') === false &&
+                !preg_match('/\);\s*$/', $trimmed)) {
+                continue;
+            }
+            
+            // Detect end of CREATE TABLE
+            if ($inCreateTable && preg_match('/\).*;/', $trimmed)) {
+                $inCreateTable = false;
+            }
+            
+            // Handle empty lines (prevent multiple consecutive)
+            if (empty($trimmed)) {
+                if ($previousLineEmpty) {
+                    continue; // Skip duplicate empty line
+                }
+                $previousLineEmpty = true;
+            } else {
+                $previousLineEmpty = false;
+            }
+            
+            // Write valid line
+            fwrite($targetFile, $line);
+        }
+        
+        fclose($sourceFile);
+        fclose($targetFile);
+        
+        // Replace original with cleaned file
+        if (file_exists($tempFile) && filesize($tempFile) > 100) {
+            unlink($filePath);
+            rename($tempFile, $filePath);
+            return true;
+        }
+        
+        // Cleanup temp file if something went wrong
+        if (file_exists($tempFile)) {
+            unlink($tempFile);
+        }
+        
+        return false;
+    }
+
     private function createBackupAlternative($sqlBackupPath, $compressedBackupPath)
     {
         try {
@@ -236,14 +329,20 @@ class BackupController extends Controller
 
             $databaseName = config('database.connections.mysql.database');
 
-            $sql = "-- MySQL dump created by Laravel Backup System\n";
-            $sql .= '-- Generated: '.Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s')."\n";
-            $sql .= "-- Database: {$databaseName}\n";
-            $sql .= "-- --------------------------------------------------\n\n";
+            // Open file for streaming write (memory efficient)
+            $sqlFile = fopen($sqlBackupPath, 'w');
+            if (!$sqlFile) {
+                return false;
+            }
 
-            $sql .= "SET FOREIGN_KEY_CHECKS=0;\n";
-            $sql .= "SET SQL_MODE = \"NO_AUTO_VALUE_ON_ZERO\";\n";
-            $sql .= "SET time_zone = \"+00:00\";\n\n";
+            // Write header
+            fwrite($sqlFile, "-- MySQL dump created by Laravel Backup System\n");
+            fwrite($sqlFile, '-- Generated: '.Carbon::now('Asia/Jakarta')->format('Y-m-d H:i:s')."\n");
+            fwrite($sqlFile, "-- Database: {$databaseName}\n");
+            fwrite($sqlFile, "-- --------------------------------------------------\n\n");
+            fwrite($sqlFile, "SET FOREIGN_KEY_CHECKS=0;\n");
+            fwrite($sqlFile, "SET SQL_MODE = \"NO_AUTO_VALUE_ON_ZERO\";\n");
+            fwrite($sqlFile, "SET time_zone = \"+00:00\";\n\n");
 
             $tableCount = count($tables);
             $processedTables = 0;
@@ -259,72 +358,78 @@ class BackupController extends Controller
                         continue;
                     }
 
-                    $sql .= "\n--\n-- Table: `{$tableName}`\n--\n\n";
-                    $sql .= "DROP TABLE IF EXISTS `{$tableName}`;\n";
-                    $sql .= $createTable[0]->{'Create Table'}.";\n\n";
+                    fwrite($sqlFile, "\n--\n-- Table: `{$tableName}`\n--\n\n");
+                    fwrite($sqlFile, "DROP TABLE IF EXISTS `{$tableName}`;\n");
+                    fwrite($sqlFile, $createTable[0]->{'Create Table'}.";\n\n");
 
-                    // Get table data dengan chunking
+                    // Get table data dengan chunking - stream langsung ke file
                     $rowCount = DB::table($tableName)->count();
 
                     if ($rowCount > 0) {
-                        $sql .= "--\n-- Data for table `{$tableName}`\n--\n\n";
+                        fwrite($sqlFile, "--\n-- Data for table `{$tableName}`\n--\n\n");
 
-                        $chunkSize = 500; // Process 500 rows at a time
-                        $chunks = ceil($rowCount / $chunkSize);
-
-                        for ($i = 0; $i < $chunks; $i++) {
-                            $offset = $i * $chunkSize;
-                            $rows = DB::table($tableName)->offset($offset)->limit($chunkSize)->get();
-
-                            if ($rows->count() > 0) {
-                                $sql .= "INSERT INTO `{$tableName}` VALUES\n";
-
-                                $values = [];
-                                foreach ($rows as $row) {
-                                    $rowData = array_map(function ($value) {
-                                        if ($value === null) {
-                                            return 'NULL';
-                                        }
-                                        // Proper escaping
-                                        $value = str_replace(
-                                            ['\\', "\0", "\n", "\r", "'", '"', "\x1a"],
-                                            ['\\\\', '\\0', '\\n', '\\r', "\\'", '\\"', '\\Z'],
-                                            (string) $value
-                                        );
-
-                                        return "'{$value}'";
-                                    }, (array) $row);
-                                    $values[] = '('.implode(',', $rowData).')';
+                        // Optimasi: chunk size lebih besar untuk efisiensi, tapi batch insert lebih kecil
+                        $chunkSize = 1000; // Read 1000 rows at a time
+                        $batchSize = 100;  // Insert 100 rows per statement
+                        
+                        DB::table($tableName)->orderBy(DB::raw('1'))->chunk($chunkSize, function ($rows) use ($sqlFile, $tableName, $batchSize) {
+                            $batch = [];
+                            $batchCount = 0;
+                            
+                            foreach ($rows as $row) {
+                                $rowData = array_map(function ($value) {
+                                    if ($value === null) {
+                                        return 'NULL';
+                                    }
+                                    // Optimasi: gunakan addslashes yang lebih cepat untuk kebanyakan kasus
+                                    $value = addslashes((string) $value);
+                                    return "'{$value}'";
+                                }, (array) $row);
+                                
+                                $batch[] = '('.implode(',', $rowData).')';
+                                $batchCount++;
+                                
+                                // Write batch when reaching batch size
+                                if ($batchCount >= $batchSize) {
+                                    fwrite($sqlFile, "INSERT INTO `{$tableName}` VALUES\n");
+                                    fwrite($sqlFile, implode(",\n", $batch).";\n\n");
+                                    $batch = [];
+                                    $batchCount = 0;
                                 }
-
-                                $sql .= implode(",\n", $values).";\n\n";
                             }
-                        }
+                            
+                            // Write remaining batch
+                            if (!empty($batch)) {
+                                fwrite($sqlFile, "INSERT INTO `{$tableName}` VALUES\n");
+                                fwrite($sqlFile, implode(",\n", $batch).";\n\n");
+                            }
+                        });
                     }
 
                 } catch (\Exception $e) {
+                    logger()->warning("Skipping table {$tableName}: " . $e->getMessage());
                     continue;
                 }
             }
 
-            $sql .= "\nSET FOREIGN_KEY_CHECKS=1;\n";
+            fwrite($sqlFile, "\nSET FOREIGN_KEY_CHECKS=1;\n");
+            fclose($sqlFile);
 
-            // Write SQL file
-            $bytesWritten = file_put_contents($sqlBackupPath, $sql);
-            if ($bytesWritten === false || $bytesWritten < 100) {
+            // Validate file was created
+            if (!file_exists($sqlBackupPath) || filesize($sqlBackupPath) < 100) {
                 return false;
             }
 
-            // Compress
+            // Compress with optimized method
             if ($this->compressBackupGzip($sqlBackupPath, $compressedBackupPath)) {
                 unlink($sqlBackupPath);
-
                 return true;
             }
 
             return false;
 
         } catch (\Exception $e) {
+            logger()->error('Backup alternative error: ' . $e->getMessage());
             return false;
         }
     }
@@ -344,18 +449,18 @@ class BackupController extends Controller
             $gzipFile = gzopen($compressedPath, 'wb9');
             if (! $gzipFile) {
                 fclose($sourceFile);
-
                 return false;
             }
 
-            $totalBytes = 0;
+            // Optimasi: buffer lebih besar untuk file besar (64KB chunks)
+            $bufferSize = 65536; // 64KB - optimal untuk kebanyakan sistem
+            
             while (! feof($sourceFile)) {
-                $chunk = fread($sourceFile, 8192);
+                $chunk = fread($sourceFile, $bufferSize);
                 if ($chunk === false) {
                     break;
                 }
-                $written = gzwrite($gzipFile, $chunk);
-                $totalBytes += $written;
+                gzwrite($gzipFile, $chunk);
             }
 
             fclose($sourceFile);
@@ -366,6 +471,7 @@ class BackupController extends Controller
             return $success;
 
         } catch (\Exception $e) {
+            logger()->error('Compression error: ' . $e->getMessage());
             return false;
         }
     }
@@ -421,36 +527,116 @@ class BackupController extends Controller
 
     public function download($filename)
     {
+        // Session is closed by StatelessDownload middleware
+        // Auth is checked by middleware, so user is guaranteed to be authenticated
+        
+        // Optimize PHP settings for file downloads
+        ini_set('output_buffering', '4096');
+        ini_set('implicit_flush', 'Off');
+        ini_set('max_execution_time', '300');
+        
         try {
+            $filename = urldecode($filename);
             $filepath = storage_path('app/backups/'.$filename);
-
-            // Check if file exists
-            if (! file_exists($filepath)) {
-                return redirect()->route('backup.index')->with('error', 'File backup tidak ditemukan.');
+            
+            if (!file_exists($filepath)) {
+                abort(404, 'File tidak ditemukan');
             }
-
-            // Check if file is readable
-            if (! is_readable($filepath)) {
-                return redirect()->route('backup.index')->with('error', 'File backup tidak dapat dibaca.');
-            }
-
-            return response()->download($filepath);
-
+            
+            $filesize = filesize($filepath);
+            
+            // Use standard download for all files - simple and fast
+            return response()->download($filepath, $filename, [
+                'Content-Type' => 'application/octet-stream',
+                'Content-Length' => $filesize,
+                'Cache-Control' => 'no-cache, must-revalidate',
+                'Pragma' => 'public',
+            ]);
+            
         } catch (\Exception $e) {
-            return redirect()->route('backup.index')->with('error', 'Gagal mengunduh file backup: '.$e->getMessage());
+            logger()->error('Download error: ' . $e->getMessage());
+            abort(500, 'Download error: ' . $e->getMessage());
         }
     }
 
-    public function destroy($filename)
+    public function destroy(Request $request, $filename)
     {
-        $filepath = storage_path('app/backups/'.$filename);
+        try {
+            // Decode filename jika ter-encode
+            $filename = urldecode($filename);
 
-        // Direct delete, unlink returns false if file doesn't exist or can't be deleted
-        if (@unlink($filepath)) {
-            return redirect()->route('backup.index')->with('success', 'File backup berhasil dihapus.');
+            $filepath = storage_path('app/backups/'.$filename);
+
+            // Simple logging
+            logger()->info('Delete attempt: '.$filename);
+
+            // Validate file exists
+            if (! file_exists($filepath)) {
+                logger()->warning('File not found');
+                
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'File backup tidak ditemukan.'
+                    ], 404);
+                }
+                
+                return back()->with('error', 'File backup tidak ditemukan.');
+            }
+
+            // Validate file is writable
+            if (! is_writable($filepath)) {
+                logger()->error('File not writable');
+                
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'File backup tidak dapat dihapus (permission denied).'
+                    ], 403);
+                }
+                
+                return back()->with('error', 'File backup tidak dapat dihapus (permission denied).');
+            }
+
+            // Attempt to delete the file
+            $deleted = unlink($filepath);
+
+            if ($deleted) {
+                logger()->info('Delete success: '.$filename);
+                
+                if ($request->expectsJson()) {
+                    return response()->json([
+                        'success' => true,
+                        'message' => 'File backup berhasil dihapus.'
+                    ]);
+                }
+                
+                return back()->with('success', 'File backup berhasil dihapus.');
+            }
+
+            logger()->error('Delete failed');
+            
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal menghapus file backup.'
+                ], 500);
+            }
+            
+            return back()->with('error', 'Gagal menghapus file backup.');
+
+        } catch (\Exception $e) {
+            logger()->error('Delete exception: '.$e->getMessage());
+            
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal menghapus file backup: '.$e->getMessage()
+                ], 500);
+            }
+            
+            return back()->with('error', 'Gagal menghapus file backup: '.$e->getMessage());
         }
-
-        return redirect()->route('backup.index')->with('error', 'File backup tidak ditemukan atau gagal dihapus.');
     }
 
     private function formatBytes($size)
@@ -489,13 +675,15 @@ class BackupController extends Controller
             // Calculate how many files to delete
             $filesToDelete = count($allFiles) - $maxFiles;
 
-            // Delete oldest files directly (no need to check file_exists, unlink handles it)
+            // Delete oldest files
             for ($i = 0; $i < $filesToDelete; $i++) {
-                @unlink($allFiles[$i]);
+                if (file_exists($allFiles[$i]) && is_writable($allFiles[$i])) {
+                    unlink($allFiles[$i]);
+                }
             }
 
         } catch (\Exception $e) {
-            // Silent fail
+            // Silent fail - cleanup is not critical
         }
     }
 }

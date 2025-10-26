@@ -72,7 +72,7 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="fw-bold" style="width: 300px;" colspan="3">Sengketa Informasi Publik</td>
+                    <td class="fw-bold text-uppercase" style="width: 300px;" colspan="3">Sengketa Informasi Publik</td>
                 </tr>
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Komisi Informasi</td>

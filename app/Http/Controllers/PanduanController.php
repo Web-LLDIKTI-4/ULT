@@ -109,17 +109,67 @@ class PanduanController extends Controller
 
     public function import(Request $request)
     {
-        $request->validate([
+        $isAjax = $request->ajax() || $request->wantsJson();
+
+        $validator = \Validator::make($request->all(), [
             'file' => 'required|mimes:xlsx|max:2048',
         ], [
             'file.required' => 'File harus diunggah.',
-            'file.file' => 'File yang diunggah tidak valid.',
             'file.mimes' => 'File harus berupa file Excel (xlsx).',
+            'file.max' => 'Ukuran file tidak boleh lebih dari 2MB.',
         ]);
 
-        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\PanduanImport, $request->file('file'));
+        if ($validator->fails()) {
+            if ($isAjax) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Validasi gagal',
+                    'errors' => $validator->errors()->all(),
+                ], 422);
+            }
+            return back()->withInput()->withErrors($validator);
+        }
 
-        return back()->with('success', 'Panduan berhasil diimpor.');
+        try {
+            $import = new \App\Imports\PanduanImport(auth()->id());
+            \Maatwebsite\Excel\Facades\Excel::import($import, $request->file('file'));
+
+            $message = "Panduan berhasil diimpor. Total: {$import->getImportedCount()} baris.";
+
+            if ($isAjax) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $message,
+                    'imported_count' => $import->getImportedCount(),
+                ]);
+            }
+
+            return back()->with('success', $message);
+            
+        } catch (\Exception $e) {
+            \Log::error('Import panduan error: '.$e->getMessage());
+
+            $errorMessage = $e->getMessage();
+            $errors = [];
+            
+            if (strpos($errorMessage, "Terjadi kesalahan import:") === 0) {
+                $lines = explode("\n", $errorMessage);
+                array_shift($lines);
+                $errors = array_filter($lines);
+            } else {
+                $errors = [$errorMessage];
+            }
+
+            if ($isAjax) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Import gagal',
+                    'errors' => $errors,
+                ], 422);
+            }
+
+            return back()->withInput()->with('errors', $errors)->with('error', 'Import gagal. Lihat detail error di bawah.');
+        }
     }
 
     public function export(){

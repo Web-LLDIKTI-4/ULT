@@ -12,6 +12,9 @@ use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Events\AfterSheet;
+use PhpOffice\PhpSpreadsheet\Style\Alignment;
+use PhpOffice\PhpSpreadsheet\Style\Border;
+use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping
 {
@@ -54,9 +57,9 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             'Status Pengaduan',
             'Tanggal Penyelesaian Pengaduan',
             'Deskripsi Pengaduan',
+            'File Penyelesaian Pengaduan',
             'Status Tindak Lanjut',
             'Deskripsi Tindak Lanjut',
-            'File Penyelesaian Pengaduan',
             'Ajukan Berkas',
             'Nama Berkas',
             'Jumlah Berkas',
@@ -107,6 +110,7 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
         $statusPengaduan = $row->statuspengaduanid ? ($this->statusPengaduanMap[$row->statuspengaduanid] ?? null) : null;
         $statusTindak = $row->statustindaklanjutid ? ($this->statusTindakMap[$row->statustindaklanjutid] ?? null) : null;
         $tglPenyelesaian = $row->tanggal_penyelesaian_pengaduan ? \Carbon\Carbon::parse($row->tanggal_penyelesaian_pengaduan)->format('d-m-Y') : null;
+        $tglDiterima = $row->tanggal_diterima ? \Carbon\Carbon::parse($row->tanggal_diterima)->format('d-m-Y') : null;
 
         // Handle many-to-many relationships
         $klasifikasiNames = $row->klasifikasi_layanan->pluck('nama_klasifikasi')->implode(', ');
@@ -143,11 +147,11 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             // 13 Deskripsi Pengaduan
             $row->deskripsi_pengaduan,
             // 14 Status Tindak Lanjut
+            // 16 File Bukti Penyelesaian Pengaduan
+            $filePenyelesaian->implode(', '),
             $statusTindak,
             // 15 Deskripsi Tindak Lanjut
             $row->deskripsi_tindaklanjut,
-            // 16 File Bukti Penyelesaian Pengaduan
-            $filePenyelesaian->implode(', '),
             // 19 Ajukan Berkas
             $row->dokumen,
             // 20 Nama Berkas - dari layanan_ult langsung
@@ -160,29 +164,94 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             // 23 Kekurangan Berkas - dari layanan_ult langsung
             optional($tanda)->kekurangan,
             // 24 Status Penerimaan Berkas - dari layanan_ult langsung
-            optional($tanda)->status_penerimaan_berkas,
+            optional($row)->status_penerimaan_berkas,
             // 25 Tanggal Berkas Diterima - dari layanan_ult langsung
-            optional($tanda)->tanggal_berkas_diterima,
+            $tglDiterima,
         ];
     }
 
+    /**
+     * Register events for additional worksheet formatting
+     *
+     * @return array
+     */
     public function registerEvents(): array
     {
         return [
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $lastColumn = 'V'; // 25 columns A-Y
+                $lastColumn = 'X'; // 24 kolom A-X
                 $highestRow = $sheet->getHighestRow();
                 $headerRange = 'A1:'.$lastColumn.'1';
+                $dataRange = "A1:{$lastColumn}{$highestRow}";
+
+                // Header styles: bold, centered, with background color
                 $sheet->getStyle($headerRange)->applyFromArray([
-                    'font' => ['bold' => true, 'color' => ['rgb' => 'FFFFFF']],
-                    'fill' => ['fillType' => \PhpOffice\PhpSpreadsheet\Style\Fill::FILL_SOLID, 'color' => ['rgb' => '4472C4']],
-                    'alignment' => ['horizontal' => \PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER, 'vertical' => \PhpOffice\PhpSpreadsheet\Style\Alignment::VERTICAL_CENTER, 'wrapText' => true],
+                    'font' => [
+                        'bold' => true,
+                        'color' => ['rgb' => 'FFFFFF'],
+                        'size' => 11,
+                    ],
+                    'fill' => [
+                        'fillType' => Fill::FILL_SOLID,
+                        'startColor' => ['rgb' => '4472C4'],
+                    ],
+                    'alignment' => [
+                        'horizontal' => Alignment::HORIZONTAL_CENTER,
+                        'vertical' => Alignment::VERTICAL_CENTER,
+                        'wrapText' => true,
+                    ],
+                    'borders' => [
+                        'allBorders' => [
+                            'borderStyle' => Border::BORDER_THIN,
+                            'color' => ['rgb' => '000000'],
+                        ],
+                    ],
                 ]);
-                $sheet->getRowDimension(1)->setRowHeight(24);
+
+                // Data rows borders
                 if ($highestRow > 1) {
-                    $sheet->getStyle('A2:A'.$highestRow)->getAlignment()->setHorizontal(\PhpOffice\PhpSpreadsheet\Style\Alignment::HORIZONTAL_CENTER);
+                    $sheet->getStyle($dataRange)->applyFromArray([
+                        'borders' => [
+                            'allBorders' => [
+                                'borderStyle' => Border::BORDER_THIN,
+                                'color' => ['rgb' => 'CCCCCC'],
+                            ],
+                        ],
+                    ]);
                 }
+
+                // Set header row height
+                $sheet->getRowDimension(1)->setRowHeight(30);
+
+                // Center align No column for all data rows
+                if ($highestRow > 1) {
+                    $sheet->getStyle("A2:A{$highestRow}")
+                        ->getAlignment()
+                        ->setHorizontal(Alignment::HORIZONTAL_CENTER);
+
+                    // Wrap text for long content columns
+                    $sheet->getStyle("J2:J{$highestRow}")
+                        ->getAlignment()
+                        ->setWrapText(true);
+                    $sheet->getStyle("M2:N{$highestRow}")
+                        ->getAlignment()
+                        ->setWrapText(true);
+                    $sheet->getStyle("P2:P{$highestRow}")
+                        ->getAlignment()
+                        ->setWrapText(true);
+                    $sheet->getStyle("V2:V{$highestRow}")
+                        ->getAlignment()
+                        ->setWrapText(true);
+
+                    // Vertical center alignment for all data
+                    $sheet->getStyle("A2:{$lastColumn}{$highestRow}")
+                        ->getAlignment()
+                        ->setVertical(Alignment::VERTICAL_CENTER);
+                }
+
+                // Freeze first row (header)
+                $sheet->freezePane('A2');
             },
         ];
     }
