@@ -63,7 +63,7 @@
                     <i class="ti ti-check me-1"></i>
                     Simpan
                 </x-button>
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('ult.index') }}'">
+                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('penerimaan-berkas-non-ult.index') }}'">
                     <i class="ti ti-arrow-left me-1"></i>
                     Kembali
                 </x-button>
