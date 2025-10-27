@@ -6,6 +6,7 @@
         <x-header-button-data 
             table_id="berkasNonULTTable"
             accessName="manage-penerimaan-berkas-non-ult"
+            :create_route="'penerimaan-berkas-non-ult.create'"
         />
         
         {{-- Datatables --}}
