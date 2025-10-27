@@ -13,6 +13,7 @@ class Panduan extends Model
     protected $fillable = [
         'judul',
         'deskripsi',
+        'nama_file',
     ];
     
 }

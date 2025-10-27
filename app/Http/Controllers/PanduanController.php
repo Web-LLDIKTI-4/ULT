@@ -16,9 +16,9 @@ class PanduanController extends Controller
         $query = request()->query('query');
 
         $panduan = Panduan::query()
-            ->when($query, function($q) use ($query) {
-                $q->where('judul', 'like', '%' . $query . '%')
-                  ->orWhere('konten', 'like', '%' . $query . '%');
+            ->when($query, function ($q) use ($query) {
+                $q->where('judul', 'like', '%'.$query.'%')
+                    ->orWhere('konten', 'like', '%'.$query.'%');
             })
             ->orderByDesc('created_at')
             ->paginate($limit);
@@ -48,12 +48,28 @@ class PanduanController extends Controller
             'deskripsi.required' => 'Deskripsi panduan harus diisi.',
         ]);
 
+        $originalName = null;
+
+        if ($request->hasFile('file')) {
+            $request->validate([
+                'file' => 'max:51200|mimes:pdf,doc,docx,ppt,pptx,jpg,jpeg,png,mp4',
+            ], [
+                'file.max' => 'File tidak boleh lebih dari 50MB.',
+                'file.mimes' => 'File harus berupa file dengan ekstensi: pdf, doc, docx, ppt, pptx, jpg, jpeg, png, mp4.',
+            ]);
+
+            $file = $request->file('file');
+            $originalName = $file->getClientOriginalName();
+            $file->storeAs('dokumen-panduan', $originalName, 'public');
+        }
+
         Panduan::create([
             'judul' => $request->judul,
             'deskripsi' => $request->deskripsi,
+            'nama_file' => $originalName,
         ]);
 
-        return back()->with('success', 'Panduan berhasil ditambahkan.');
+        return redirect()->route('panduan.index')->with('success', 'Panduan berhasil ditambahkan.');
     }
 
     /**
@@ -62,6 +78,7 @@ class PanduanController extends Controller
     public function show(string $id)
     {
         $panduan = Panduan::findOrFail($id);
+
         return view('panduan.show', compact('panduan'));
     }
 
@@ -71,6 +88,7 @@ class PanduanController extends Controller
     public function edit(string $id)
     {
         $panduan = Panduan::findOrFail($id);
+
         return view('panduan.edit', compact('panduan'));
     }
 
@@ -89,12 +107,50 @@ class PanduanController extends Controller
         ]);
 
         $panduan = Panduan::findOrFail($id);
-        $panduan->update([
+
+        $dataToUpdate = [
             'judul' => $request->judul,
             'deskripsi' => $request->deskripsi,
-        ]);
+        ];
 
-        return back()->with('success', 'Panduan berhasil diperbarui.');
+        // Handle file upload baru
+        if ($request->hasFile('file')) {
+            $request->validate([
+                'file' => 'max:51200|mimes:pdf,doc,docx,ppt,pptx,jpg,jpeg,png,mp4',
+            ], [
+                'file.max' => 'File tidak boleh lebih dari 50MB.',
+                'file.mimes' => 'File harus berupa file dengan ekstensi: pdf, doc, docx, ppt, pptx, jpg, jpeg, png, mp4.',
+            ]);
+
+            // Hapus file lama jika ada
+            if ($panduan->nama_file) {
+                $oldFilePath = storage_path('app/public/dokumen-panduan/'.$panduan->nama_file);
+                if (file_exists($oldFilePath)) {
+                    unlink($oldFilePath);
+                }
+            }
+
+            // Upload file baru
+            $file = $request->file('file');
+            $originalName = $file->getClientOriginalName();
+            $file->storeAs('dokumen-panduan', $originalName, 'public');
+            $dataToUpdate['nama_file'] = $originalName;
+        }
+        // Handle checkbox hapus file
+        elseif ($request->has('hapus_file') && $request->hapus_file == '1') {
+            // Hapus file dari storage
+            if ($panduan->nama_file) {
+                $filePath = storage_path('app/public/dokumen-panduan/'.$panduan->nama_file);
+                if (file_exists($filePath)) {
+                    unlink($filePath);
+                }
+            }
+            $dataToUpdate['nama_file'] = null;
+        }
+
+        $panduan->update($dataToUpdate);
+
+        return redirect()->route('panduan.index')->with('success', 'Panduan berhasil diperbarui.');
     }
 
     /**
@@ -103,7 +159,18 @@ class PanduanController extends Controller
     public function destroy(string $id)
     {
         $panduan = Panduan::findOrFail($id);
+
+        // Hapus file dari storage jika ada
+        if ($panduan->nama_file) {
+            $filePath = storage_path('app/public/dokumen-panduan/'.$panduan->nama_file);
+            if (file_exists($filePath)) {
+                unlink($filePath);
+                logger()->info('File panduan deleted: '.$panduan->nama_file);
+            }
+        }
+
         $panduan->delete();
+
         return back()->with('success', 'Panduan berhasil dihapus.');
     }
 
@@ -127,6 +194,7 @@ class PanduanController extends Controller
                     'errors' => $validator->errors()->all(),
                 ], 422);
             }
+
             return back()->withInput()->withErrors($validator);
         }
 
@@ -145,14 +213,14 @@ class PanduanController extends Controller
             }
 
             return back()->with('success', $message);
-            
+
         } catch (\Exception $e) {
             \Log::error('Import panduan error: '.$e->getMessage());
 
             $errorMessage = $e->getMessage();
             $errors = [];
-            
-            if (strpos($errorMessage, "Terjadi kesalahan import:") === 0) {
+
+            if (strpos($errorMessage, 'Terjadi kesalahan import:') === 0) {
                 $lines = explode("\n", $errorMessage);
                 array_shift($lines);
                 $errors = array_filter($lines);
@@ -172,7 +240,8 @@ class PanduanController extends Controller
         }
     }
 
-    public function export(){
+    public function export()
+    {
         return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\PanduanExport, 'panduan.xlsx');
     }
 }
