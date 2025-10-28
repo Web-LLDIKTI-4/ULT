@@ -26,9 +26,9 @@
                     <td>{{ $berkasNonULT->tujuanPenerimaBerkas->tujuan_penerima ?? '-' }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-bold" style="width: 300px;">Nama Penerima</td>
+                    <td class="fw-bold" style="width: 300px;">Asal Pengirim</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ $berkasNonULT->user->name }}</td>
+                    <td>{{ $berkasNonULT->asal_pengirim ?? '-' }}</td>
                 </tr>
                 <tr>
                     <td class="fw-bold" style="width: 200px;">Tanda Tangan</td>
