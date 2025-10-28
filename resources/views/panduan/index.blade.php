@@ -43,11 +43,24 @@
                         </td>
                         <td>{{ $item->judul }}</td>
                         <td>
-                            <x-button-control-data 
-                                :item="$item"
-                                accessName="manage-panduan"
-                                prefixRoute="panduan"
-                            />
+                            @if (auth()->user()->roleid != 1)
+                                <x-button 
+                                    type="button" 
+                                    class="btn-info d-block mx-auto" 
+                                    onclick="window.location.href='{{ route('panduan.show', $item->id) }}'"
+                                    data-bs-toggle="tooltip"
+                                    data-bs-placement="top"
+                                    title="Lihat Detail Panduan"
+                                >
+                                    <i class="ti ti-eye"></i>
+                                </x-button>
+                            @else 
+                                <x-button-control-data 
+                                    :item="$item"
+                                    accessName="manage-panduan"
+                                    prefixRoute="panduan"
+                                />
+                            @endif
                         </td>
                         <td></td> {{-- Kolom kosong untuk control icon --}}
                     </tr>
