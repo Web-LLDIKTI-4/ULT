@@ -21,7 +21,7 @@
             themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Penerima', 'priority' => 1],
+                ['title' => 'Nama Penerima Berkas', 'priority' => 1],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false],
             ]"
