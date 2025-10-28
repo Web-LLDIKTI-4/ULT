@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Detail Data Audiensi</x-slot:title>
+    <x-slot:title>Detail Audiensi</x-slot:title>
 
     <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col">
         <table class="table table-borderless mb-4">

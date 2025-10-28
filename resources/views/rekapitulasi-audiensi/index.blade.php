@@ -11,7 +11,7 @@
             :create_route="'rekapitulasi-audiensi.create'"
             :import_route="'rekapitulasi-audiensi.import'" 
             :export_route="'rekapitulasi-audiensi.export'" 
-            :template="'template_rekapitulasi-audiensi.xlsx'"
+            :template="'template_audiensi.xlsx'"
             table_id="rekapitulasiAudiensiTable"
             accessName="manage-rekapitulasi-audiensi"
         />

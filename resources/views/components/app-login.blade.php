@@ -116,7 +116,7 @@
                 <div class="login-header">
                     <img src="{{ safe_image_url($setting->logo, 'images', 'images/default/logo.png') }}"
                         alt="Logo {{ $setting->app_name }}" class="header-logo mb-3" style="width: 200px; height: auto;">
-                    <h2 class="login-title">{{ $setting->app_name_singkatan }} {{ $setting->instansi_singkatan }}</h2>
+                    <h2 class="login-title">{{ $setting->app_name_singkatan }} <br/> {{ $setting->instansi_singkatan }}</h2>
                     <p class="login-subtitle">{{ $text_header }}</p>
                 </div>
 

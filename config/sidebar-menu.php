@@ -67,11 +67,11 @@ return [
         'permission' => 'manage-pengaduan', // optional
     ],
     [
-        'section' => 'Data Rekapitulasi Audiensi',
+        'section' => 'Audiensi',
         'permission' => ['manage-rekapitulasi-audiensi'], // optional
     ],
     [
-        'title' => 'Rekapitulasi Audiensi',
+        'title' => 'Data Audiensi',
         'route' => 'rekapitulasi-audiensi.index',
         'icon' => 'ti ti-report',
         // 'roles' => [1, 2, 3, 4, 5, 7], // optional

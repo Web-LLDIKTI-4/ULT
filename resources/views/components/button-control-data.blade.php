@@ -31,8 +31,9 @@
     @if ($showButton && $showUpdateStatusButton)
         <x-button 
             type="button" 
-            class="btn-success" 
-            onclick="window.location.href='{{ route($prefixRoute . '.updateStatus', $itemId) }}'"
+            class="btn-success btn-update-status" 
+            data-id="{{ $itemId }}"
+            data-route="{{ route($prefixRoute . '.updateStatus', $itemId) }}"
             data-bs-toggle="tooltip"
             data-bs-placement="top"
             title="Ubah Status Penerimaan Berkas"

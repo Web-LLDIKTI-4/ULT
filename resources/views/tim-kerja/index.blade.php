@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Tim Kerja</x-slot:title>
+    <x-slot:title>PIC Tim Kerja</x-slot:title>
 
     <x-alert />
 

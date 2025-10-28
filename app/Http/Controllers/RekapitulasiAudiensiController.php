@@ -181,6 +181,6 @@ class RekapitulasiAudiensiController extends Controller
     {
         $filters = $request->only(['query']);
 
-        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\RekapitulasiAudiensiExport(auth()->user(), $filters), 'rekapitulasi_audiensi_'.date('d-m-Y-His').'.xlsx');
+        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\RekapitulasiAudiensiExport(auth()->user(), $filters), 'audiensi_'.date('d-m-Y-His').'.xlsx');
     }
 }

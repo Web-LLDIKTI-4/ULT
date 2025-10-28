@@ -17,23 +17,50 @@ class PenerimaanBerkasNonULTController extends Controller
         return view('penerimaan-berkas-non-ult.index', compact('berkasNonULT'));
     }
 
-    public function updateStatusPenerimaanBerkasNonULT(string $id)
+    public function updateStatusPenerimaanBerkasNonULT(Request $request, string $id)
     {
-        $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::findOrFail($id);
+        try {
+            $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::findOrFail($id);
 
-        if ($berkasNonULT->status_penerimaan_berkas === 'Belum Diterima') {
-            $berkasNonULT->update([
-                'status_penerimaan_berkas' => 'Sudah Diterima',
-                'tanggal_diterima' => now('Asia/Jakarta'),
-            ]);
-        } else {
-            $berkasNonULT->update([
-                'status_penerimaan_berkas' => 'Belum Diterima',
-                'tanggal_diterima' => null,
-            ]);
+            if ($berkasNonULT->status_penerimaan_berkas === 'Belum Diterima') {
+                $berkasNonULT->update([
+                    'status_penerimaan_berkas' => 'Sudah Diterima',
+                    'tanggal_diterima' => now('Asia/Jakarta'),
+                ]);
+            } else {
+                $berkasNonULT->update([
+                    'status_penerimaan_berkas' => 'Belum Diterima',
+                    'tanggal_diterima' => null,
+                ]);
+            }
+
+            // Check if AJAX request
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => 'Status penerimaan berkas non-ULT berhasil diperbarui.',
+                    'data' => [
+                        'id' => $berkasNonULT->id,
+                        'status_penerimaan_berkas' => $berkasNonULT->status_penerimaan_berkas,
+                        'tanggal_diterima' => $berkasNonULT->tanggal_diterima 
+                            ? \Carbon\Carbon::parse($berkasNonULT->tanggal_diterima)->translatedFormat('d F Y, H:i') 
+                            : null,
+                    ]
+                ]);
+            }
+
+            return back()->with('success', 'Status penerimaan berkas non-ULT berhasil diperbarui.');
+
+        } catch (\Exception $e) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Gagal memperbarui status: ' . $e->getMessage()
+                ], 500);
+            }
+
+            return back()->with('error', 'Gagal memperbarui status: ' . $e->getMessage());
         }
-
-        return back()->with('success', 'Status penerimaan berkas non-ULT berhasil diperbarui.');
     }
 
     public function show(string $id)
@@ -57,10 +84,14 @@ class PenerimaanBerkasNonULTController extends Controller
         $request->validate([
             'nama_pengirim' => 'required|max:255',
             'tujuan' => 'required|max:255',
+            'nama_penerima' => 'required|max:255',
+            'tanggal_surat_masuk' => 'required|date',
             'tanda_tangan' => 'required',
         ], [
             'nama_pengirim.required' => 'Nama pengirim wajib diisi.',
             'tujuan.required' => 'Tujuan wajib diisi.',
+            'nama_penerima.required' => 'Nama penerima wajib diisi.',
+            'tanggal_surat_masuk.required' => 'Tanggal masuk wajib diisi.',
             'tanda_tangan.required' => 'Tanda tangan wajib diisi.',
         ]);
 
@@ -69,6 +100,8 @@ class PenerimaanBerkasNonULTController extends Controller
                 $request->only([
                     'nama_pengirim',
                     'tujuan',
+                    'nama_penerima',
+                    'tanggal_surat_masuk',
                     'tanda_tangan',
                 ]),
                 [
@@ -94,10 +127,14 @@ class PenerimaanBerkasNonULTController extends Controller
         $request->validate([
             'nama_pengirim' => 'required|max:255',
             'tujuan' => 'required|max:255',
+            'nama_penerima' => 'required|max:255',
+            'tanggal_surat_masuk' => 'required|date',
             'tanda_tangan' => 'required',
         ], [
             'nama_pengirim.required' => 'Nama pengirim wajib diisi.',
             'tujuan.required' => 'Tujuan wajib diisi.',
+            'nama_penerima.required' => 'Nama penerima wajib diisi.',
+            'tanggal_surat_masuk.required' => 'Tanggal masuk wajib diisi.',
             'tanda_tangan.required' => 'Tanda tangan wajib diisi.',
         ]);
 
@@ -105,6 +142,8 @@ class PenerimaanBerkasNonULTController extends Controller
             $request->only([
                 'nama_pengirim',
                 'tujuan',
+                'nama_penerima',
+                'tanggal_surat_masuk',
                 'tanda_tangan',
             ])
         );

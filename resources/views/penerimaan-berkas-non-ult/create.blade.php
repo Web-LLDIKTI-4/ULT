@@ -23,6 +23,22 @@
             {{-- ===== INFORMASI DASAR ===== --}}
             <div class="d-flex flex-column flex-md-row gap-3 mt-3">
                 <div class="col">
+                    <label for="nama_penerima" class="form-label">Nama Penerima <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('nama_penerima') is-invalid @enderror" id="nama_penerima" name="nama_penerima" placeholder="Masukkan nama lengkap" value="{{ old('nama_penerima') }}">
+                    @error('nama_penerima')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+                <div class="col">
+                    <label for="tanggal_surat_masuk" class="form-label">Tanggal Surat Masuk <span class="text-danger">*</span></label>
+                    <input type="datetime-local" class="form-control @error('tanggal_surat_masuk') is-invalid @enderror" id="tanggal_surat_masuk" name="tanggal_surat_masuk" placeholder="Masukkan tanggal masuk" value="{{ old('tanggal_surat_masuk') }}">
+                    @error('tanggal_surat_masuk')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            </div>
+            <div class="d-flex flex-column flex-md-row gap-3 mt-3">
+                <div class="col">
                     <label for="nama_pengirim" class="form-label">Nama Pengirim <span class="text-danger">*</span></label>
                     <input type="text" class="form-control @error('nama_pengirim') is-invalid @enderror" id="nama_pengirim" name="nama_pengirim" placeholder="Masukkan nama lengkap" value="{{ old('nama_pengirim') }}">
                     @error('nama_pengirim')

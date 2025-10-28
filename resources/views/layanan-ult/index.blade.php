@@ -43,7 +43,7 @@
                 ['title' => 'Asal Tamu', 'priority' => 2],
                 ['title' => 'Jenis Layanan'],
                 ['title' => 'Tanggal'],
-                ['title' => 'Dokumen Tanda Terima', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Tanda Terima Dokumen', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Berkas'],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],

@@ -1,10 +1,20 @@
 <x-app>
-    <x-slot:title>Detail Penerimaan Berkas Non ULT</x-slot:title>
+    <x-slot:title>Detail Berkas Non ULT</x-slot:title>
 
     <x-alert />
     <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
         <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
             <table class="table table-borderless mb-4">
+                <tr>
+                    <td class="fw-bold" style="width: 300px;">Nama Penerima</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $berkasNonULT->nama_penerima }}</td>
+                </tr>
+                <tr>
+                    <td class="fw-bold" style="width: 300px;">Tanggal Surat Masuk</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ \Carbon\Carbon::parse($berkasNonULT->tanggal_surat_masuk)->translatedFormat('d F Y') }}</td>
+                </tr>
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Nama Pengirim</td>
                     <td style="width: 10px;">:</td>

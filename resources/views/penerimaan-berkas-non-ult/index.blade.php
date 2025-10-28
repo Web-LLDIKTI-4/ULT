@@ -1,7 +1,8 @@
 <x-app>
-    <x-slot:title>Data Penerimaan Berkas Non ULT</x-slot:title>
+    <x-slot:title>Data Berkas Non ULT</x-slot:title>
 
     <x-alert />
+    <div class="ajax-alert-container"></div>
     <div class="card p-3">
         <x-header-button-data 
             table_id="berkasNonULTTable"
@@ -16,6 +17,7 @@
                 ['title' => 'Nama Pengirim', 'priority' => 1],
                 ['title' => 'Tujuan', 'priority' => 2],
                 ['title' => 'Nama Penerima'],
+                ['title' => 'Tanggal Surat Masuk'],
                 ['title' => 'Tanggal Berkas Diterima'],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
@@ -42,7 +44,10 @@
                         </td>
                         <td>{{ $item->nama_pengirim }}</td>
                         <td>{{ $item->tujuan }}</td>
-                        <td>{{ $item->user->name }}</td>
+                        <td>{{ $item->nama_penerima ?? '-' }}</td>
+                        <td>
+                            {{ \Carbon\Carbon::parse($item->tanggal_surat_masuk)->translatedFormat('d F Y') }}
+                        </td>
                         <td>
                             @if ($item->tanggal_diterima)
                                 {{ \Carbon\Carbon::parse($item->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB
@@ -61,4 +66,111 @@
             </x-slot:body>
         </x-datatable>
     </div>
+
+    {{-- AJAX Script untuk Update Status --}}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Handle update status button click
+            document.querySelectorAll('.btn-update-status').forEach(button => {
+                button.addEventListener('click', function() {
+                    const itemId = this.getAttribute('data-id');
+                    const route = this.getAttribute('data-route');
+                    const btnIcon = this.querySelector('i');
+                    const originalHTML = this.innerHTML;
+                    
+                    // Confirm action
+                    if (!confirm('Apakah Anda yakin ingin mengubah status penerimaan berkas menjadi "Sudah Diterima" ?')) {
+                        return;
+                    }
+                    
+                    // Show loading state
+                    this.disabled = true;
+                    this.innerHTML = '<i class="ti ti-loader-2 ti-spin"></i>';
+                    
+                    // Send AJAX request
+                    fetch(route, {
+                        method: 'GET',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                        }
+                    })
+                    .then(response => response.json())
+                    .then(data => {
+                        if (data.success) {
+                            // Update UI tanpa refresh
+                            // Find the row
+                            const row = this.closest('tr');
+                            const tanggalCell = row.cells[4]; // Kolom tanggal diterima (index 4)
+                            
+                            // Update tanggal diterima
+                            if (data.data.tanggal_diterima) {
+                                tanggalCell.textContent = data.data.tanggal_diterima + ' WIB';
+                            } else {
+                                tanggalCell.textContent = '';
+                            }
+                            
+                            // Show success message using alert component
+                            showAlert('success', data.message);
+                            
+                            // Hide button if status is now "Sudah Diterima"
+                            if (data.data.status_penerimaan_berkas === 'Sudah Diterima') {
+                                this.style.display = 'none';
+                            }
+                        } else {
+                            showAlert('error', data.message);
+                            // Restore button
+                            this.disabled = false;
+                            this.innerHTML = originalHTML;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error:', error);
+                        showAlert('error', 'Terjadi kesalahan saat memperbarui status.');
+                        // Restore button
+                        this.disabled = false;
+                        this.innerHTML = originalHTML;
+                    });
+                });
+            });
+            
+            // Function to show alert using x-alert component style
+            function showAlert(type, message) {
+                // Remove existing alerts
+                const existingAlerts = document.querySelectorAll('.alert-ajax');
+                existingAlerts.forEach(alert => alert.remove());
+                
+                // Get alert container (x-alert location)
+                const alertContainer = document.querySelector('.ajax-alert-container');
+                
+                // Create alert element matching x-alert component
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show d-flex align-items-center mb-4 alert-ajax`;
+                alertDiv.setAttribute('role', 'alert');
+                
+                const icon = type === 'success' ? 'circle-check' : 'circle-x';
+                const title = type === 'success' ? 'Sukses!' : 'Gagal!';
+                
+                alertDiv.innerHTML = `
+                    <i class="ti ti-${icon} fs-5 me-2"></i>
+                    <div>
+                        <strong>${title}</strong> ${message}
+                    </div>
+                    <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close" style="cursor: pointer;"></i>
+                `;
+                
+                // Insert alert at the top of container
+                if (alertContainer) {
+                    alertContainer.insertBefore(alertDiv, alertContainer.firstChild);
+                }
+                
+                // Auto dismiss after 5 seconds
+                // setTimeout(() => {
+                //     alertDiv.classList.remove('show');
+                //     setTimeout(() => alertDiv.remove(), 150);
+                // }, 5000);
+            }
+        });
+    </script>
 </x-app>

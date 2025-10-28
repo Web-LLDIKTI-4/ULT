@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Kategori Tamu</x-slot:title>
+    <x-slot:title>Kategori Informasi</x-slot:title>
 
     <x-alert />
     @if ($errors->any())

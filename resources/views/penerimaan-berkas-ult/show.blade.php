@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Detail Penerimaan Berkas ULT</x-slot:title>
+    <x-slot:title>Detail Berkas ULT</x-slot:title>
 
     <x-alert />
     <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
