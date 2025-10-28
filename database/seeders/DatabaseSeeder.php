@@ -96,6 +96,12 @@ class DatabaseSeeder extends Seeder
         $PermPenerimaanBerkasNonULT = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Penerimaan Berkas Non ULT', 'group_name' => 'manage-penerimaan-berkas-non-ult'], []
         );
+        $permNamaPenerimaBerkas = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Nama Penerima Berkas', 'group_name' => 'manage-nama-penerima-berkas'], []
+        );
+        $permTujuanPenerimaBerkas = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen Tujuan Penerima Berkas', 'group_name' => 'manage-tujuan-penerima-berkas'], []
+        );
 
         // $roleSuperadmin = Role::firstOrCreate(['jenis_role' => 'SUPERADMIN'], []);
         // $roleSuperadmin->permissions()->syncWithoutDetaching([

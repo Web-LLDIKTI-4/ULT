@@ -15,7 +15,7 @@
             $columns = [
                 ['title' => 'No.', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Pengirim', 'priority' => 1],
-                ['title' => 'Tujuan', 'priority' => 2],
+                ['title' => 'Tujuan Penerima', 'priority' => 2],
                 ['title' => 'Nama Penerima'],
                 ['title' => 'Tanggal Surat Masuk'],
                 ['title' => 'Tanggal Berkas Diterima'],
@@ -43,8 +43,8 @@
                             {{ $loop->iteration }}
                         </td>
                         <td>{{ $item->nama_pengirim }}</td>
-                        <td>{{ $item->tujuan }}</td>
-                        <td>{{ $item->nama_penerima ?? '-' }}</td>
+                        <td>{{ $item->tujuanPenerimaBerkas->tujuan_penerima ?? '-' }}</td>
+                        <td>{{ $item->namaPenerimaBerkas->nama_penerima ?? '-' }}</td>
                         <td>
                             {{ \Carbon\Carbon::parse($item->tanggal_surat_masuk)->translatedFormat('d F Y') }}
                         </td>

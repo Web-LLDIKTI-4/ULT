@@ -117,7 +117,10 @@ return [
             'manage-status-tindaklanjut',
             'manage-status-pengaduan',
             'manage-tim-kerja',
-            'manage-penanggung-jawab-kegiatan'], // optional
+            'manage-penanggung-jawab-kegiatan',
+            'manage-nama-penerima-berkas',
+            'manage-tujuan-penerima-berkas',
+        ], // optional
     ],
     [
         'title' => 'Kategori Tamu',
@@ -181,6 +184,20 @@ return [
         'icon' => 'ti ti-user-exclamation',
         // 'roles' => [1], // optional
         'permission' => 'manage-penanggung-jawab-kegiatan', // optional
+    ],
+    [
+        'title' => 'Nama Penerima Berkas',
+        'route' => 'nama-penerima-berkas.index',
+        'icon' => 'ti ti-file-info',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-nama-penerima-berkas', // optional
+    ],
+    [
+        'title' => 'Tujuan Penerima Berkas',
+        'route' => 'tujuan-penerima-berkas.index',
+        'icon' => 'ti ti-file-info',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-tujuan-penerima-berkas', // optional
     ],
     [
         'section' => 'Manajemen Pengguna',

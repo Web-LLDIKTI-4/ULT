@@ -25,7 +25,14 @@
             <div class="d-flex flex-column flex-md-row gap-3 mt-3">
                 <div class="col">
                     <label for="nama_penerima" class="form-label">Nama Penerima <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control @error('nama_penerima') is-invalid @enderror" id="nama_penerima" name="nama_penerima" placeholder="Masukkan nama lengkap" value="{{ old('nama_penerima', $berkasNonULT->nama_penerima) }}">
+                    <select class="form-select select2-single @error('nama_penerima') is-invalid @enderror" id="nama_penerima" name="nama_penerima" >
+                        <option value="">-- Pilih Nama Penerima --</option>
+                        @foreach($namaPenerimaBerkas as $item)
+                            <option value="{{ $item->id }}" {{ old('nama_penerima', $berkasNonULT->namapenerimaid) == $item->id ? 'selected' : '' }}>
+                                {{ $item->nama_penerima }}
+                            </option>
+                        @endforeach
+                    </select>
                     @error('nama_penerima')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -47,12 +54,27 @@
                     @enderror
                 </div>
                 <div class="col">
-                    <label for="tujuan" class="form-label">Tujuan <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control @error('tujuan') is-invalid @enderror" id="tujuan" name="tujuan" placeholder="Masukkan tujuan" value="{{ old('tujuan', $berkasNonULT->tujuan) }}">
-                    @error('tujuan')
+                    <label for="tujuan_penerima" class="form-label">Tujuan Penerima <span class="text-danger">*</span></label>
+                    <select class="form-select select2-single @error('tujuan_penerima') is-invalid @enderror" id="tujuan_penerima" name="tujuan_penerima" >
+                        <option value="">-- Pilih Tujuan Penerima --</option>
+                        @foreach($tujuanPenerimaBerkas as $item)
+                            <option value="{{ $item->id }}" {{ old('tujuan_penerima', $berkasNonULT->tujuanpenerimaid) == $item->id ? 'selected' : '' }}>
+                                {{ $item->tujuan_penerima }}
+                            </option>
+                        @endforeach
+                    </select>
+                    @error('tujuan_penerima')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
+            </div>
+
+            <div>
+                <label for="asal_pengirim" class="form-label">Asal Pengirim <span class="text-danger">*</span></label>
+                <input type="text" class="form-control @error('asal_pengirim') is-invalid @enderror" id="asal_pengirim" name="asal_pengirim" placeholder="Masukkan nama lengkap" value="{{ old('asal_pengirim', $berkasNonULT->asal_pengirim) }}">
+                @error('asal_pengirim')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
                     
             {{-- Tanda Tangan --}}

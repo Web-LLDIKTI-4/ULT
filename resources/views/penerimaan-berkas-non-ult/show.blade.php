@@ -8,7 +8,7 @@
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Nama Penerima</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ $berkasNonULT->nama_penerima }}</td>
+                    <td>{{ $berkasNonULT->namaPenerimaBerkas->nama_penerima }}</td>
                 </tr>
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Tanggal Surat Masuk</td>
@@ -23,7 +23,7 @@
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Tujuan</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ $berkasNonULT->tujuan }}</td>
+                    <td>{{ $berkasNonULT->tujuanPenerimaBerkas->tujuan_penerima }}</td>
                 </tr>
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Nama Penerima</td>

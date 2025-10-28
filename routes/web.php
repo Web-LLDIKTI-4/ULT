@@ -393,6 +393,26 @@ Route::middleware('auth')->group(function () {
         Route::post('buku-register-pelayanan-informasi-publik/import', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'import'])->name('buku-register-pelayanan-informasi-publik.import');
         Route::get('buku-register-pelayanan-informasi-publik/export', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'export'])->name('buku-register-pelayanan-informasi-publik.export');
     });
+
+    // Nama Penerima Berkas Management
+    Route::middleware('permissions:manage-nama-penerima-berkas')->group(function () {
+        Route::get('nama-penerima-berkas', [\App\Http\Controllers\NamaPenerimaBerkasController::class, 'index'])->name('nama-penerima-berkas.index');
+        Route::get('nama-penerima-berkas/create', [\App\Http\Controllers\NamaPenerimaBerkasController::class, 'create'])->name('nama-penerima-berkas.create');
+        Route::post('nama-penerima-berkas/store', [\App\Http\Controllers\NamaPenerimaBerkasController::class, 'store'])->name('nama-penerima-berkas.store');
+        Route::get('nama-penerima-berkas/{id}/edit', [\App\Http\Controllers\NamaPenerimaBerkasController::class, 'edit'])->name('nama-penerima-berkas.edit');
+        Route::put('nama-penerima-berkas/{id}/update', [\App\Http\Controllers\NamaPenerimaBerkasController::class, 'update'])->name('nama-penerima-berkas.update');
+        Route::delete('nama-penerima-berkas/{id}/delete', [\App\Http\Controllers\NamaPenerimaBerkasController::class, 'destroy'])->name('nama-penerima-berkas.destroy');
+    });
+
+    // Tujuan Penerima Berkas Management
+    Route::middleware('permissions:manage-tujuan-penerima-berkas')->group(function () {
+        Route::get('tujuan-penerima-berkas', [\App\Http\Controllers\TujuanPenerimaBerkasController::class, 'index'])->name('tujuan-penerima-berkas.index');
+        Route::get('tujuan-penerima-berkas/create', [\App\Http\Controllers\TujuanPenerimaBerkasController::class, 'create'])->name('tujuan-penerima-berkas.create');
+        Route::post('tujuan-penerima-berkas/store', [\App\Http\Controllers\TujuanPenerimaBerkasController::class, 'store'])->name('tujuan-penerima-berkas.store');
+        Route::get('tujuan-penerima-berkas/{id}/edit', [\App\Http\Controllers\TujuanPenerimaBerkasController::class, 'edit'])->name('tujuan-penerima-berkas.edit');
+        Route::put('tujuan-penerima-berkas/{id}/update', [\App\Http\Controllers\TujuanPenerimaBerkasController::class, 'update'])->name('tujuan-penerima-berkas.update');
+        Route::delete('tujuan-penerima-berkas/{id}/delete', [\App\Http\Controllers\TujuanPenerimaBerkasController::class, 'destroy'])->name('tujuan-penerima-berkas.destroy');
+    });
 });
 
 // Route untuk me-reload captcha (Mews\Captcha)

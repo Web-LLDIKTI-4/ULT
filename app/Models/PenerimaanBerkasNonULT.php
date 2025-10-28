@@ -10,10 +10,11 @@ class PenerimaanBerkasNonULT extends Model
 
     protected $fillable = [
         'userid',
+        'namapenerimaid',
+        'tujuanpenerimaid',
         'nama_pengirim',
-        'tujuan',
-        'nama_penerima',
         'tanggal_surat_masuk',
+        'asal_pengirim',
         'tanda_tangan',
         'status_penerimaan_berkas',
         'tanggal_diterima',
@@ -21,11 +22,21 @@ class PenerimaanBerkasNonULT extends Model
 
     protected $cast = [
         'tanggal_surat_masuk' => 'datetime',
-        'tanggal_diterima' => 'datetime'
+        'tanggal_diterima' => 'datetime',
     ];
 
     public function user()
     {
         return $this->belongsTo(User::class, 'userid');
+    }
+
+    public function namaPenerimaBerkas()
+    {
+        return $this->belongsTo(NamaPenerimaBerkas::class, 'namapenerimaid');
+    }
+
+    public function tujuanPenerimaBerkas()
+    {
+        return $this->belongsTo(TujuanPenerimaBerkas::class, 'tujuanpenerimaid');
     }
 }
