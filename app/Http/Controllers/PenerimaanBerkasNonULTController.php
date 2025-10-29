@@ -9,9 +9,12 @@ class PenerimaanBerkasNonULTController extends Controller
     public function index()
     {
         if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
-            $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::with('namaPenerimaBerkas', 'tujuanPenerimaBerkas')->orderBy('created_at', 'desc')->get();
+            $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::with('namaPenerimaBerkas', 'tujuanPenerimaBerkas')
+                ->orderBy('created_at', 'desc')->get();
         } else {
-            $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::with('namaPenerimaBerkas', 'tujuanPenerimaBerkas')->where('userid', auth()->user()->id)->orderBy('created_at', 'desc')->get();
+            $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::with('namaPenerimaBerkas', 'tujuanPenerimaBerkas')
+                ->where('userid', auth()->user()->id)
+                ->orderBy('created_at', 'desc')->get();
         }
 
         return view('penerimaan-berkas-non-ult.index', compact('berkasNonULT'));

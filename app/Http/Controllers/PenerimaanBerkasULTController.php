@@ -10,7 +10,11 @@ class PenerimaanBerkasULTController extends Controller
     {
         $jenis_layanan = \App\Models\JenisLayanan::all();
         $penerimaanBerkasULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian']);
-        $penerimaanBerkasULT = $penerimaanBerkasULT->where('dokumen', 'YA')->orderByDesc('created_at')->get();
+        $penerimaanBerkasULT = $penerimaanBerkasULT->where('dokumen', 'YA')
+            ->whereHas('jenis_layanan', function ($query) {
+                $query->whereNotIn('nama_layanan', ['Penyerahan Surat Keluar']);
+            })
+            ->orderByDesc('created_at')->get();
 
         return view('penerimaan-berkas-ult.index', compact('penerimaanBerkasULT', 'jenis_layanan'));
     }
@@ -58,10 +62,10 @@ class PenerimaanBerkasULTController extends Controller
                     'data' => [
                         'id' => $penerimaanBerkasULT->id,
                         'status_penerimaan_berkas' => $penerimaanBerkasULT->status_penerimaan_berkas,
-                        'tanggal_diterima' => $penerimaanBerkasULT->tanggal_diterima 
-                            ? \Carbon\Carbon::parse($penerimaanBerkasULT->tanggal_diterima)->translatedFormat('d F Y, H:i') 
+                        'tanggal_diterima' => $penerimaanBerkasULT->tanggal_diterima
+                            ? \Carbon\Carbon::parse($penerimaanBerkasULT->tanggal_diterima)->translatedFormat('d F Y, H:i')
                             : null,
-                    ]
+                    ],
                 ]);
             }
 
@@ -71,11 +75,11 @@ class PenerimaanBerkasULTController extends Controller
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Gagal memperbarui status: ' . $e->getMessage()
+                    'message' => 'Gagal memperbarui status: '.$e->getMessage(),
                 ], 500);
             }
 
-            return back()->with('error', 'Gagal memperbarui status: ' . $e->getMessage());
+            return back()->with('error', 'Gagal memperbarui status: '.$e->getMessage());
         }
     }
 }
