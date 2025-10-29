@@ -86,14 +86,25 @@
                         <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
                         <td class="text-left text-md-center">
                             @if($item->dokumen === 'YA')
-                                <x-button 
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modalQRCode{{ $item->id }}"
-                                    type="button" 
-                                    class="btn btn-secondary"
-                                >
-                                    <i class="ti ti-qrcode"></i>
-                                </x-button>
+                                @if (strtolower(str_replace(' ', '-', $item->jenis_layanan->nama_layanan)) == 'penerimaan-surat-masuk')
+                                    <x-button 
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalQRCode{{ $item->id }}"
+                                        type="button" 
+                                        class="btn btn-secondary"
+                                    >
+                                        <i class="ti ti-qrcode"></i>
+                                    </x-button>
+                                @else 
+                                    <x-button 
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalQRCode{{ $item->id }}"
+                                        type="button" 
+                                        class="btn btn-success"
+                                    >
+                                        <i class="ti ti-qrcode"></i>
+                                    </x-button>
+                                @endif
                             @else
                                 <x-button 
                                     type="button" 
