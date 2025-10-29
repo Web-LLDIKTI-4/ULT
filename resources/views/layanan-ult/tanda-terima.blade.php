@@ -237,12 +237,12 @@
                 <tr>
                     <td class="label">Telah Diterima Dari</td>
                     <td class="width-titik-2">:</td>
-                    <td>{{ strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penerimaan-surat-keluar' ? $tanda_terima->layananULT->user->name : $tanda_terima->layananULT->nama }}</td>
+                    <td>{{ strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar' ? $tanda_terima->layananULT->user->name : $tanda_terima->layananULT->nama }}</td>
                 </tr>
                 <tr>
                     <td class="label">Nama Penerima</td>
                     <td class="width-titik-2">:</td>
-                    <td>{{ strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penerimaan-surat-keluar' ? $tanda_terima->layananULT->nama : $tanda_terima->layananULT->user->name }}</td>
+                    <td>{{ strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar' ? $tanda_terima->layananULT->nama : $tanda_terima->layananULT->user->name }}</td>
                 </tr>
                 <tr>
                     <td class="label">Tanggal Terima</td>
@@ -284,8 +284,8 @@
             <!-- Tabel tanda tangan simetris -->
             <table class="sign-table">
                 <tr>
-                    <td class="left"><span class="sign-title">Yang {{ strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penerimaan-surat-keluar' ? 'menerima' : 'menyerahkan' }},</span></td>
-                    <td class="right"><span class="sign-title">{{ strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penerimaan-surat-keluar' ? 'Menyerahkan' : 'Penerima' }},</span></td>
+                    <td class="left"><span class="sign-title">Yang {{ strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar' ? 'menerima' : 'menyerahkan' }},</span></td>
+                    <td class="right"><span class="sign-title">{{ strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar' ? 'Menyerahkan' : 'Penerima' }},</span></td>
                 </tr>
                 <tr>
                     <td class="left">
