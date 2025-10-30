@@ -72,7 +72,13 @@
                         </td>
                         <td>
                             @if ($item->tanggal_diterima)
+                                Diterima Operator Persuratan : <br />
                                 {{ \Carbon\Carbon::parse($item->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB
+                            @endif
+                            @if ($item->tanggal_diterima_pegawai)
+                                @if ($item->tanggal_diterima)<br />@endif
+                                Diterima Pegawai YBS : <br />
+                                {{ \Carbon\Carbon::parse($item->tanggal_diterima_pegawai)->translatedFormat('d F Y, H:i') }} WIB
                             @endif
                         </td>
                         <td>
@@ -114,9 +120,196 @@
         </div>
     @endforeach
 
+    {{-- Load SignaturePad Library --}}
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
+
+    {{-- Signature Pad Script --}}
+    <script>
+        // ============================================
+        // SIGNATURE PAD CONFIGURATION (Multiple Pads)
+        // ============================================
+        let signaturePads = {}; // Store multiple signature pads by canvas ID
+
+        function resizeCanvas(canvas, pad) {
+            if (!canvas || !pad) return;
+            
+            // Save current signature data
+            const data = pad.toData();
+            
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            const rect = canvas.getBoundingClientRect();
+            
+            canvas.width = rect.width * ratio;
+            canvas.height = rect.height * ratio;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.scale(ratio, ratio);
+            
+            // Restore signature
+            if (data && data.length > 0) {
+                pad.fromData(data);
+            }
+        }
+
+        function initializeSignaturePad(canvasId, inputId) {
+            const canvas = document.getElementById(canvasId);
+            const input = document.getElementById(inputId);
+
+            if (!canvas) {
+                console.error('Canvas not found:', canvasId);
+                return null;
+            }
+
+            console.log('Initializing signature pad:', canvasId);
+
+            // Get actual size
+            const rect = canvas.getBoundingClientRect();
+            const ratio = Math.max(window.devicePixelRatio || 1, 1);
+            
+            canvas.width = rect.width * ratio;
+            canvas.height = rect.height * ratio;
+            
+            const ctx = canvas.getContext('2d');
+            ctx.scale(ratio, ratio);
+            
+            // Create signature pad
+            const pad = new SignaturePad(canvas, {
+                backgroundColor: 'rgba(255, 255, 255, 0)',
+                penColor: 'rgb(0, 0, 0)',
+                minWidth: 0.5,
+                maxWidth: 2.5,
+                throttle: 16,
+                minDistance: 5
+            });
+            
+            // Capture signature on stroke end
+            pad.addEventListener('endStroke', function() {
+                if (input && !pad.isEmpty()) {
+                    input.value = pad.toDataURL('image/png');
+                    console.log('Signature captured for:', inputId);
+                }
+            });
+            
+            console.log('Signature pad initialized:', canvasId);
+            return pad;
+        }
+    </script>
+
     {{-- AJAX Script untuk Update Status --}}
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            // ============================================
+            // INITIALIZE SIGNATURE PAD WHEN MODAL OPENS
+            // ============================================
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('shown.bs.modal', function() {
+                    const canvas = this.querySelector('canvas[id^="tanda-tangan-pad"]');
+                    const input = this.querySelector('input[name="tanda_tangan_pegawai"]');
+                    
+                    if (canvas && input) {
+                        const canvasId = canvas.id;
+                        const inputId = input.id;
+                        
+                        console.log('Modal opened, initializing:', canvasId);
+                        
+                        // Clear if already exists
+                        if (signaturePads[canvasId]) {
+                            signaturePads[canvasId].clear();
+                            input.value = '';
+                        }
+                        
+                        // Initialize new pad
+                        signaturePads[canvasId] = initializeSignaturePad(canvasId, inputId);
+                        
+                        // Resize after a brief delay
+                        setTimeout(() => {
+                            if (signaturePads[canvasId]) {
+                                resizeCanvas(canvas, signaturePads[canvasId]);
+                            }
+                        }, 100);
+                    }
+                });
+            });
+
+            // ============================================
+            // CLEAR SIGNATURE BUTTON
+            // ============================================
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.clear-signature')) {
+                    e.preventDefault();
+                    const modal = e.target.closest('.modal');
+                    
+                    if (modal) {
+                        const canvas = modal.querySelector('canvas[id^="tanda-tangan-pad"]');
+                        const input = modal.querySelector('input[name="tanda_tangan_pegawai"]');
+                        
+                        if (canvas && signaturePads[canvas.id]) {
+                            signaturePads[canvas.id].clear();
+                            if (input) input.value = '';
+                            console.log('Signature cleared:', canvas.id);
+                        }
+                    }
+                }
+            });
+
+            // ============================================
+            // CLEAR ON MODAL CLOSE
+            // ============================================
+            document.querySelectorAll('.modal').forEach(modal => {
+                modal.addEventListener('hidden.bs.modal', function() {
+                    const canvas = this.querySelector('canvas[id^="tanda-tangan-pad"]');
+                    const input = this.querySelector('input[name="tanda_tangan_pegawai"]');
+                    
+                    if (canvas && signaturePads[canvas.id]) {
+                        signaturePads[canvas.id].clear();
+                        if (input) input.value = '';
+                        console.log('Modal closed, signature cleared:', canvas.id);
+                    }
+                });
+            });
+
+            // ============================================
+            // FORM SUBMIT - VALIDATE SIGNATURE
+            // ============================================
+            document.querySelectorAll('form[action*="updateSignPegawai"]').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    const modal = this.closest('.modal');
+                    if (modal) {
+                        const canvas = modal.querySelector('canvas[id^="tanda-tangan-pad"]');
+                        const input = modal.querySelector('input[name="tanda_tangan_pegawai"]');
+                        
+                        if (canvas && input && signaturePads[canvas.id]) {
+                            const pad = signaturePads[canvas.id];
+                            
+                            if (!pad.isEmpty()) {
+                                input.value = pad.toDataURL('image/png');
+                                console.log('Form submitted with signature');
+                            } else {
+                                e.preventDefault();
+                                alert('Silakan tanda tangan terlebih dahulu!');
+                                return false;
+                            }
+                        }
+                    }
+                });
+            });
+
+            // ============================================
+            // WINDOW RESIZE HANDLER
+            // ============================================
+            window.addEventListener('resize', () => {
+                Object.keys(signaturePads).forEach(canvasId => {
+                    const canvas = document.getElementById(canvasId);
+                    const pad = signaturePads[canvasId];
+                    if (canvas && pad) {
+                        resizeCanvas(canvas, pad);
+                    }
+                });
+            });
+
+            // ============================================
+            // UPDATE STATUS AJAX
+            // ============================================
             // Handle update status button click
             document.querySelectorAll('.btn-update-status').forEach(button => {
                 button.addEventListener('click', function() {

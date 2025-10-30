@@ -18,11 +18,14 @@ class PenerimaanBerkasNonULT extends Model
         'tanda_tangan',
         'status_penerimaan_berkas',
         'tanggal_diterima',
+        'tanda_tangan_pegawai',
+        'tanggal_diterima_pegawai',
     ];
 
     protected $cast = [
         'tanggal_surat_masuk' => 'datetime',
         'tanggal_diterima' => 'datetime',
+        'tanggal_diterima_pegawai' => 'datetime',
     ];
 
     public function user()

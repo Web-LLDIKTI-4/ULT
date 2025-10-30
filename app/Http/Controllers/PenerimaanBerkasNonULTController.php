@@ -66,6 +66,22 @@ class PenerimaanBerkasNonULTController extends Controller
         }
     }
 
+    public function updateSignPegawai (Request $request, string $id) {
+        $request->validate([
+            'tanda_tangan_pegawai' => 'required',
+        ], [
+            'tanda_tangan_pegawai.required' => 'Tanda tangan pegawai wajib diisi.',
+        ]);
+
+        $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::findOrFail($id);
+        $berkasNonULT->update([
+            'tanda_tangan_pegawai' => $request->tanda_tangan_pegawai,
+            'tanggal_diterima_pegawai' => now('Asia/Jakarta'),
+        ]);
+
+        return back()->with('success', 'Pegawai berhasil menandatangani.');
+    }
+
     public function show(string $id)
     {
         if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult')) {

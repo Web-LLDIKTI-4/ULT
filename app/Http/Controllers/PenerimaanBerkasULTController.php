@@ -82,4 +82,21 @@ class PenerimaanBerkasULTController extends Controller
             return back()->with('error', 'Gagal memperbarui status: '.$e->getMessage());
         }
     }
+
+    public function updateSignPegawai(Request $request, string $id)
+    {
+        $request->validate([
+            'tanda_tangan_pegawai' => 'required',
+        ], [
+            'tanda_tangan_pegawai.required' => 'Tanda tangan pegawai wajib diisi.',
+        ]);
+
+        $berkasULT = \App\Models\LayananULT::findOrFail($id);
+        $berkasULT->update([
+            'tanda_tangan_pegawai' => $request->tanda_tangan_pegawai,
+            'tanggal_diterima_pegawai' => now('Asia/Jakarta'),
+        ]);
+
+        return back()->with('success', 'Pegawai berhasil menandatangani.');
+    }
 }

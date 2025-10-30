@@ -40,6 +40,7 @@ class RoleController extends Controller
             'permission_accesses.*.can_update' => 'nullable|boolean',
             'permission_accesses.*.can_delete' => 'nullable|boolean',
             'permission_accesses.*.can_update_status_penerimaan_berkas' => 'nullable|boolean',
+            'permission_accesses.*.can_sign_pegawai' => 'nullable|boolean',
         ], [
             'jenis_role.required' => 'Jenis role harus diisi.',
             'jenis_role.unique' => 'Jenis role sudah ada.',
@@ -67,6 +68,7 @@ class RoleController extends Controller
                         'can_update' => !empty($accesses['can_update']),
                         'can_delete' => !empty($accesses['can_delete']),
                         'can_update_status_penerimaan_berkas' => !empty($accesses['can_update_status_penerimaan_berkas']),
+                        'can_sign_pegawai' => !empty($accesses['can_sign_pegawai']),
                     ]
                 );
             }
@@ -126,6 +128,7 @@ class RoleController extends Controller
             'permission_accesses.*.can_update' => 'nullable|boolean',
             'permission_accesses.*.can_delete' => 'nullable|boolean',
             'permission_accesses.*.can_update_status_penerimaan_berkas' => 'nullable|boolean',
+            'permission_accesses.*.can_sign_pegawai' => 'nullable|boolean',         
         ], [
             'jenis_role.required' => 'Jenis role harus diisi.',
             'jenis_role.unique' => 'Jenis role sudah ada.',
@@ -154,6 +157,7 @@ class RoleController extends Controller
                         'can_update' => !empty($accesses['can_update']),
                         'can_delete' => !empty($accesses['can_delete']),
                         'can_update_status_penerimaan_berkas' => !empty($accesses['can_update_status_penerimaan_berkas']),
+                        'can_sign_pegawai' => !empty($accesses['can_sign_pegawai']),
                     ]
                 );
             }

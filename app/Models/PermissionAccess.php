@@ -16,6 +16,7 @@ class PermissionAccess extends Model
         'can_delete',
         'can_update',
         'can_update_status_penerimaan_berkas',
+        'can_sign_pegawai',
     ];
 
     protected $casts = [
@@ -24,6 +25,7 @@ class PermissionAccess extends Model
         'can_delete' => 'boolean',
         'can_update' => 'boolean',
         'can_update_status_penerimaan_berkas' => 'boolean',
+        'can_sign_pegawai' => 'boolean',
     ];
 
     public function permission()

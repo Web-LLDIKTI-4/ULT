@@ -25,6 +25,8 @@ class LayananULT extends Model
         'tanggal_penyelesaian_pengaduan',
         'status_penerimaan_berkas',
         'tanggal_diterima',
+        'tanda_tangan_pegawai',
+        'tanggal_diterima_pegawai',
         'dokumen',
         'signature_menyerahkan',
         'signature_penerima',
@@ -34,6 +36,7 @@ class LayananULT extends Model
         'tanggal' => 'date',
         'tanggal_penyelesaian_pengaduan' => 'date',
         'tanggal_diterima' => 'datetime',
+        'tanggal_diterima_pegawai' => 'datetime',
     ];  
 
     public function user()

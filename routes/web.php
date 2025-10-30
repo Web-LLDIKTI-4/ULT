@@ -314,12 +314,14 @@ Route::middleware('auth')->group(function () {
         Route::get('penerimaan-berkas-ult', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'index'])->name('penerimaan-berkas-ult.index');
         Route::get('penerimaan-berkas-ult/{id}/show', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'show'])->name('penerimaan-berkas-ult.show');
         Route::get('penerimaan-berkas-ult/{id}/update-status', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'updateStatusPenerimaanBerkasULT'])->name('penerimaan-berkas-ult.updateStatus');
+        Route::put('penerimaan-berkas-ult/{id}/update-sign-pegawai', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'updateSignPegawai'])->name('penerimaan-berkas-ult.updateSignPegawai');
     });
 
     // Penerimaan Berkas Non ULT Management
     Route::middleware('permissions:manage-penerimaan-berkas-non-ult')->group(function () {
         Route::get('penerimaan-berkas-non-ult', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'index'])->name('penerimaan-berkas-non-ult.index');
         Route::get('penerimaan-berkas-non-ult/{id}/update-status', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'updateStatusPenerimaanBerkasNonULT'])->name('penerimaan-berkas-non-ult.updateStatus');
+        Route::put('penerimaan-berkas-non-ult/{id}/update-sign-pegawai', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'updateSignPegawai'])->name('penerimaan-berkas-non-ult.updateSignPegawai');
         Route::get('penerimaan-berkas-non-ult/{id}/show', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'show'])->name('penerimaan-berkas-non-ult.show');
         Route::get('penerimaan-berkas-non-ult/create', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'create'])->name('penerimaan-berkas-non-ult.create');
         Route::post('penerimaan-berkas-non-ult/store', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'store'])->name('penerimaan-berkas-non-ult.store');

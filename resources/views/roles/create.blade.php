@@ -51,6 +51,7 @@
                                 <th class="text-center" style="width: 14%">Memperbarui</th>
                                 <th class="text-center" style="width: 14%">Menghapus</th>
                                 <th class="text-center" style="width: 14%">Update Status Berkas</th>
+                                <th class="text-center" style="width: 14%">Tanda Tangan Pegawai</th>
                             </tr>
                         </thead>
                         <tbody id="crudAccessBody">
@@ -95,6 +96,17 @@
                                             name="permission_accesses[{{ $permission->id }}][can_update_status_penerimaan_berkas]" 
                                             value="1"
                                             {{ old("permission_accesses.{$permission->id}.can_update_status_penerimaan_berkas") ? 'checked' : '' }}>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
+                                <td class="text-center">
+                                    @if(strtolower($permission->group_name) === 'manage-penerimaan-berkas-ult' || strtolower($permission->group_name) === 'manage-penerimaan-berkas-non-ult')
+                                        <input type="checkbox" 
+                                            class="form-check-input" 
+                                            name="permission_accesses[{{ $permission->id }}][can_sign_pegawai]" 
+                                            value="1"
+                                            {{ old("permission_accesses.{$permission->id}.can_sign_pegawai") ? 'checked' : '' }}>
                                     @else
                                         <span class="text-muted">-</span>
                                     @endif
