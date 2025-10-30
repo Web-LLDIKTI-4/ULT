@@ -11,7 +11,7 @@ class KategoriTamuController extends Controller
      */
     public function index()
     {
-        $kategori_tamu = \App\Models\KategoriTamu::orderByDesc('created_at')->get();
+        $kategori_tamu = \App\Models\KategoriTamu::orderBy('nama_kategori')->get();
         return view('kategori-tamu.index', compact('kategori_tamu'));
     }
 
@@ -29,11 +29,11 @@ class KategoriTamuController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama_kategori' => 'required|string|max:100',
+            'nama_kategori' => 'required|max:100|unique:kategori_tamu,nama_kategori',
         ], [
             'nama_kategori.required' => 'Nama kategori harus diisi.',
-            'nama_kategori.string' => 'Nama kategori harus berupa teks.',
-            'nama_kategori.max' => 'Nama kategori tidak boleh lebih dari 100 karakter.'
+            'nama_kategori.max' => 'Nama kategori tidak boleh lebih dari 100 karakter.',
+            'nama_kategori.unique' => 'Nama kategori sudah ada.',
         ]);
 
         \App\Models\KategoriTamu::create($validated);
@@ -64,11 +64,11 @@ class KategoriTamuController extends Controller
     public function update(Request $request, string $id)
     {
         $validated = $request->validate([
-            'nama_kategori' => 'required|string|max:100',
+            'nama_kategori' => 'required|max:100|unique:kategori_tamu,nama_kategori,'.$id,
         ], [
             'nama_kategori.required' => 'Nama kategori harus diisi.',
-            'nama_kategori.string' => 'Nama kategori harus berupa teks.',
-            'nama_kategori.max' => 'Nama kategori tidak boleh lebih dari 100 karakter.'
+            'nama_kategori.max' => 'Nama kategori tidak boleh lebih dari 100 karakter.',
+            'nama_kategori.unique' => 'Nama kategori sudah ada.'
         ]);
 
         $kategori_tamu = \App\Models\KategoriTamu::findOrFail($id);

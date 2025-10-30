@@ -11,7 +11,7 @@ class StatusTindakLanjutController extends Controller
      */
     public function index()
     {
-        $status_tindak_lanjut = \App\Models\StatusTindakLanjut::orderByDesc('created_at')->get();
+        $status_tindak_lanjut = \App\Models\StatusTindakLanjut::orderBy('nama_status_tindaklanjut')->get();
         return view('status-tindaklanjut.index', compact('status_tindak_lanjut'));
     }
 
@@ -29,10 +29,11 @@ class StatusTindakLanjutController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_status_tindaklanjut' => 'required|max:100'
+            'nama_status_tindaklanjut' => 'required|max:100|unique:status_tindak_lanjut,nama_status_tindaklanjut'
         ], [
             'nama_status_tindaklanjut.required' => 'Nama status Tindaklanjut harus diisi.',
-            'nama_status_tindaklanjut.max' => 'Nama status Tindaklanjut tidak boleh lebih dari 100 karakter.'
+            'nama_status_tindaklanjut.max' => 'Nama status Tindaklanjut tidak boleh lebih dari 100 karakter.',
+            'nama_status_tindaklanjut.unique' => 'Nama status Tindaklanjut sudah ada.'
         ]);
 
         \App\Models\StatusTindakLanjut::create($request->all());
@@ -63,10 +64,11 @@ class StatusTindakLanjutController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'nama_status_tindaklanjut' => 'required|max:100'
+            'nama_status_tindaklanjut' => 'required|max:100|unique:status_tindak_lanjut,nama_status_tindaklanjut,'.$id
         ], [
             'nama_status_tindaklanjut.required' => 'Nama status Tindaklanjut harus diisi.',
-            'nama_status_tindaklanjut.max' => 'Nama status Tindaklanjut tidak boleh lebih dari 100 karakter.'
+            'nama_status_tindaklanjut.max' => 'Nama status Tindaklanjut tidak boleh lebih dari 100 karakter.',
+            'nama_status_tindaklanjut.unique' => 'Nama status Tindaklanjut sudah ada.'
         ]);
 
         $status_tindaklanjut = \App\Models\StatusTindakLanjut::findOrFail($id);

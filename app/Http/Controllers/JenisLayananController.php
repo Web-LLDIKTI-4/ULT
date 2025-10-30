@@ -8,7 +8,7 @@ class JenisLayananController extends Controller
 {
     public function index()
     {
-        $jenis_layanan = \App\Models\JenisLayanan::orderByDesc('created_at')->get();
+        $jenis_layanan = \App\Models\JenisLayanan::orderBy('nama_layanan')->get();
 
         return view('jenis-layanan.index', compact('jenis_layanan'));
     }

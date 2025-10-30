@@ -11,7 +11,7 @@ class KlasifikasiLayananController extends Controller
      */
     public function index()
     {
-        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderByDesc('created_at')->get();
+        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
 
         return view('klasifikasi-layanan.index', compact('klasifikasi_layanan'));
     }
@@ -30,10 +30,11 @@ class KlasifikasiLayananController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_klasifikasi' => 'required|max:100',
+            'nama_klasifikasi' => 'required|max:100|unique:klasifikasi_layanan,nama_klasifikasi',
         ], [
             'nama_klasifikasi.required' => 'Nama klasifikasi layanan harus diisi.',
             'nama_klasifikasi.max' => 'Nama klasifikasi layanan tidak boleh lebih dari 100 karakter.',
+            'nama_klasifikasi.unique' => 'Nama klasifikasi layanan sudah ada.',
         ]);
 
         \App\Models\KlasifikasiLayanan::create($request->all());
@@ -65,10 +66,11 @@ class KlasifikasiLayananController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'nama_klasifikasi' => 'required|max:100',
+            'nama_klasifikasi' => 'required|max:100|unique:klasifikasi_layanan,nama_klasifikasi,'.$id,
         ], [
             'nama_klasifikasi.required' => 'Nama klasifikasi layanan harus diisi.',
             'nama_klasifikasi.max' => 'Nama klasifikasi layanan tidak boleh lebih dari 100 karakter.',
+            'nama_klasifikasi.unique' => 'Nama klasifikasi layanan sudah ada.',
         ]);
 
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::findOrFail($id);

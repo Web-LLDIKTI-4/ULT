@@ -8,7 +8,7 @@ class PJKegiatanController extends Controller
 {
     public function index()
     {
-        $pj_kegiatan = \App\Models\PJKegiatan::orderByDesc('created_at')->get();
+        $pj_kegiatan = \App\Models\PJKegiatan::orderBy('nama_pj')->get();
         return view('pj-kegiatan.index', compact('pj_kegiatan'));
     }
 
@@ -26,10 +26,11 @@ class PJKegiatanController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_pj' => 'required|max:100',
+            'nama_pj' => 'required|max:100|unique:pj_kegiatan,nama_pj',
         ], [
             'nama_pj.required' => 'Nama penanggung jawab harus diisi.',
             'nama_pj.max' => 'Nama penanggung jawab tidak boleh lebih dari 100 karakter.',
+            'nama_pj.unique' => 'Nama penanggung jawab sudah ada.',
         ]);
 
         \App\Models\PJKegiatan::create($request->all());
@@ -60,10 +61,11 @@ class PJKegiatanController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'nama_pj' => 'required|max:100',
+            'nama_pj' => 'required|max:100|unique:pj_kegiatan,nama_pj,'.$id,
         ], [
             'nama_pj.required' => 'Nama penanggung jawab harus diisi.',
             'nama_pj.max' => 'Nama penanggung jawab tidak boleh lebih dari 100 karakter.',
+            'nama_pj.unique' => 'Nama penanggung jawab sudah ada.',
         ]);
 
         $pj_kegiatan = \App\Models\PJKegiatan::findOrFail($id);

@@ -21,10 +21,11 @@ class TujuanPenerimaBerkasController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'tujuan_penerima' => 'required|max:255',
+            'tujuan_penerima' => 'required|max:100|unique:tujuan_penerima_berkas,tujuan_penerima',
         ], [
             'tujuan_penerima.required' => 'Nama Tujuan Penerima Berkas wajib diisi.',
-            'tujuan_penerima.max' => 'Nama Tujuan Penerima Berkas maksimal 255 karakter.',
+            'tujuan_penerima.max' => 'Nama Tujuan Penerima Berkas maksimal 100 karakter.',
+            'tujuan_penerima.unique' => 'Nama Tujuan Penerima Berkas sudah ada.',
         ]);
 
         \App\Models\TujuanPenerimaBerkas::create([
@@ -44,10 +45,11 @@ class TujuanPenerimaBerkasController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'tujuan_penerima' => 'required|max:255',
+            'tujuan_penerima' => 'required|max:100|unique:tujuan_penerima_berkas,tujuan_penerima,'.$id,
         ], [
             'tujuan_penerima.required' => 'Nama Tujuan Penerima Berkas wajib diisi.',
-            'tujuan_penerima.max' => 'Nama Tujuan Penerima Berkas maksimal 255 karakter.',
+            'tujuan_penerima.max' => 'Nama Tujuan Penerima Berkas maksimal 100 karakter.',
+            'tujuan_penerima.unique' => 'Nama Tujuan Penerima Berkas sudah ada.',
         ]);
 
         $tujuanPenerimaBerkas = \App\Models\TujuanPenerimaBerkas::findOrFail($id);

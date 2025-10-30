@@ -9,9 +9,9 @@ class RekapitulasiAudiensiController extends Controller
     public function index()
     {
         if (in_array(auth()->user()->roleid, [1])) {
-            $rekap = \App\Models\RekapitulasiAudiensi::with('user')->get();
+            $rekap = \App\Models\RekapitulasiAudiensi::with('user')->orderBy('created_at', 'desc')->get();
         } else {
-            $rekap = auth()->user()->rekap_audiensi()->with('user')->get();
+            $rekap = auth()->user()->rekap_audiensi()->with('user')->orderBy('created_at', 'desc')->get();
         }
 
         return view('rekapitulasi-audiensi.index', compact('rekap'));

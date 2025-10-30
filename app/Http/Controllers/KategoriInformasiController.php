@@ -8,7 +8,7 @@ class KategoriInformasiController extends Controller
 {
     public function index()
     {
-        $kategori_informasi = \App\Models\KategoriInformasi::orderBy('created_at', 'desc')->get();
+        $kategori_informasi = \App\Models\KategoriInformasi::orderBy('nama_kategori_informasi')->get();
 
         return view('kategori-informasi.index', compact('kategori_informasi'));
     }
@@ -21,10 +21,11 @@ class KategoriInformasiController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_kategori_informasi' => 'required|string|max:255',
+            'nama_kategori_informasi' => 'required|max:100|unique:kategori_informasi,nama_kategori_informasi',
         ], [
             'nama_kategori_informasi.required' => 'Nama Kategori Informasi wajib diisi.',
-            'nama_kategori_informasi.max' => 'Nama Kategori Informasi maksimal 255 karakter.',
+            'nama_kategori_informasi.max' => 'Nama Kategori Informasi maksimal 100 karakter.',
+            'nama_kategori_informasi.unique' => 'Nama Kategori Informasi sudah ada.',
         ]);
 
         \App\Models\KategoriInformasi::create([
@@ -44,10 +45,10 @@ class KategoriInformasiController extends Controller
     public function update(Request $request, $id)
     {
         $request->validate([
-            'nama_kategori_informasi' => 'required|string|max:255',
+            'nama_kategori_informasi' => 'required|max:100|unique:kategori_informasi,nama_kategori_informasi,'.$id,
         ], [
             'nama_kategori_informasi.required' => 'Nama Kategori Informasi wajib diisi.',
-            'nama_kategori_informasi.max' => 'Nama Kategori Informasi maksimal 255 karakter.',
+            'nama_kategori_informasi.max' => 'Nama Kategori Informasi maksimal 100 karakter.',
         ]);
 
         $kategori_informasi = \App\Models\KategoriInformasi::findOrFail($id);

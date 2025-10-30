@@ -11,7 +11,7 @@ class RoleController extends Controller
      */
     public function index(Request $request)
     {
-        $roles = \App\Models\Role::orderByDesc('created_at')->get();
+        $roles = \App\Models\Role::orderby('jenis_role')->get();
 
         return view('roles.index', compact('roles'));
     }
@@ -32,7 +32,7 @@ class RoleController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'jenis_role' => 'required|max:100',
+            'jenis_role' => 'required|max:100|unique:role,jenis_role',
             'permissions' => 'required|array',
             'permission_accesses' => 'nullable|array',
             'permission_accesses.*.can_create' => 'nullable|boolean',
@@ -42,6 +42,7 @@ class RoleController extends Controller
             'permission_accesses.*.can_update_status_penerimaan_berkas' => 'nullable|boolean',
         ], [
             'jenis_role.required' => 'Jenis role harus diisi.',
+            'jenis_role.unique' => 'Jenis role sudah ada.',
             'permissions.required' => 'Pilih minimal satu hak akses.',
         ]);
 
@@ -117,7 +118,7 @@ class RoleController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'jenis_role' => 'required|max:100',
+            'jenis_role' => 'required|max:100|unique:role,jenis_role,'.$id,
             'permissions' => 'required|array',
             'permission_accesses' => 'nullable|array',
             'permission_accesses.*.can_create' => 'nullable|boolean',
@@ -127,6 +128,7 @@ class RoleController extends Controller
             'permission_accesses.*.can_update_status_penerimaan_berkas' => 'nullable|boolean',
         ], [
             'jenis_role.required' => 'Jenis role harus diisi.',
+            'jenis_role.unique' => 'Jenis role sudah ada.',
             'permissions.required' => 'Pilih minimal satu hak akses.',
         ]);
 

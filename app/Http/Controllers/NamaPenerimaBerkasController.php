@@ -8,7 +8,7 @@ class NamaPenerimaBerkasController extends Controller
 {
     public function index()
     {
-        $namaPenerimaBerkas = \App\Models\NamaPenerimaBerkas::orderBy('created_at', 'desc')->get();
+        $namaPenerimaBerkas = \App\Models\NamaPenerimaBerkas::orderBy('nama_penerima')->get();
         return view('nama-penerima-berkas.index', compact('namaPenerimaBerkas'));
     }
 
@@ -20,10 +20,11 @@ class NamaPenerimaBerkasController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_penerima' => 'required|max:255',
+            'nama_penerima' => 'required|max:100|unique:nama_penerima_berkas,nama_penerima',
         ], [
             'nama_penerima.required' => 'Nama penerima wajib diisi.',
-            'nama_penerima.max' => 'Nama penerima maksimal 255 karakter.',
+            'nama_penerima.max' => 'Nama penerima maksimal 100 karakter.',
+            'nama_penerima.unique' => 'Nama penerima sudah ada.',
         ]);
 
         \App\Models\NamaPenerimaBerkas::create([
@@ -44,10 +45,11 @@ class NamaPenerimaBerkasController extends Controller
         $namaPenerimaBerkas = \App\Models\NamaPenerimaBerkas::findOrFail($id);
 
         $request->validate([
-            'nama_penerima' => 'required|max:255',
+            'nama_penerima' => 'required|max:100|unique:nama_penerima_berkas,nama_penerima,'.$id,
         ], [
             'nama_penerima.required' => 'Nama penerima wajib diisi.',
-            'nama_penerima.max' => 'Nama penerima maksimal 255 karakter.',
+            'nama_penerima.max' => 'Nama penerima maksimal 100 karakter.',
+            'nama_penerima.unique' => 'Nama penerima sudah ada.',
         ]);
 
         $namaPenerimaBerkas->update([

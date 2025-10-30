@@ -11,7 +11,7 @@ class TimKerjaController extends Controller
      */
     public function index()
     {
-        $tim_kerja = \App\Models\TimKerja::orderByDesc('created_at')->get();
+        $tim_kerja = \App\Models\TimKerja::orderBy('nama_tim')->get();
         return view('tim-kerja.index', compact('tim_kerja'));
     }
 
@@ -29,10 +29,11 @@ class TimKerjaController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_tim' => 'required|max:100',
+            'nama_tim' => 'required|max:100|unique:tim_kerja,nama_tim',
         ], [
             'nama_tim.required' => 'Nama tim harus diisi.',
             'nama_tim.max' => 'Nama tim tidak boleh lebih dari 100 karakter.',
+            'nama_tim.unique' => 'Nama tim sudah ada.',
         ]);
 
         \App\Models\TimKerja::create($request->all());
@@ -63,10 +64,11 @@ class TimKerjaController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'nama_tim' => 'required|max:100',
+            'nama_tim' => 'required|max:100|unique:tim_kerja,nama_tim,'.$id,
         ], [
             'nama_tim.required' => 'Nama tim harus diisi.',
             'nama_tim.max' => 'Nama tim tidak boleh lebih dari 100 karakter.',
+            'nama_tim.unique' => 'Nama tim sudah ada.',
         ]);
 
         $tim_kerja = \App\Models\TimKerja::findOrFail($id);

@@ -11,7 +11,7 @@ class PermissionsController extends Controller
      */
     public function index(Request $request)
     {
-        $permissions = \App\Models\Permissions::orderByDesc('created_at')->get();
+        $permissions = \App\Models\Permissions::orderBy('permission_name')->get();
         return view('permissions.index', compact('permissions'));
     }
 

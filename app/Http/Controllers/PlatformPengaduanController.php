@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 class PlatformPengaduanController extends Controller
 {
     public function index(Request $request) {
-        $platform_pengaduan = \App\Models\PlatformPengaduan::get();
+        $platform_pengaduan = \App\Models\PlatformPengaduan::orderBy('nama_platform')->get();
         return view('platform-pengaduan.index', compact('platform_pengaduan'));
     }
 

@@ -8,7 +8,7 @@ class StatusPengaduanController extends Controller
 {
     public function index(Request $request)
     {
-        $status_pengaduan = \App\Models\StatusPengaduan::get();
+        $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
         return view('status-pengaduan.index', compact('status_pengaduan'));
     }
 
@@ -20,7 +20,11 @@ class StatusPengaduanController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'nama_status_pengaduan' => 'required|string|max:255',
+            'nama_status_pengaduan' => 'required|max:255|unique:status_pengaduan,nama_status_pengaduan',
+        ], [
+            'nama_status_pengaduan.required' => 'Nama status Pengaduan harus diisi.',
+            'nama_status_pengaduan.max' => 'Nama status Pengaduan tidak boleh lebih dari 255 karakter.',
+            'nama_status_pengaduan.unique' => 'Nama status Pengaduan sudah ada.',
         ]);
 
         \App\Models\StatusPengaduan::create($validated);
@@ -39,7 +43,11 @@ class StatusPengaduanController extends Controller
         $status_pengaduan = \App\Models\StatusPengaduan::findOrFail($id);
 
         $validated = $request->validate([
-            'nama_status_pengaduan' => 'required|string|max:255',
+            'nama_status_pengaduan' => 'required|max:255|unique:status_pengaduan,nama_status_pengaduan,'.$id,
+        ], [
+            'nama_status_pengaduan.required' => 'Nama status Pengaduan harus diisi.',
+            'nama_status_pengaduan.max' => 'Nama status Pengaduan tidak boleh lebih dari 255 karakter.',
+            'nama_status_pengaduan.unique' => 'Nama status Pengaduan sudah ada.',
         ]);
 
         $status_pengaduan->update($validated);
