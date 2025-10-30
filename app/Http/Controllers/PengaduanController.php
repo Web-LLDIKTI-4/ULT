@@ -18,8 +18,8 @@ class PengaduanController extends Controller
     public function index(\Illuminate\Http\Request $request)
     {
         $userid = auth()->user()->id;
-        $platform_pengaduan = \App\Models\PlatformPengaduan::all();
-        $status_pengaduan = \App\Models\StatusPengaduan::all();
+        $platform_pengaduan = \App\Models\PlatformPengaduan::orderBy('nama_platform')->get();
+        $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
 
         if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
             $query = \App\Models\Pengaduan::with([
@@ -479,7 +479,7 @@ class PengaduanController extends Controller
 
             if ($extension === 'zip') {
                 // Check if ZipArchive is available
-                if (!class_exists('ZipArchive')) {
+                if (! class_exists('ZipArchive')) {
                     throw new \Exception('Ekstensi PHP ZIP tidak tersedia. Silakan upload file Excel (.xlsx) saja tanpa ZIP, atau hubungi administrator untuk mengaktifkan ekstensi ZIP.');
                 }
 
@@ -612,8 +612,8 @@ class PengaduanController extends Controller
 
             $errorMessage = $e->getMessage();
             $errors = [];
-            
-            if (strpos($errorMessage, "Terjadi kesalahan import:") === 0) {
+
+            if (strpos($errorMessage, 'Terjadi kesalahan import:') === 0) {
                 $lines = explode("\n", $errorMessage);
                 array_shift($lines);
                 $errors = array_filter($lines);

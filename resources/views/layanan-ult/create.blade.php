@@ -234,7 +234,7 @@
             <div>
                 <h6 class="text-secondary mb-3 border-bottom pb-2">
                     <i class="ti ti-file-text me-2"></i>Berkas & Dokumen
-                    <small class="text-muted ms-2 fw-normal">Centang jika tamu penerimaan / penyerahan berkas</small>
+                    <small class="text-muted ms-2 fw-normal">penerimaan / penyerahan berkas</small>
                 </h6>
                 <div class="form-check mb-3">
                     <input class="form-check-input" name="dokumen" type="checkbox" value="YA" id="berkas" {{ old('dokumen') == 'YA' ? 'checked' : '' }}>
