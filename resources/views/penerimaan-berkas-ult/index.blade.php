@@ -72,12 +72,16 @@
                         </td>
                         <td>
                             @if ($item->tanggal_diterima)
-                                Diterima Operator Persuratan : <br />
+                                <b>
+                                    <i>Diterima Operator Persuratan :</i>
+                                </b> <br />
                                 {{ \Carbon\Carbon::parse($item->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB
                             @endif
                             @if ($item->tanggal_diterima_pegawai)
                                 @if ($item->tanggal_diterima)<br />@endif
-                                Diterima Pegawai YBS : <br />
+                                <b>
+                                    <i>Diterima Pegawai YBS : </i>
+                                </b> <br />
                                 {{ \Carbon\Carbon::parse($item->tanggal_diterima_pegawai)->translatedFormat('d F Y, H:i') }} WIB
                             @endif
                         </td>
