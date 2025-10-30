@@ -83,7 +83,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
         // Validasi input
         $validatedData = $request->validate([
             'kategoriinformasiid' => 'required|exists:kategori_informasi,id',
-            'nomor_register' => 'required|unique:buku_register_pelayanan_informasi_publik,nomor_register',
+            'nomor_register' => 'required|unique:buku_register_pelayanan_informasi_publik,nomor_register,'.$id,
             'nama_pemohon' => 'required',
             'asal_pemohon' => 'required',
             'kontak_pemohon' => 'required',
@@ -143,13 +143,14 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
                     'errors' => $validator->errors()->all(),
                 ], 422);
             }
+
             return redirect()->back()->withInput()->withErrors($validator);
         }
 
         try {
             $file = $request->file('file');
             $import = new \App\Imports\BukuRegisterImport(auth()->id());
-            
+
             Excel::import($import, $file);
 
             $message = "Data berhasil diimpor. Total: {$import->getImportedCount()} baris.";
@@ -164,7 +165,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
 
             return redirect()->route('buku-register-pelayanan-informasi-publik.index')
                 ->with('success', $message);
-                
+
         } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
             $failures = $e->failures();
             $errorMessages = [];
@@ -186,7 +187,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
             }
 
             return redirect()->back()->withInput()->with('errors', $errorMessages)->with('error', 'Validasi data gagal. Lihat detail error di bawah.');
-            
+
         } catch (\Exception $e) {
             \Log::error('Import buku register error: '.$e->getMessage(), [
                 'file' => $e->getFile(),
@@ -196,9 +197,9 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
             // Parse error message untuk mendapatkan detail baris
             $errorMessage = $e->getMessage();
             $errors = [];
-            
+
             // Jika error message mengandung multiple baris error
-            if (strpos($errorMessage, "Terjadi kesalahan import:") === 0) {
+            if (strpos($errorMessage, 'Terjadi kesalahan import:') === 0) {
                 $lines = explode("\n", $errorMessage);
                 array_shift($lines); // Remove header line
                 $errors = array_filter($lines);
