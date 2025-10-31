@@ -25,4 +25,4 @@ const echo = new Echo({
 window.Echo = echo;
 
 // Debug log
-console.log("Echo initialized:", window.Echo);
+// console.log("Echo initialized:", window.Echo);

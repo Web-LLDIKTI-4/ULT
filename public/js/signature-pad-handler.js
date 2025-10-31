@@ -48,11 +48,11 @@
         const input = document.getElementById(inputId);
 
         if (!canvas) {
-            console.error('Canvas not found:', canvasId);
+            // console.error('Canvas not found:', canvasId);
             return null;
         }
 
-        console.log('Initializing signature pad:', canvasId);
+        // console.log('Initializing signature pad:', canvasId);
 
         // Get actual size
         const rect = canvas.getBoundingClientRect();
@@ -78,11 +78,11 @@
         pad.addEventListener('endStroke', function() {
             if (input && !pad.isEmpty()) {
                 input.value = pad.toDataURL('image/png');
-                console.log('Signature captured for:', inputId);
+                // console.log('Signature captured for:', inputId);
             }
         });
         
-        console.log('Signature pad initialized:', canvasId);
+        // console.log('Signature pad initialized:', canvasId);
         return pad;
     }
 
@@ -103,7 +103,7 @@
                     const canvasId = canvas.id;
                     const inputId = input.id;
                     
-                    console.log('Modal opened, initializing:', canvasId);
+                    // console.log('Modal opened, initializing:', canvasId);
                     
                     // Clear if already exists
                     if (signaturePads[canvasId]) {
@@ -139,7 +139,7 @@
                     if (canvas && signaturePads[canvas.id]) {
                         signaturePads[canvas.id].clear();
                         if (input) input.value = '';
-                        console.log('Signature cleared:', canvas.id);
+                        // console.log('Signature cleared:', canvas.id);
                     }
                 }
             }
@@ -156,7 +156,7 @@
                 if (canvas && signaturePads[canvas.id]) {
                     signaturePads[canvas.id].clear();
                     if (input) input.value = '';
-                    console.log('Modal closed, signature cleared:', canvas.id);
+                    // console.log('Modal closed, signature cleared:', canvas.id);
                 }
             });
         });
@@ -176,7 +176,7 @@
                         
                         if (!pad.isEmpty()) {
                             input.value = pad.toDataURL('image/png');
-                            console.log('Form submitted with signature');
+                            // console.log('Form submitted with signature');
                         } else {
                             e.preventDefault();
                             alert('Silakan tanda tangan terlebih dahulu!');

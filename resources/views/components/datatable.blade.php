@@ -30,7 +30,8 @@
     'customSearch' => false,
     'customLength' => false,
     'searchPlaceholder' => 'Ketik untuk mencari...',
-    'lengthOptions' => [5, 10, 25, 50, 100]
+    'lengthOptions' => [5, 10, 25, 50, 100],
+    'paginationWindow' => 0,
 ])
 
 {{-- Initialize Variables --}}
@@ -1112,8 +1113,9 @@ $(function() {
                     }
 
                     // Calculate page range
-                    let startPage = Math.max(1, currentPage - 2);
-                    let endPage = Math.min(totalPages, currentPage + 2);
+                    const pageWindow = {{ (int) $paginationWindow }};
+                    let startPage = Math.max(1, currentPage - pageWindow);
+                    let endPage = Math.min(totalPages, currentPage + pageWindow);
 
                     // First page
                     if (startPage > 1) {
