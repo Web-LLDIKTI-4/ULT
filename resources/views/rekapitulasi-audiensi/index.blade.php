@@ -62,6 +62,7 @@
         <x-modal-delete 
             id="modalDataDelete{{ $item->id }}" 
             url_route="{{ route('rekapitulasi-audiensi.destroy', $item->id) }}" 
+            accessName="manage-rekapitulasi-audiensi"
         />
     @endforeach
 </x-app>

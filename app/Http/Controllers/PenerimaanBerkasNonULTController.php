@@ -2,108 +2,211 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PenerimaanBerkasNonULT;
+use App\Models\NamaPenerimaBerkas;
+use App\Models\TujuanPenerimaBerkas;
 use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+use Carbon\Carbon;
 
 class PenerimaanBerkasNonULTController extends Controller
 {
-    public function index()
+    /**
+     * Display a listing of the resource.
+     */
+    public function index(): View
     {
-        if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
-            $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::with('namaPenerimaBerkas', 'tujuanPenerimaBerkas')
-                ->orderBy('created_at', 'desc')->get();
-        } else {
-            $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::with('namaPenerimaBerkas', 'tujuanPenerimaBerkas')
-                ->where('userid', auth()->user()->id)
-                ->orderBy('created_at', 'desc')->get();
-        }
-
+        $berkasNonULT = $this->getBerkasQuery()->get();
         return view('penerimaan-berkas-non-ult.index', compact('berkasNonULT'));
     }
 
-    public function updateStatusPenerimaanBerkasNonULT(Request $request, string $id)
+    /**
+     * Get query builder for berkas based on user permission
+     */
+    private function getBerkasQuery()
+    {
+        $query = PenerimaanBerkasNonULT::with(['namaPenerimaBerkas', 'tujuanPenerimaBerkas'])
+            ->orderBy('created_at', 'desc');
+
+        // Filter by user if not has manage permission
+        if (!auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
+            $query->where('userid', auth()->id());
+        }
+
+        return $query;
+    }
+
+    /**
+     * Update status penerimaan berkas (toggle)
+     */
+    public function updateStatusPenerimaanBerkasNonULT(Request $request, string $id): JsonResponse|RedirectResponse
     {
         try {
-            $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::findOrFail($id);
+            $berkasNonULT = PenerimaanBerkasNonULT::findOrFail($id);
 
-            if ($berkasNonULT->status_penerimaan_berkas === 'Belum Diterima') {
-                $berkasNonULT->update([
-                    'status_penerimaan_berkas' => 'Sudah Diterima',
-                    'tanggal_diterima' => now('Asia/Jakarta'),
-                ]);
-            } else {
-                $berkasNonULT->update([
-                    'status_penerimaan_berkas' => 'Belum Diterima',
-                    'tanggal_diterima' => null,
-                ]);
-            }
+            $this->toggleStatusPenerimaanBerkas($berkasNonULT);
 
-            // Check if AJAX request
-            if ($request->expectsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => true,
-                    'message' => 'Status penerimaan berkas non-ULT berhasil diperbarui.',
-                    'data' => [
-                        'id' => $berkasNonULT->id,
-                        'status_penerimaan_berkas' => $berkasNonULT->status_penerimaan_berkas,
-                        'tanggal_diterima' => $berkasNonULT->tanggal_diterima
-                            ? \Carbon\Carbon::parse($berkasNonULT->tanggal_diterima)->translatedFormat('d F Y, H:i')
-                            : null,
-                    ],
-                ]);
-            }
+            $message = 'Status penerimaan berkas non-ULT berhasil diperbarui.';
 
-            return back()->with('success', 'Status penerimaan berkas non-ULT berhasil diperbarui.');
+            return $this->handleResponse($request, true, $message, $berkasNonULT);
 
         } catch (\Exception $e) {
-            if ($request->expectsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Gagal memperbarui status: '.$e->getMessage(),
-                ], 500);
-            }
-
-            return back()->with('error', 'Gagal memperbarui status: '.$e->getMessage());
+            $errorMessage = 'Gagal memperbarui status: ' . $e->getMessage();
+            
+            return $this->handleResponse($request, false, $errorMessage, null, 500);
         }
     }
 
-    public function updateSignPegawai (Request $request, string $id) {
-        $request->validate([
+    /**
+     * Toggle status penerimaan berkas
+     */
+    private function toggleStatusPenerimaanBerkas(PenerimaanBerkasNonULT $berkas): void
+    {
+        $isReceived = $berkas->status_penerimaan_berkas === 'Sudah Diterima';
+
+        $berkas->update([
+            'status_penerimaan_berkas' => $isReceived ? 'Belum Diterima' : 'Sudah Diterima',
+            'tanggal_diterima' => $isReceived ? null : now('Asia/Jakarta'),
+        ]);
+    }
+
+    /**
+     * Handle response for AJAX and traditional requests
+     */
+    private function handleResponse(
+        Request $request, 
+        bool $success, 
+        string $message, 
+        ?PenerimaanBerkasNonULT $berkas = null, 
+        int $statusCode = 200
+    ): JsonResponse|RedirectResponse {
+        if ($request->expectsJson() || $request->ajax()) {
+            $response = [
+                'success' => $success,
+                'message' => $message,
+            ];
+
+            if ($berkas) {
+                $response['data'] = [
+                    'id' => $berkas->id,
+                    'status_penerimaan_berkas' => $berkas->status_penerimaan_berkas,
+                    'tanggal_diterima' => $berkas->tanggal_diterima
+                        ? Carbon::parse($berkas->tanggal_diterima)->translatedFormat('d F Y, H:i')
+                        : null,
+                ];
+            }
+
+            return response()->json($response, $statusCode);
+        }
+
+        $flashType = $success ? 'success' : 'error';
+        return back()->with($flashType, $message);
+    }
+
+    /**
+     * Update signature pegawai
+     */
+    public function updateSignPegawai(Request $request, string $id): RedirectResponse
+    {
+        $validated = $request->validate([
             'tanda_tangan_pegawai' => 'required',
         ], [
             'tanda_tangan_pegawai.required' => 'Tanda tangan pegawai wajib diisi.',
         ]);
 
-        $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::findOrFail($id);
+        $berkasNonULT = PenerimaanBerkasNonULT::findOrFail($id);
+        
         $berkasNonULT->update([
-            'tanda_tangan_pegawai' => $request->tanda_tangan_pegawai,
+            'tanda_tangan_pegawai' => $validated['tanda_tangan_pegawai'],
             'tanggal_diterima_pegawai' => now('Asia/Jakarta'),
         ]);
 
         return back()->with('success', 'Pegawai berhasil menandatangani.');
     }
 
-    public function show(string $id)
+    /**
+     * Display the specified resource.
+     */
+    public function show(string $id): View
     {
-        if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult')) {
-            $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::with('namaPenerimaBerkas', 'tujuanPenerimaBerkas')->findOrFail($id);
-        } else {
-            $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::with('namaPenerimaBerkas', 'tujuanPenerimaBerkas')->where('userid', auth()->user()->id)->findOrFail($id);
+        $query = PenerimaanBerkasNonULT::with(['namaPenerimaBerkas', 'tujuanPenerimaBerkas']);
+
+        // Filter by user if not has full permission
+        if (!$this->hasFullPermission()) {
+            $query->where('userid', auth()->id());
         }
+
+        $berkasNonULT = $query->findOrFail($id);
 
         return view('penerimaan-berkas-non-ult.show', compact('berkasNonULT'));
     }
 
-    public function create()
+    /**
+     * Show the form for creating a new resource.
+     */
+    public function create(): View
     {
-        $namaPenerimaBerkas = \App\Models\NamaPenerimaBerkas::orderBy('nama_penerima')->get();
-        $tujuanPenerimaBerkas = \App\Models\TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
+        $namaPenerimaBerkas = NamaPenerimaBerkas::orderBy('nama_penerima')->get();
+        $tujuanPenerimaBerkas = TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
 
         return view('penerimaan-berkas-non-ult.create', compact('namaPenerimaBerkas', 'tujuanPenerimaBerkas'));
     }
 
-    public function store(Request $request)
+    /**
+     * Check if user has full permission
+     */
+    private function hasFullPermission(): bool
     {
-        $request->validate([
+        return auth()->user()->hasPermission('manage-penerimaan-berkas-ult') 
+            && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult');
+    }
+
+    /**
+     * Store a newly created resource in storage.
+     */
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $this->validateBerkasData($request);
+
+        PenerimaanBerkasNonULT::create([
+            'userid' => auth()->id(),
+            'namapenerimaid' => $validated['nama_penerima'],
+            'tujuanpenerimaid' => $validated['tujuan_penerima'],
+            'nama_pengirim' => $validated['nama_pengirim'],
+            'tanggal_surat_masuk' => $validated['tanggal_surat_masuk'],
+            'asal_pengirim' => $validated['asal_pengirim'],
+            'tanda_tangan' => $validated['tanda_tangan'],
+        ]);
+
+        return redirect()
+            ->route('penerimaan-berkas-non-ult.index')
+            ->with('success', 'Data penerimaan berkas non-ULT berhasil ditambahkan.');
+    }
+
+    /**
+     * Show the form for editing the specified resource.
+     */
+    public function edit(string $id): View
+    {
+        $namaPenerimaBerkas = NamaPenerimaBerkas::orderBy('nama_penerima')->get();
+        $tujuanPenerimaBerkas = TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
+        $berkasNonULT = PenerimaanBerkasNonULT::where('userid', auth()->id())->findOrFail($id);
+
+        return view('penerimaan-berkas-non-ult.edit', compact(
+            'berkasNonULT', 
+            'namaPenerimaBerkas', 
+            'tujuanPenerimaBerkas'
+        ));
+    }
+
+    /**
+     * Validate berkas data
+     */
+    private function validateBerkasData(Request $request): array
+    {
+        return $request->validate([
             'nama_penerima' => 'required|exists:nama_penerima_berkas,id',
             'tujuan_penerima' => 'required|exists:tujuan_penerima_berkas,id',
             'nama_pengirim' => 'required|max:255',
@@ -120,78 +223,37 @@ class PenerimaanBerkasNonULTController extends Controller
             'asal_pengirim.required' => 'Asal pengirim wajib diisi.',
             'tanda_tangan.required' => 'Tanda tangan wajib diisi.',
         ]);
-
-        \App\Models\PenerimaanBerkasNonULT::create(
-            array_merge(
-                $request->only([
-                    'tanggal_surat_masuk',
-                    'nama_pengirim',
-                    'asal_pengirim',
-                    'tanda_tangan',
-                ]),
-                [
-                    'userid' => auth()->user()->id,
-                    'namapenerimaid' => $request->nama_penerima,
-                    'tujuanpenerimaid' => $request->tujuan_penerima,
-                ]
-            )
-        );
-
-        return redirect()->route('penerimaan-berkas-non-ult.index')->with('success', 'Data penerimaan berkas non-ULT berhasil ditambahkan.');
     }
 
-    public function edit(string $id)
+    /**
+     * Update the specified resource in storage.
+     */
+    public function update(Request $request, string $id): RedirectResponse
     {
-        $namaPenerimaBerkas = \App\Models\NamaPenerimaBerkas::orderBy('nama_penerima')->get();
-        $tujuanPenerimaBerkas = \App\Models\TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
-        $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::where('userid', auth()->user()->id)->findOrFail($id);
+        $berkasNonULT = PenerimaanBerkasNonULT::findOrFail($id);
 
-        return view('penerimaan-berkas-non-ult.edit', compact('berkasNonULT', 'namaPenerimaBerkas', 'tujuanPenerimaBerkas'));
-    }
+        $validated = $this->validateBerkasData($request);
 
-    public function update(string $id, Request $request)
-    {
-        $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::findOrFail($id);
-
-        $request->validate([
-            'nama_penerima' => 'required|exists:nama_penerima_berkas,id',
-            'tujuan_penerima' => 'required|exists:tujuan_penerima_berkas,id',
-            'nama_pengirim' => 'required|max:255',
-            'tanggal_surat_masuk' => 'required|date',
-            'asal_pengirim' => 'required|max:255',
-            'tanda_tangan' => 'required',
-        ], [
-            'nama_penerima.required' => 'Nama penerima wajib diisi.',
-            'nama_penerima.exists' => 'Nama penerima tidak valid.',
-            'tujuan_penerima.required' => 'Tujuan wajib diisi.',
-            'tujuan_penerima.exists' => 'Tujuan tidak valid.',
-            'nama_pengirim.required' => 'Nama pengirim wajib diisi.',
-            'tanggal_surat_masuk.required' => 'Tanggal masuk wajib diisi.',
-            'asal_pengirim.required' => 'Asal pengirim wajib diisi.',
-            'tanda_tangan.required' => 'Tanda tangan wajib diisi.',
+        $berkasNonULT->update([
+            'namapenerimaid' => $validated['nama_penerima'],
+            'tujuanpenerimaid' => $validated['tujuan_penerima'],
+            'nama_pengirim' => $validated['nama_pengirim'],
+            'tanggal_surat_masuk' => $validated['tanggal_surat_masuk'],
+            'asal_pengirim' => $validated['asal_pengirim'],
+            'tanda_tangan' => $validated['tanda_tangan'],
         ]);
 
-        $berkasNonULT->update(
-            array_merge(
-                $request->only([
-                    'nama_pengirim',
-                    'tanggal_surat_masuk',
-                    'asal_pengirim',
-                    'tanda_tangan',
-                ]),
-                [
-                    'namapenerimaid' => $request->nama_penerima,
-                    'tujuanpenerimaid' => $request->tujuan_penerima,
-                ]
-            )
-        );
-
-        return redirect()->route('penerimaan-berkas-non-ult.index')->with('success', 'Data penerimaan berkas non-ULT berhasil diperbarui.');
+        return redirect()
+            ->route('penerimaan-berkas-non-ult.index')
+            ->with('success', 'Data penerimaan berkas non-ULT berhasil diperbarui.');
     }
 
-    public function destroy(string $id)
+    /**
+     * Remove the specified resource from storage.
+     */
+    public function destroy(string $id): RedirectResponse
     {
-        $berkasNonULT = \App\Models\PenerimaanBerkasNonULT::findOrFail($id);
+        $berkasNonULT = PenerimaanBerkasNonULT::findOrFail($id);
         $berkasNonULT->delete();
 
         return back()->with('success', 'Data penerimaan berkas non-ULT berhasil dihapus.');

@@ -46,4 +46,13 @@
             </x-slot:body>
         </x-datatable>
     </div>
+
+    {{-- Modal Array --}}
+    @foreach ($tujuanPenerimaBerkas as $item)
+        <x-modal-delete 
+            id="modalDataDelete{{ $item->id }}" 
+            url_route="{{ route('tujuan-penerima-berkas.destroy', $item->id) }}" 
+            accessName="manage-tujuan-penerima-berkas"
+        />
+    @endforeach
 </x-app>

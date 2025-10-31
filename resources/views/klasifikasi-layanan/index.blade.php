@@ -49,6 +49,10 @@
 
     {{-- Modal Array --}}
     @foreach ($klasifikasi_layanan as $item)
-        <x-modal-delete id="modalDataDelete{{ $item->id }}" url_route="{{ route('klasifikasi-layanan.destroy', $item->id) }}" />
+        <x-modal-delete 
+            id="modalDataDelete{{ $item->id }}" 
+            url_route="{{ route('klasifikasi-layanan.destroy', $item->id) }}" 
+            accessName="manage-klasifikasi-layanan"
+        />
     @endforeach
 </x-app>

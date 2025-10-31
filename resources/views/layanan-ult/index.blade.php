@@ -137,7 +137,11 @@
     <!-- Modal Array -->
     @foreach ($layananULT as $item)
         <!-- Modal Delete Confirmation -->
-        <x-modal-delete id="modalDeleteData{{ $item->id }}" url_route="{{ route('ult.destroy', $item->id) }}" />
+        <x-modal-delete 
+            id="modalDataDelete{{ $item->id }}" 
+            url_route="{{ route('ult.destroy', $item->id) }}" 
+            accessName="manage-ult"
+        />
 
         <!-- Modal QR Code -->
         <div class="modal fade" id="modalQRCode{{ $item->id }}" tabindex="-1" aria-hidden="true">

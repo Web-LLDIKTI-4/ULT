@@ -71,6 +71,7 @@
             id="modalDataDelete{{ $item->id }}" 
             url_route="{{ route('users.destroy', $item->id) }}" 
             modal_text="Jika Anda menghapus pengguna ini, semua data terkait pengguna akan dihapus."
+            accessName="manage-users"
         />
     @endforeach
 </x-app>

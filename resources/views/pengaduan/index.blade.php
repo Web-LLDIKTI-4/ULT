@@ -109,7 +109,10 @@
     <!-- Modal Array -->
     @foreach ($pengaduan as $item)
         <!-- Modal Delete Confirmation -->
-        <x-modal-delete id="modalDeleteData{{ $item->id }}" url_route="{{ route('pengaduan.destroy', $item->id) }}" />
+        <x-modal-delete 
+            id="modalDeleteData{{ $item->id }}" 
+            url_route="{{ route('pengaduan.destroy', $item->id) }}" 
+            accessName="manage-pengaduan" />
     @endforeach
 
 </x-app>

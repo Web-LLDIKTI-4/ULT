@@ -38,6 +38,7 @@
                                 :item="$item"
                                 accessName="manage-nama-penerima-berkas"
                                 prefixRoute="nama-penerima-berkas"
+                                :showModals="false"
                             />
                         </td>
                         <td></td> {{-- Empty cell for responsive control --}}
@@ -46,4 +47,13 @@
             </x-slot:body>
         </x-datatable>
     </div>
+
+    {{-- All Modals Outside Table (For Responsive DataTables) --}}
+    @foreach ($namaPenerimaBerkas as $item)
+        <x-modal-delete 
+            id="modalDataDelete{{ $item->id }}" 
+            url_route="{{ route('nama-penerima-berkas.destroy', $item->id) }}" 
+            accessName="manage-nama-penerima-berkas"
+        />
+    @endforeach
 </x-app>

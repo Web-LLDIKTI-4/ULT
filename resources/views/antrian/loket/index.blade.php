@@ -102,6 +102,7 @@
         <x-modal-delete 
             id="modalDataDelete{{ $item->id }}" 
             url_route="{{ route('antrian.loket.destroy', $item->id) }}" 
+            accessName="manage-antrian"
         />
     @endforeach
 </x-app>

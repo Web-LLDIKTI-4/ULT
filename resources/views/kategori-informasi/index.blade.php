@@ -46,6 +46,7 @@
                                 :item="$item"
                                 accessName="manage-kategori-informasi"
                                 prefixRoute="kategori-informasi"
+                                :showModals="false"
                             />
                         </td>
                         <td></td> {{-- Empty cell for responsive control --}}
@@ -54,4 +55,13 @@
             </x-slot:body>
         </x-datatable>
     </div>
+
+    {{-- All Modals Outside Table (For Responsive DataTables) --}}
+    @foreach ($kategori_informasi as $item)
+        <x-modal-delete 
+            id="modalDataDelete{{ $item->id }}" 
+            url_route="{{ route('kategori-informasi.destroy', $item->id) }}" 
+            accessName="manage-kategori-informasi"
+        />
+    @endforeach
 </x-app>
