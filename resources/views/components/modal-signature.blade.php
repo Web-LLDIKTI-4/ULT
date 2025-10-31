@@ -80,3 +80,21 @@
         </div>
     </div>
 </div>
+
+{{-- Fix aria-hidden focus issue --}}
+@once
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle all modals with signature
+    document.querySelectorAll('.modal[id*="SignPegawai"]').forEach(modal => {
+        modal.addEventListener('hide.bs.modal', function(e) {
+            // Remove focus from any button before modal hides
+            const activeElement = document.activeElement;
+            if (activeElement && activeElement.tagName === 'BUTTON') {
+                activeElement.blur();
+            }
+        });
+    });
+});
+</script>
+@endonce
