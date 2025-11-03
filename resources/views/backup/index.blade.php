@@ -83,15 +83,6 @@
         </x-datatable>
     </div>
 
-    {{-- Modal Array --}}
-    @foreach ($backups as $item)
-        <x-modal-delete 
-            id="modalDataDelete{{ $item['id'] }}" 
-            url_route="{{ route('backup.destroy', $item['id']) }}" 
-            accessName="manage-backup"
-        />
-    @endforeach
-
     {{-- JavaScript for AJAX Download and Delete --}}
     <script>
         document.addEventListener('DOMContentLoaded', function() {
@@ -190,6 +181,4 @@
             });
         });
     </script>
-
-    {{-- Modal Array tidak diperlukan lagi --}}
 </x-app>

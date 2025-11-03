@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Mike42\Escpos\EscposImage;
 use Mike42\Escpos\PrintConnectors\NetworkPrintConnector;
+use Mike42\Escpos\PrintConnectors\WindowsPrintConnector;
 use Mike42\Escpos\Printer;
 
 class PrintAntrianController extends Controller
@@ -31,7 +32,8 @@ class PrintAntrianController extends Controller
             return Settings::first();
         });
 
-        $this->printerIp = env('PRINTER_IP', '192.168.123.100');
+        // $this->printerIp = env('PRINTER_IP', '192.168.123.100');
+        $this->printerIp = "XP-80C";
         $this->printerPort = env('PRINTER_PORT', 9100);
     }
 
@@ -135,7 +137,7 @@ class PrintAntrianController extends Controller
             // Print struk
             try {
                 // Set timeout yang lebih pendek untuk avoid hanging
-                $connector = new NetworkPrintConnector($this->printerIp, $this->printerPort, 5); // 5 second timeout
+                $connector = new WindowsPrintConnector($this->printerIp, $this->printerPort, 5); // 5 second timeout
                 $printer = new Printer($connector);
 
                 // Print logo (dengan cache)
@@ -144,9 +146,9 @@ class PrintAntrianController extends Controller
                 // Print header
                 $printer->setJustification(Printer::JUSTIFY_CENTER);
                 $printer->setEmphasis(true);
-                $printer->text(($this->setting->instansi_singkatan ?? 'INSTANSI')."\n");
+                $printer->text(($this->setting->app_name_singkatan ?? 'NAMA APLIKASI')."\n");
                 $printer->setEmphasis(false);
-                $printer->text(($this->setting->app_name_singkatan ?? 'SISTEM ANTRIAN')."\n");
+                $printer->text(($this->setting->instansi_singkatan ?? 'INSTANSI')."\n");
                 $printer->text("-----------------------------\n");
 
                 // Print nomor antrian (lebih efisien)
@@ -223,8 +225,9 @@ class PrintAntrianController extends Controller
         }
 
         try {
-            // Cache optimized logo untuk reuse
-            $cacheKey = 'thermal_logo_'.md5($logoPath.filemtime($logoPath));
+            // Cache optimized logo untuk reuse dengan threshold parameter
+            $threshold = env('THERMAL_LOGO_THRESHOLD', 180);
+            $cacheKey = 'thermal_logo_mono_'.md5($logoPath.filemtime($logoPath).$threshold);
 
             $optimizedPath = Cache::remember($cacheKey, 86400, function () use ($logoPath) {
                 return $this->optimizeImageForThermalPrint($logoPath, 300);
@@ -271,20 +274,48 @@ class PrintAntrianController extends Controller
             $origH = imagesy($src);
 
             // Calculate new dimensions
-            if ($origW <= $maxWidth) {
-                imagedestroy($src);
-
-                return $imagePath; // No need to resize
-            }
-
-            $newW = $maxWidth;
+            $newW = min($origW, $maxWidth);
             $newH = (int) (($origH * $newW) / $origW);
 
             // Create resized image
             $resized = imagecreatetruecolor($newW, $newH);
+            
+            // Set white background
             $white = imagecolorallocate($resized, 255, 255, 255);
+            $black = imagecolorallocate($resized, 0, 0, 0);
             imagefilledrectangle($resized, 0, 0, $newW, $newH, $white);
+            
+            // Resize image
             imagecopyresampled($resized, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
+
+            // Convert to monochrome (black and white only) dengan Floyd-Steinberg dithering
+            $monochrome = imagecreatetruecolor($newW, $newH);
+            $monoWhite = imagecolorallocate($monochrome, 255, 255, 255);
+            $monoBlack = imagecolorallocate($monochrome, 0, 0, 0);
+            imagefilledrectangle($monochrome, 0, 0, $newW, $newH, $monoWhite);
+            
+            // Get threshold value
+            $threshold = env('THERMAL_LOGO_THRESHOLD', 180);
+            
+            // Simple threshold method (untuk performa lebih baik)
+            for ($x = 0; $x < $newW; $x++) {
+                for ($y = 0; $y < $newH; $y++) {
+                    $rgb = imagecolorat($resized, $x, $y);
+                    $r = ($rgb >> 16) & 0xFF;
+                    $g = ($rgb >> 8) & 0xFF;
+                    $b = $rgb & 0xFF;
+                    
+                    // Calculate brightness menggunakan luminance formula
+                    $brightness = ($r * 0.299 + $g * 0.587 + $b * 0.114);
+                    
+                    // Convert to pure black or white
+                    if ($brightness < $threshold) {
+                        imagesetpixel($monochrome, $x, $y, $monoBlack);
+                    } else {
+                        imagesetpixel($monochrome, $x, $y, $monoWhite);
+                    }
+                }
+            }
 
             // Save to persistent cache file (bukan temp)
             $cacheDir = storage_path('app/logo_cache');
@@ -292,12 +323,13 @@ class PrintAntrianController extends Controller
                 mkdir($cacheDir, 0755, true);
             }
 
-            $cachedFile = $cacheDir.'/logo_'.md5($imagePath).'.png';
-            imagepng($resized, $cachedFile);
+            $cachedFile = $cacheDir.'/logo_mono_'.md5($imagePath.filemtime($imagePath)).'.png';
+            imagepng($monochrome, $cachedFile);
 
             // Cleanup
             imagedestroy($src);
             imagedestroy($resized);
+            imagedestroy($monochrome);
 
             return $cachedFile;
 
@@ -314,12 +346,23 @@ class PrintAntrianController extends Controller
     public function clearCache(): void
     {
         Cache::forget('app_settings');
-        Cache::flush(); // atau Cache::tags(['printer'])->flush() jika pakai tags
+        
+        // Clear logo cache dengan pattern baru
+        $cacheKeys = ['thermal_logo_', 'thermal_logo_mono_'];
+        foreach ($cacheKeys as $pattern) {
+            // Hapus cache dengan pattern tertentu (memerlukan implementasi lebih lanjut jika perlu)
+            Cache::flush(); // Untuk sementara flush semua cache
+        }
 
         // Hapus cached logo files
         $cacheDir = storage_path('app/logo_cache');
         if (is_dir($cacheDir)) {
-            array_map('unlink', glob("$cacheDir/*"));
+            $files = glob("$cacheDir/*");
+            foreach ($files as $file) {
+                if (is_file($file)) {
+                    unlink($file);
+                }
+            }
         }
     }
 }

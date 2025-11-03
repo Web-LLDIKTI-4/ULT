@@ -157,9 +157,9 @@
                         <td class="fw-bold" style="width: 200px;">Tanda Tangan Pegawai YBS</td>
                         <td style="width: 10px;">:</td>
                         <td>
-                            @if(!empty($berkasNonULT->tanda_tangan_pegawai))
+                            @if(!empty($layananULT->tanda_tangan_pegawai))
                                 @php
-                                    $signature = $berkasNonULT->tanda_tangan_pegawai;
+                                    $signature = $layananULT->tanda_tangan_pegawai;
                                     $isValidBase64 = false;
                                     $safeImageSrc = '';
                                     
@@ -219,12 +219,12 @@
                             @endif
                         </td>
                     </tr>
-                    @if ($berkasNonULT->tanggal_diterima_pegawai)
+                    @if ($layananULT->tanggal_diterima_pegawai)
                         <tr>
                             <td class="fw-bold" style="width: 300px;">Tanggal Berkas Diterima Pegawai YBS</td>
                             <td style="width: 10px;">:</td>
                             <td>
-                                {{ \Carbon\Carbon::parse($berkasNonULT->tanggal_diterima_pegawai)->translatedFormat('d F Y, H:i') }} WIB
+                                {{ \Carbon\Carbon::parse($layananULT->tanggal_diterima_pegawai)->translatedFormat('d F Y, H:i') }} WIB
                             </td>
                         </tr>
                     @endif
