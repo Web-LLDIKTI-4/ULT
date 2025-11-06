@@ -57,8 +57,9 @@
                             @else 
                                 <x-button-control-data 
                                     :item="$item"
-                                    accessName="manage-panduan"
                                     prefixRoute="panduan"
+                                    modalDeleteTarget="#modalDataDelete{{ $item->id }}"
+                                    accessName="manage-panduan"
                                 />
                             @endif
                         </td>

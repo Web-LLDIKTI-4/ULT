@@ -4,6 +4,7 @@
     'prefixRoute' => '#',     // Route prefix (e.g., 'buku-register')
     'showButton' => true,    // Control whether buttons are shown (default: true)
     'showModals' => true,    // Control whether modals are rendered (set false for responsive datatables)
+    'modalDeleteTarget' => '#', // Modal target ID for delete confirmation
 ])
 
 @php
@@ -97,7 +98,7 @@
             type="button" 
             class="btn-danger"  
             data-bs-toggle="modal" 
-            data-bs-target="#modalDataDelete{{ $itemId }}"
+            data-bs-target="{{ $modalDeleteTarget }}"
         >
             <i class="ti ti-trash" data-bs-toggle="tooltip" data-bs-placement="top" title="Hapus Data"></i>
         </x-button>

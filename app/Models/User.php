@@ -156,4 +156,8 @@ class User extends Authenticatable
     public function penerimaan_berkas_non_ult() {
         return $this->hasMany(PenerimaanBerkasNonULT::class, 'userid');
     }
+
+    public function history_hapus_layanan() {
+        return $this->hasMany(HistoryHapusLayanan::class, 'userid');
+    }
 }

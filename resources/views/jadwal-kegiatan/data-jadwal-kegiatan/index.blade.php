@@ -61,8 +61,9 @@
                         <td>
                             <x-button-control-data 
                                 :item="$item"
-                                accessName="manage-jadwal-kegiatan"
                                 prefixRoute="jadwal-kegiatan"
+                                modalDeleteTarget="#modalDataDelete{{ $item->id }}"
+                                accessName="manage-jadwal-kegiatan"
                             />
                         </td>
                         <td></td> {{-- Kolom kosong untuk control icon --}}

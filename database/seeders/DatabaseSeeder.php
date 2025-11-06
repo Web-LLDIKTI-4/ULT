@@ -102,10 +102,9 @@ class DatabaseSeeder extends Seeder
         $permTujuanPenerimaBerkas = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Tujuan Penerima Berkas', 'group_name' => 'manage-tujuan-penerima-berkas'], []
         );
-
-        $permPengaduan->update([
-            'permission_name' => 'Manajemen Layanan Informasi'
-        ]);
+        $permHistoryHapusLayanan = Permissions::firstOrCreate(
+            ['permission_name' => 'Manajemen History Hapus Layanan', 'group_name' => 'manage-history-hapus-layanan'], []
+        );
 
         // $roleSuperadmin = Role::firstOrCreate(['jenis_role' => 'SUPERADMIN'], []);
         // $roleSuperadmin->permissions()->syncWithoutDetaching([

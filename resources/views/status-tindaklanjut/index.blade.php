@@ -36,8 +36,9 @@
                         <td>
                             <x-button-control-data 
                                 :item="$item"
-                                accessName="manage-status-tindaklanjut"
                                 prefixRoute="status-tindaklanjut"
+                                modalDeleteTarget="#modalDataDelete{{ $item->id }}"
+                                accessName="manage-status-tindaklanjut"
                             />
                         </td>
                         <td></td> {{-- Empty cell for responsive control --}}

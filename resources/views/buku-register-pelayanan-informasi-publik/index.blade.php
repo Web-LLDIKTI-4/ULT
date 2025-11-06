@@ -59,8 +59,9 @@
                         <td>
                             <x-button-control-data 
                                 :item="$item"
-                                accessName="manage-buku-register-pelayanan-informasi-publik"
                                 prefixRoute="buku-register-pelayanan-informasi-publik"
+                                modalDeleteTarget="#modalDataDelete{{ $item->id }}"
+                                accessName="manage-buku-register-pelayanan-informasi-publik"
                             /> 
                         </td>
                         <td></td> {{-- Empty cell for responsive control --}}

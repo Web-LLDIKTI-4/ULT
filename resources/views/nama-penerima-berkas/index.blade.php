@@ -36,9 +36,9 @@
                         <td>
                             <x-button-control-data 
                                 :item="$item"
-                                accessName="manage-nama-penerima-berkas"
                                 prefixRoute="nama-penerima-berkas"
-                                :showModals="false"
+                                modalDeleteTarget="#modalDataDelete{{ $item->id }}"
+                                accessName="manage-nama-penerima-berkas"
                             />
                         </td>
                         <td></td> {{-- Empty cell for responsive control --}}

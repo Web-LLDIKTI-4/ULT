@@ -67,8 +67,9 @@
                         <td class="d-flex gap-3 justify-content-center">
                             <x-button-control-data 
                                 :item="$item"
-                                accessName="manage-antrian"
                                 prefixRoute="antrian.loket"
+                                modalDeleteTarget="#modalDataDelete{{ $item->id }}"
+                                accessName="manage-antrian"
                             />
                             @if ($item->is_active && auth()->user()->roleid != 1)
                                 @if (!$item->servingQueue)

@@ -270,25 +270,5 @@
                 prefixRoute="ult"
             />
         </div>
-        <div class="card p-3 align-self-start col col-md-4" style="max-height: 700px; overflow-y: auto;">
-            <h5 class="mb-3">Log Aktivitas</h5>
-            @if($logs->isEmpty())
-                <p class="text-muted">Tidak ada log aktivitas.</p>
-            @else
-                <ul class="list-group">
-                    @foreach($logs as $log)
-                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                            <div class="">
-                                <div class="fw-bold">{{ $log->activity }}</div>
-                                {{ $log->description }}
-                            </div>
-                            <span class="text-muted">
-                                <i>{{ $log->created_at->diffForHumans() }}</i>
-                            </span>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
     </div>
 </x-app>

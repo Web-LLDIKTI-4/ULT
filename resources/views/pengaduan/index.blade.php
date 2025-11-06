@@ -95,8 +95,9 @@
                         <td class="text-center">
                             <x-button-control-data 
                                 :item="$item"
-                                accessName="manage-pengaduan"
                                 prefixRoute="pengaduan"
+                                modalDeleteTarget="#modalDataDeleteLayanan{{ $item->id }}"
+                                accessName="manage-pengaduan"
                             />
                         </td>
                         <td></td> {{-- Kolom kosong untuk control icon --}}
@@ -109,8 +110,8 @@
     <!-- Modal Array -->
     @foreach ($pengaduan as $item)
         <!-- Modal Delete Confirmation -->
-        <x-modal-delete 
-            id="modalDataDelete{{ $item->id }}" 
+        <x-modal-delete-layanan
+            id="modalDataDeleteLayanan{{ $item->id }}" 
             url_route="{{ route('pengaduan.destroy', $item->id) }}" 
             accessName="manage-pengaduan" />
     @endforeach

@@ -66,8 +66,9 @@
                         <td>
                             <x-button-control-data 
                                 :item="$item"
-                                accessName="manage-penerimaan-berkas-non-ult"
                                 prefixRoute="penerimaan-berkas-non-ult"
+                                modalDeleteTarget="#modalDataDelete{{ $item->id }}"
+                                accessName="manage-penerimaan-berkas-non-ult"
                             />
                         </td>
                         <td></td>

@@ -464,9 +464,29 @@ class LayananULTController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
-        $layananULT = \App\Models\LayananULT::with('file_penyelesaian_list')->findOrFail($id);
+        $layananULT = \App\Models\LayananULT::with([
+            'file_penyelesaian_list',
+            'kategori_tamu',
+            'jenis_layanan',
+            'klasifikasi_layanan',
+            'tim_kerja',
+        ])->findOrFail($id);
+
+        \App\Models\HistoryHapusLayanan::create([
+            'userid' => auth()->user()->id,
+            'layanan' => 'Unit Layanan Terpadu',
+            'kategori_tamu_pelapor' => $layananULT->kategori_tamu->nama_kategori,
+            'jenis_layanan' => $layananULT->jenis_layanan->nama_layanan,
+            'klasifikasi_layanan' => $layananULT->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', '),
+            'tim_kerja' => $layananULT->tim_kerja->pluck('nama_tim')->join(', '),
+            'nama' => $layananULT->nama,
+            'asal' => $layananULT->asal,
+            'tanggal_layanan' => $layananULT->tanggal,
+            'alasan_hapus' => $request->alasan_hapus,
+            'tanggal_hapus' => now(),
+        ]);
 
         // Delete all related files from storage
         if ($layananULT->file_penyelesaian_list) {

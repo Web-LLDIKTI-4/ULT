@@ -438,7 +438,13 @@ class PengaduanController extends Controller
      */
     public function destroy(string $id)
     {
-        $pengaduan = \App\Models\Pengaduan::with(['file_penyelesaian'])->findOrFail($id);
+        $pengaduan = \App\Models\Pengaduan::with([
+            'file_penyelesaian',
+            'kategori_tamu',
+            'jenis_layanan',
+            'klasifikasi_layanan',
+            'tim_kerja',
+        ])->findOrFail($id);
 
         // Hapus file penyelesaian
         foreach ($pengaduan->file_penyelesaian as $file) {
@@ -449,7 +455,20 @@ class PengaduanController extends Controller
         }
 
         // Hapus log terkait
-        \App\Models\LogPengaduan::where('pengaduanid', $pengaduan->id)->delete();
+        \App\Models\HistoryHapusLayanan::create([
+            'userid' => auth()->user()->id,
+            'layanan' => 'Layanan Informasi',
+            'kategori_tamu_pelapor' => $pengaduan->kategori_tamu->nama_kategori,
+            'jenis_layanan' => $pengaduan->jenis_layanan->nama_layanan,
+            'klasifikasi_layanan' => $pengaduan->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', '),
+            'tim_kerja' => $pengaduan->tim_kerja->pluck('nama_tim')->join(', '),
+            'nama' => $pengaduan->nama,
+            'asal' => $pengaduan->asal,
+            'nomor_agenda' => $pengaduan->nomor_agenda ?? null,
+            'tanggal_layanan' => $pengaduan->tanggal,
+            'alasan_hapus' => $request->alasan_hapus,
+            'tanggal_hapus' => now(),
+        ]);
 
         // Detach many-to-many relationships
         $pengaduan->klasifikasi_layanan()->detach();

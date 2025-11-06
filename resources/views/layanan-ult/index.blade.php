@@ -123,8 +123,9 @@
                         <td>
                             <x-button-control-data 
                                 :item="$item"
-                                accessName="manage-ult"
                                 prefixRoute="ult"
+                                modalDeleteTarget="#modalDataDeleteLayanan{{ $item->id }}"
+                                accessName="manage-ult"
                             />
                         </td>
                         <td></td>
@@ -137,8 +138,8 @@
     <!-- Modal Array -->
     @foreach ($layananULT as $item)
         <!-- Modal Delete Confirmation -->
-        <x-modal-delete 
-            id="modalDataDelete{{ $item->id }}" 
+        <x-modal-delete-layanan
+            id="modalDataDeleteLayanan{{ $item->id }}" 
             url_route="{{ route('ult.destroy', $item->id) }}" 
             accessName="manage-ult"
         />

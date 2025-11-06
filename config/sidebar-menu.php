@@ -238,6 +238,22 @@ return [
         // 'permission' => 'manage-backup', // optional
     ],
     [
+        'section' => 'Log Aktivitas',
+        'permission' => ['manage-history-hapus-layanan'], // optional
+    ],
+    [
+        'title' => 'Log Aktifitas Layanan',
+        'route' => 'log-aktivitas-layanan.index',
+        'icon' => 'ti ti-logs',
+        'roles' => [1], // optional
+    ],
+    [
+        'title' => 'History Hapus Layanan',
+        'route' => 'history-hapus-layanan.index',
+        'icon' => 'ti ti-recycle',
+        'permission' => 'manage-history-hapus-layanan', // optional
+    ],
+    [
         'section' => 'Panduan Pengguna',
     ],
     [

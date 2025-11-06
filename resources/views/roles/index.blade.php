@@ -37,8 +37,9 @@
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">
                                 <x-button-control-data 
                                     :item="$item"
-                                    accessName="manage-roles"
                                     prefixRoute="roles"
+                                    modalDeleteTarget="#modalDataDelete{{ $item->id }}"
+                                    accessName="manage-roles"
                                 />
                             </div>
                         </td>
