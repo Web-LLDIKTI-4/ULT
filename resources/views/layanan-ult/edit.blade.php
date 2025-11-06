@@ -90,7 +90,7 @@
                     </div>
                     <div class="col">
                         <label for="tanggal" class="form-label">Tanggal <span class="text-danger">*</span></label>
-                        <input type="date" class="form-control @error('tanggal') is-invalid @enderror" id="tanggal" name="tanggal" value="{{ old('tanggal', \Carbon\Carbon::parse($layananULT->tanggal)->format('Y-m-d')) }}">
+                        <input type="datetime-local" class="form-control @error('tanggal') is-invalid @enderror" id="tanggal" name="tanggal" value="{{ old('tanggal', \Carbon\Carbon::parse($layananULT->tanggal)->format('Y-m-d')) }}">
                         @error('tanggal')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

@@ -148,12 +148,12 @@
                             if (json.errors && json.errors.length > 0) {
                                 // Errors adalah array
                                 msg += '<div class="mt-2">';
-                                msg += '<p class="mb-2 small text-muted">Ditemukan ' + json.errors.length + ' error:</p>';
-                                msg += '<ul class="mb-0 ps-3" style="line-height: 1.6; font-size: 0.9rem;">';
-                                json.errors.forEach(error => {
-                                    msg += '<li class="mb-1">' + error + '</li>';
-                                });
-                                msg += '</ul>';
+                                    msg += '<p class="mb-2 small text-muted">Ditemukan ' + json.errors.length + ' error:</p>';
+                                    msg += '<div class="d-flex flex-column" style="line-height: 1.6; font-size: 0.9rem;">';
+                                        json.errors.forEach(error => {
+                                            msg += '<div class="mb-1">' + error + '</div>';
+                                        });
+                                    msg += '</div>';
                                 msg += '</div>';
                             } else if (json.errors && typeof json.errors === 'object') {
                                 // Fallback untuk format object

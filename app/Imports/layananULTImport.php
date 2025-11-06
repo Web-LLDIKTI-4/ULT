@@ -49,7 +49,7 @@ class layananULTImport extends BaseImport
         $jenisLayananName = $this->colString($row, ['jenis_layanan', 'jenis-layanan', 'Jenis Layanan']);
         $kategoriName = $this->colString($row, ['kategori_tamu', 'kategori-tamu', 'Kategori Tamu']);
         $klasifikasiName = $this->colString($row, ['klasifikasi_layanan', 'klasifikasi-layanan', 'Klasifikasi Layanan']);
-        $timKerjaName = $this->colString($row, ['tim_kerja', 'Tim Kerja', 'pic_tim_kerja', 'pic-tim-kerja']);
+        $timKerjaName = $this->colString($row, ['pic_tim_kerja', 'PIC Tim Kerja', 'pic_tim_kerja', 'pic-tim-kerja']);
 
         // Guest/Service data
         $nama = $this->colString($row, ['nama_tamu', 'nama-tamu', 'Nama Tamu', 'nama', 'Nama']);
@@ -90,16 +90,18 @@ class layananULTImport extends BaseImport
             'jenis_layanan' => $jenisLayananName,
             'kategori_tamu' => $kategoriName,
             'klasifikasi_layanan' => $klasifikasiName,
-            'tim_kerja' => $timKerjaName,
+            'pic_tim_kerja' => $timKerjaName,
             'nama_tamu' => $nama,
             'asal_tamu' => $asal,
+            'tanggal' => $tanggalMasukRaw,
         ], [
             'jenis_layanan' => 'Jenis Layanan',
             'kategori_tamu' => 'Kategori Tamu',
             'klasifikasi_layanan' => 'Klasifikasi Layanan',
-            'tim_kerja' => 'Tim Kerja',
+            'pic_tim_kerja' => 'PIC Tim Kerja',
             'nama_tamu' => 'Nama Tamu',
             'asal_tamu' => 'Asal Tamu',
+            'tanggal' => 'Tanggal',
         ]);
 
         // Resolve user
@@ -145,7 +147,7 @@ class layananULTImport extends BaseImport
         }
 
         // Parse dates
-        $tanggalMasuk = $this->parseDate($tanggalMasukRaw) ?: now()->format('Y-m-d');
+        $tanggalMasuk = $this->parseDate($tanggalMasukRaw) ?: now()->format('Y-m-d H:i:s');
         $tglPenyelesaian = $this->parseDate($tglPenyelesaianRaw);
         $tanggalDiterima = $this->parseDate($tanggalDiterimaRaw);
 

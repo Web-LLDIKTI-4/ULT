@@ -50,7 +50,7 @@ class PengaduanImport extends BaseImport
         $klasifikasiName = $this->colString($row, ['klasifikasi_layanan', 'klasifikasi-layanan', 'Klasifikasi Layanan']);
         $statusPengName = $this->colString($row, ['status_pengaduan', 'status-pengaduan', 'Status Pengaduan']);
         $statusTLName = $this->colString($row, ['status_tindak_lanjut', 'status-tindak-lanjut', 'Status Tindak Lanjut']);
-        $timKerjaName = $this->colString($row, ['pic_tim_kerja', 'pic-tim-kerja', 'PIC Tim Kerja', 'tim_kerja']);
+        $timKerjaName = $this->colString($row, ['pic_tim_kerja', 'pic-tim-kerja', 'PIC Tim Kerja', 'pic_tim_kerja']);
 
         $identitasPelapor = $this->colString($row, ['identitas_pelapor', 'identitas-pelapor', 'Identitas Pelapor']);
         $namaInstansi = $this->colString($row, ['asal', 'Asal', 'nama_instansi', 'nama-instansi', 'Nama Instansi']);

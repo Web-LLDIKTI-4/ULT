@@ -41,7 +41,7 @@
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Tanggal</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ \Carbon\Carbon::parse($layananULT->tanggal)->translatedFormat('d F Y') }}</td>
+                    <td>{{ \Carbon\Carbon::parse($layananULT->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
                 </tr>
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Deskripsi Layanan</td>

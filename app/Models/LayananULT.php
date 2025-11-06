@@ -33,7 +33,7 @@ class LayananULT extends Model
     ];
 
     protected $casts = [
-        'tanggal' => 'date',
+        'tanggal' => 'datetime',
         'tanggal_penyelesaian_pengaduan' => 'date',
         'tanggal_diterima' => 'datetime',
         'tanggal_diterima_pegawai' => 'datetime',

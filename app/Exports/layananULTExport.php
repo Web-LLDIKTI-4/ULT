@@ -49,7 +49,7 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             'Jenis Layanan',
             'Kategori Tamu',
             'Klasifikasi Layanan',
-            'Tim Kerja',
+            'PIC Tim Kerja',
             'Tanggal',
             'Nama Tamu',
             'Asal Tamu',
