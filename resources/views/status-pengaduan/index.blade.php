@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Status Pengaduan</x-slot:title>
+    <x-slot:title>Status Layanan Informasi</x-slot:title>
 
     <x-alert />
 

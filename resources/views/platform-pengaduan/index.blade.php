@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Platform Pengaduan</x-slot:title>
+    <x-slot:title>Platform Layanan Informasi</x-slot:title>
 
     <x-alert />
     

@@ -7,7 +7,7 @@
         <form action="{{ route('status-pengaduan.store') }}" method="POST">
             @csrf
             <div class="mb-3">
-                <label for="nama_status_pengaduan" class="form-label">Nama Status Pengaduan</label>
+                <label for="nama_status_pengaduan" class="form-label">Nama Status Layanan Informasi</label>
                 <input type="text" class="form-control @if($errors->has('nama_status_pengaduan')) is-invalid @endif" id="nama_status_pengaduan" name="nama_status_pengaduan" value="{{ old('nama_status_pengaduan') }}">
                 @if($errors->has('nama_status_pengaduan'))
                     <div class="invalid-feedback">
