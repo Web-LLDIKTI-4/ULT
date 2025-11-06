@@ -43,7 +43,7 @@
                 <div class="chart-card h-100">
                     <div class="chart-card-title">
                         <i class="ti ti-checklist"></i>
-                        <span>Status Tindaklanjut Pengaduan</span>
+                        <span>Status Tindaklanjut</span>
                     </div>
                     <div id="chart-pie-status-tindaklanjut" class="chart-container"></div>
                 </div>
