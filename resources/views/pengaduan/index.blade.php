@@ -45,20 +45,20 @@
             :columnFilters="[
                 [
                     'column' => 5, 
-                    'label' => 'Status Pengaduan', 
+                    'label' => 'Status Layanan Informasi', 
                     'type' => 'select', 
                     'width' => '3',
-                    'placeholder' => 'Semua Status Pengaduan',
+                    'placeholder' => 'Semua Status Layanan Informasi',
                     'options' => collect($status_pengaduan)->mapWithKeys(function($item) {
                         return [$item->nama_status_pengaduan => ['display' => $item->nama_status_pengaduan]];
                     })->toArray()
                 ],
                 [
                     'column' => 4, 
-                    'label' => 'Platform Pengaduan', 
+                    'label' => 'Platform Layanan Informasi', 
                     'type' => 'select', 
                     'width' => '3',
-                    'placeholder' => 'Semua Platform Pengaduan',
+                    'placeholder' => 'Semua Platform Layanan Informasi',
                     'options' => collect($platform_pengaduan)->mapWithKeys(function($item) {
                         return [$item->nama_platform => ['display' => $item->nama_platform]];
                     })->toArray()
@@ -68,8 +68,8 @@
                 ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Identitas Pelapor', 'priority' => 1],
                 ['title' => 'Asal Pelapor', 'priority' => 2],
-                ['title' => 'Tanggal Pengaduan'],
-                ['title' => 'Platform Pengaduan'],
+                ['title' => 'Tanggal Layanan Informasi'],
+                ['title' => 'Platform Layanan Informasi'],
                 ['title' => 'Status'],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],

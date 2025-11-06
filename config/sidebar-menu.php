@@ -56,7 +56,7 @@ return [
         'permission' => 'manage-antrian', // optional
     ],
     [
-        'section' => 'Pengaduan Pelayanan Publik',
+        'section' => 'Layanan Informasi',
         'permission' => ['manage-pengaduan'], // optional
     ],
     [
@@ -99,7 +99,7 @@ return [
         'section' => 'Data Buku Register Pelayanan Informasi Publik',
         'permission' => [
             'manage-kategori-informasi',
-            'manage-buku-register-pelayanan-informasi-publik'
+            'manage-buku-register-pelayanan-informasi-publik',
         ], // optional
     ],
     [
@@ -153,7 +153,7 @@ return [
         'permission' => 'manage-jenis-layanan', // optional
     ],
     [
-        'title' => 'Platform Pengaduan',
+        'title' => 'Platform Layanan Informasi',
         'route' => 'platform-pengaduan.index',
         'icon' => 'ti ti-api-app',
         // 'roles' => [1], // optional
@@ -167,7 +167,7 @@ return [
         'permission' => 'manage-status-tindaklanjut', // optional
     ],
     [
-        'title' => 'Status Pengaduan',
+        'title' => 'Status Layanan Informasi',
         'route' => 'status-pengaduan.index',
         'icon' => 'ti ti-progress-help',
         // 'roles' => [1], // optional

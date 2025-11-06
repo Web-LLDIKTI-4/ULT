@@ -95,15 +95,15 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
             'Asal',
             'Kategori Tamu',
             'Klasifikasi Layanan',
-            'Tanggal Pengaduan',
+            'Tanggal Layanan Informasi',
             'PIC Tim Kerja',
-            'Status Pengaduan',
-            'Deskripsi Pengaduan',
-            'Tanggal Penyelesaian Pengaduan',
+            'Status Layanan Informasi',
+            'Deskripsi Layanan Informasi',
+            'Tanggal Penyelesaian Layanan Informasi',
             'Status Tindak Lanjut',
             'Tanggal Tindak Lanjut',
             'Deskripsi Tindak Lanjut',
-            'File Penyelesaian Pengaduan',
+            'File Penyelesaian Layanan Informasi',
         ];
     }
 

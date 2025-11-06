@@ -34,7 +34,7 @@
                 <div class="chart-card h-100">
                     <div class="chart-card-title">
                         <i class="ti ti-chart-pie"></i>
-                        <span>Total Status Pengaduan</span>
+                        <span>Total Status Layanan Informasi</span>
                     </div>
                     <div id="chart-pie-status-pengaduan" class="chart-container"></div>
                 </div>

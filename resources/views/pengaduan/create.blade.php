@@ -24,9 +24,9 @@
             {{-- Platform Pengaduan Section --}}
             <div class="d-flex flex-column gap-3">
                 <div class="">
-                    <label for="platformid" class="form-label">Platform Pengaduan <span class="text-danger">*</span></label>
+                    <label for="platformid" class="form-label">Platform Layanan Informasi <span class="text-danger">*</span></label>
                     <select class="form-select @error('platformid') is-invalid @enderror" id="platformid" name="platformid">
-                        <option value="">- Pilih Platform Pengaduan -</option>
+                        <option value="">- Pilih Platform Layanan Informasi -</option>
                         @foreach ($platform_pengaduan as $platform)
                             <option value="{{ $platform->id }}" {{ old('platformid') == $platform->id ? 'selected' : '' }}>
                                 {{ $platform->nama_platform }}
@@ -157,7 +157,7 @@
                 <div class="col">
                     <div class="mb-3">
                         <label for="nama_instansi" class="form-label">
-                            Asal / Nama PT / Nama Instansi <span class="text-danger">*</span>
+                            Asal Pelapor<span class="text-danger">*</span>
                         </label>
                         <small class="text-muted d-block mb-2">
                             <i class="ti ti-info-circle me-1"></i>Jika harus sama dengan PDDIKTI tidak boleh disingkat!
@@ -166,7 +166,7 @@
                                class="form-control @error('nama_instansi') is-invalid @enderror" 
                                id="nama_instansi" 
                                name="nama_instansi" 
-                               placeholder="Masukkan Asal / Nama PT / Nama Instansi" 
+                               placeholder="Masukkan Asal Pelapor" 
                                value="{{ old('nama_instansi') }}">
                         @error('nama_instansi')
                             <div class="invalid-feedback">{{ $message }}</div>
@@ -215,7 +215,7 @@
                 <div class="d-flex flex-column flex-md-row gap-3">
                     <div class="col">
                         <label for="tanggal_pengaduan" class="form-label">
-                            <i class="ti ti-calendar me-1"></i>Tanggal Pengaduan <span class="text-danger">*</span>
+                            <i class="ti ti-calendar me-1"></i>Tanggal Layanan Informasi <span class="text-danger">*</span>
                         </label>
                         <input type="date" 
                                 class="form-control @error('tanggal_pengaduan') is-invalid @enderror" 
@@ -302,7 +302,7 @@
                     <div class="d-flex flex-column flex-md-row gap-3">
                         <div class="col">
                             <label for="statuspengaduanid" class="form-label">
-                                <i class="ti ti-flag-3 me-1"></i>Status Pengaduan <span class="text-danger">*</span>
+                                <i class="ti ti-flag-3 me-1"></i>Status Layanan Informasi <span class="text-danger">*</span>
                             </label>
                             <select class="form-select @error('statuspengaduanid') is-invalid @enderror" 
                                     id="statuspengaduanid" 
@@ -321,7 +321,7 @@
                         
                         <div class="col d-none" id="tanggal_tutup_div">
                             <label for="tanggal_penyelesaian_pengaduan" class="form-label">
-                                <i class="ti ti-calendar-check me-1"></i>Tanggal Penyelesaian Pengaduan <span class="text-danger">*</span>
+                                <i class="ti ti-calendar-check me-1"></i>Tanggal Penyelesaian Layanan Informasi <span class="text-danger">*</span>
                             </label>
                             <input type="date" 
                                    class="form-control @error('tanggal_penyelesaian_pengaduan') is-invalid @enderror" 
@@ -338,7 +338,7 @@
                         {{-- Deskripsi Pengaduan (muncul jika status = 1) --}}
                         <div class="col">
                             <label for="deskripsi_pengaduan" class="form-label">
-                                <i class="ti ti-file-text me-1"></i>Deskripsi Pengaduan <span class="text-danger">*</span>
+                                <i class="ti ti-file-text me-1"></i>Deskripsi Layanan Informasi <span class="text-danger">*</span>
                             </label>
                             <textarea class="form-control @error('deskripsi_pengaduan') is-invalid @enderror" 
                                     id="deskripsi" 
@@ -361,7 +361,7 @@
                                 value="YA" 
                                 {{ old('sertakan_file_penyelesaian') ? 'checked' : '' }}>
                             <label for="checkbox_file_penyelesaian" class="form-check-label">
-                                <i class="ti ti-file-upload me-1"></i>Sertakan File Penyelesaian Pengaduan
+                                <i class="ti ti-file-upload me-1"></i>Sertakan File Penyelesaian Layanan Informasi
                             </label>
                         </div>
                     </div>
@@ -369,7 +369,7 @@
                         <div class="card border-info">
                             <div class="card-header bg-light-info">
                                 <h6 class="card-title mb-0">
-                                    <i class="ti ti-file-check me-2"></i>Upload File Penyelesaian Pengaduan
+                                    <i class="ti ti-file-check me-2"></i>Upload File Penyelesaian Layanan Informasi
                                 </h6>
                             </div>
                             <div class="card-body">

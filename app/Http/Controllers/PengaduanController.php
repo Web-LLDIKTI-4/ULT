@@ -196,11 +196,11 @@ class PengaduanController extends Controller
         $message = null;
 
         if ($pengaduan->statuspengaduanid == '1') {
-            $title = 'Pengaduan Telah Dibuka';
-            $message = 'Pengaduan terkait '.$klasifikasiNames.' telah dibuka.';
+            $title = 'Layanan Informasi Telah Dibuka';
+            $message = 'Layanan Informasi terkait '.$klasifikasiNames.' telah dibuka.';
         } elseif ($pengaduan->statuspengaduanid == '2') {
-            $title = 'Pengaduan Telah Ditutup';
-            $message = 'Pengaduan terkait '.$klasifikasiNames.' telah ditutup.';
+            $title = 'Layanan Informasi Telah Ditutup';
+            $message = 'Layanan Informasi terkait '.$klasifikasiNames.' telah ditutup.';
         }
 
         if ($title && $message) {
@@ -219,10 +219,10 @@ class PengaduanController extends Controller
         LogPengaduan::create([
             'pengaduanid' => $pengaduan->id,
             'activity' => 'created',
-            'description' => 'Pengaduan dibuat oleh '.auth()->user()->name.'.',
+            'description' => 'Layanan Informasi dibuat oleh '.auth()->user()->name.'.',
         ]);
 
-        return redirect()->route('pengaduan.index')->with('success', 'Pengaduan berhasil dibuat.');
+        return redirect()->route('pengaduan.index')->with('success', 'Layanan Informasi berhasil dibuat.');
     }
 
     /**
@@ -405,11 +405,11 @@ class PengaduanController extends Controller
         $message = null;
 
         if ($pengaduan->statuspengaduanid == '1') {
-            $title = 'Pengaduan Telah Dibuka';
-            $message = 'Pengaduan terkait '.$klasifikasiNames.' telah dibuka.';
+            $title = 'Layanan Informasi Telah Dibuka';
+            $message = 'Layanan Informasi terkait '.$klasifikasiNames.' telah dibuka.';
         } elseif ($pengaduan->statuspengaduanid == '2') {
-            $title = 'Pengaduan Telah Ditutup';
-            $message = 'Pengaduan terkait '.$klasifikasiNames.' telah ditutup.';
+            $title = 'Layanan Informasi Telah Ditutup';
+            $message = 'Layanan Informasi terkait '.$klasifikasiNames.' telah ditutup.';
         }
 
         if ($title && $message) {
@@ -427,10 +427,10 @@ class PengaduanController extends Controller
         LogPengaduan::create([
             'pengaduanid' => $pengaduan->id,
             'activity' => 'updated',
-            'description' => 'Pengaduan diubah oleh '.auth()->user()->name.'.',
+            'description' => 'Layanan Informasi diubah oleh '.auth()->user()->name.'.',
         ]);
 
-        return redirect()->route('pengaduan.index')->with('success', 'Pengaduan berhasil diubah.');
+        return redirect()->route('pengaduan.index')->with('success', 'Layanan Informasi berhasil diubah.');
     }
 
     /**
@@ -457,7 +457,7 @@ class PengaduanController extends Controller
 
         $pengaduan->delete();
 
-        return back()->with('success', 'Pengaduan dan file terkait berhasil dihapus.');
+        return back()->with('success', 'Layanan Informasi dan file terkait berhasil dihapus.');
     }
 
     public function import(Request $request)
@@ -608,7 +608,7 @@ class PengaduanController extends Controller
 
             return back()->with('success', "File berhasil diimpor. Total: {$import->getImportedCount()} baris.");
         } catch (\Throwable $e) {
-            \Log::error('Import pengaduan error: '.$e->getMessage());
+            \Log::error('Import layanan informasi error: '.$e->getMessage());
 
             $errorMessage = $e->getMessage();
             $errors = [];
@@ -656,7 +656,7 @@ class PengaduanController extends Controller
         try {
             $filters = $request->only(['platformid', 'statuspengaduanid', 'statustindaklanjutid', 'query']);
 
-            $filename = 'pengaduan_'.date('d-m-Y-His').'.xlsx';
+            $filename = 'layanan_informasi_'.date('d-m-Y-His').'.xlsx';
 
             return \Maatwebsite\Excel\Facades\Excel::download(
                 new \App\Exports\PengaduanExport(auth()->user(), $filters),
@@ -664,7 +664,7 @@ class PengaduanController extends Controller
             );
 
         } catch (\Exception $e) {
-            \Log::error('Export pengaduan error: '.$e->getMessage());
+            \Log::error('Export layanan informasi error: '.$e->getMessage());
 
             return redirect()->back()->with('error', 'Export gagal: '.$e->getMessage());
         }

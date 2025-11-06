@@ -48,26 +48,26 @@ class PengaduanImport extends BaseImport
         $platformName = $this->colString($row, ['platform', 'Platform']);
         $kategoriName = $this->colString($row, ['kategori_tamu', 'kategori-tamu', 'Kategori Tamu']);
         $klasifikasiName = $this->colString($row, ['klasifikasi_layanan', 'klasifikasi-layanan', 'Klasifikasi Layanan']);
-        $statusPengName = $this->colString($row, ['status_pengaduan', 'status-pengaduan', 'Status Pengaduan']);
+        $statusPengName = $this->colString($row, ['status_layanan_informasi', 'status-layanan-informasi', 'Status Layanan Informasi']);
         $statusTLName = $this->colString($row, ['status_tindak_lanjut', 'status-tindak-lanjut', 'Status Tindak Lanjut']);
         $timKerjaName = $this->colString($row, ['pic_tim_kerja', 'pic-tim-kerja', 'PIC Tim Kerja', 'pic_tim_kerja']);
 
         $identitasPelapor = $this->colString($row, ['identitas_pelapor', 'identitas-pelapor', 'Identitas Pelapor']);
         $namaInstansi = $this->colString($row, ['asal', 'Asal', 'nama_instansi', 'nama-instansi', 'Nama Instansi']);
         $nomorAgenda = $this->colString($row, ['nomor_agenda', 'nomor-agenda', 'Nomor Agenda']);
-        $deskripsiPeng = $this->colString($row, ['deskripsi_pengaduan', 'deskripsi-pengaduan', 'Deskripsi Pengaduan']);
+        $deskripsiPeng = $this->colString($row, ['deskripsi_layanan_informasi', 'deskripsi-layanan-informasi', 'Deskripsi Layanan Informasi']);
         $deskripsiTL = $this->colString($row, ['deskripsi_tindak_lanjut', 'deskripsi-tindak-lanjut', 'Deskripsi Tindak Lanjut']);
 
         // Parse dates
-        $tglPengaduan = $this->parseDate($this->col($row, ['tanggal_pengaduan', 'tanggal-pengaduan', 'Tanggal Pengaduan']));
-        $tglPenyelesaian = $this->parseDate($this->col($row, ['tanggal_penyelesaian_pengaduan', 'tanggal-penyelesaian-pengaduan', 'Tanggal Penyelesaian Pengaduan']));
+        $tglPengaduan = $this->parseDate($this->col($row, ['tanggal_layanan_informasi', 'tanggal-layanan-informasi', 'Tanggal Layanan Informasi']));
+        $tglPenyelesaian = $this->parseDate($this->col($row, ['tanggal_penyelesaian_layanan_informasi', 'tanggal-penyelesaian-layanan-informasi', 'Tanggal Penyelesaian Layanan Informasi']));
         $tglTL = $this->parseDate($this->col($row, ['tanggal_tindak_lanjut', 'tanggal-tindak-lanjut', 'Tanggal Tindak Lanjut']));
 
         // File list
         $filePenyelesaianRaw = $this->colString($row, [
-            'file_penyelesaian_pengaduan',
-            'file-penyelesaian-pengaduan',
-            'File Penyelesaian Pengaduan',
+            'file_penyelesaian_layanan_informasi',
+            'file-penyelesaian-layanan-informasi',
+            'File Penyelesaian Layanan Informasi',
             'file_penyelesaian',
         ]);
 
@@ -84,10 +84,10 @@ class PengaduanImport extends BaseImport
             'platform' => 'Platform',
             'kategori_tamu' => 'Kategori Tamu',
             'klasifikasi_layanan' => 'Klasifikasi Layanan',
-            'status_pengaduan' => 'Status Pengaduan',
+            'status_pengaduan' => 'Status Layanan Informasi',
             'status_tindak_lanjut' => 'Status Tindak Lanjut',
             'pic_tim_kerja' => 'PIC Tim Kerja',
-            'deskripsi_pengaduan' => 'Deskripsi Pengaduan',
+            'deskripsi_pengaduan' => 'Deskripsi Layanan Informasi',
         ]);
 
         // Resolve or create related records
