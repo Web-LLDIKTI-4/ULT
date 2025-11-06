@@ -39,15 +39,12 @@ class RekapitulasiAudiensiController extends Controller
             'asal_tamu' => 'required|string|max:255',
             'kontak' => 'required|string|max:100',
             'tanggal_audiensi' => 'required|date',
-            'hasil' => 'required|string',
         ], [
             'nama_tamu.required' => 'Nama tamu wajib diisi.',
             'asal_tamu.required' => 'Asal tamu wajib diisi.',
             'kontak.required' => 'Kontak tamu wajib diisi.',
             'tanggal_audiensi.required' => 'Tanggal Audiensi wajib diisi.',
             'tanggal_audiensi.date' => 'Format Tanggal Audiensi tidak valid.',
-            'hasil.required' => 'Hasil wajib diisi.',
-            'hasil.string' => 'Hasil harus berupa teks.',
         ]);
 
         $data = $request->only([
@@ -55,7 +52,6 @@ class RekapitulasiAudiensiController extends Controller
             'asal_tamu',
             'kontak',
             'tanggal_audiensi',
-            'hasil',
             'catatan',
         ]);
 
@@ -88,15 +84,12 @@ class RekapitulasiAudiensiController extends Controller
             'asal_tamu' => 'required|string|max:255',
             'kontak' => 'required|string|max:100',
             'tanggal_audiensi' => 'required|date',
-            'hasil' => 'required|string',
         ], [
             'nama_tamu.required' => 'Nama tamu wajib diisi.',
             'asal_tamu.required' => 'Asal tamu wajib diisi.',
             'kontak.required' => 'Kontak tamu wajib diisi.',
             'tanggal_audiensi.required' => 'Tanggal Audiensi wajib diisi.',
             'tanggal_audiensi.date' => 'Format Tanggal Audiensi tidak valid.',
-            'hasil.required' => 'Hasil wajib diisi.',
-            'hasil.string' => 'Hasil harus berupa teks.',
         ]);
 
         $data = $request->only([
@@ -104,7 +97,6 @@ class RekapitulasiAudiensiController extends Controller
             'asal_tamu',
             'kontak',
             'tanggal_audiensi',
-            'hasil',
             'catatan',
         ]);
 

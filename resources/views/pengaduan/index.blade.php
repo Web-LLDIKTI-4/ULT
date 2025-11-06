@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Data Pengaduan</x-slot:title>
+    <x-slot:title>Data Layanan Informasi</x-slot:title>
 
     <x-alert />
     
@@ -9,11 +9,11 @@
             :is_export="true"
             create_route="pengaduan.create" 
             import_route="pengaduan.import"
-            title="Import Data Pengaduan"
+            title="Import Data Layanan Informasi"
             accept=".xlsx,.zip"
             label="Pilih file Excel/ZIP" 
-            template="template_pengaduan.xlsx" 
-            template_zip="template_pengaduan.zip" 
+            template="template_layanan-informasi-publik.xlsx" 
+            template_zip="template_layanan-informasi-publik.zip" 
             table_id="pengaduanTable"   
             export_route="pengaduan.export" 
             :mapping_data="[

@@ -10,13 +10,13 @@
     {{-- DATA PENGADUAN SECTION --}}
     @if (auth()->user()->hasPermission('manage-pengaduan'))
         <div class="section-divider">
-            <span class="section-divider-label">Data Pengaduan</span>
+            <span class="section-divider-label">Data Layanan Informasi</span>
         </div>
 
         <div class="chart-card">
             <div class="chart-card-title">
                 <i class="ti ti-trending-up"></i>
-                <span>Total Data Pengaduan Per Bulan {{ date('F Y') }}</span>
+                <span>Total Data Layanan Informasi Per Bulan {{ date('F Y') }}</span>
             </div>
             <div id="chart-line-total-pengaduan" class="chart-container"></div>
         </div>
@@ -24,7 +24,7 @@
         <div class="chart-card">
             <div class="chart-card-title">
                 <i class="ti ti-device-analytics"></i>
-                <span>Total Data Pengaduan Per Platform Bulan {{ date('F Y') }}</span>
+                <span>Total Data Layanan Informasi Per Platform Bulan {{ date('F Y') }}</span>
             </div>
             <div id="chart-line-total-pengaduan-per-platform" class="chart-container"></div>
         </div>
@@ -53,7 +53,7 @@
         <div class="chart-card">
             <div class="chart-card-title">
                 <i class="ti ti-chart-bar"></i>
-                <span>5 Kategori Tamu Terbanyak</span>
+                <span>5 Kategori Pelapor Terbanyak</span>
             </div>
             <div id="chart-bar-top-kategori-pelapor" class="chart-container"></div>
         </div>

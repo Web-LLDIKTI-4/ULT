@@ -46,15 +46,6 @@
                 </div>
             </div>
             <div>
-                <label for="hasil" class="form-label">Hasil Audiensi <span class="text-danger">*</span></label>
-                <textarea class="form-control @error('hasil') is-invalid @enderror" id="hasil" name="hasil" rows="3">{{ old('hasil', $rekap->hasil) }}</textarea>
-                @error('hasil')
-                    <div class="invalid-feedback">
-                        {{ $message }}
-                    </div>
-                @enderror
-            </div>
-            <div>
                 <label for="catatan" class="form-label">Catatan / Tindak Lanjut</label>
                 <textarea class="form-control @error('catatan') is-invalid @enderror" id="catatan" name="catatan" rows="3">{{ old('catatan', $rekap->catatan) }}</textarea>
                 @error('catatan')

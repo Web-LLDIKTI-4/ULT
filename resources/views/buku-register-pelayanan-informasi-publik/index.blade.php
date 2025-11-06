@@ -69,5 +69,13 @@
             </x-slot:body>
         </x-datatable>
     </div>
-    
+
+    <!-- Modal Array -->
+    @foreach ($data as $item)
+        <!-- Modal Delete Confirmation -->
+        <x-modal-delete 
+            id="modalDataDelete{{ $item->id }}" 
+            url_route="{{ route('buku-register-pelayanan-informasi-publik.destroy', $item->id) }}" 
+            accessName="manage-buku-register-pelayanan-informasi-publik" />
+    @endforeach
 </x-app>

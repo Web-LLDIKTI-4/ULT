@@ -24,11 +24,6 @@
                 <td>{{ \Carbon\Carbon::parse($rekap->tanggal_audiensi)->translatedFormat('d F Y') }}</td>
             </tr>
             <tr>
-                <td class="fw-semibold" style="width: 200px;">Hasil Pertemuan</td>
-                <td style="width: 10px;">:</td>
-                <td>{!! format_text($rekap->hasil) !!}</td>
-            </tr>
-            <tr>
                 <td class="fw-semibold" style="width: 200px;">Catatan / Tindak Lanjut</td>
                 <td style="width: 10px;">:</td>
                 <td>

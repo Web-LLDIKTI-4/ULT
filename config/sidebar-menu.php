@@ -60,7 +60,7 @@ return [
         'permission' => ['manage-pengaduan'], // optional
     ],
     [
-        'title' => 'Data Pengaduan',
+        'title' => 'Data Layanan Informasi',
         'route' => 'pengaduan.index',
         'icon' => 'ti ti-database',
         // 'roles' => [1, 2, 3, 4, 5, 7], // optional
@@ -97,7 +97,17 @@ return [
     ],
     [
         'section' => 'Data Buku Register Pelayanan Informasi Publik',
-        'permission' => ['manage-buku-register-pelayanan-informasi-publik'], // optional
+        'permission' => [
+            'manage-kategori-informasi',
+            'manage-buku-register-pelayanan-informasi-publik'
+        ], // optional
+    ],
+    [
+        'title' => 'Kategori Informasi',
+        'route' => 'kategori-informasi.index',
+        'icon' => 'ti ti-info-hexagon',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-kategori-informasi', // optional
     ],
     [
         'title' => 'Data Buku Register',
@@ -110,7 +120,6 @@ return [
         'section' => 'Master Data',
         'permission' => [
             'manage-kategori-tamu',
-            'manage-kategori-informasi',
             'manage-klasifikasi-layanan',
             'manage-jenis-layanan',
             'manage-platform-pengaduan',
@@ -128,13 +137,6 @@ return [
         'icon' => 'ti ti-user',
         // 'roles' => [1], // optional
         'permission' => 'manage-kategori-tamu', // optional
-    ],
-    [
-        'title' => 'Kategori Informasi',
-        'route' => 'kategori-informasi.index',
-        'icon' => 'ti ti-info-hexagon',
-        // 'roles' => [1], // optional
-        'permission' => 'manage-kategori-informasi', // optional
     ],
     [
         'title' => 'Klasifikasi Layanan',
