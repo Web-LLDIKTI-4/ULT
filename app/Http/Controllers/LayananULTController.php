@@ -18,7 +18,7 @@ class LayananULTController extends Controller
 
         if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
             $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian']);
-        } elseif(auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
+        } elseif (auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
             $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian'])
                 ->where('dokumen', 'YA');
         } else {
@@ -215,7 +215,7 @@ class LayananULTController extends Controller
             foreach ($users as $user) {
                 \App\Events\NewNotification::dispatch(
                     $user->id,
-                    '/pengaduan/'.$layananULT->id.'/show',
+                    '/ult/'.$layananULT->id.'/show',
                     $title,
                     $message
                 );
@@ -451,7 +451,7 @@ class LayananULTController extends Controller
             foreach ($users as $user) {
                 \App\Events\NewNotification::dispatch(
                     $user->id,
-                    '/pengaduan/'.$layananULT->id.'/show',
+                    '/ult/'.$layananULT->id.'/show',
                     $title,
                     $message
                 );
@@ -501,7 +501,7 @@ class LayananULTController extends Controller
 
             if ($extension === 'zip') {
                 // Check if ZipArchive is available
-                if (!class_exists('ZipArchive')) {
+                if (! class_exists('ZipArchive')) {
                     throw new \Exception('Ekstensi PHP ZIP tidak tersedia. Silakan upload file Excel (.xlsx) saja tanpa ZIP, atau hubungi administrator untuk mengaktifkan ekstensi ZIP.');
                 }
 
@@ -603,8 +603,8 @@ class LayananULTController extends Controller
 
             $errorMessage = $e->getMessage();
             $errors = [];
-            
-            if (strpos($errorMessage, "Terjadi kesalahan import:") === 0) {
+
+            if (strpos($errorMessage, 'Terjadi kesalahan import:') === 0) {
                 $lines = explode("\n", $errorMessage);
                 array_shift($lines);
                 $errors = array_filter($lines);
