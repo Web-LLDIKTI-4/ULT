@@ -243,7 +243,7 @@ return [
         'permission' => ['manage-history-hapus-layanan'], // optional
     ],
     [
-        'title' => 'Log Aktifitas Layanan',
+        'title' => 'Log Aktivitas Layanan',
         'route' => 'log-aktivitas-layanan.index',
         'icon' => 'ti ti-logs',
         'roles' => [1], // optional

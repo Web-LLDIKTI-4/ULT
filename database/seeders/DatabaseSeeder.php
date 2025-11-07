@@ -64,7 +64,7 @@ class DatabaseSeeder extends Seeder
             ['permission_name' => 'Manajemen Pengajuan', 'group_name' => 'manage-pengajuan'], []
         );
         $permPengaduan = Permissions::firstOrCreate(
-            ['permission_name' => 'Manajemen Pengaduan', 'group_name' => 'manage-pengaduan'], []
+            ['permission_name' => 'Manajemen Layanan Informasi', 'group_name' => 'manage-pengaduan'], []
         );
         $permULT = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen ULT', 'group_name' => 'manage-ult'], []
@@ -86,9 +86,6 @@ class DatabaseSeeder extends Seeder
         );
         $permKategoriInformasi = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Kategori Informasi', 'group_name' => 'manage-kategori-informasi'], []
-        );
-        $updateStatusPenerimaanBerkas = Permissions::firstOrCreate(
-            ['permission_name' => 'Update Status Penerimaan Berkas', 'group_name' => 'update-status-penerimaan-berkas-ult'], []
         );
         $PermPenerimaanBerkasULT = Permissions::firstOrCreate(
             ['permission_name' => 'Manajemen Penerimaan Berkas ULT', 'group_name' => 'manage-penerimaan-berkas-ult'], []
