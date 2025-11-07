@@ -610,7 +610,8 @@ class PengaduanController extends Controller
                 // Tambah variabel yang dibutuhkan oleh view index
                 $platform_pengaduan = \App\Models\PlatformPengaduan::all();
                 $status_pengaduan = \App\Models\StatusPengaduan::all();
-                $html = view('pengaduan.index', compact('pengaduan', 'platform_pengaduan', 'status_pengaduan'))->render();
+                $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
+                $html = view('pengaduan.index', compact('pengaduan', 'platform_pengaduan', 'status_pengaduan', 'klasifikasi_layanan'))->render();
 
                 return response()->json([
                     'success' => true,

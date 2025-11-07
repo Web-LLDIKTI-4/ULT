@@ -119,15 +119,17 @@
     <script>
         document.addEventListener('DOMContentLoaded', function() {
             // ============================================
-            // UPDATE STATUS AJAX
+            // UPDATE STATUS AJAX (Using Event Delegation for DataTables Responsive)
             // ============================================
-            // Handle update status button click
-            document.querySelectorAll('.btn-update-status').forEach(button => {
-                button.addEventListener('click', function() {
-                    const itemId = this.getAttribute('data-id');
-                    const route = this.getAttribute('data-route');
-                    const btnIcon = this.querySelector('i');
-                    const originalHTML = this.innerHTML;
+            // Use event delegation to handle buttons in both main table and child rows
+            document.addEventListener('click', function(event) {
+                // Check if clicked element has the btn-update-status class
+                if (event.target.closest('.btn-update-status')) {
+                    const button = event.target.closest('.btn-update-status');
+                    const itemId = button.getAttribute('data-id');
+                    const route = button.getAttribute('data-route');
+                    const btnIcon = button.querySelector('i');
+                    const originalHTML = button.innerHTML;
                     
                     // Confirm action
                     if (!confirm('Apakah Anda yakin ingin mengubah status penerimaan berkas menjadi "Sudah Diterima" ?')) {
@@ -135,8 +137,8 @@
                     }
                     
                     // Show loading state
-                    this.disabled = true;
-                    this.innerHTML = '<i class="ti ti-loader-2 ti-spin"></i>';
+                    button.disabled = true;
+                    button.innerHTML = '<i class="ti ti-loader-2 ti-spin"></i>';
                     
                     // Send AJAX request
                     fetch(route, {
@@ -151,18 +153,34 @@
                     .then(data => {
                         if (data.success) {
                             // Update UI tanpa refresh
-                            // Find the row
-                            const row = this.closest('tr');
-                            const tanggalCell = row.cells[6]; // Kolom tanggal diterima (index 4)
+                            // Find the row - could be in main table or child row
+                            let row = button.closest('tr');
+                            let tanggalCell = null;
                             
-                            // Update tanggal diterima
-                            if (data.data.tanggal_diterima) {
+                            // Check if we're in a child row (DataTables responsive)
+                            if (row && row.classList.contains('child')) {
+                                // Find the parent row by matching data-id or item ID
+                                const table = document.getElementById('berkasNonULTTable');
+                                const mainRows = table.querySelectorAll('tbody tr:not(.child)');
+                                
+                                for (let mainRow of mainRows) {
+                                    // Try to find matching row by checking if next sibling is the child row
+                                    if (mainRow.nextElementSibling === row) {
+                                        tanggalCell = mainRow.cells[6]; // Kolom tanggal diterima
+                                        break;
+                                    }
+                                }
+                            } else if (row) {
+                                // We're in the main table row
+                                tanggalCell = row.cells[6]; // Kolom tanggal diterima
+                            }
+                            
+                            // Update tanggal diterima if we found the cell
+                            if (tanggalCell && data.data.tanggal_diterima) {
                                 tanggalCell.innerHTML = `
                                     <b><i>Diterima Operator Persuratan :</i></b> <br />
                                     ${data.data.tanggal_diterima} WIB
                                 `;
-                            } else {
-                                tanggalCell.innerHTML = '';
                             }
                             
                             // Show success message using alert component
@@ -170,23 +188,23 @@
                             
                             // Hide button if status is now "Sudah Diterima"
                             if (data.data.status_penerimaan_berkas === 'Sudah Diterima') {
-                                this.style.display = 'none';
+                                button.style.display = 'none';
                             }
                         } else {
                             showAlert('error', data.message);
                             // Restore button
-                            this.disabled = false;
-                            this.innerHTML = originalHTML;
+                            button.disabled = false;
+                            button.innerHTML = originalHTML;
                         }
                     })
                     .catch(error => {
                         console.error('Error:', error);
                         showAlert('error', 'Terjadi kesalahan saat memperbarui status.');
                         // Restore button
-                        this.disabled = false;
-                        this.innerHTML = originalHTML;
+                        button.disabled = false;
+                        button.innerHTML = originalHTML;
                     });
-                });
+                }
             });
             
             // Function to show alert using x-alert component style

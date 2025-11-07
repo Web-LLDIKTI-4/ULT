@@ -16,6 +16,7 @@ class LayananULTController extends Controller
     {
         $jenis_layanan = \App\Models\JenisLayanan::orderBy('nama_layanan')->get();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
+        $setting = \App\Models\Settings::first();
 
         if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
             $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian']);
@@ -29,7 +30,7 @@ class LayananULTController extends Controller
 
         $layananULT = $layananULT->orderByDesc('created_at')->get();
 
-        return view('layanan-ult.index', compact('layananULT', 'jenis_layanan', 'klasifikasi_layanan'));
+        return view('layanan-ult.index', compact('layananULT', 'jenis_layanan', 'klasifikasi_layanan', 'setting'));
     }
 
     public function showQRCode($id)
@@ -596,7 +597,9 @@ class LayananULTController extends Controller
             }
 
             // Ambil ulang data terbaru untuk sinkron tanpa reload
-            $jenis_layanan = \App\Models\JenisLayanan::all();
+            $jenis_layanan = \App\Models\JenisLayanan::orderBy('nama_layanan')->get();
+            $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
+            $setting = \App\Models\Settings::first();
 
             if (in_array(auth()->user()->roles->id, [1, 4, 5, 7])) {
                 $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian']);
@@ -608,7 +611,7 @@ class LayananULTController extends Controller
             $layananULT = $layananULT->orderByDesc('created_at')->get();
 
             if ($request->ajax() || $request->wantsJson()) {
-                $html = view('layanan-ult.index', compact('layananULT', 'jenis_layanan'))->render();
+                $html = view('layanan-ult.index', compact('layananULT', 'jenis_layanan', 'klasifikasi_layanan', 'setting'))->render();
 
                 return response()->json([
                     'success' => true,
