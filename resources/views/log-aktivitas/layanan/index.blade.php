@@ -46,8 +46,8 @@
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-start mb-1">
                                     <div class="d-flex align-items-center">
-                                        @if($log->pengaduan->user && $log->pengaduan->user->foto && file_exists(public_path('foto_profiles/' . $log->pengaduan->user->foto)))
-                                            <img src="{{ asset('foto_profiles/' . $log->pengaduan->user->foto) }}" 
+                                        @if($log->pengaduan->user && $log->pengaduan->user->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists('foto_profiles/' . $log->pengaduan->user->foto))
+                                            <img src="{{ \Illuminate\Support\Facades\Storage::url('foto_profiles/' . $log->pengaduan->user->foto) }}" 
                                                  alt="{{ $log->pengaduan->user->name }}" 
                                                  class="rounded-circle me-2" 
                                                  style="width: 32px; height: 32px; object-fit: cover;">
@@ -153,8 +153,8 @@
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-start mb-1">
                                     <div class="d-flex align-items-center">
-                                        @if($log->user && $log->layanan_ult->user->foto && file_exists(public_path('foto_profiles/' . $log->layanan_ult->user->foto)))
-                                            <img src="{{ asset('foto_profiles/' . $log->layanan_ult->user->foto) }}" 
+                                        @if($log->user && $log->layanan_ult->user->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists('foto_profiles/' . $log->layanan_ult->user->foto))
+                                            <img src="{{ \Illuminate\Support\Facades\Storage::url('foto_profiles/' . $log->layanan_ult->user->foto) }}" 
                                                  alt="{{ $log->layanan_ult->user->name }}" 
                                                  class="rounded-circle me-2" 
                                                  style="width: 32px; height: 32px; object-fit: cover;">

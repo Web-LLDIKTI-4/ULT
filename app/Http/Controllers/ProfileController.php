@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
@@ -85,15 +86,18 @@ class ProfileController extends Controller
         $user->username = $request->username;
         $user->phone = $request->phone;
 
-        // Hapus foto lama jika ada dan upload foto baru
+        // Upload dan hapus foto lama jika ada
         if ($request->hasFile('foto')) {
-            if (!empty($user->foto) && file_exists(public_path('foto_profiles/' . $user->foto))) {
-                @unlink(public_path('foto_profiles/' . $user->foto));
+            // Hapus foto lama jika ada
+            if (!empty($user->foto) && Storage::disk('public')->exists('foto_profiles/' . $user->foto)) {
+                Storage::disk('public')->delete('foto_profiles/' . $user->foto);
             }
+            
+            // Upload foto baru ke storage
             $foto = $request->file('foto');
-            $fotoName = 'foto_profile_' . time() . '.' . $foto->getClientOriginalExtension();
-            $foto->move(public_path('foto_profiles'), $fotoName);
-            $user->foto = $fotoName;
+            $fileName = time() . '_' . $foto->getClientOriginalName();
+            $foto->storeAs('foto_profiles', $fileName, 'public');
+            $user->foto = $fileName; // Simpan hanya nama file
         }
 
         $user->save();

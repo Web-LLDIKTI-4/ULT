@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class UsersController extends Controller
 {
@@ -215,6 +216,11 @@ class UsersController extends Controller
         $user = \App\Models\User::findOrFail($id);
         if ($user->roles->id === 1) {
             return redirect()->back()->with('error', 'Tidak dapat menghapus Superadmin.');
+        }
+
+        // Hapus foto profile jika ada
+        if (!empty($user->foto) && Storage::disk('public')->exists('foto_profiles/' . $user->foto)) {
+            Storage::disk('public')->delete('foto_profiles/' . $user->foto);
         }
 
         $user->delete();

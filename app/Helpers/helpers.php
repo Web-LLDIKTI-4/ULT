@@ -11,13 +11,22 @@ if (!function_exists('safe_image_url')) {
             return asset($defaultImage);
         }
 
-        // Path lengkap file
-        $fullPath = $folder . '/' . $filename;
-        $publicPath = public_path($fullPath);
+        // Cek apakah menggunakan storage (untuk foto_profiles)
+        if ($folder === 'foto_profiles') {
+            // Untuk foto profile, gunakan Storage dengan nama file saja
+            $storageFile = "foto_profiles/{$filename}";
+            
+            if (\Illuminate\Support\Facades\Storage::disk('public')->exists($storageFile)) {
+                return \Illuminate\Support\Facades\Storage::url($storageFile);
+            }
+        } else {
+            // Untuk file lain, gunakan public path (legacy)
+            $fullPath = $folder . '/' . $filename;
+            $publicPath = public_path($fullPath);
 
-        // Cek apakah file ada di public directory
-        if (file_exists($publicPath)) {
-            return asset($fullPath);
+            if (file_exists($publicPath)) {
+                return asset($fullPath);
+            }
         }
 
         // Jika file tidak ditemukan, gunakan default
