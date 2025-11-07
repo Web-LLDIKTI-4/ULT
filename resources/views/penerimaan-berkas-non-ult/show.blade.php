@@ -13,7 +13,7 @@
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Tanggal Surat Masuk</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ \Carbon\Carbon::parse($berkasNonULT->tanggal_surat_masuk)->translatedFormat('d F Y') }}</td>
+                    <td>{{ \Carbon\Carbon::parse($berkasNonULT->tanggal_surat_masuk)->translatedFormat('d F Y, H:i') }} WIB</td>
                 </tr>
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Nama Pengirim</td>
@@ -194,6 +194,11 @@
                         </td>
                     </tr>
                 @endif
+                <tr>
+                    <td class="fw-bold" style="width: 300px;">Nama Berkas</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $berkasNonULT->nama_berkas ?? '-' }}</td>
+                </tr>
             </table>
             <x-button-control-show 
                 :item="$berkasNonULT"

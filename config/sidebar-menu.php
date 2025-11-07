@@ -239,6 +239,7 @@ return [
     ],
     [
         'section' => 'Log Aktivitas',
+        'roles' => [1], // optional
         'permission' => ['manage-history-hapus-layanan'], // optional
     ],
     [

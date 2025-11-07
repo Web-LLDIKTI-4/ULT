@@ -18,8 +18,9 @@ class PengaduanController extends Controller
     public function index(\Illuminate\Http\Request $request)
     {
         $userid = auth()->user()->id;
-        $platform_pengaduan = \App\Models\PlatformPengaduan::orderBy('nama_platform')->get();
         $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
+        $platform_pengaduan = \App\Models\PlatformPengaduan::orderBy('nama_platform')->get();
+        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
 
         if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
             $query = \App\Models\Pengaduan::with([
@@ -44,7 +45,7 @@ class PengaduanController extends Controller
         // Untuk DataTable client-side, ambil semua data tanpa pagination
         $pengaduan = $query->orderByDesc('created_at')->get();
 
-        return view('pengaduan.index', compact('platform_pengaduan', 'status_pengaduan', 'pengaduan'));
+        return view('pengaduan.index', compact('platform_pengaduan', 'status_pengaduan', 'klasifikasi_layanan', 'pengaduan'));
     }
 
     /**
@@ -673,7 +674,7 @@ class PengaduanController extends Controller
     public function export(\Illuminate\Http\Request $request)
     {
         try {
-            $filters = $request->only(['platformid', 'statuspengaduanid', 'statustindaklanjutid', 'query']);
+            $filters = $request->only(['platformid', 'statuspengaduanid', 'statustindaklanjutid', 'klasifikasilayananid', 'query']);
 
             $filename = 'layanan_informasi_'.date('d-m-Y-His').'.xlsx';
 

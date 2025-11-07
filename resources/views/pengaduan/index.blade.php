@@ -28,6 +28,12 @@
                     'keyField' => 'id',
                     'nameField' => 'nama_status_pengaduan',
                     'paramName' => 'statuspengaduanid'
+                ],
+                'klasifikasi' => [
+                    'collection' => $klasifikasi_layanan,
+                    'keyField' => 'id',
+                    'nameField' => 'nama_klasifikasi',
+                    'paramName' => 'klasifikasilayananid'
                 ]
             ]"
             accessName="manage-pengaduan"
@@ -62,6 +68,16 @@
                     'options' => collect($platform_pengaduan)->mapWithKeys(function($item) {
                         return [$item->nama_platform => ['display' => $item->nama_platform]];
                     })->toArray()
+                ],
+                [
+                    'column' => 5, 
+                    'label' => 'Klasifikasi Layanan', 
+                    'type' => 'select', 
+                    'width' => '3',
+                    'placeholder' => 'Semua Klasifikasi Layanan',
+                    'options' => collect($klasifikasi_layanan)->mapWithKeys(function($item) {
+                        return [$item->nama_klasifikasi => ['display' => $item->nama_klasifikasi]];
+                    })->toArray()
                 ]
             ]"
             :columns="[
@@ -70,6 +86,7 @@
                 ['title' => 'Asal Pelapor', 'priority' => 2],
                 ['title' => 'Tanggal Layanan Informasi'],
                 ['title' => 'Platform Layanan Informasi'],
+                ['title' => 'Klasifikasi Layanan'],
                 ['title' => 'Status'],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
@@ -85,6 +102,13 @@
                         <td>{{ $item->nama_instansi }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal_pengaduan)->translatedFormat('d F Y') }} WIB</td>
                         <td>{{ $item->platform_pengaduan->nama_platform ?? '' }}</td>
+                        <td>
+                            @if($item->klasifikasi_layanan && $item->klasifikasi_layanan->isNotEmpty())
+                                {{ $item->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ') }}
+                            @else
+                                -
+                            @endif
+                        </td>
                         <td class="text-center">
                             @if($item->statuspengaduanid == 1)
                                 <span class="badge bg-success"><i class="ti ti-circle-dashed-check me-1"></i> Buka</span>

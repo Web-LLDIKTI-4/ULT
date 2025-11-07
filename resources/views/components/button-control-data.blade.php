@@ -5,6 +5,7 @@
     'showButton' => true,    // Control whether buttons are shown (default: true)
     'showModals' => true,    // Control whether modals are rendered (set false for responsive datatables)
     'modalDeleteTarget' => '#', // Modal target ID for delete confirmation
+    'modalUpdateStatusTarget' => '#', // Modal target ID for update status confirmation
 ])
 
 @php
@@ -60,7 +61,7 @@
             data-bs-placement="top"
             title="Ubah Status Penerimaan Berkas"
         >
-            <i class="ti ti-file-check"></i>
+            <i class="ti ti-file-check" ></i>
         </x-button>
     @endif
 

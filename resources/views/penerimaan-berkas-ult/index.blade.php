@@ -13,6 +13,7 @@
         @php
             $columns = [
                 ['title' => 'No.', 'orderable' => false, 'searchable' => false],
+                ['title' => 'Klasifikasi Layanan'],
                 ['title' => 'Nama Tamu', 'priority' => 1],
                 ['title' => 'Asal Tamu', 'priority' => 2],
                 ['title' => 'Tanggal'],
@@ -42,6 +43,7 @@
                         <td class="text-center">
                             {{ $loop->iteration }}
                         </td>
+                        <td>{{ $item->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ') }}</td>
                         <td>{{ $item->nama }}</td>
                         <td>{{ $item->asal }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
@@ -110,7 +112,7 @@
         @endphp
 
         @if ($showSignatureModal)
-            <x-modal-signature
+            {{-- <x-modal-signature
                 id="updateSignPegawaiModal{{ $itemId }}"
                 :itemId="$itemId"
                 title="Tanda Tangan Pegawai YBS"
@@ -121,6 +123,13 @@
                 inputName="tanda_tangan_pegawai"
                 submitText="Terima"
                 cancelText="Batal"
+            /> --}}
+
+            <x-modal-signature
+                id="updateSignPegawaiModal{{ $itemId }}"
+                itemId="{{ $itemId }}"
+                title="Penerimaan Berkas ULT oleh Pegawai YBS"
+                action="{{ route('penerimaan-berkas-ult.updateSignPegawai', $itemId) }}"
             />
         @endif
 
@@ -192,9 +201,12 @@
                             
                             // Update tanggal diterima
                             if (data.data.tanggal_diterima) {
-                                tanggalCell.textContent = data.data.tanggal_diterima + ' WIB';
+                                tanggalCell.innerHTML = `
+                                    <b><i>Diterima Operator Persuratan :</i></b> <br />
+                                    ${data.data.tanggal_diterima} WIB
+                                `;
                             } else {
-                                tanggalCell.textContent = '';
+                                tanggalCell.innerHTML = '';
                             }
                             
                             // Show success message using alert component

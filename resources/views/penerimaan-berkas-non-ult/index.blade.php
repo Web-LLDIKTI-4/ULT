@@ -18,6 +18,7 @@
                 ['title' => 'Tujuan Penerima', 'priority' => 2],
                 ['title' => 'Nama Penerima'],
                 ['title' => 'Tanggal Surat Masuk'],
+                ['title' => 'Nama Berkas'],
                 ['title' => 'Tanggal Berkas Diterima'],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
@@ -43,11 +44,12 @@
                             {{ $loop->iteration }}
                         </td>
                         <td>{{ $item->nama_pengirim }}</td>
-                        <td>{{ $item->tujuanPenerimaBerkas->tujuan_penerima ?? '-' }}</td>
-                        <td>{{ $item->namaPenerimaBerkas->nama_penerima ?? '-' }}</td>
+                        <td>{{ $item->tujuanPenerimaBerkas->tujuan_penerima ?? '' }}</td>
+                        <td>{{ $item->namaPenerimaBerkas->nama_penerima ?? '' }}</td>
                         <td>
-                            {{ \Carbon\Carbon::parse($item->tanggal_surat_masuk)->translatedFormat('d F Y') }}
+                            {{ \Carbon\Carbon::parse($item->tanggal_surat_masuk)->translatedFormat('d F Y, H:i') }} WIB
                         </td>
+                        <td>{{ $item->nama_berkas ?? '' }}</td>
                         <td>
                             @if ($item->tanggal_diterima)
                                 <b>
@@ -91,15 +93,11 @@
         @if ($showSignatureModal)
             <x-modal-signature
                 id="updateSignPegawaiModal{{ $itemId }}"
-                :itemId="$itemId"
-                title="Tanda Tangan Pegawai YBS"
-                label="Tanda Tangan"
-                description="Tanda tangan petugas yang menerima berkas"
-                :action="route('penerimaan-berkas-non-ult.updateSignPegawai', $itemId)"
-                method="PUT"
-                inputName="tanda_tangan_pegawai"
-                submitText="Terima"
-                cancelText="Batal"
+                itemId="{{ $itemId }}"
+                title="Penerimaan Berkas Non ULT oleh Pegawai YBS"
+                action="{{ route('penerimaan-berkas-non-ult.updateSignPegawai', $itemId) }}"
+                showBerkasInput="true"
+                berkasValue="{{ old('nama_berkas') }}"
             />
         @endif
 
@@ -155,13 +153,16 @@
                             // Update UI tanpa refresh
                             // Find the row
                             const row = this.closest('tr');
-                            const tanggalCell = row.cells[5]; // Kolom tanggal diterima (index 4)
+                            const tanggalCell = row.cells[6]; // Kolom tanggal diterima (index 4)
                             
                             // Update tanggal diterima
                             if (data.data.tanggal_diterima) {
-                                tanggalCell.textContent = data.data.tanggal_diterima + ' WIB';
+                                tanggalCell.innerHTML = `
+                                    <b><i>Diterima Operator Persuratan :</i></b> <br />
+                                    ${data.data.tanggal_diterima} WIB
+                                `;
                             } else {
-                                tanggalCell.textContent = '';
+                                tanggalCell.innerHTML = '';
                             }
                             
                             // Show success message using alert component

@@ -35,7 +35,7 @@
                             Batal
                         </x-button>
                         {{-- button konfirmasi hapus --}}
-                        <x-button type="submit" class="btn-danger"> 
+                        <x-button type="submit" class="btn-danger" id="confirmDeleteButton" component_type="loading"> 
                             <i class="ti ti-trash me-1"></i>
                             Ya, Hapus! 
                         </x-button>

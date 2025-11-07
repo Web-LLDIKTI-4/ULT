@@ -2,17 +2,12 @@
     'id' => '',                    // Modal ID (required)
     'itemId' => '',                // Item ID for unique identification
     'title' => 'Tanda Tangan',     // Modal title
-    'label' => 'Tanda Tangan',     // Input label
-    'description' => 'Silakan tanda tangan pada area di bawah ini', // Description text
     'action' => '#',               // Form action route
     'method' => 'PUT',             // Form method (PUT/POST)
-    'inputName' => 'tanda_tangan_pegawai', // Input name
-    'canvasHeight' => '250px',     // Canvas height
-    'submitText' => 'Simpan',      // Submit button text
-    'cancelText' => 'Batal',       // Cancel button text
-    'clearText' => 'Tanda Tangan Ulang', // Clear button text
     'required' => true,            // Is signature required?
     'backdrop' => 'static',        // Modal backdrop (static/true/false)
+    'showBerkasInput' => false,    // Show berkas input field (for non-ULT only)
+    'berkasValue' => '',           // Default value for berkas input
 ])
 
 <div class="modal fade" id="{{ $id }}" tabindex="-1" data-bs-backdrop="{{ $backdrop }}" aria-labelledby="{{ $id }}Label" aria-hidden="true">
@@ -32,16 +27,46 @@
                     {{-- Additional Hidden Fields Slot --}}
                     {{ $slot ?? '' }}
                     
+                    {{-- Input Nama Berkas untuk Penerimaan Berkas Non-ULT --}}
+                    @if($showBerkasInput)
+                        <div class="mb-3">
+                            <label class="form-label" for="nama_berkas_{{ $itemId }}">
+                                Nama Berkas 
+                                @if($required)
+                                    <span class="text-danger">*</span>
+                                @endif
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control @error('nama_berkas') is-invalid @enderror" 
+                                id="nama_berkas_{{ $itemId }}"
+                                name="nama_berkas" 
+                                value="{{ old('nama_berkas', $berkasValue) }}" 
+                                placeholder="Masukkan nama berkas yang diterima"
+                            >
+                            @error('nama_berkas')
+                                <div class="text-danger small mb-2">{{ $message }}</div>
+                            @enderror
+                            <small class="form-text text-muted">
+                                <i class="ti ti-info-circle me-1"></i>
+                                Contoh: Surat Permohonan, KTP, Surat Keterangan, dll.
+                            </small>
+                        </div>
+                        <hr class="my-3">
+                    @endif
+
                     <div class="border rounded p-3">
-                        <label for="{{ $inputName }}_{{ $itemId }}" class="form-label">
-                            {{ $label }} 
+                        <label for="tanda_tangan_pegawai_{{ $itemId }}" class="form-label">
+                            Tanda Tangan Pegawai YBS
                             @if($required)
                                 <span class="text-danger">*</span>
                             @endif
                         </label>
-                        <small class="text-muted d-block mb-2">{{ $description }}</small>
-                        
-                        @error($inputName)
+                        <small class="text-muted d-block mb-2">
+                            Tanda tangan petugas yang menerima berkas
+                        </small>
+
+                        @error('tanda_tangan_pegawai')
                             <div class="text-danger small mb-2">{{ $message }}</div>
                         @enderror
                         
@@ -49,31 +74,31 @@
                             <canvas 
                                 id="tanda-tangan-pad-{{ $itemId }}" 
                                 class="signature-canvas"
-                                data-input-id="{{ $inputName }}_{{ $itemId }}"
-                                style="width:100%; height:{{ $canvasHeight }}; display:block; touch-action: none; cursor:crosshair;">
+                                data-input-id="tanda_tangan_pegawai_{{ $itemId }}"
+                                style="width:100%; height:250px; display:block; touch-action: none; cursor:crosshair;">
                             </canvas>
                             <input 
                                 type="hidden" 
-                                name="{{ $inputName }}" 
-                                id="{{ $inputName }}_{{ $itemId }}" 
-                                value="{{ old($inputName) }}"
+                                name="tanda_tangan_pegawai" 
+                                id="tanda_tangan_pegawai_{{ $itemId }}" 
+                                value="{{ old('tanda_tangan_pegawai') }}"
                                 @if($required) required @endif
                             >
                         </div>
                         
                         <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
-                            <i class="ti ti-refresh me-1"></i>{{ $clearText }}
+                            <i class="ti ti-refresh me-1"></i> Tanda Tangan Ulang
                         </button>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <x-button type="button" class="btn-danger px-4" data-bs-dismiss="modal">
                         <i class="ti ti-x me-1"></i>
-                        {{ $cancelText }}
+                        Batal
                     </x-button>
-                    <x-button type="submit" class="btn-primary" component_type="loading"> 
+                    <x-button type="submit" class="btn-primary" id="btn-save-sign{{ $itemId }}" component_type="loading"> 
                         <i class="ti ti-check me-1"></i>
-                        {{ $submitText }}
+                        Terima
                     </x-button>
                 </div>
             </form>

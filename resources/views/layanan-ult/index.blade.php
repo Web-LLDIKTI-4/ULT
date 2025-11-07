@@ -30,6 +30,12 @@
                     'keyField' => 'id',
                     'nameField' => 'nama_layanan',
                     'paramName' => 'jenislayananid'
+                ],
+                'klasifikasi_layanan' => [
+                    'collection' => $klasifikasi_layanan,
+                    'keyField' => 'id',
+                    'nameField' => 'nama_klasifikasi',
+                    'paramName' => 'klasifikasilayananid'
                 ]
             ]"
             accessName="manage-ult"
@@ -42,6 +48,7 @@
                 ['title' => 'Nama Tamu', 'priority' => 1],
                 ['title' => 'Asal Tamu', 'priority' => 2],
                 ['title' => 'Jenis Layanan'],
+                ['title' => 'Klasifikasi Layanan'],
                 ['title' => 'Tanggal'],
                 ['title' => 'Tanda Terima Dokumen', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Berkas'],
@@ -68,6 +75,16 @@
                     'options' => collect($jenis_layanan)->mapWithKeys(function($item) {
                         return [$item->nama_layanan => ['display' => $item->nama_layanan]];
                     })->toArray()
+                ],
+                [
+                    'column' => 4,
+                    'label' => 'Klasifikasi Layanan',
+                    'type' => 'select',
+                    'width' => '3',
+                    'placeholder' => 'Semua Klasifikasi Layanan',
+                    'options' => collect($klasifikasi_layanan)->mapWithKeys(function($item) {
+                        return [$item->nama_klasifikasi => ['display' => $item->nama_klasifikasi]];
+                    })->toArray()
                 ]
             ]"
             :columns="$columns"
@@ -83,6 +100,7 @@
                         <td>{{ $item->nama }}</td>
                         <td>{{ $item->asal }}</td>
                         <td>{{ $item->jenis_layanan->nama_layanan }}</td>
+                        <td>{{ $item->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ') }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
                         <td class="text-left text-md-center">
                             @if($item->dokumen === 'YA')

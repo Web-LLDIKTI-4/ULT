@@ -111,14 +111,17 @@ class PenerimaanBerkasNonULTController extends Controller
     public function updateSignPegawai(Request $request, string $id): RedirectResponse
     {
         $validated = $request->validate([
+            'nama_berkas' => 'required',
             'tanda_tangan_pegawai' => 'required',
         ], [
+            'nama_berkas.required' => 'Nama berkas wajib diisi.',
             'tanda_tangan_pegawai.required' => 'Tanda tangan pegawai wajib diisi.',
         ]);
 
         $berkasNonULT = PenerimaanBerkasNonULT::findOrFail($id);
         
         $berkasNonULT->update([
+            'nama_berkas' => $validated['nama_berkas'],
             'tanda_tangan_pegawai' => $validated['tanda_tangan_pegawai'],
             'tanggal_diterima_pegawai' => now('Asia/Jakarta'),
         ]);

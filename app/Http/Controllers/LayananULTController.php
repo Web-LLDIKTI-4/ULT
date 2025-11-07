@@ -14,7 +14,8 @@ class LayananULTController extends Controller
      */
     public function index(Request $request)
     {
-        $jenis_layanan = \App\Models\JenisLayanan::all();
+        $jenis_layanan = \App\Models\JenisLayanan::orderBy('nama_layanan')->get();
+        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
 
         if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
             $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian']);
@@ -28,7 +29,7 @@ class LayananULTController extends Controller
 
         $layananULT = $layananULT->orderByDesc('created_at')->get();
 
-        return view('layanan-ult.index', compact('layananULT', 'jenis_layanan'));
+        return view('layanan-ult.index', compact('layananULT', 'jenis_layanan', 'klasifikasi_layanan'));
     }
 
     public function showQRCode($id)
@@ -647,7 +648,7 @@ class LayananULTController extends Controller
     public function export(\Illuminate\Http\Request $request)
     {
         try {
-            $filters = $request->only(['jenislayananid', 'query']);
+            $filters = $request->only(['jenislayananid', 'klasifikasilayananid', 'query']);
             $filename = 'ult_'.date('d-m-Y-His').'.xlsx';
 
             return \Maatwebsite\Excel\Facades\Excel::download(
