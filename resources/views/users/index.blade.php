@@ -34,7 +34,7 @@
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Pengguna', 'priority' => 1],
-                ['title' => 'Email', 'priority' => 2],
+                ['title' => 'Username', 'priority' => 2],
                 ['title' => 'Role'],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false],
@@ -47,7 +47,7 @@
                     <tr>
                         <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->name }}</td>
-                        <td>{{ $item->email }}</td>
+                        <td>{{ $item->username }}</td>
                         <td>{{ $item->roles->jenis_role }}</td>
                         <td>
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">
