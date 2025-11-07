@@ -437,12 +437,11 @@ class PengaduanController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         $pengaduan = \App\Models\Pengaduan::with([
             'file_penyelesaian',
             'kategori_tamu',
-            'jenis_layanan',
             'klasifikasi_layanan',
             'tim_kerja',
         ])->findOrFail($id);
@@ -460,13 +459,13 @@ class PengaduanController extends Controller
             'userid' => auth()->user()->id,
             'layanan' => 'Layanan Informasi',
             'kategori_tamu_pelapor' => $pengaduan->kategori_tamu->nama_kategori,
-            'jenis_layanan' => $pengaduan->jenis_layanan->nama_layanan,
+            'jenis_layanan' => $pengaduan->jenis_layanan->nama_layanan ?? null,
             'klasifikasi_layanan' => $pengaduan->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', '),
             'tim_kerja' => $pengaduan->tim_kerja->pluck('nama_tim')->join(', '),
-            'nama' => $pengaduan->nama,
-            'asal' => $pengaduan->asal,
+            'nama' => $pengaduan->identitas_pelapor,
+            'asal' => $pengaduan->nama_instansi,
             'nomor_agenda' => $pengaduan->nomor_agenda ?? null,
-            'tanggal_layanan' => $pengaduan->tanggal,
+            'tanggal_layanan' => $pengaduan->tanggal_pengaduan,
             'alasan_hapus' => $request->alasan_hapus,
             'tanggal_hapus' => now(),
         ]);
