@@ -20,7 +20,7 @@
     $canCreate = $access->can_create;
 @endphp
 
-@if ($canCreate && $is_import && $is_export)
+@if ($canCreate || $is_import || $is_export)
     <div class="d-flex @if ($canCreate) justify-content-center justify-content-md-between @else justify-content-end @endif gap-3 mb-5">
         @if ($canCreate)
             <x-button 
