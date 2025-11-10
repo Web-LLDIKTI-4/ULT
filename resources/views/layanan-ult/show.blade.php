@@ -279,14 +279,14 @@
                                 <i class="ti ti-file-type-pdf me-1"></i>
                                 Tanda Terima - {{ $layananULT->nama }}
                             </small>
-                            <div class="btn-group btn-group-sm">
+                            {{-- <div class="btn-group btn-group-sm">
                                 <button type="button" class="btn btn-outline-secondary" onclick="refreshPDF()" title="Refresh">
                                     <i class="ti ti-refresh"></i>
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary" onclick="openPDFFullscreen()" title="Fullscreen">
                                     <i class="ti ti-arrows-maximize"></i>
                                 </button>
-                            </div>
+                            </div> --}}
                         </div>
                         
                         <!-- PDF Embed -->
