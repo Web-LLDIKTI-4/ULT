@@ -31,3 +31,7 @@ yarn-error.log
 
 # Database dump
 arsip.sql
+
+# Others
+optimize.bat
+run.bat

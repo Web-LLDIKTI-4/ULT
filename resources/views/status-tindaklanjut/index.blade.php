@@ -52,7 +52,7 @@
     @foreach ($status_tindak_lanjut as $item)
         <x-modal-delete 
             id="modalDataDelete{{ $item->id }}" 
-            url_route="{{ route('status-tindak-lanjut.destroy', $item->id) }}" 
+            url_route="{{ route('status-tindaklanjut.destroy', $item->id) }}" 
             accessName="manage-status-tindaklanjut"
         />
     @endforeach
