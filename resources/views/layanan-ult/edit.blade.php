@@ -90,7 +90,7 @@
                     </div>
                     <div class="col">
                         <label for="tanggal" class="form-label">Tanggal <span class="text-danger">*</span></label>
-                        <input type="datetime-local" class="form-control @error('tanggal') is-invalid @enderror" id="tanggal" name="tanggal" value="{{ old('tanggal', \Carbon\Carbon::parse($layananULT->tanggal)->format('Y-m-d')) }}">
+                        <input type="datetime-local" class="form-control @error('tanggal') is-invalid @enderror" id="tanggal" name="tanggal" value="{{ old('tanggal', \Carbon\Carbon::parse($layananULT->tanggal)->format('Y-m-d\TH:i')) }}">
                         @error('tanggal')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -308,9 +308,9 @@
                         @enderror
                     </div>
                     
-                    <div class="{{ old('kelengkapan', $layananULT->kelengkapan) === 'Tidak Lengkap' ? '' : 'd-none' }} mb-3" id="kekurangan_berkas">
+                    <div class="{{ old('kelengkapan', optional($layananULT->tanda_terima)->kelengkapan) === 'Tidak Lengkap' ? '' : 'd-none' }} mb-3" id="kekurangan_berkas">
                         <label for="kekurangan" class="form-label">Kekurangan Berkas <span class="text-danger">*</span></label>
-                        <textarea class="form-control @error('kekurangan') is-invalid @enderror" id="kekurangan" name="kekurangan" rows="3" placeholder="Sebutkan berkas apa saja yang masih kurang atau tidak sesuai">{{ old('kekurangan', $layananULT->kekurangan) }}</textarea>
+                        <textarea class="form-control @error('kekurangan') is-invalid @enderror" id="kekurangan" name="kekurangan" rows="3" placeholder="Sebutkan berkas apa saja yang masih kurang atau tidak sesuai">{{ old('kekurangan', optional($layananULT->tanda_terima)->kekurangan) }}</textarea>
                         @error('kekurangan')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

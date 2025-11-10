@@ -29,6 +29,7 @@ Route::get('/', function () {
 // Halaman Publik
 Route::get('jadwal-kegiatan-tampil', [\App\Http\Controllers\JadwalKegiatanController::class, 'tampil'])->name('jadwal-kegiatan.tampil');
 Route::get('layanan-ult/qrcode/{id}/show', [\App\Http\Controllers\LayananULTController::class, 'showQRCode'])->name('layanan-ult.qrcode.show');
+Route::get('layanan-ult/{id}/preview-tanda-terima', [\App\Http\Controllers\LayananULTController::class, 'previewTandaTerima'])->name('layanan-ult.preview-tanda-terima');
 Route::get('tanda-terima/{id}/download', [\App\Http\Controllers\TandaTerimaController::class, 'show'])->name('tanda-terima.download');
 
 // Print Antrian

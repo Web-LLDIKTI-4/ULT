@@ -2,15 +2,6 @@
     <x-slot:title>Data Layanan ULT</x-slot:title>
 
     <x-alert />
-    @error('file')
-        <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
-        <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
-        <div>
-            <strong>Gagal!</strong> {{ $message }}
-        </div>
-        <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
-    </div>
-    @enderror
     <div class="card p-3">
         <x-header-button-data 
             :is_import="true"

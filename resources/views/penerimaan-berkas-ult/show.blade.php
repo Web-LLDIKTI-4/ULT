@@ -3,7 +3,13 @@
 
     <x-alert />
     <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+        <!-- Card 1: Detail Layanan ULT -->
         <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
+            <div class="card-header bg-transparent border-0 pb-3">
+                <h5 class="card-title mb-0">
+                    <i class="ti ti-file-text me-2"></i>Detail Layanan ULT
+                </h5>
+            </div>
             <table class="table table-borderless mb-4">
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Jenis Layanan</td>
@@ -41,7 +47,7 @@
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Tanggal</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ \Carbon\Carbon::parse($penerimaanBerkasULT->tanggal)->translatedFormat('d F Y') }}</td>
+                    <td>{{ \Carbon\Carbon::parse($penerimaanBerkasULT->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
                 </tr>
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Deskripsi Layanan</td>
@@ -62,7 +68,7 @@
                     </td>
                 </tr>
                 <tr>
-                    <td class="fw-bold border-bottom-0" style="width: 200px;">Proses Tindak Lanjut</td>
+                    <td class="fw-bold border-bottom-0 text-uppercase" style="width: 200px;">Proses Tindak Lanjut</td>
                 </tr>
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Status Tindak Lanjut</td>
@@ -82,7 +88,7 @@
                 </tr>
                 @if ($penerimaanBerkasULT->jenis_layanan->id == 1)
                     <tr>
-                        <td class="fw-bold border-bottom-0" style="width: 200px;">Proses Pengaduan</td>
+                        <td class="fw-bold border-bottom-0 text-uppercase" style="width: 200px;">Proses Pengaduan</td>
                     </tr>
                     <tr>
                         <td class="fw-bold" style="width: 300px;">Deskripsi Pengaduan</td>
@@ -243,24 +249,6 @@
                         <td style="width: 10px;">:</td>
                         <td>{!! format_text($penerimaanBerkasULT->tanda_terima->lampiran) !!}</td>
                     </tr>
-                    <tr>
-                        <td colspan="3">
-                            <div id="qrCodeContainer{{ $penerimaanBerkasULT->id }}" class="d-flex flex-column align-items-start mt-2">
-                                <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $penerimaanBerkasULT->id)) }}&size=200x200" alt="QR Code" class="mb-3">
-                                <div class="d-flex flex-column flex-md-row align-items-start mt-2 gap-2">
-                                    <x-button 
-                                        type="button" 
-                                        class="btn btn-outline-success col"
-                                        onclick="window.open('{{ route('tanda-terima.download', $penerimaanBerkasULT->id) }}', '_blank')"
-                                        rel="noopener noreferrer"
-                                    >
-                                        <i class="ti ti-download me-1"></i>
-                                        Unduh Tanda Terima
-                                    </x-button>
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
                 @endif
             </table>
             
@@ -270,25 +258,91 @@
                 prefixRoute="penerimaan-berkas-ult"
             />
         </div>
-        <div class="card p-3 align-self-start col col-md-4" style="max-height: 700px; overflow-y: auto;">
-            <h5 class="mb-3">Log Aktivitas</h5>
-            @if($logs->isEmpty())
-                <p class="text-muted">Tidak ada log aktivitas.</p>
-            @else
-                <ul class="list-group">
-                    @foreach($logs as $log)
-                        <li class="list-group-item d-flex justify-content-between align-items-start">
-                            <div class="">
-                                <div class="fw-bold">{{ $log->activity }}</div>
-                                {{ $log->description }}
+
+        <!-- Card 2: Preview Tanda Terima -->
+        @if ($penerimaanBerkasULT->dokumen == 'YA' && $penerimaanBerkasULT->tanda_terima)
+            <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col-md-6">
+                <div class="card-header bg-transparent border-0 pb-3 d-flex justify-content-between">
+                    <h5><i class="ti ti-file-certificate me-2"></i>Preview Tanda Terima (PDF)</h5>
+                    <div class="text-center">
+                        <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $penerimaanBerkasULT->id)) }}&size=100x100" alt="QR Code" class="mb-3">
+                        <br />
+                        <small>Scan untuk Download</small>
+                    </div>
+                </div>
+                <div class="card-body p-0">
+                    <!-- PDF Preview Container -->
+                    <div class="pdf-preview-container border rounded mb-3" style="background-color: #f8f9fa; position: relative;">
+                        <!-- PDF Toolbar -->
+                        <div class="pdf-toolbar d-flex justify-content-between align-items-center p-2 border-bottom" style="background-color: #fff;">
+                            <small class="text-muted">
+                                <i class="ti ti-file-type-pdf me-1"></i>
+                                Tanda Terima - {{ $penerimaanBerkasULT->nama }}
+                            </small>
+                            <div class="btn-group btn-group-sm">
+                                <button type="button" class="btn btn-outline-secondary" onclick="refreshPDF()" title="Refresh">
+                                    <i class="ti ti-refresh"></i>
+                                </button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="openPDFFullscreen()" title="Fullscreen">
+                                    <i class="ti ti-arrows-maximize"></i>
+                                </button>
                             </div>
-                            <span class="text-muted">
-                                <i>{{ $log->created_at->diffForHumans() }}</i>
-                            </span>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
-        </div>
+                        </div>
+                        
+                        <!-- PDF Embed -->
+                        <div class="pdf-embed-wrapper" style="position: relative; height: 600px;">
+                            <iframe 
+                                id="pdfPreview"
+                                src="{{ route('layanan-ult.preview-tanda-terima', $penerimaanBerkasULT->id) }}"
+                                style="width: 100%; height: 100%; border: none; display: block;"
+                                title="Preview Tanda Terima PDF">
+                            </iframe>
+                            
+                            <!-- Error Overlay (initially hidden) - only shows if PDF fails to load -->
+                            <div id="pdfErrorOverlay" class="position-absolute top-0 start-0 w-100 h-100 align-items-center justify-content-center" style="background-color: rgba(255,255,255,0.95); z-index: 10; display: none;">
+                                <div class="text-center">
+                                    <i class="ti ti-alert-triangle text-warning" style="font-size: 3rem;"></i>
+                                    <div class="mt-2">
+                                        <h6 class="text-muted">Preview PDF tidak dapat dimuat</h6>
+                                        <p class="small text-muted">Browser Anda mungkin tidak mendukung preview PDF inline.</p>
+                                        <button type="button" class="btn btn-primary btn-sm" onclick="window.open('{{ route('layanan-ult.preview-tanda-terima', $penerimaanBerkasULT->id) }}', '_blank')">
+                                            <i class="ti ti-external-link me-1"></i>Buka di Tab Baru
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="d-flex gap-2 justify-content-center flex-wrap">
+                        <x-button 
+                            type="button" 
+                            class="btn btn-primary"
+                            onclick="window.open('{{ route('tanda-terima.download', $penerimaanBerkasULT->id) }}', '_blank')"
+                        >
+                            <i class="ti ti-download me-1"></i>
+                            Download PDF
+                        </x-button>
+                        <x-button 
+                            type="button" 
+                            class="btn btn-outline-secondary"
+                            onclick="document.getElementById('pdfPreview').contentWindow.print();"
+                        >
+                            <i class="ti ti-printer me-1"></i>
+                            Print
+                        </x-button>
+                        <x-button 
+                            type="button" 
+                            class="btn btn-outline-info"
+                            onclick="window.open('{{ route('layanan-ult.preview-tanda-terima', $penerimaanBerkasULT->id) }}', '_blank');"
+                        >
+                            <i class="ti ti-external-link me-1"></i>
+                            Buka di Tab Baru
+                        </x-button>
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
 </x-app>
