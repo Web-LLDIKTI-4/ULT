@@ -309,6 +309,7 @@
                                     <div class="step-badge badge bg-secondary mb-2">
                                         <i class="ti ti-clock"></i> Menunggu
                                     </div>
+                                    <h6 class="fw-bold mb-2 text-muted">Proses Penerimaan Berkas Belum Selesai</h6>
                                 @endif
                             </div>
                         </div>
