@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\PenerimaanBerkasNonULT;
 use App\Models\NamaPenerimaBerkas;
+use App\Models\PenerimaanBerkasNonULT;
 use App\Models\TujuanPenerimaBerkas;
-use Illuminate\Http\Request;
+use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Carbon\Carbon;
 
 class PenerimaanBerkasNonULTController extends Controller
 {
@@ -19,6 +19,7 @@ class PenerimaanBerkasNonULTController extends Controller
     public function index(): View
     {
         $berkasNonULT = $this->getBerkasQuery()->get();
+
         return view('penerimaan-berkas-non-ult.index', compact('berkasNonULT'));
     }
 
@@ -31,7 +32,7 @@ class PenerimaanBerkasNonULTController extends Controller
             ->orderBy('created_at', 'desc');
 
         // Filter by user if not has manage permission
-        if (!auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
+        if (! auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
             $query->where('userid', auth()->id());
         }
 
@@ -53,8 +54,8 @@ class PenerimaanBerkasNonULTController extends Controller
             return $this->handleResponse($request, true, $message, $berkasNonULT);
 
         } catch (\Exception $e) {
-            $errorMessage = 'Gagal memperbarui status: ' . $e->getMessage();
-            
+            $errorMessage = 'Gagal memperbarui status: '.$e->getMessage();
+
             return $this->handleResponse($request, false, $errorMessage, null, 500);
         }
     }
@@ -76,10 +77,10 @@ class PenerimaanBerkasNonULTController extends Controller
      * Handle response for AJAX and traditional requests
      */
     private function handleResponse(
-        Request $request, 
-        bool $success, 
-        string $message, 
-        ?PenerimaanBerkasNonULT $berkas = null, 
+        Request $request,
+        bool $success,
+        string $message,
+        ?PenerimaanBerkasNonULT $berkas = null,
         int $statusCode = 200
     ): JsonResponse|RedirectResponse {
         if ($request->expectsJson() || $request->ajax()) {
@@ -102,6 +103,7 @@ class PenerimaanBerkasNonULTController extends Controller
         }
 
         $flashType = $success ? 'success' : 'error';
+
         return back()->with($flashType, $message);
     }
 
@@ -112,21 +114,24 @@ class PenerimaanBerkasNonULTController extends Controller
     {
         $validated = $request->validate([
             'nama_berkas' => 'required',
+            'nama_penerima_berkas' => 'required',
             'tanda_tangan_pegawai' => 'required',
         ], [
             'nama_berkas.required' => 'Nama berkas wajib diisi.',
+            'nama_penerima_berkas.required' => 'Nama penerima berkas wajib diisi.',
             'tanda_tangan_pegawai.required' => 'Tanda tangan pegawai wajib diisi.',
         ]);
 
         $berkasNonULT = PenerimaanBerkasNonULT::findOrFail($id);
-        
+
         $berkasNonULT->update([
             'nama_berkas' => $validated['nama_berkas'],
+            'nama_penerima_berkas' => $validated['nama_penerima_berkas'],
             'tanda_tangan_pegawai' => $validated['tanda_tangan_pegawai'],
             'tanggal_diterima_pegawai' => now('Asia/Jakarta'),
         ]);
 
-        return back()->with('success', 'Pegawai berhasil menandatangani.');
+        return back()->with('success', 'Pegawai berhasil menerima berkas dan menandatangani.');
     }
 
     /**
@@ -137,7 +142,7 @@ class PenerimaanBerkasNonULTController extends Controller
         $query = PenerimaanBerkasNonULT::with(['namaPenerimaBerkas', 'tujuanPenerimaBerkas']);
 
         // Filter by user if not has full permission
-        if (!$this->hasFullPermission()) {
+        if (! $this->hasFullPermission()) {
             $query->where('userid', auth()->id());
         }
 
@@ -162,7 +167,7 @@ class PenerimaanBerkasNonULTController extends Controller
      */
     private function hasFullPermission(): bool
     {
-        return auth()->user()->hasPermission('manage-penerimaan-berkas-ult') 
+        return auth()->user()->hasPermission('manage-penerimaan-berkas-ult')
             && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult');
     }
 
@@ -198,8 +203,8 @@ class PenerimaanBerkasNonULTController extends Controller
         $berkasNonULT = PenerimaanBerkasNonULT::where('userid', auth()->id())->findOrFail($id);
 
         return view('penerimaan-berkas-non-ult.edit', compact(
-            'berkasNonULT', 
-            'namaPenerimaBerkas', 
+            'berkasNonULT',
+            'namaPenerimaBerkas',
             'tujuanPenerimaBerkas'
         ));
     }

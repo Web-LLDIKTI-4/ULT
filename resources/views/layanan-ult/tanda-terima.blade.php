@@ -215,7 +215,7 @@
                             Telepon (022) 7275630
                         </p>
                         <p style="font-size: 12pt; margin: 0;">
-                            Laman https://lldikti4.id/
+                            Laman https://lldikti4.kemdiktisaintek.go.id
                         </p>
                     </td>
                 </tr>

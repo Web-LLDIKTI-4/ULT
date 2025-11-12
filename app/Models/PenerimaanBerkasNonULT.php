@@ -15,6 +15,7 @@ class PenerimaanBerkasNonULT extends Model
         'nama_pengirim',
         'tanggal_surat_masuk',
         'nama_berkas',
+        'nama_penerima_berkas',
         'asal_pengirim',
         'tanda_tangan',
         'status_penerimaan_berkas',

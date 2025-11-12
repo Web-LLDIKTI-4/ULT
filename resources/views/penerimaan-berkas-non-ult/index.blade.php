@@ -19,6 +19,7 @@
                 ['title' => 'Nama Penerima'],
                 ['title' => 'Tanggal Surat Masuk'],
                 ['title' => 'Nama Berkas'],
+                ['title' => 'Nama Penerima Berkas'],
                 ['title' => 'Tanggal Berkas Diterima'],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
@@ -50,6 +51,7 @@
                             {{ \Carbon\Carbon::parse($item->tanggal_surat_masuk)->translatedFormat('d F Y, H:i') }} WIB
                         </td>
                         <td>{{ $item->nama_berkas ?? '' }}</td>
+                        <td>{{ $item->nama_penerima_berkas ?? '' }}</td>
                         <td>
                             @if ($item->tanggal_diterima)
                                 <b>
@@ -98,6 +100,7 @@
                 action="{{ route('penerimaan-berkas-non-ult.updateSignPegawai', $itemId) }}"
                 showBerkasInput="true"
                 berkasValue="{{ old('nama_berkas') }}"
+                penerimaBerkasValue="{{ old('nama_penerima_berkas') }}"
             />
         @endif
 
@@ -166,13 +169,13 @@
                                 for (let mainRow of mainRows) {
                                     // Try to find matching row by checking if next sibling is the child row
                                     if (mainRow.nextElementSibling === row) {
-                                        tanggalCell = mainRow.cells[6]; // Kolom tanggal diterima
+                                        tanggalCell = mainRow.cells[7]; // Kolom tanggal diterima
                                         break;
                                     }
                                 }
                             } else if (row) {
                                 // We're in the main table row
-                                tanggalCell = row.cells[6]; // Kolom tanggal diterima
+                                tanggalCell = row.cells[7]; // Kolom tanggal diterima
                             }
                             
                             // Update tanggal diterima if we found the cell

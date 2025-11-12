@@ -307,7 +307,7 @@
                             <select class="form-select @error('statuspengaduanid') is-invalid @enderror" 
                                     id="statuspengaduanid" 
                                     name="statuspengaduanid">
-                                <option value="">Pilih Status Pengaduan</option>
+                                <option value="">Pilih Status Layanan Informasi</option>
                                 @foreach ($status_pengaduan as $item)
                                     <option value="{{ $item->id }}" {{ old('statuspengaduanid') == $item->id ? 'selected' : '' }}>
                                         {{ $item->nama_status_pengaduan }}
@@ -344,7 +344,7 @@
                                     id="deskripsi" 
                                     name="deskripsi_pengaduan" 
                                     rows="4" 
-                                    placeholder="Masukkan deskripsi pengaduan...">{{ old('deskripsi_pengaduan') }}</textarea>
+                                    placeholder="Masukkan deskripsi layanan informasi...">{{ old('deskripsi_pengaduan') }}</textarea>
                             @error('deskripsi_pengaduan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

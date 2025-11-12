@@ -21,7 +21,7 @@
             themeColor="{{ $setting->theme_color }}"
             :columns="[
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Penghapus', 'priority' => 1],
+                ['title' => 'Nama Operator', 'priority' => 1],
                 ['title' => 'Layanan', 'priority' => 2],
                 ['title' => 'Klasifikasi Layanan'],
                 ['title' => 'Tanggal Layanan'],

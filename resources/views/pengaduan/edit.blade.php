@@ -346,7 +346,7 @@
                                     id="deskripsi" 
                                     name="deskripsi_pengaduan" 
                                     rows="4" 
-                                    placeholder="Masukkan deskripsi pengaduan...">{{ old('deskripsi_pengaduan', $pengaduan->deskripsi_pengaduan) }}</textarea>
+                                    placeholder="Masukkan deskripsi layanan informasi...">{{ old('deskripsi_pengaduan', $pengaduan->deskripsi_pengaduan) }}</textarea>
                             @error('deskripsi_pengaduan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

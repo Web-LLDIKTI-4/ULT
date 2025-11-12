@@ -199,6 +199,11 @@
                     <td style="width: 10px;">:</td>
                     <td>{{ $berkasNonULT->nama_berkas ?? '-' }}</td>
                 </tr>
+                <tr>
+                    <td class="fw-bold" style="width: 300px;">Nama Penerima Berkas</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $berkasNonULT->nama_penerima_berkas ?? '-' }}</td>
+                </tr>
             </table>
             <x-button-control-show 
                 :item="$berkasNonULT"

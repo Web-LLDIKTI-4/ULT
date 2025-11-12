@@ -8,6 +8,7 @@
     'backdrop' => 'static',        // Modal backdrop (static/true/false)
     'showBerkasInput' => false,    // Show berkas input field (for non-ULT only)
     'berkasValue' => '',           // Default value for berkas input
+    'penerimaBerkasValue' => '',   // Default value for penerima berkas input
 ])
 
 <div class="modal fade" id="{{ $id }}" tabindex="-1" data-bs-backdrop="{{ $backdrop }}" aria-labelledby="{{ $id }}Label" aria-hidden="true">
@@ -51,6 +52,25 @@
                                 <i class="ti ti-info-circle me-1"></i>
                                 Contoh: Surat Permohonan, KTP, Surat Keterangan, dll.
                             </small>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="nama_penerima_berkas_{{ $itemId }}">
+                                Nama Penerima Berkas 
+                                @if($required)
+                                    <span class="text-danger">*</span>
+                                @endif
+                            </label>
+                            <input 
+                                type="text" 
+                                class="form-control @error('nama_penerima_berkas') is-invalid @enderror" 
+                                id="nama_penerima_berkas_{{ $itemId }}"
+                                name="nama_penerima_berkas" 
+                                value="{{ old('nama_penerima_berkas', $penerimaBerkasValue) }}" 
+                                placeholder="Masukkan nama penerima berkas"
+                            >
+                            @error('nama_penerima_berkas')
+                                <div class="text-danger small mb-2">{{ $message }}</div>
+                            @enderror
                         </div>
                         <hr class="my-3">
                     @endif
