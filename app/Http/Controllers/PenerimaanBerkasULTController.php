@@ -52,6 +52,8 @@ class PenerimaanBerkasULTController extends Controller
             'tim_kerja',
             'kategori_tamu',
             'file_penyelesaian',
+            'log_layanan_ult',
+            'tanda_terima',
         ])
             ->findOrFail($id);
 
