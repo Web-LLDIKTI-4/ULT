@@ -55,7 +55,7 @@
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="nama_penerima_berkas_{{ $itemId }}">
-                                Nama Penerima Berkas 
+                                Nama Pegawai Penerima Berkas 
                                 @if($required)
                                     <span class="text-danger">*</span>
                                 @endif
@@ -66,7 +66,7 @@
                                 id="nama_penerima_berkas_{{ $itemId }}"
                                 name="nama_penerima_berkas" 
                                 value="{{ old('nama_penerima_berkas', $penerimaBerkasValue) }}" 
-                                placeholder="Masukkan nama penerima berkas"
+                                placeholder="Masukkan nama pegawai penerima berkas"
                             >
                             @error('nama_penerima_berkas')
                                 <div class="text-danger small mb-2">{{ $message }}</div>
