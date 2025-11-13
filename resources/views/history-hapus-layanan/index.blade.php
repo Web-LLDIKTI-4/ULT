@@ -25,7 +25,7 @@
                 ['title' => 'Layanan', 'priority' => 2],
                 ['title' => 'Klasifikasi Layanan'],
                 ['title' => 'Tanggal Layanan'],
-                ['title' => 'Nama'],
+                ['title' => 'Nama Pengusul'],
                 ['title' => 'Tanggal Hapus'],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
                 ['title' => '', 'orderable' => false, 'searchable' => false],

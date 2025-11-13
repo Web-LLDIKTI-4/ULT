@@ -28,7 +28,7 @@
                 {{-- button konfirmasi hapus --}}
                 <form action="{{ $url_route ?? '#' }}" method="POST" class="ps-2">
                     @csrf
-                    <x-button type="submit" class="btn-primary"> 
+                    <x-button type="submit" class="btn-primary" id="confirmBackupButton" component_type="loading"> 
                         <i class="ti ti-check me-1"></i>
                         Ya, Lanjutkan
                     </x-button>

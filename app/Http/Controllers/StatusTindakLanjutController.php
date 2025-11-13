@@ -29,7 +29,7 @@ class StatusTindakLanjutController extends Controller
     public function store(Request $request)
     {
         $request->validate([
-            'nama_status_tindaklanjut' => 'required|max:100|unique:status_tindak_lanjut,nama_status_tindaklanjut'
+            'nama_status_tindaklanjut' => 'required|max:100|unique:status_tindaklanjut,nama_status_tindaklanjut'
         ], [
             'nama_status_tindaklanjut.required' => 'Nama status Tindaklanjut harus diisi.',
             'nama_status_tindaklanjut.max' => 'Nama status Tindaklanjut tidak boleh lebih dari 100 karakter.',
@@ -64,7 +64,7 @@ class StatusTindakLanjutController extends Controller
     public function update(Request $request, string $id)
     {
         $request->validate([
-            'nama_status_tindaklanjut' => 'required|max:100|unique:status_tindak_lanjut,nama_status_tindaklanjut,'.$id
+            'nama_status_tindaklanjut' => 'required|max:100|unique:status_tindaklanjut,nama_status_tindaklanjut,'.$id
         ], [
             'nama_status_tindaklanjut.required' => 'Nama status Tindaklanjut harus diisi.',
             'nama_status_tindaklanjut.max' => 'Nama status Tindaklanjut tidak boleh lebih dari 100 karakter.',
