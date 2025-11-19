@@ -4,7 +4,6 @@
     <x-alert />
     <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
         <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
-            <h5 class="mb-4 text-primary border-bottom pb-2">Detail Buku Register Pelayanan Informasi Publik</h5>
             
             {{-- Informasi Pemohon --}}
             <h6 class="fw-bold text-uppercase text-muted mb-3">Informasi Pemohon</h6>
@@ -138,7 +137,7 @@
                     </td>
                 </tr>
             </table>
-            
+
             <x-button-control-show
                 :item="$data"
                 accessName="manage-buku-register-pelayanan-informasi-publik"

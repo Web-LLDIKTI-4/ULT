@@ -34,6 +34,7 @@ php artisan view:cache
 echo "Setting permissions..."
 chown -R www:www $PROJECT_DIR
 chmod -R 775 storage bootstrap/cache
+echo "Setting permissions done."
 
 echo "Linked Storage"
 php artisan storage:link
