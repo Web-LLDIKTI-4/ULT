@@ -26,7 +26,7 @@ class RekapitulasiAudiensiImport extends BaseImport
         $asalTamu = $this->colString($row, ['asal_tamu', 'asal-tamu', 'Asal Tamu']);
         $kontak = $this->colString($row, ['kontak', 'Kontak']);
         $tanggalAudiensiRaw = $this->col($row, ['tanggal_audiensi', 'tanggal-audiensi', 'Tanggal Audiensi']);
-        $hasil = $this->colString($row, ['hasil', 'Hasil']);
+        $perihal = $this->colString($row, ['perihal', 'Perihal']);
         $catatan = $this->colString($row, ['catatan', 'Catatan']);
 
         // Validate user exists
@@ -50,12 +50,12 @@ class RekapitulasiAudiensiImport extends BaseImport
             'nama_tamu' => $namaTamu,
             'asal_tamu' => $asalTamu,
             'kontak' => $kontak,
-            'hasil' => $hasil,
+            'perihal' =>  $perihal,
         ], [
             'nama_tamu' => 'Nama Tamu',
             'asal_tamu' => 'Asal Tamu',
             'kontak' => 'Kontak',
-            'hasil' => 'Hasil',
+            'perihal' => 'Perihal',
         ]);
 
         // Create record
@@ -65,7 +65,7 @@ class RekapitulasiAudiensiImport extends BaseImport
             'asal_tamu' => $asalTamu,
             'kontak' => $kontak,
             'tanggal_audiensi' => $tanggalAudiensi,
-            'hasil' => $hasil,
+            'perihal' =>  $perihal,
             'catatan' => $catatan ?: null,
         ]);
     }

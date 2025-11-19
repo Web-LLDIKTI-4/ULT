@@ -45,6 +45,15 @@
                 </div>
             </div>
             <div>
+                <label for="perihal" class="form-label">Perihal <span class="text-danger">*</span></label>
+                <input type="text" class="form-control @error('perihal') is-invalid @enderror" id="perihal" name="perihal" value="{{ old('perihal') }}">
+                @error('perihal')
+                    <div class="invalid-feedback">
+                        {{ $message }}
+                    </div>
+                @enderror
+            </div>
+            <div>
                 <label for="catatan" class="form-label">Catatan / Tindak Lanjut</label>
                 <textarea class="form-control @error('catatan') is-invalid @enderror" id="catatan" name="catatan" rows="3">{{ old('catatan') }}</textarea>
                 @error('catatan')

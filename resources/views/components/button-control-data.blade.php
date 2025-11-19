@@ -20,8 +20,7 @@
     @php
         $showSignatureButton = $access->has_permission && 
                                $access->can_sign_pegawai && 
-                               $itemId && 
-                               $item->tanda_tangan_pegawai == null &&
+                               $itemId &&
                                Route::has($prefixRoute . '.updateSignPegawai');
     @endphp
 

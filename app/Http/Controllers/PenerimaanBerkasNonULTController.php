@@ -18,9 +18,10 @@ class PenerimaanBerkasNonULTController extends Controller
      */
     public function index(): View
     {
+        $tujuanPenerimaBerkas = TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
         $berkasNonULT = $this->getBerkasQuery()->get();
 
-        return view('penerimaan-berkas-non-ult.index', compact('berkasNonULT'));
+        return view('penerimaan-berkas-non-ult.index', compact('berkasNonULT', 'tujuanPenerimaBerkas'));
     }
 
     /**

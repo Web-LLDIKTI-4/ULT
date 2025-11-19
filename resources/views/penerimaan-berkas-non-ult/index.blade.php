@@ -87,9 +87,7 @@
         @php
             $access = auth()->user()->getPermissionAccess('manage-penerimaan-berkas-non-ult');
             $itemId = $item->id;
-            $showSignatureModal = $access->has_permission && 
-                                  $access->can_sign_pegawai && 
-                                  $item->tanda_tangan_pegawai == null;
+            $showSignatureModal = $access->has_permission && $access->can_sign_pegawai;
         @endphp
 
         @if ($showSignatureModal)
@@ -99,8 +97,10 @@
                 title="Penerimaan Berkas Non ULT oleh Pegawai YBS"
                 action="{{ route('penerimaan-berkas-non-ult.updateSignPegawai', $itemId) }}"
                 showBerkasInput="true"
-                berkasValue="{{ old('nama_berkas') }}"
-                penerimaBerkasValue="{{ old('nama_penerima_berkas') }}"
+                berkasValue="{{ old('nama_berkas', $item->nama_berkas ?? '') }}"
+                penerimaBerkasValue="{{ old('nama_penerima_berkas', $item->nama_penerima_berkas ?? '') }}"
+                signatureValue="{{ $item->tanda_tangan_pegawai ?? '' }}"
+                :tujuanPenerimaBerkas="$tujuanPenerimaBerkas"
             />
         @endif
 

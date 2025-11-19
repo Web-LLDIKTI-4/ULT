@@ -18,6 +18,15 @@
                         </span>
                         <input type="text" class="form-control" id="searchPengaduan" placeholder="Cari berdasarkan nama, deskripsi, atau aktivitas...">
                     </div>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="ti ti-calendar"></i>
+                        </span>
+                        <input type="date" class="form-control" id="filterDatePengaduan" placeholder="Filter berdasarkan tanggal...">
+                        <button class="btn btn-outline-secondary" type="button" id="clearDatePengaduan">
+                            <i class="ti ti-x"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="card-body" id="logPengaduanContainer" style="max-height: 600px; overflow-y: auto;">
                     @forelse($logPengaduan as $log)
@@ -47,7 +56,8 @@
                         @endphp
                         <div class="log-item d-flex mb-3 p-3 rounded" 
                              style="border: 2px dashed {{ $activityConfig['color'] }}; background: {{ $activityConfig['bg_opacity'] }};"
-                             data-search-content="{{ strtolower($log->pengaduan->user->name ?? '') }} {{ strtolower($log->description) }} {{ strtolower($log->activity) }} {{ strtolower($log->pengaduan->klasifikasi_layanan->pluck('nama_klasifikasi')->join(' ') ?? '') }} {{ strtolower($log->pengaduan->deskripsi_pengaduan ?? '') }}">
+                             data-search-content="{{ strtolower($log->pengaduan->user->name ?? '') }} {{ strtolower($log->description) }} {{ strtolower($log->activity) }} {{ strtolower($log->pengaduan->klasifikasi_layanan->pluck('nama_klasifikasi')->join(' ') ?? '') }} {{ strtolower($log->pengaduan->deskripsi_pengaduan ?? '') }}"
+                             data-date="{{ $log->created_at->format('Y-m-d') }}">
                             <div class="flex-shrink-0 me-3">
                                 <div class="text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: {{ $activityConfig['color'] }};">
                                     <i class="ti {{ $activityConfig['icon'] }}"></i>
@@ -140,6 +150,15 @@
                         </span>
                         <input type="text" class="form-control" id="searchULT" placeholder="Cari berdasarkan nama, deskripsi, atau aktivitas...">
                     </div>
+                    <div class="input-group">
+                        <span class="input-group-text">
+                            <i class="ti ti-calendar"></i>
+                        </span>
+                        <input type="date" class="form-control" id="filterDateULT" placeholder="Filter berdasarkan tanggal...">
+                        <button class="btn btn-outline-secondary" type="button" id="clearDateULT">
+                            <i class="ti ti-x"></i>
+                        </button>
+                    </div>
                 </div>
                 <div class="card-body" id="logULTContainer" style="max-height: 600px; overflow-y: auto;">
                     @forelse($logLayananULT as $log)
@@ -169,7 +188,8 @@
                         @endphp
                         <div class="log-item d-flex mb-3 p-3 rounded" 
                              style="border: 2px dashed {{ $activityConfig['color'] }}; background: {{ $activityConfig['bg_opacity'] }};"
-                             data-search-content="{{ strtolower($log->layanan_ult->user->name ?? '') }} {{ strtolower($log->description) }} {{ strtolower($log->activity) }} {{ strtolower($log->layanan_ult->klasifikasi_layanan->pluck('nama_klasifikasi')->join(' ') ?? '') }} {{ strtolower($log->layanan_ult->nama ?? '') }} {{ strtolower($log->layanan_ult->asal ?? '') }}">
+                             data-search-content="{{ strtolower($log->layanan_ult->user->name ?? '') }} {{ strtolower($log->description) }} {{ strtolower($log->activity) }} {{ strtolower($log->layanan_ult->klasifikasi_layanan->pluck('nama_klasifikasi')->join(' ') ?? '') }} {{ strtolower($log->layanan_ult->nama ?? '') }} {{ strtolower($log->layanan_ult->asal ?? '') }}"
+                             data-date="{{ $log->created_at->format('Y-m-d') }}">
                             <div class="flex-shrink-0 me-3">
                                 <div class="text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: {{ $activityConfig['color'] }};">
                                     <i class="ti {{ $activityConfig['icon'] }}"></i>
@@ -336,116 +356,142 @@
         document.addEventListener('DOMContentLoaded', function() {
             console.log('Search functionality loaded');
             
-            // Search for Log Layanan Informasi
+            // ========================================
+            // LOG LAYANAN INFORMASI - Search & Filter
+            // ========================================
             const searchPengaduan = document.getElementById('searchPengaduan');
+            const filterDatePengaduan = document.getElementById('filterDatePengaduan');
+            const clearDatePengaduan = document.getElementById('clearDatePengaduan');
             const logPengaduanContainer = document.getElementById('logPengaduanContainer');
             const emptyStatePengaduan = document.getElementById('emptyStatePengaduan');
             const noResultsPengaduan = document.getElementById('noResultsPengaduan');
             
-            console.log('searchPengaduan:', searchPengaduan);
-            console.log('logPengaduanContainer:', logPengaduanContainer);
-            console.log('emptyStatePengaduan:', emptyStatePengaduan);
-            console.log('noResultsPengaduan:', noResultsPengaduan);
+            function filterPengaduanLogs() {
+                const searchTerm = searchPengaduan ? searchPengaduan.value.toLowerCase().trim() : '';
+                const filterDate = filterDatePengaduan ? filterDatePengaduan.value : '';
+                const logItems = logPengaduanContainer.querySelectorAll('.log-item');
+                let visibleCount = 0;
+                
+                logItems.forEach((item) => {
+                    const searchContent = item.getAttribute('data-search-content');
+                    const itemDate = item.getAttribute('data-date');
+                    
+                    const matchesSearch = !searchTerm || (searchContent && searchContent.includes(searchTerm));
+                    const matchesDate = !filterDate || itemDate === filterDate;
+                    
+                    if (matchesSearch && matchesDate) {
+                        item.classList.remove('d-none');
+                        item.classList.add('d-flex');
+                        visibleCount++;
+                    } else {
+                        item.classList.remove('d-flex');
+                        item.classList.add('d-none');
+                    }
+                });
+                
+                // Show/hide no results message
+                if (noResultsPengaduan) {
+                    if ((searchTerm !== '' || filterDate !== '') && visibleCount === 0 && logItems.length > 0) {
+                        noResultsPengaduan.classList.remove('d-none');
+                        if (emptyStatePengaduan) emptyStatePengaduan.classList.add('d-none');
+                    } else {
+                        noResultsPengaduan.classList.add('d-none');
+                    }
+                }
+                
+                // Handle empty state
+                if (emptyStatePengaduan) {
+                    if (logItems.length === 0) {
+                        emptyStatePengaduan.classList.remove('d-none');
+                    } else if ((searchTerm === '' && filterDate === '') || visibleCount > 0) {
+                        emptyStatePengaduan.classList.add('d-none');
+                    }
+                }
+            }
             
             if (searchPengaduan) {
-                searchPengaduan.addEventListener('input', function(e) {
-                    console.log('Search Pengaduan triggered:', e.target.value);
-                    const searchTerm = e.target.value.toLowerCase().trim();
-                    const logItems = logPengaduanContainer.querySelectorAll('.log-item');
-                    console.log('Found log items:', logItems.length);
-                    let visibleCount = 0;
-                    
-                    logItems.forEach((item, index) => {
-                        const searchContent = item.getAttribute('data-search-content');
-                        console.log(`Item ${index} search content:`, searchContent);
-                        
-                        if (!searchTerm || (searchContent && searchContent.includes(searchTerm))) {
-                            item.classList.remove('d-none');
-                            item.classList.add('d-flex');
-                            visibleCount++;
-                            console.log(`Item ${index} shown`);
-                        } else {
-                            item.classList.remove('d-flex');
-                            item.classList.add('d-none');
-                            console.log(`Item ${index} hidden`);
-                        }
-                    });
-                    
-                    console.log('Visible count:', visibleCount);
-                    
-                    // Show/hide no results message
-                    if (noResultsPengaduan) {
-                        if (searchTerm !== '' && visibleCount === 0 && logItems.length > 0) {
-                            noResultsPengaduan.classList.remove('d-none');
-                            if (emptyStatePengaduan) emptyStatePengaduan.classList.add('d-none');
-                        } else {
-                            noResultsPengaduan.classList.add('d-none');
-                        }
-                    }
-                    
-                    // Handle empty state
-                    if (emptyStatePengaduan) {
-                        if (logItems.length === 0) {
-                            emptyStatePengaduan.classList.remove('d-none');
-                        } else if (searchTerm === '' || visibleCount > 0) {
-                            emptyStatePengaduan.classList.add('d-none');
-                        }
+                searchPengaduan.addEventListener('input', filterPengaduanLogs);
+            }
+            
+            if (filterDatePengaduan) {
+                filterDatePengaduan.addEventListener('change', filterPengaduanLogs);
+            }
+            
+            if (clearDatePengaduan) {
+                clearDatePengaduan.addEventListener('click', function() {
+                    if (filterDatePengaduan) {
+                        filterDatePengaduan.value = '';
+                        filterPengaduanLogs();
                     }
                 });
             }
             
-            // Search for Log Layanan ULT
+            // ========================================
+            // LOG LAYANAN ULT - Search & Filter
+            // ========================================
             const searchULT = document.getElementById('searchULT');
+            const filterDateULT = document.getElementById('filterDateULT');
+            const clearDateULT = document.getElementById('clearDateULT');
             const logULTContainer = document.getElementById('logULTContainer');
             const emptyStateULT = document.getElementById('emptyStateULT');
             const noResultsULT = document.getElementById('noResultsULT');
             
-            console.log('searchULT:', searchULT);
-            console.log('logULTContainer:', logULTContainer);
+            function filterULTLogs() {
+                const searchTerm = searchULT ? searchULT.value.toLowerCase().trim() : '';
+                const filterDate = filterDateULT ? filterDateULT.value : '';
+                const logItems = logULTContainer.querySelectorAll('.log-item');
+                let visibleCount = 0;
+                
+                logItems.forEach((item) => {
+                    const searchContent = item.getAttribute('data-search-content');
+                    const itemDate = item.getAttribute('data-date');
+                    
+                    const matchesSearch = !searchTerm || (searchContent && searchContent.includes(searchTerm));
+                    const matchesDate = !filterDate || itemDate === filterDate;
+                    
+                    if (matchesSearch && matchesDate) {
+                        item.classList.remove('d-none');
+                        item.classList.add('d-flex');
+                        visibleCount++;
+                    } else {
+                        item.classList.remove('d-flex');
+                        item.classList.add('d-none');
+                    }
+                });
+                
+                // Show/hide no results message
+                if (noResultsULT) {
+                    if ((searchTerm !== '' || filterDate !== '') && visibleCount === 0 && logItems.length > 0) {
+                        noResultsULT.classList.remove('d-none');
+                        if (emptyStateULT) emptyStateULT.classList.add('d-none');
+                    } else {
+                        noResultsULT.classList.add('d-none');
+                    }
+                }
+                
+                // Handle empty state
+                if (emptyStateULT) {
+                    if (logItems.length === 0) {
+                        emptyStateULT.classList.remove('d-none');
+                    } else if ((searchTerm === '' && filterDate === '') || visibleCount > 0) {
+                        emptyStateULT.classList.add('d-none');
+                    }
+                }
+            }
             
             if (searchULT) {
-                searchULT.addEventListener('input', function(e) {
-                    console.log('Search ULT triggered:', e.target.value);
-                    const searchTerm = e.target.value.toLowerCase().trim();
-                    const logItems = logULTContainer.querySelectorAll('.log-item');
-                    console.log('Found ULT log items:', logItems.length);
-                    let visibleCount = 0;
-                    
-                    logItems.forEach((item, index) => {
-                        const searchContent = item.getAttribute('data-search-content');
-                        console.log(`ULT Item ${index} search content:`, searchContent);
-                        
-                        if (!searchTerm || (searchContent && searchContent.includes(searchTerm))) {
-                            item.classList.remove('d-none');
-                            item.classList.add('d-flex');
-                            visibleCount++;
-                            console.log(`ULT Item ${index} shown`);
-                        } else {
-                            item.classList.remove('d-flex');
-                            item.classList.add('d-none');
-                            console.log(`ULT Item ${index} hidden`);
-                        }
-                    });
-                    
-                    console.log('ULT Visible count:', visibleCount);
-                    
-                    // Show/hide no results message
-                    if (noResultsULT) {
-                        if (searchTerm !== '' && visibleCount === 0 && logItems.length > 0) {
-                            noResultsULT.classList.remove('d-none');
-                            if (emptyStateULT) emptyStateULT.classList.add('d-none');
-                        } else {
-                            noResultsULT.classList.add('d-none');
-                        }
-                    }
-                    
-                    // Handle empty state
-                    if (emptyStateULT) {
-                        if (logItems.length === 0) {
-                            emptyStateULT.classList.remove('d-none');
-                        } else if (searchTerm === '' || visibleCount > 0) {
-                            emptyStateULT.classList.add('d-none');
-                        }
+                searchULT.addEventListener('input', filterULTLogs);
+            }
+            
+            if (filterDateULT) {
+                filterDateULT.addEventListener('change', filterULTLogs);
+            }
+            
+            if (clearDateULT) {
+                clearDateULT.addEventListener('click', function() {
+                    if (filterDateULT) {
+                        filterDateULT.value = '';
+                        filterULTLogs();
                     }
                 });
             }

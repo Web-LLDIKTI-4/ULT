@@ -396,7 +396,7 @@
         }
 
         .fs-30 {
-            font-size: 50pt;
+            font-size: 20pt;
         }
     </style>
 

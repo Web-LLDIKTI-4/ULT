@@ -96,22 +96,36 @@
                 if (canvas && input) {
                     const canvasId = canvas.id;
                     const inputId = input.id;
+                    const existingSignature = canvas.getAttribute('data-signature-value');
                     
-                    // Clear if already exists
-                    if (signaturePads[canvasId]) {
-                        signaturePads[canvasId].clear();
-                        input.value = '';
+                    // Only clear and reinitialize if no existing signature or if pad doesn't exist
+                    if (!signaturePads[canvasId]) {
+                        // Initialize new pad
+                        signaturePads[canvasId] = initializeSignaturePad(canvasId, inputId);
                     }
                     
-                    // Initialize new pad
-                    signaturePads[canvasId] = initializeSignaturePad(canvasId, inputId);
+                    // Load existing signature if available
+                    if (existingSignature && existingSignature.trim() !== '') {
+                        setTimeout(() => {
+                            if (signaturePads[canvasId]) {
+                                signaturePads[canvasId].fromDataURL(existingSignature);
+                                // Update input value
+                                if (input) input.value = existingSignature;
+                            }
+                        }, 100);
+                    } else {
+                        // Clear canvas if no existing signature
+                        if (signaturePads[canvasId]) {
+                            signaturePads[canvasId].clear();
+                        }
+                    }
                     
                     // Resize after a brief delay
                     setTimeout(() => {
                         if (signaturePads[canvasId]) {
                             resizeCanvas(canvas, signaturePads[canvasId]);
                         }
-                    }, 100);
+                    }, 150);
                 }
             });
         });
@@ -137,14 +151,17 @@
         });
 
         // ============================================
-        // CLEAR ON MODAL CLOSE
+        // CLEAR ON MODAL CLOSE (only if no existing data)
         // ============================================
         document.querySelectorAll('.modal').forEach(modal => {
             modal.addEventListener('hidden.bs.modal', function() {
                 const canvas = this.querySelector('canvas[id^="tanda-tangan-pad"]');
                 const input = this.querySelector('input[name="tanda_tangan_pegawai"]');
                 
-                if (canvas && signaturePads[canvas.id]) {
+                // Only clear if there's no existing signature data
+                const hasExistingData = canvas && canvas.getAttribute('data-signature-value');
+                
+                if (canvas && signaturePads[canvas.id] && !hasExistingData) {
                     signaturePads[canvas.id].clear();
                     if (input) input.value = '';
                 }

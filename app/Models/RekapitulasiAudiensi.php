@@ -14,6 +14,7 @@ class RekapitulasiAudiensi extends Model
         'asal_tamu',
         'kontak',
         'tanggal_audiensi',
+        'perihal',
         'catatan',
     ];
 

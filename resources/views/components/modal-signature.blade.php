@@ -9,6 +9,8 @@
     'showBerkasInput' => false,    // Show berkas input field (for non-ULT only)
     'berkasValue' => '',           // Default value for berkas input
     'penerimaBerkasValue' => '',   // Default value for penerima berkas input
+    'tujuanPenerimaBerkas' => [],  // List of tujuan penerima berkas options
+    'signatureValue' => '',        // Existing signature data (base64)
 ])
 
 <div class="modal fade" id="{{ $id }}" tabindex="-1" data-bs-backdrop="{{ $backdrop }}" aria-labelledby="{{ $id }}Label" aria-hidden="true">
@@ -54,22 +56,18 @@
                             </small>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="nama_penerima_berkas_{{ $itemId }}">
-                                Nama Pegawai Penerima Berkas 
-                                @if($required)
-                                    <span class="text-danger">*</span>
-                                @endif
-                            </label>
-                            <input 
-                                type="text" 
-                                class="form-control @error('nama_penerima_berkas') is-invalid @enderror" 
-                                id="nama_penerima_berkas_{{ $itemId }}"
-                                name="nama_penerima_berkas" 
-                                value="{{ old('nama_penerima_berkas', $penerimaBerkasValue) }}" 
-                                placeholder="Masukkan nama pegawai penerima berkas"
-                            >
+                            <label for="nama_penerima_berkas_{{ $itemId }}" class="form-label">Nama Penerima Berkas <span class="text-danger">*</span></label>
+                            <select class="form-select select2-single @error('nama_penerima_berkas') is-invalid @enderror" id="nama_penerima_berkas_{{ $itemId }}" name="nama_penerima_berkas" >
+                                <option value="">-- Pilih Nama Penerima Berkas --</option>
+                                @foreach($tujuanPenerimaBerkas as $item)
+                                    <option value="{{ $item->tujuan_penerima }}" 
+                                        {{ (old('nama_penerima_berkas', $penerimaBerkasValue) == $item->tujuan_penerima) ? 'selected' : '' }}>
+                                        {{ $item->tujuan_penerima }}
+                                    </option>
+                                @endforeach
+                            </select>
                             @error('nama_penerima_berkas')
-                                <div class="text-danger small mb-2">{{ $message }}</div>
+                                <div class="invalid-feedback">{{ $message }}</div>
                             @enderror
                         </div>
                         <hr class="my-3">
@@ -90,25 +88,39 @@
                             <div class="text-danger small mb-2">{{ $message }}</div>
                         @enderror
                         
-                        <div class="signature-wrapper" style="border:2px solid #ddd; border-radius:8px; width:100%; background:#f8f9fa; position:relative; overflow:hidden;">
-                            <canvas 
-                                id="tanda-tangan-pad-{{ $itemId }}" 
-                                class="signature-canvas"
-                                data-input-id="tanda_tangan_pegawai_{{ $itemId }}"
-                                style="width:100%; height:250px; display:block; touch-action: none; cursor:crosshair;">
-                            </canvas>
-                            <input 
-                                type="hidden" 
-                                name="tanda_tangan_pegawai" 
-                                id="tanda_tangan_pegawai_{{ $itemId }}" 
-                                value="{{ old('tanda_tangan_pegawai') }}"
-                                @if($required) required @endif
-                            >
-                        </div>
-                        
-                        <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
-                            <i class="ti ti-refresh me-1"></i> Tanda Tangan Ulang
-                        </button>
+                        @if($signatureValue && $signatureValue != '')
+                            {{-- Display existing signature as image --}}
+                            <div class="existing-signature-display" style="border:2px solid #ddd; border-radius:8px; width:100%; background:#f8f9fa; padding:20px; text-align:center;">
+                                <img src="{{ $signatureValue }}" alt="Tanda Tangan" style="max-width:100%; height:auto; max-height:250px;">
+                            </div>
+                            <input type="hidden" name="tanda_tangan_pegawai" value="{{ $signatureValue }}">
+                            <p class="text-muted small mt-2 mb-0">
+                                <i class="ti ti-info-circle me-1"></i>
+                                Tanda tangan sudah tersimpan. Tutup modal jika tidak ingin mengubah.
+                            </p>
+                        @else
+                            {{-- Signature pad for new signature --}}
+                            <div class="signature-wrapper" style="border:2px solid #ddd; border-radius:8px; width:100%; background:#f8f9fa; position:relative; overflow:hidden;">
+                                <canvas 
+                                    id="tanda-tangan-pad-{{ $itemId }}" 
+                                    class="signature-canvas"
+                                    data-input-id="tanda_tangan_pegawai_{{ $itemId }}"
+                                    data-signature-value="{{ old('tanda_tangan_pegawai', $signatureValue) }}"
+                                    style="width:100%; height:250px; display:block; touch-action: none; cursor:crosshair;">
+                                </canvas>
+                                <input 
+                                    type="hidden" 
+                                    name="tanda_tangan_pegawai" 
+                                    id="tanda_tangan_pegawai_{{ $itemId }}" 
+                                    value="{{ old('tanda_tangan_pegawai', $signatureValue) }}"
+                                    @if($required) required @endif
+                                >
+                            </div>
+                            
+                            <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
+                                <i class="ti ti-refresh me-1"></i> Tanda Tangan Ulang
+                            </button>
+                        @endif
                     </div>
                 </div>
                 <div class="modal-footer">

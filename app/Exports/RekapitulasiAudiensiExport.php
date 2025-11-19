@@ -38,7 +38,7 @@ class RekapitulasiAudiensiExport implements FromCollection, ShouldAutoSize, With
                 $item->asal_tamu,
                 $item->kontak,
                 \Carbon\Carbon::parse($item->tanggal_audiensi)->format('d-m-Y'),
-                $item->hasil,
+                $item->perihal,
                 $item->catatan,
             ];
         }
@@ -58,7 +58,7 @@ class RekapitulasiAudiensiExport implements FromCollection, ShouldAutoSize, With
             'Asal Tamu',
             'Kontak',
             'Tanggal Audiensi',
-            'Hasil',
+            'Perihal',
             'Catatan',
         ];
     }

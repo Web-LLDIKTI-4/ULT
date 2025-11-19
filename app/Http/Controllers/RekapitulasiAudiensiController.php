@@ -38,11 +38,20 @@ class RekapitulasiAudiensiController extends Controller
             'nama_tamu' => 'required|string|max:255',
             'asal_tamu' => 'required|string|max:255',
             'kontak' => 'required|string|max:100',
+            'perihal' => 'nullable|string|max:255',
             'tanggal_audiensi' => 'required|date',
         ], [
             'nama_tamu.required' => 'Nama tamu wajib diisi.',
+            'nama_tamu.string' => 'Nama tamu harus berupa teks.',
+            'nama_tamu.max' => 'Nama tamu tidak boleh lebih dari 255 karakter.',
             'asal_tamu.required' => 'Asal tamu wajib diisi.',
+            'asal_tamu.string' => 'Asal tamu harus berupa teks.',
+            'asal_tamu.max' => 'Asal tamu tidak boleh lebih dari 255 karakter.',
             'kontak.required' => 'Kontak tamu wajib diisi.',
+            'kontak.string' => 'Kontak tamu harus berupa teks.',
+            'kontak.max' => 'Kontak tamu tidak boleh lebih dari 100 karakter.',
+            'perihal.string' => 'Perihal harus berupa teks.',
+            'perihal.max' => 'Perihal tidak boleh lebih dari 255 karakter.',
             'tanggal_audiensi.required' => 'Tanggal Audiensi wajib diisi.',
             'tanggal_audiensi.date' => 'Format Tanggal Audiensi tidak valid.',
         ]);
@@ -52,6 +61,7 @@ class RekapitulasiAudiensiController extends Controller
             'asal_tamu',
             'kontak',
             'tanggal_audiensi',
+            'perihal',
             'catatan',
         ]);
 
@@ -83,11 +93,20 @@ class RekapitulasiAudiensiController extends Controller
             'nama_tamu' => 'required|string|max:255',
             'asal_tamu' => 'required|string|max:255',
             'kontak' => 'required|string|max:100',
+            'perihal' => 'nullable|string|max:255',
             'tanggal_audiensi' => 'required|date',
         ], [
             'nama_tamu.required' => 'Nama tamu wajib diisi.',
+            'nama_tamu.string' => 'Nama tamu harus berupa teks.',
+            'nama_tamu.max' => 'Nama tamu tidak boleh lebih dari 255 karakter.',
             'asal_tamu.required' => 'Asal tamu wajib diisi.',
+            'asal_tamu.string' => 'Asal tamu harus berupa teks.',
+            'asal_tamu.max' => 'Asal tamu tidak boleh lebih dari 255 karakter.',
             'kontak.required' => 'Kontak tamu wajib diisi.',
+            'kontak.string' => 'Kontak tamu harus berupa teks.',
+            'kontak.max' => 'Kontak tamu tidak boleh lebih dari 100 karakter.',
+            'perihal.string' => 'Perihal harus berupa teks.',
+            'perihal.max' => 'Perihal tidak boleh lebih dari 255 karakter.',
             'tanggal_audiensi.required' => 'Tanggal Audiensi wajib diisi.',
             'tanggal_audiensi.date' => 'Format Tanggal Audiensi tidak valid.',
         ]);
@@ -97,6 +116,7 @@ class RekapitulasiAudiensiController extends Controller
             'asal_tamu',
             'kontak',
             'tanggal_audiensi',
+            'perihal',
             'catatan',
         ]);
 
