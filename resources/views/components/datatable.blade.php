@@ -182,7 +182,8 @@
             @else
                 <tr>
                     @foreach($columns as $column)
-                        <th class="{{ $column['class'] ?? 'text-center' }}">
+                        <th class="{{ $column['class'] ?? 'text-center' }}" 
+                            @if(isset($column['width'])) style="width: {{ $column['width'] }};" @endif>
                             {{ $column['title'] }}
                         </th>
                     @endforeach
@@ -197,7 +198,7 @@
                     @foreach($data as $index => $item)
                         <tr>
                             @foreach($columns as $column)
-                                <td class="{{ $column['class'] ?? 'text-start' }}">
+                                <td class="{{ $column['class'] ?? 'text-center' }}">
                                     @if(isset($column['view']))
                                         @include($column['view'], [
                                             'item' => $item, 
@@ -285,6 +286,14 @@
     margin-bottom: 0 !important;
     border-collapse: separate;
     border-spacing: 0;
+    width: 100% !important;
+    table-layout: auto;
+}
+
+/* Ensure equal column distribution */
+.datatable-custom th,
+.datatable-custom td {
+    box-sizing: border-box;
 }
 
 /* Table Header */
@@ -294,21 +303,53 @@
     font-weight: 600;
     text-align: center;
     vertical-align: middle;
-    padding: 12px 8px;
+    padding: 14px 12px;
     border-bottom: 2px solid var(--datatable-border-color);
     border-top: none;
+    border-right: 1px solid #e9ecef;
     position: sticky;
     top: 0;
     z-index: 10;
+    white-space: nowrap;
+    min-width: 80px;
+}
+
+.datatable-custom thead th:last-child {
+    border-right: none;
 }
 
 /* Table Body */
 .datatable-custom tbody td {
-    text-align: left;
+    text-align: center;
     vertical-align: middle;
-    padding: 12px 8px;
+    padding: 12px 12px;
     border-bottom: 1px solid #e9ecef;
+    border-right: 1px solid #f5f5f5;
     transition: background-color 0.15s ease-in-out;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 250px;
+}
+
+.datatable-custom tbody td:last-child {
+    border-right: none;
+}
+
+/* Override text alignment for specific columns */
+.datatable-custom tbody td.text-start,
+.datatable-custom thead th.text-start {
+    text-align: left !important;
+}
+
+.datatable-custom tbody td.text-end,
+.datatable-custom thead th.text-end {
+    text-align: right !important;
+}
+
+.datatable-custom tbody td.text-center,
+.datatable-custom thead th.text-center {
+    text-align: center !important;
 }
 
 .datatable-custom tbody tr:hover {
@@ -722,6 +763,46 @@
     content: "";
     display: table;
     clear: both;
+}
+
+/* Column width controls */
+.datatable-custom th,
+.datatable-custom td {
+    width: auto;
+}
+
+.datatable-custom th.col-no,
+.datatable-custom td.col-no {
+    width: 60px;
+    min-width: 60px;
+    max-width: 60px;
+}
+
+.datatable-custom th.col-action,
+.datatable-custom td.col-action {
+    width: 120px;
+    min-width: 120px;
+    max-width: 150px;
+}
+
+.datatable-custom th.col-status,
+.datatable-custom td.col-status {
+    width: 100px;
+    min-width: 100px;
+    max-width: 120px;
+}
+
+.datatable-custom th.col-date,
+.datatable-custom td.col-date {
+    width: 110px;
+    min-width: 110px;
+    max-width: 130px;
+}
+
+.datatable-custom th.col-name,
+.datatable-custom td.col-name {
+    width: auto;
+    min-width: 150px;
 }
 
 .datatable-custom .text-center {

@@ -34,7 +34,7 @@
                     </span>
                 </a>
                 {{-- User Menu --}}
-                <ul class="dropdown-menu dropdown-user animated fadeIn">
+                <ul class="dropdown-menu dropdown-user animated fadeIn rounded-3">
                     <div class="dropdown-user-scroll scrollbar-outer">
                         <li>
                             <div class="user-box">
@@ -52,14 +52,14 @@
                         </li>
                         <li>
                             <div class="px-3">
-                                <a href="{{ route('profile.index') }}" class="dropdown-item d-flex align-items-center py-2">
+                                <a href="{{ route('profile.index') }}" class="dropdown-item d-flex align-items-center py-3 rounded-3">
                                     <i class="ti ti-user fs-5 me-2"></i>
                                     <span>Profil</span>
                                 </a>
                             </div>
 
                             <div class="px-3">
-                                <a href="{{ route('change-password.index') }}" class="dropdown-item d-flex align-items-center py-2">
+                                <a href="{{ route('change-password.index') }}" class="dropdown-item d-flex align-items-center py-3 rounded-3">
                                     <i class="ti ti-lock fs-5 me-2"></i>
                                     <span>Ubah Password</span>
                                 </a>
@@ -67,7 +67,7 @@
 
                             @if ($currentUser->roles->jenis_role && $currentUser->roles->id === 1)
                                 <div class="px-3">
-                                    <a href="{{ route('settings.index') }}" class="dropdown-item d-flex align-items-center py-2">
+                                    <a href="{{ route('settings.index') }}" class="dropdown-item d-flex align-items-center py-3 rounded-3">
                                         <i class="ti ti-settings fs-5 me-2"></i>
                                         <span>Pengaturan Aplikasi</span>
                                     </a>
@@ -76,7 +76,7 @@
                             
                             <div class="py-3 px-3">
                                 {{-- button logout --}}
-                                <x-button type="button" class="w-100" theme_color="{{ $attributes['theme_color'] }}" data-bs-toggle="modal" data-bs-target="#modalLogout">
+                                <x-button type="button" class="w-100 py-3" theme_color="{{ $attributes['theme_color'] }}" data-bs-toggle="modal" data-bs-target="#modalLogout">
                                     <i class="ti ti-logout"></i> Logout
                                 </x-button>
                             </div>

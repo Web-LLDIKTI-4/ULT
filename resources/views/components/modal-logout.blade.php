@@ -19,7 +19,7 @@
                 {{-- button konfirmasi logout --}}
                 <form action="{{ route('logout') }}" method="POST" class="ps-2">
                     @csrf
-                    <x-button type="submit" class="btn-danger"> 
+                    <x-button type="submit" class="btn-danger" id="btn-confirm-logout" component_type="loading"> 
                         <i class="ti ti-logout me-1"></i>
                         Ya, Logout! 
                     </x-button>

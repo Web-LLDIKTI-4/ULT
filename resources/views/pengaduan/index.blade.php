@@ -50,7 +50,7 @@
             themeColor="{{ $setting->theme_color }}"
             :columnFilters="[
                 [
-                    'column' => 5, 
+                    'column' => 6, 
                     'label' => 'Status Layanan Informasi', 
                     'type' => 'select', 
                     'width' => '3',
@@ -134,9 +134,11 @@
     <!-- Modal Array -->
     @foreach ($pengaduan as $item)
         <!-- Modal Delete Confirmation -->
-        <x-modal-delete-layanan
+        <x-modal-delete
             id="modalDataDeleteLayanan{{ $item->id }}" 
             url_route="{{ route('pengaduan.destroy', $item->id) }}" 
-            accessName="manage-pengaduan" />
+            accessName="manage-pengaduan"
+            :formAlasan="true"
+        />
     @endforeach
 </x-app>

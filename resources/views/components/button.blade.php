@@ -14,8 +14,8 @@
         {{ $attributes }}
     >
         {{-- Spinner & text untuk mode loading --}}
-        <span class="spinner-border spinner-border-sm me-2 d-none" role="status" aria-hidden="true"></span>
-        <span id="btnText">{{ $slot }}</span>
+        <span class="spinner-border spinner-border-sm me-2 d-none align-middle" role="status" aria-hidden="true"></span>
+        <span id="btnText" class="align-middle">{{ $slot }}</span>
     </button>
 
     <script>

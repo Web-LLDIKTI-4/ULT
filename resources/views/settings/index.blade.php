@@ -217,13 +217,7 @@
                         {{-- Favicon --}}
                         <div class="image-upload-item">
                             <div class="image-upload-preview">
-                                @if($setting->favicon)
-                                    <img src="{{ asset('images/' . $setting->favicon) }}" alt="Favicon" class="preview-img">
-                                @else
-                                    <div class="preview-placeholder">
-                                        <i class="ti ti-photo"></i>
-                                    </div>
-                                @endif
+                                <img src="{{ safe_image_url($setting->favicon, 'images', 'images/default/favicon.ico') }}" alt="Favicon" class="preview-img w-50">
                             </div>
                             <div class="modern-form-group">
                                 <label for="favicon" class="modern-label">
@@ -247,13 +241,7 @@
                         {{-- Logo --}}
                         <div class="image-upload-item">
                             <div class="image-upload-preview">
-                                @if($setting->logo)
-                                    <img src="{{ asset('images/' . $setting->logo) }}" alt="Logo" class="preview-img">
-                                @else
-                                    <div class="preview-placeholder">
-                                        <i class="ti ti-photo"></i>
-                                    </div>
-                                @endif
+                                <img src="{{ safe_image_url($setting->logo, 'images', 'images/default/logo.png') }}" alt="Logo" class="preview-img w-50">
                             </div>
                             <div class="modern-form-group">
                                 <label for="logo" class="modern-label">
@@ -277,13 +265,7 @@
                         {{-- Background Login --}}
                         <div class="image-upload-item">
                             <div class="image-upload-preview">
-                                @if($setting->background_image)
-                                    <img src="{{ asset('images/' . $setting->background_image) }}" alt="Background" class="preview-img">
-                                @else
-                                    <div class="preview-placeholder">
-                                        <i class="ti ti-photo"></i>
-                                    </div>
-                                @endif
+                                <img src="{{ safe_image_url($setting->background_image, 'images', 'images/default/bg-image.jpg') }}" alt="Background" class="preview-img w-50">
                             </div>
                             <div class="modern-form-group">
                                 <label for="background_image" class="modern-label">
@@ -405,7 +387,7 @@
                     </div>
 
                     <div class="modern-card-footer">
-                        <x-button type="submit" id="saveSosmed" class="modern-btn-submit" component_type="loading">
+                        <x-button type="submit" id="saveSosmed" class="btn-modern-primary" component_type="loading">
                             <i class="ti ti-check me-2"></i>
                             Simpan Perubahan
                         </x-button>

@@ -13,7 +13,7 @@
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Layanan</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ $history->layanan }}</td>
+                    <td>{{ $history->layanan ?? '-' }}</td>
                 </tr>
                 @if ($history->platform_layanan)
                     <tr>
