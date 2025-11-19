@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
 use Mike42\Escpos\EscposImage;
-use Mike42\Escpos\PrintConnectors\NetworkPrintConnector;
 use Mike42\Escpos\PrintConnectors\WindowsPrintConnector;
 use Mike42\Escpos\Printer;
 
@@ -33,7 +32,7 @@ class PrintAntrianController extends Controller
         });
 
         // $this->printerIp = env('PRINTER_IP', '192.168.123.100');
-        $this->printerIp = "XP-80C";
+        $this->printerID = env('PRINTER_ID', 'XP-80C');
         $this->printerPort = env('PRINTER_PORT', 9100);
     }
 
@@ -85,7 +84,7 @@ class PrintAntrianController extends Controller
             // Cari nomor yang belum dipakai (baik di local maupun yang akan di-sync ke production)
             $maxAttempts = 100; // Prevent infinite loop
             $attempts = 0;
-            
+
             while ($attempts < $maxAttempts) {
                 $existingQueue = Queue::where('number', $queueNumber)
                     ->whereDate('created_at', $today)
@@ -101,7 +100,7 @@ class PrintAntrianController extends Controller
                     break;
                 }
             }
-            
+
             if ($attempts >= $maxAttempts) {
                 throw new \Exception('Tidak dapat menemukan nomor antrian yang tersedia');
             }
@@ -137,7 +136,7 @@ class PrintAntrianController extends Controller
             // Print struk
             try {
                 // Set timeout yang lebih pendek untuk avoid hanging
-                $connector = new WindowsPrintConnector("XP-80C", 9100, 5); // 5 second timeout
+                $connector = new WindowsPrintConnector($this->printerID, $this->printerPort, 5); // 5 second timeout
                 $printer = new Printer($connector);
 
                 // Print logo (dengan cache)
@@ -279,12 +278,12 @@ class PrintAntrianController extends Controller
 
             // Create resized image
             $resized = imagecreatetruecolor($newW, $newH);
-            
+
             // Set white background
             $white = imagecolorallocate($resized, 255, 255, 255);
             $black = imagecolorallocate($resized, 0, 0, 0);
             imagefilledrectangle($resized, 0, 0, $newW, $newH, $white);
-            
+
             // Resize image
             imagecopyresampled($resized, $src, 0, 0, 0, 0, $newW, $newH, $origW, $origH);
 
@@ -293,10 +292,10 @@ class PrintAntrianController extends Controller
             $monoWhite = imagecolorallocate($monochrome, 255, 255, 255);
             $monoBlack = imagecolorallocate($monochrome, 0, 0, 0);
             imagefilledrectangle($monochrome, 0, 0, $newW, $newH, $monoWhite);
-            
+
             // Get threshold value
             $threshold = env('THERMAL_LOGO_THRESHOLD', 180);
-            
+
             // Simple threshold method (untuk performa lebih baik)
             for ($x = 0; $x < $newW; $x++) {
                 for ($y = 0; $y < $newH; $y++) {
@@ -304,10 +303,10 @@ class PrintAntrianController extends Controller
                     $r = ($rgb >> 16) & 0xFF;
                     $g = ($rgb >> 8) & 0xFF;
                     $b = $rgb & 0xFF;
-                    
+
                     // Calculate brightness menggunakan luminance formula
                     $brightness = ($r * 0.299 + $g * 0.587 + $b * 0.114);
-                    
+
                     // Convert to pure black or white
                     if ($brightness < $threshold) {
                         imagesetpixel($monochrome, $x, $y, $monoBlack);
@@ -346,7 +345,7 @@ class PrintAntrianController extends Controller
     public function clearCache(): void
     {
         Cache::forget('app_settings');
-        
+
         // Clear logo cache dengan pattern baru
         $cacheKeys = ['thermal_logo_', 'thermal_logo_mono_'];
         foreach ($cacheKeys as $pattern) {
