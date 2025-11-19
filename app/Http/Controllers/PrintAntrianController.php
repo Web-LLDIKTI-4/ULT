@@ -137,7 +137,7 @@ class PrintAntrianController extends Controller
             // Print struk
             try {
                 // Set timeout yang lebih pendek untuk avoid hanging
-                $connector = new WindowsPrintConnector($this->printerIp, $this->printerPort, 5); // 5 second timeout
+                $connector = new WindowsPrintConnector("XP-80C", 9100, 5); // 5 second timeout
                 $printer = new Printer($connector);
 
                 // Print logo (dengan cache)

@@ -130,4 +130,23 @@ echo ============================================
 echo   Starting Laravel Development Server
 echo ============================================
 echo.
-php artisan serve
+
+REM Start server in background and open browser
+echo Server starting on http://127.0.0.1:8000
+echo Opening browser to http://127.0.0.1:8000/antrian/print
+echo.
+
+REM Wait 3 seconds for server to start then open browser
+start /B php artisan serve
+timeout /t 3 /nobreak >nul
+start http://127.0.0.1:8000/antrian/print
+
+REM Keep the window open to show server logs
+echo.
+echo ============================================
+echo   Server is running. Press Ctrl+C to stop.
+echo ============================================
+echo.
+
+REM Wait indefinitely to keep showing logs
+pause >nul

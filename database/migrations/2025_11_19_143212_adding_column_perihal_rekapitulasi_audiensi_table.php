@@ -11,8 +11,8 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::table('rekapitulasi_audiencis', function (Blueprint $table) {
-            $table->text('perihal')->nullable()->after('agenda');
+        Schema::table('rekapitulasi_audiensi', function (Blueprint $table) {
+            $table->text('perihal')->nullable()->after('tanggal_audiensi');
             
         });
     }
@@ -22,7 +22,7 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::table('rekapitulasi_audiencis', function (Blueprint $table) {
+        Schema::table('rekapitulasi_audiensi', function (Blueprint $table) {
             $table->dropColumn('perihal');
         });
     }
