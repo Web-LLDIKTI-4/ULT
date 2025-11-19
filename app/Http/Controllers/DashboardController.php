@@ -9,8 +9,9 @@ class DashboardController extends Controller
         $currentUser = auth()->user();
 
         // Helper function: Cek apakah user punya data, jika tidak ada tampilkan semua data
-        $shouldFilterByUser = function($model, $userColumn = 'userid') use ($currentUser) {
+        $shouldFilterByUser = function ($model, $userColumn = 'userid') use ($currentUser) {
             $hasUserData = $model::where($userColumn, $currentUser->id)->exists();
+
             return $hasUserData;
         };
 
@@ -69,16 +70,25 @@ class DashboardController extends Controller
             ])
             ->toArray();
 
-        // Klasifikasi Layanan Pengaduan (horizontal bar chart) - semua klasifikasi
+        // Klasifikasi Layanan Pengaduan (horizontal bar chart) - menggunakan many-to-many relationship
         $klasifikasiLayananPengaduanData = [];
-        $klasifikasiLayananList = \App\Models\KlasifikasiLayanan::with(['pengaduan' => function ($query) use ($hasUserPengaduan, $currentUser) {
-            if ($hasUserPengaduan) {
-                $query->where('userid', $currentUser->id);
-            }
-        }])->get();
+
+        // Get all klasifikasi layanan
+        $klasifikasiLayananList = \App\Models\KlasifikasiLayanan::all();
 
         foreach ($klasifikasiLayananList as $klasifikasi) {
-            $count = $klasifikasi->pengaduan->count();
+            // Count pengaduan through pivot table
+            $query = \App\Models\PengaduanKlasifikasiLayanan::where('klasifikasilayananid', $klasifikasi->id);
+
+            if ($hasUserPengaduan) {
+                // Join with pengaduan table to filter by userid
+                $query->whereHas('pengaduan', function ($q) use ($currentUser) {
+                    $q->where('userid', $currentUser->id);
+                });
+            }
+
+            $count = $query->count();
+
             if ($count > 0) {
                 $klasifikasiLayananPengaduanData[] = [
                     'nama_klasifikasi' => $klasifikasi->nama_klasifikasi,
@@ -253,7 +263,7 @@ class DashboardController extends Controller
             ->where('status_penerimaan_berkas', 'Sudah Diterima')
             ->where('userid', $currentUser->id)
             ->exists();
-            
+
         $penerimaanBerkasULTQuery = \App\Models\LayananULT::whereNotNull('status_penerimaan_berkas')
             ->where('status_penerimaan_berkas', 'Sudah Diterima')
             ->whereYear('created_at', date('Y'));
@@ -277,7 +287,7 @@ class DashboardController extends Controller
         $hasUserPenerimaanBerkasNonULT = \App\Models\PenerimaanBerkasNonULT::where('status_penerimaan_berkas', 'Sudah Diterima')
             ->where('userid', $currentUser->id)
             ->exists();
-            
+
         $penerimaanBerkasNonULTQuery = \App\Models\PenerimaanBerkasNonULT::where('status_penerimaan_berkas', 'Sudah Diterima')
             ->whereYear('created_at', date('Y'));
 
