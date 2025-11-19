@@ -69,6 +69,29 @@ class DashboardController extends Controller
             ])
             ->toArray();
 
+        // Klasifikasi Layanan Pengaduan (horizontal bar chart) - semua klasifikasi
+        $klasifikasiLayananPengaduanData = [];
+        $klasifikasiLayananList = \App\Models\KlasifikasiLayanan::with(['pengaduan' => function ($query) use ($hasUserPengaduan, $currentUser) {
+            if ($hasUserPengaduan) {
+                $query->where('userid', $currentUser->id);
+            }
+        }])->get();
+
+        foreach ($klasifikasiLayananList as $klasifikasi) {
+            $count = $klasifikasi->pengaduan->count();
+            if ($count > 0) {
+                $klasifikasiLayananPengaduanData[] = [
+                    'nama_klasifikasi' => $klasifikasi->nama_klasifikasi,
+                    'jumlah' => $count,
+                ];
+            }
+        }
+
+        // Sort by jumlah descending
+        usort($klasifikasiLayananPengaduanData, function ($a, $b) {
+            return $b['jumlah'] - $a['jumlah'];
+        });
+
         // Pie chart status pengaduan (status_pengaduan)
         $status_layanan_data = \App\Models\StatusPengaduan::withCount(['pengaduan' => function ($query) use ($hasUserPengaduan, $currentUser) {
             if ($hasUserPengaduan) {
@@ -113,14 +136,31 @@ class DashboardController extends Controller
             $dataPerBulanArr[] = $dataPerBulan[$i] ?? 0;
         }
 
-        // Top 5 jenis layanan (bar chart) - menggunakan relasi many-to-many
-        $topKlasifikasiData = [];
+        // Klasifikasi Layanan ULT (horizontal bar chart) - semua klasifikasi
+        $klasifikasiLayananULTData = [];
         $klasifikasiLayanan = \App\Models\KlasifikasiLayanan::with(['layanan_ult' => function ($query) use ($hasUserLayananULT, $currentUser) {
             if ($hasUserLayananULT) {
                 $query->where('userid', $currentUser->id);
             }
         }])->get();
 
+        foreach ($klasifikasiLayanan as $klasifikasi) {
+            $count = $klasifikasi->layanan_ult->count();
+            if ($count > 0) {
+                $klasifikasiLayananULTData[] = [
+                    'nama_klasifikasi' => $klasifikasi->nama_klasifikasi,
+                    'jumlah' => $count,
+                ];
+            }
+        }
+
+        // Sort by jumlah descending
+        usort($klasifikasiLayananULTData, function ($a, $b) {
+            return $b['jumlah'] - $a['jumlah'];
+        });
+
+        // Top 5 jenis layanan (bar chart) - menggunakan relasi many-to-many
+        $topKlasifikasiData = [];
         foreach ($klasifikasiLayanan as $klasifikasi) {
             $count = $klasifikasi->layanan_ult->count();
             if ($count > 0) {
@@ -260,9 +300,11 @@ class DashboardController extends Controller
             'pengaduan_bulanan' => $layanan_bulanan,
             'pengaduan_per_jenis_bulanan' => $layanan_per_jenis_bulanan,
             'kategori_tamu' => $kategori_tamu,
+            'klasifikasi_layanan_pengaduan' => $klasifikasiLayananPengaduanData,
             'status_tindaklanjut_data' => $status_layanan_data,
             'status_tindaklanjut_chart' => $status_tindaklanjut_chart,
             'dataPerBulan' => $dataPerBulanArr,
+            'klasifikasi_layanan_ult' => $klasifikasiLayananULTData,
             'topKlasifikasi' => $topKlasifikasi,
             'timkerja_chart' => $timkerja_chart,
             'pengajuan' => $pengajuan,

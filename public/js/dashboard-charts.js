@@ -317,6 +317,79 @@ function renderStatusTindakLanjut(data) {
 // ============================================
 
 /**
+ * Render chart klasifikasi layanan ULT (horizontal bar)
+ */
+function renderKlasifikasiLayananULT(data) {
+    const element = document.getElementById('chart-bar-klasifikasi-layanan-ult');
+    if (!window.ApexCharts || !element) return;
+
+    const labels = data.map(item => item.klasifikasi_layanan?.nama_klasifikasi || item.nama_klasifikasi || '');
+    const values = data.map(item => item.total || item.jumlah || 0);
+
+    new ApexCharts(element, {
+        ...commonChartOptions,
+        chart: {
+            ...commonChartOptions.chart,
+            type: "bar",
+            height: 400,
+        },
+        plotOptions: {
+            bar: {
+                horizontal: true,
+                borderRadius: 8,
+                distributed: true,
+                barHeight: '70%'
+            }
+        },
+        dataLabels: { 
+            enabled: true,
+            style: {
+                fontSize: '12px',
+                fontWeight: 'bold',
+                colors: ['#fff']
+            },
+            offsetX: 30
+        },
+        series: [{
+            name: "Jumlah",
+            data: values
+        }],
+        xaxis: {
+            categories: labels,
+            labels: { 
+                style: { fontSize: '12px' }
+            }
+        },
+        yaxis: {
+            labels: {
+                style: { fontSize: '11px' },
+                maxWidth: 200
+            }
+        },
+        colors: [
+            CHART_COLORS.primary, 
+            CHART_COLORS.success, 
+            CHART_COLORS.warning, 
+            CHART_COLORS.danger, 
+            CHART_COLORS.secondary,
+            CHART_COLORS.purple,
+            CHART_COLORS.pink,
+            CHART_COLORS.orange,
+            CHART_COLORS.info,
+            '#17a2b8'
+        ],
+        legend: { show: false },
+        tooltip: {
+            y: {
+                formatter: function(val) {
+                    return val + " layanan"
+                }
+            }
+        }
+    }).render();
+}
+
+/**
  * Render chart layanan bulanan
  */
 function renderLayananBulanan(data) {
@@ -453,6 +526,79 @@ function renderTimKerja(data) {
         },
         colors: [CHART_COLORS.primary, CHART_COLORS.success, CHART_COLORS.warning, CHART_COLORS.danger, CHART_COLORS.secondary],
         legend: { show: false }
+    }).render();
+}
+
+/**
+ * Render chart klasifikasi layanan pengaduan (horizontal bar)
+ */
+function renderKlasifikasiLayananPengaduan(data) {
+    const element = document.getElementById('chart-bar-klasifikasi-layanan-pengaduan');
+    if (!window.ApexCharts || !element) return;
+
+    const labels = data.map(item => item.klasifikasi_layanan?.nama_klasifikasi || item.nama_klasifikasi || '');
+    const values = data.map(item => item.total || item.jumlah || 0);
+
+    new ApexCharts(element, {
+        ...commonChartOptions,
+        chart: {
+            ...commonChartOptions.chart,
+            type: "bar",
+            height: 400,
+        },
+        plotOptions: {
+            bar: {
+                horizontal: true,
+                borderRadius: 8,
+                distributed: true,
+                barHeight: '70%'
+            }
+        },
+        dataLabels: { 
+            enabled: true,
+            style: {
+                fontSize: '12px',
+                fontWeight: 'bold',
+                colors: ['#fff']
+            },
+            offsetX: 30
+        },
+        series: [{
+            name: "Jumlah",
+            data: values
+        }],
+        xaxis: {
+            categories: labels,
+            labels: { 
+                style: { fontSize: '12px' }
+            }
+        },
+        yaxis: {
+            labels: {
+                style: { fontSize: '11px' },
+                maxWidth: 200
+            }
+        },
+        colors: [
+            CHART_COLORS.primary, 
+            CHART_COLORS.success, 
+            CHART_COLORS.warning, 
+            CHART_COLORS.danger, 
+            CHART_COLORS.secondary,
+            CHART_COLORS.purple,
+            CHART_COLORS.pink,
+            CHART_COLORS.orange,
+            CHART_COLORS.info,
+            '#17a2b8'
+        ],
+        legend: { show: false },
+        tooltip: {
+            y: {
+                formatter: function(val) {
+                    return val + " layanan"
+                }
+            }
+        }
     }).render();
 }
 
@@ -958,11 +1104,13 @@ window.DashboardCharts = {
     renderPengaduanBulanan,
     renderPengaduanPerPlatform,
     renderTopKategoriPelapor,
+    renderKlasifikasiLayananPengaduan,
     renderStatusPengaduan,
     renderStatusTindakLanjut,
     
     // Layanan ULT
     renderLayananBulanan,
+    renderKlasifikasiLayananULT,
     renderTopJenisLayanan,
     renderTimKerja,
     

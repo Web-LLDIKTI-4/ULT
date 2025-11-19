@@ -7,6 +7,50 @@
         <p class="subtitle mb-0">{{ $setting->app_name }} Unit Layanan Terpadu di {{ $setting->instansi }}</p>
     </div>
 
+    {{-- DATA LAYANAN TAMU SECTION --}}
+    @if (auth()->user()->hasPermission('manage-ult'))
+        <div class="section-divider">
+            <span class="section-divider-label">Data Layanan Tamu</span>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-card-title">
+                <i class="ti ti-calendar-stats"></i>
+                <span>Jumlah Total Layanan Per Bulan Tahun {{ date('Y') }}</span>
+            </div>
+            <div id="chart-line-total-layanan-per-bulan" class="chart-container"></div>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-card-title">
+                <i class="ti ti-category"></i>
+                <span>Klasifikasi Layanan</span>
+            </div>
+            <div id="chart-bar-klasifikasi-layanan-ult" class="chart-container"></div>
+        </div>
+
+        <div class="row g-3 mb-4">
+            <div class="col-12 col-md-6">
+                <div class="chart-card h-100">
+                    <div class="chart-card-title">
+                        <i class="ti ti-list"></i>
+                        <span>5 Jenis Layanan Terbanyak</span>
+                    </div>
+                    <div id="chart-bar-top-jenis-layanan" class="chart-container"></div>
+                </div>
+            </div>
+            <div class="col-12 col-md-6">
+                <div class="chart-card h-100">
+                    <div class="chart-card-title">
+                        <i class="ti ti-users-group"></i>
+                        <span>Total Layanan Berdasarkan Tim Kerja</span>
+                    </div>
+                    <div id="chart-bar-timkerja" class="chart-container"></div>
+                </div>
+            </div>
+        </div>
+    @endif
+
     {{-- DATA PENGADUAN SECTION --}}
     @if (auth()->user()->hasPermission('manage-pengaduan'))
         <div class="section-divider">
@@ -52,46 +96,10 @@
 
         <div class="chart-card">
             <div class="chart-card-title">
-                <i class="ti ti-chart-bar"></i>
-                <span>5 Kategori Pelapor Terbanyak</span>
+                <i class="ti ti-category"></i>
+                <span>Klasifikasi Layanan</span>
             </div>
-            <div id="chart-bar-top-kategori-pelapor" class="chart-container"></div>
-        </div>
-    @endif
-
-    {{-- DATA LAYANAN TAMU SECTION --}}
-    @if (auth()->user()->hasPermission('manage-ult'))
-        <div class="section-divider">
-            <span class="section-divider-label">Data Layanan Tamu</span>
-        </div>
-
-        <div class="chart-card">
-            <div class="chart-card-title">
-                <i class="ti ti-calendar-stats"></i>
-                <span>Jumlah Total Layanan Per Bulan Tahun {{ date('Y') }}</span>
-            </div>
-            <div id="chart-line-total-layanan-per-bulan" class="chart-container"></div>
-        </div>
-
-        <div class="row g-3 mb-4">
-            <div class="col-12 col-md-6">
-                <div class="chart-card h-100">
-                    <div class="chart-card-title">
-                        <i class="ti ti-list"></i>
-                        <span>5 Jenis Layanan Terbanyak</span>
-                    </div>
-                    <div id="chart-bar-top-jenis-layanan" class="chart-container"></div>
-                </div>
-            </div>
-            <div class="col-12 col-md-6">
-                <div class="chart-card h-100">
-                    <div class="chart-card-title">
-                        <i class="ti ti-users-group"></i>
-                        <span>Total Layanan Berdasarkan Tim Kerja</span>
-                    </div>
-                    <div id="chart-bar-timkerja" class="chart-container"></div>
-                </div>
-            </div>
+            <div id="chart-bar-klasifikasi-layanan-pengaduan" class="chart-container"></div>
         </div>
     @endif
 
@@ -173,7 +181,7 @@
             @if (auth()->user()->hasPermission('manage-pengaduan'))
                 DashboardCharts.renderPengaduanBulanan(@json($pengaduan_bulanan ?? []));
                 DashboardCharts.renderPengaduanPerPlatform(@json($pengaduan_per_jenis_bulanan ?? []));
-                DashboardCharts.renderTopKategoriPelapor(@json($kategori_tamu ?? []));
+                DashboardCharts.renderKlasifikasiLayananPengaduan(@json($klasifikasi_layanan_pengaduan ?? []));
                 DashboardCharts.renderStatusPengaduan(@json($status_tindaklanjut_data ?? []));
                 DashboardCharts.renderStatusTindakLanjut(@json($status_tindaklanjut_chart ?? []));
             @endif
@@ -181,6 +189,7 @@
             // Data Layanan ULT Charts
             @if (auth()->user()->hasPermission('manage-ult'))
                 DashboardCharts.renderLayananBulanan(@json($dataPerBulan ?? []));
+                DashboardCharts.renderKlasifikasiLayananULT(@json($klasifikasi_layanan_ult ?? []));
                 DashboardCharts.renderTopJenisLayanan(@json($topKlasifikasi ?? []));
                 DashboardCharts.renderTimKerja(@json($timkerja_chart ?? []));
             @endif
