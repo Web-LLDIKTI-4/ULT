@@ -15,25 +15,9 @@
                     </div>
                 @endif
             </div>
-            <div class="d-flex justify-content-end gap-3">
-                <x-button 
-                    type="submit" 
-                    id="submitKlasifikasiLayananButton"
-                    class="btn-primary ms-auto d-block"
-                    component_type="loading"
-                >
-                    <i class="ti ti-check me-1"></i>
-                    Simpan
-                </x-button>
-                <x-button 
-                    type="button" 
-                    class="btn-danger" 
-                    onclick="window.location.href='{{ route('jenis-layanan.index') }}'"
-                >
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
-            </div>
+            
+            {{-- Button --}}
+            <x-button-control-form backUrl="{{ route('jenis-layanan.index') }}" />
         </form>
     </div>
 </x-app>

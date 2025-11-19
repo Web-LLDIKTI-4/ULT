@@ -56,7 +56,7 @@
             </div>
             <div class="">
                 <label for="kategoriinformasiid" class="form-label">Kategori Informasi <span class="text-danger">*</span></label>
-                <select class="form-select @error('kategoriinformasiid') is-invalid @enderror" id="kategoriinformasiid" name="kategoriinformasiid">
+                <select class="form-select select2-single @error('kategoriinformasiid') is-invalid @enderror" id="kategoriinformasiid" name="kategoriinformasiid">
                     <option value="">- Pilih Kategori Informasi -</option>
                     @foreach ($kategoriInformasi as $item)
                         <option value="{{ $item->id }}" {{ old('kategoriinformasiid') == $item->id ? 'selected' : '' }}>
@@ -112,32 +112,32 @@
             </div>
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="col">
-                    <label for="tanggal_permintaan_informasi" class="form-label">Tanggal Permintaan Informasi <span class="text-danger">*</span></label>
+                    <label for="waktu_permintaan_informasi" class="form-label">Waktu Permintaan Informasi <span class="text-danger">*</span></label>
                     <input 
                         type="date" 
-                        name="tanggal_permintaan_informasi" 
-                        id="tanggal_permintaan_informasi" 
-                        class="form-control @error('tanggal_permintaan_informasi') is-invalid @enderror" 
-                        value="{{ old('tanggal_permintaan_informasi') }}" 
+                        name="waktu_permintaan_informasi" 
+                        id="waktu_permintaan_informasi" 
+                        class="form-control @error('waktu_permintaan_informasi') is-invalid @enderror" 
+                        value="{{ old('waktu_permintaan_informasi') }}" 
  
                     />
-                    @error('tanggal_permintaan_informasi')
+                    @error('waktu_permintaan_informasi')
                         <div class="invalid-feedback">
                             {{ $message }}
                         </div>
                     @enderror
                 </div>
                 <div class="col">
-                    <label for="tanggal_tanggapan_permohonan" class="form-label">Tanggal Tanggapan Permohonan <span class="text-danger">*</span></label>
+                    <label for="waktu_dan_tanggapan_permohonan" class="form-label">Waktu dan Tanggapan Permohonan <span class="text-danger">*</span></label>
                     <input 
                         type="date" 
-                        name="tanggal_tanggapan_permohonan" 
-                        id="tanggal_tanggapan_permohonan" 
-                        class="form-control @error('tanggal_tanggapan_permohonan') is-invalid @enderror" 
-                        value="{{ old('tanggal_tanggapan_permohonan') }}" 
+                        name="waktu_dan_tanggapan_permohonan" 
+                        id="waktu_dan_tanggapan_permohonan" 
+                        class="form-control @error('waktu_dan_tanggapan_permohonan') is-invalid @enderror" 
+                        value="{{ old('waktu_dan_tanggapan_permohonan') }}" 
  
                     />
-                    @error('tanggal_tanggapan_permohonan')
+                    @error('waktu_dan_tanggapan_permohonan')
                         <div class="invalid-feedback">
                             {{ $message }}
                         </div>
@@ -145,16 +145,39 @@
                 </div>
             </div>
             <div>
-                <label for="tanggal_penerimaan_keberatan" class="form-label">Tanggal Penerimaan Keberatan</label>
+                <label for="waktu_penyelesaian_permintaan_informasi" class="form-label">
+                    Waktu Penyelesaian Permintaan Informasi (Hari Kerja)
+                    <small class="text-muted">(Auto-calculated)</small>
+                </label>
+                <div class="input-group">
+                    <input 
+                        type="number" 
+                        name="waktu_penyelesaian_permintaan_informasi" 
+                        id="waktu_penyelesaian_permintaan_informasi" 
+                        class="form-control @error('waktu_penyelesaian_permintaan_informasi') is-invalid @enderror" 
+                        value="{{ old('waktu_penyelesaian_permintaan_informasi') }}" 
+                        readonly
+                        style="background-color: #e9ecef;"
+                    />
+                    <span class="input-group-text">Hari</span>
+                </div>
+                @error('waktu_penyelesaian_permintaan_informasi')
+                    <div class="invalid-feedback">
+                        {{ $message }}
+                    </div>
+                @enderror
+            </div>
+            <div>
+                <label for="waktu_penerimaan_keberatan" class="form-label">Waktu Penerimaan Keberatan</label>
                 <input 
                     type="date" 
-                    name="tanggal_penerimaan_keberatan" 
-                    id="tanggal_penerimaan_keberatan" 
-                    class="form-control @error('tanggal_penerimaan_keberatan') is-invalid @enderror" 
-                    value="{{ old('tanggal_penerimaan_keberatan') }}" 
+                    name="waktu_penerimaan_keberatan" 
+                    id="waktu_penerimaan_keberatan" 
+                    class="form-control @error('waktu_penerimaan_keberatan') is-invalid @enderror" 
+                    value="{{ old('waktu_penerimaan_keberatan') }}" 
 
                 />
-                @error('tanggal_penerimaan_keberatan')
+                @error('waktu_penerimaan_keberatan')
                     <div class="invalid-feedback">
                         {{ $message }}
                     </div>
@@ -175,23 +198,46 @@
                 @enderror
             </div>
             <div>
-                <label for="tanggal_pemberian_dan_tanggapan" class="form-label">Tanggal Pemberian dan Tanggapan</label>
+                <label for="waktu_pemberian_dan_tanggapan_dan_keberatan" class="form-label">Waktu Pemberian dan Tanggapan dan Keberatan</label>
                 <input 
                     type="date" 
-                    name="tanggal_pemberian_dan_tanggapan" 
-                    id="tanggal_pemberian_dan_tanggapan" 
-                    class="form-control @error('tanggal_pemberian_dan_tanggapan') is-invalid @enderror" 
-                    value="{{ old('tanggal_pemberian_dan_tanggapan') }}" 
+                    name="waktu_pemberian_dan_tanggapan_dan_keberatan" 
+                    id="waktu_pemberian_dan_tanggapan_dan_keberatan" 
+                    class="form-control @error('waktu_pemberian_dan_tanggapan_dan_keberatan') is-invalid @enderror" 
+                    value="{{ old('waktu_pemberian_dan_tanggapan_dan_keberatan') }}" 
 
                 />
-                @error('tanggal_pemberian_dan_tanggapan')
+                @error('waktu_pemberian_dan_tanggapan_dan_keberatan')
+                    <div class="invalid-feedback">
+                        {{ $message }}
+                    </div>
+                @enderror
+            </div>
+            <div>
+                <label for="waktu_penyelesaian_keberatan" class="form-label">
+                    Waktu Penyelesaian Keberatan (Hari Kerja)
+                    <small class="text-muted">(Auto-calculated)</small>
+                </label>
+                <div class="input-group">
+                    <input 
+                        type="number" 
+                        name="waktu_penyelesaian_keberatan" 
+                        id="waktu_penyelesaian_keberatan" 
+                        class="form-control @error('waktu_penyelesaian_keberatan') is-invalid @enderror" 
+                        value="{{ old('waktu_penyelesaian_keberatan') }}" 
+                        readonly
+                        style="background-color: #e9ecef;"
+                    />
+                    <span class="input-group-text">Hari</span>
+                </div>
+                @error('waktu_penyelesaian_keberatan')
                     <div class="invalid-feedback">
                         {{ $message }}
                     </div>
                 @enderror
             </div>
 
-            <span class="fw-bold">Sengketa Informasi Publik</span>
+            <span class="fw-bold text-uppercase mt-5">Sengketa Informasi Publik</span>
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="col">
                     <label for="komisi_informasi" class="form-label">Komisi Informasi</label>
@@ -243,17 +289,87 @@
                 </div>
             </div>
 
-            {{-- Button --}}
-            <div class="d-flex justify-content-end gap-3">
-                <x-button id="saveBukuRegister" type="submit" class="btn-primary" component_type="loading">
-                    <i class="ti ti-check me-1"></i>
-                    Simpan
-                </x-button>
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('buku-register-pelayanan-informasi-publik.index') }}'">
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
+            <div>
+                <label class="form-label" for="status_permohonan">Status Permohonan <span class="text-danger">*</span></label>
+                <select 
+                    name="status_permohonan" 
+                    id="status_permohonan"
+                    class="form-select select2-single @error('status_permohonan') is-invalid @enderror"
+                >
+                    <option value="">Pilih Status Permohonan</option>
+                    <option value="Selesai" {{ old('status_permohonan') == 'Selesai' ? 'selected' : '' }}>Selesai</option>
+                    <option value="Belum Selesai" {{ old('status_permohonan') == 'Belum Selesai' ? 'selected' : '' }}>Belum Selesai</option>
+                </select>
+                @error('status_permohonan')
+                    <div class="invalid-feedback">
+                        {{ $message }}
+                    </div>
+                @enderror
             </div>
+
+            {{-- Button --}}
+            <x-button-control-form backUrl="{{ route('buku-register-pelayanan-informasi-publik.index') }}" />
         </form>
     </div>
+
+    <script>
+        // Function to calculate working days (exclude Saturday and Sunday)
+        function calculateWorkingDays(startDate, endDate) {
+            if (!startDate || !endDate) {
+                return '';
+            }
+
+            const start = new Date(startDate);
+            const end = new Date(endDate);
+
+            if (end < start) {
+                return 0;
+            }
+
+            let workingDays = 0;
+            let current = new Date(start);
+
+            while (current <= end) {
+                const dayOfWeek = current.getDay();
+                // Skip Saturday (6) and Sunday (0)
+                if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+                    workingDays++;
+                }
+                current.setDate(current.getDate() + 1);
+            }
+
+            return workingDays;
+        }
+
+        // Auto-calculate waktu_penyelesaian_permintaan_informasi
+        function updatePenyelesaianPermintaan() {
+            const waktuPermintaan = document.getElementById('waktu_permintaan_informasi').value;
+            const waktuTanggapan = document.getElementById('waktu_dan_tanggapan_permohonan').value;
+            const days = calculateWorkingDays(waktuPermintaan, waktuTanggapan);
+            document.getElementById('waktu_penyelesaian_permintaan_informasi').value = days;
+        }
+
+        // Auto-calculate waktu_penyelesaian_keberatan
+        function updatePenyelesaianKeberatan() {
+            const waktuKeberatan = document.getElementById('waktu_penerimaan_keberatan').value;
+            const waktuPemberian = document.getElementById('waktu_pemberian_dan_tanggapan_dan_keberatan').value;
+            const days = calculateWorkingDays(waktuKeberatan, waktuPemberian);
+            document.getElementById('waktu_penyelesaian_keberatan').value = days;
+        }
+
+        // Add event listeners
+        document.addEventListener('DOMContentLoaded', function() {
+            // For waktu_penyelesaian_permintaan_informasi
+            document.getElementById('waktu_permintaan_informasi').addEventListener('change', updatePenyelesaianPermintaan);
+            document.getElementById('waktu_dan_tanggapan_permohonan').addEventListener('change', updatePenyelesaianPermintaan);
+
+            // For waktu_penyelesaian_keberatan
+            document.getElementById('waktu_penerimaan_keberatan').addEventListener('change', updatePenyelesaianKeberatan);
+            document.getElementById('waktu_pemberian_dan_tanggapan_dan_keberatan').addEventListener('change', updatePenyelesaianKeberatan);
+
+            // Initial calculation if values exist
+            updatePenyelesaianPermintaan();
+            updatePenyelesaianKeberatan();
+        });
+    </script>
 </x-app>

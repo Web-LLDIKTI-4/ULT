@@ -87,21 +87,8 @@
                 </div>
             </div>
             
-            <div class="d-flex gap-3 justify-content-end">
-                <x-button
-                    type="submit"
-                    class="btn-primary"
-                    id="createUserButton"
-                    component_type="loading"
-                >
-                    <i class="ti ti-check me-1"></i>
-                    Simpan
-                </x-button>
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('users.index') }}'">
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
-            </div>
+            {{-- Button --}}
+            <x-button-control-form backUrl="{{ route('users.index') }}" />
         </form>
     </div>
     

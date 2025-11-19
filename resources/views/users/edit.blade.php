@@ -101,34 +101,9 @@
                     </div>
                 </div>
             </div>
-            <div class="d-flex justify-content-end gap-3">
-                <x-button
-                    type="submit"
-                    class="btn-primary ms-auto d-block"
-                    id="updateButton"
-                    component_type="loading"
-                >
-                    <i class="ti ti-check me-1"></i>
-                    Simpan
-                </x-button>
-                @if ($user->roles->id === 6)
-                    <x-button
-                        type="button"
-                        class="btn-danger"
-                        onclick="window.location.href='{{ route('users.pengusul') }}'">
-                        <i class="ti ti-arrow-left me-1"></i>
-                        Kembali
-                    </x-button>
-                @else
-                    <x-button
-                        type="button"
-                        class="btn-danger"
-                        onclick="window.location.href='{{ route('users.index') }}'">
-                        <i class="ti ti-arrow-left me-1"></i>
-                        Kembali
-                    </x-button>
-                @endif
-            </div>
+            
+            {{-- Button --}}
+            <x-button-control-form backUrl="{{ route('users.index') }}" />
         </form>
     </div>
 

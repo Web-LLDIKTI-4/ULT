@@ -178,21 +178,8 @@
             });
             </script>
             
-            <div class="d-flex justify-content-end mt-3 gap-3">
-                <x-button
-                    type="submit"
-                    id="submitRoleButton"
-                    class="btn-primary"
-                    component_type="loading"
-                >
-                    <i class="ti ti-check me-1"></i>
-                    Simpan
-                </x-button>
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('roles.index') }}'">
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
-            </div>
+            {{-- Button --}}
+            <x-button-control-form backUrl="{{ route('roles.index') }}" />
         </form>
     </div>
 </x-app>

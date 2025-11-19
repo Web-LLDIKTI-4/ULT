@@ -13,25 +13,9 @@
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
-            <div class="d-flex justify-content-end gap-3">
-                <x-button 
-                    type="submit" 
-                    id="saveKategoriInformasi"
-                    class="btn-primary" 
-                    component_type="loading"
-                >
-                    <i class="ti ti-check me-1"></i>
-                    Simpan
-                </x-button>
-                <x-button 
-                    type="button" 
-                    class=" btn-danger" 
-                    onclick="window.location.href='{{ route('kategori-informasi.index') }}'"
-                >
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
-            </div>
+            
+            {{-- Button --}}
+            <x-button-control-form backUrl="{{ route('kategori-informasi.index') }}" />
         </form>
     </div>
 </x-app>

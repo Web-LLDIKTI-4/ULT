@@ -28,25 +28,9 @@
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
-            <div class="d-flex justify-content-end gap-3">
-                <x-button 
-                    type="submit" 
-                    id="submitPanduanButton"
-                    class="btn-primary ms-auto d-block"
-                    component_type="loading"
-                >
-                    <i class="ti ti-check me-1"></i>
-                    Simpan
-                </x-button>
-                <x-button 
-                    type="button" 
-                    class="btn-danger" 
-                    onclick="window.location.href='{{ route('panduan.index') }}'"
-                >
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
-            </div>
+            
+            {{-- Button --}}
+            <x-button-control-form backUrl="{{ route('panduan.index') }}" />
         </form>
     </div>
 </x-app>

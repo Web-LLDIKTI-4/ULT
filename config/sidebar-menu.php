@@ -22,6 +22,7 @@ return [
             'manage-nama-penerima-berkas',
             'manage-tujuan-penerima-berkas',
         ], // optional
+        'icon' => 'ti ti-database',
     ],
     [
         'title' => 'Kategori Tamu',
@@ -95,7 +96,12 @@ return [
     ],
     [
         'section' => 'Manajemen Pengguna',
-        'permission' => ['view-permissions', 'manage-roles', 'manage-users'], // optional
+        'permission' => [
+            'view-permissions',
+            'manage-roles',
+            'manage-users',
+        ], // optional
+        'icon' => 'ti ti-users',
     ],
     [
         'title' => 'Hak Akses',
@@ -121,6 +127,7 @@ return [
     [
         'section' => 'Layanan ULT',
         'permission' => ['manage-ult'], // optional
+        'icon' => 'ti ti-headset',
     ],
     [
         'title' => 'Data Layanan ULT',
@@ -160,6 +167,7 @@ return [
     [
         'section' => 'Layanan Informasi',
         'permission' => ['manage-pengaduan'], // optional
+        'icon' => 'ti ti-headset',
     ],
     [
         'title' => 'Data Layanan Informasi',
@@ -171,6 +179,7 @@ return [
     [
         'section' => 'Audiensi',
         'permission' => ['manage-rekapitulasi-audiensi'], // optional
+        'icon' => 'ti ti-brand-hipchat',
     ],
     [
         'title' => 'Data Audiensi',
@@ -182,6 +191,7 @@ return [
     [
         'section' => 'Jadwal Kegiatan',
         'permission' => ['manage-jadwal-kegiatan', 'manage-jadwal-kegiatan-pimpinan'], // optional
+        'icon' => 'ti ti-calendar-event',
     ],
     [
         'title' => 'Jadwal Kegiatan LLDIKTI',
@@ -198,11 +208,12 @@ return [
         'permission' => 'manage-jadwal-kegiatan-pimpinan', // optional
     ],
     [
-        'section' => 'Data Buku Register Pelayanan Informasi Publik',
+        'section' => 'Buku Register Pelayanan Informasi Publik',
         'permission' => [
             'manage-kategori-informasi',
             'manage-buku-register-pelayanan-informasi-publik',
         ], // optional
+        'icon' => 'ti ti-bookmarks',
     ],
     [
         'title' => 'Kategori Informasi',
@@ -221,6 +232,7 @@ return [
     [
         'section' => 'Sistem',
         'roles' => [1], // optional
+        'icon' => 'ti ti-settings',
     ],
     [
         'title' => 'Backup Database',
@@ -233,6 +245,7 @@ return [
         'section' => 'Log Aktivitas',
         'roles' => [1], // optional
         'permission' => ['manage-history-hapus-layanan'], // optional
+        'icon' => 'ti ti-activity',
     ],
     [
         'title' => 'Log Aktivitas Layanan',
@@ -248,6 +261,8 @@ return [
     ],
     [
         'section' => 'Panduan Pengguna',
+        'permission' => ['manage-panduan'], // optional
+        'icon' => 'ti ti-book',
     ],
     [
         'title' => 'Panduan',

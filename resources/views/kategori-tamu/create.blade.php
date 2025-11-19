@@ -14,7 +14,9 @@
                     </div>
                 @endif
             </div>
-            <x-button-control-form :backUrl="route('kategori-tamu.index')" />
+            
+            {{-- Button --}}
+            <x-button-control-form backUrl="{{ route('kategori-tamu.index') }}" />
         </form>
     </div>
 </x-app>

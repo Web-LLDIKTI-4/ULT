@@ -74,7 +74,7 @@
                                         @foreach($childMenus as $childMenu)
                                             <li>
                                                 <x-sidebar-link href="{{ route($childMenu['route']) }}" :active="request()->routeIs($childMenu['route'].'*')">
-                                                    <i class="{{ $childMenu['icon'] ?? 'ti ti-point-filled' }}"></i>
+                                                    <i class="ti ti-point-filled"></i>
                                                     <p>{{ $childMenu['title'] }}</p>
                                                 </x-sidebar-link>
                                             </li>

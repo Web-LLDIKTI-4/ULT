@@ -1,11 +1,77 @@
 @echo off
 REM ============================================
-REM Auto Update dari GitHub
+REM Pilihan Mode Menjalankan Server
 REM ============================================
+
+:menu
+cls
+echo.
+echo ============================================
+echo   SPLT - Laravel Development Server
+echo ============================================
+echo.
+echo Pilih mode untuk menjalankan server:
+echo.
+echo [1] Mode Cepat (Quick Start)
+echo     - Tanpa update dari GitHub
+echo     - Tanpa install dependencies
+echo     - Optimize clear
+echo     - Langsung jalankan server
+echo.
+echo [2] Mode Lengkap (Full Update)
+echo     - Update dari GitHub
+echo     - Install Composer ^& NPM
+echo     - Migrate database
+echo     - Optimize aplikasi
+echo     - Jalankan server
+echo.
+echo [0] Keluar
+echo.
+echo ============================================
+echo.
+
+choice /C 120 /N /M "Pilih opsi [1/2/0]: "
+
+if errorlevel 3 goto :exit
+if errorlevel 2 goto :full_mode
+if errorlevel 1 goto :quick_mode
+
+:quick_mode
+cls
+echo.
+echo ============================================
+echo   Mode Cepat - Quick Start
+echo ============================================
+echo.
+echo [1] Clear cache...
+php artisan optimize:clear
+
+echo.
+echo [2] Starting Laravel Development Server...
+echo Server starting on http://127.0.0.1:8000
+echo Opening browser to http://127.0.0.1:8000/antrian/print
+echo.
+
+REM Start server in background and open browser
+start /B php artisan serve
+timeout /t 3 /nobreak >nul
+start http://127.0.0.1:8000/antrian/print
 
 echo.
 echo ============================================
-echo   Auto Update SPLT dari GitHub
+echo   Server is running. Press Ctrl+C to stop.
+echo ============================================
+echo.
+
+REM Wait indefinitely to keep showing logs
+pause >nul
+goto :exit
+
+:full_mode
+cls
+echo.
+echo ============================================
+echo   Mode Lengkap - Full Update
 echo ============================================
 echo.
 
@@ -150,3 +216,7 @@ echo.
 
 REM Wait indefinitely to keep showing logs
 pause >nul
+goto :exit
+
+:exit
+exit /b 0

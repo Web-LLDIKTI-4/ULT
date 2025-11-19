@@ -2,10 +2,10 @@
     'backUrl' => "#",
 ])
 
-<div class="d-flex justify-content-between">
+<div class="d-flex justify-content-between border-top pt-5 mt-5">
     <x-button
         type="button" 
-        class="btn-danger" 
+        class="btn-secondary" 
         onclick="location.href='{{ $backUrl }}'"
     >
         <i class="ti ti-arrow-left me-1"></i>

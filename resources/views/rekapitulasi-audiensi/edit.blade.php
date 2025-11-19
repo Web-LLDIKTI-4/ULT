@@ -64,19 +64,8 @@
                 @enderror
             </div>
 
-            <div class="d-flex justify-content-end gap-3">
-                <x-button id="saveRekapAudiensi" type="submit" class="btn-primary" component_type="loading">
-                    <i class="ti ti-check me-1"></i>
-                    Simpan
-                </x-button>
-                <x-button 
-                    type="button" 
-                    class="btn-danger" 
-                    onclick="window.location='{{ route('rekapitulasi-audiensi.index') }}'">
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
-            </div>
+            {{-- Button --}}
+            <x-button-control-form backUrl="{{ route('rekapitulasi-audiensi.index') }}" />
         </form>
     </div>
 </x-app>

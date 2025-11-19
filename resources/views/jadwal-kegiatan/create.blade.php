@@ -50,16 +50,8 @@
                 @enderror
             </div>
 
-            <div class="d-flex flex-column flex-md-row justify-content-end gap-3">
-                <x-button id="saveJadwalKegiatan" type="submit" class="btn-primary ms-auto d-block" component_type="loading">
-                    <i class="ti ti-check me-1"></i>
-                    Simpan
-                </x-button>
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('jadwal-kegiatan.index') }}'">
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
-            </div>
+            {{-- Button --}}
+            <x-button-control-form backUrl="{{ route('jadwal-kegiatan.index') }}" />
         </form>
     </div>
 </x-app>

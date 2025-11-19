@@ -13,9 +13,10 @@ use Illuminate\Support\Collection;
  * Header columns from Export (must match):
  * - No, Nomor Register, Nama Pemohon, Asal Pemohon, Kontak Pemohon
  * - Kategori Informasi, Informasi yang Diminta, Tujuan Permintaan Informasi
- * - Tanggal Permintaan Informasi, Tanggal Tanggapan Permohonan
- * - Tanggal Penerimaan Keberatan, Alasan Pengajuan Keberatan
- * - Tanggal Pemberian dan Tanggapan, Komisi Informasi, PTUN (Banding), MA (Kasasi)
+ * - Waktu Permintaan Informasi, Waktu dan Tanggapan Permohonan
+ * - Waktu Penyelesaian Permintaan Informasi, Waktu Penerimaan Keberatan
+ * - Alasan Pengajuan Keberatan, Waktu Pemberian dan Tanggapan dan Keberatan
+ * - Waktu Penyelesaian Keberatan, Komisi Informasi, PTUN (Banding), MA (Kasasi), Status Permohonan
  */
 class BukuRegisterImport extends BaseImport
 {
@@ -34,15 +35,18 @@ class BukuRegisterImport extends BaseImport
         $tujuanPermintaan = $this->colString($row, ['tujuan_permintaan_informasi', 'tujuan-permintaan-informasi', 'Tujuan Permintaan Informasi']);
         
         // Dates - parse from various formats
-        $tanggalPermintaan = $this->parseDate($this->col($row, ['tanggal_permintaan_informasi', 'tanggal-permintaan-informasi', 'Tanggal Permintaan Informasi']));
-        $tanggalTanggapan = $this->parseDate($this->col($row, ['tanggal_tanggapan_permohonan', 'tanggal-tanggapan-permohonan', 'Tanggal Tanggapan Permohonan']));
-        $tanggalKeberatan = $this->parseDate($this->col($row, ['tanggal_penerimaan_keberatan', 'tanggal-penerimaan-keberatan', 'Tanggal Penerimaan Keberatan']));
-        $tanggalPemberian = $this->parseDate($this->col($row, ['tanggal_pemberian_dan_tanggapan', 'tanggal-pemberian-dan-tanggapan', 'Tanggal Pemberian dan Tanggapan', 'Tanggal Pemberian Dan Tanggapan']));
+        $waktuPermintaan = $this->parseDate($this->col($row, ['waktu_permintaan_informasi', 'waktu-permintaan-informasi', 'Waktu Permintaan Informasi']));
+        $waktuTanggapan = $this->parseDate($this->col($row, ['waktu_dan_tanggapan_permohonan', 'waktu-dan-tanggapan-permohonan', 'Waktu dan Tanggapan Permohonan']));
+        $waktuPenyelesaianPermintaan = $this->parseDate($this->col($row, ['waktu_penyelesaian_permintaan_informasi', 'waktu-penyelesaian-permintaan-informasi', 'Waktu Penyelesaian Permintaan Informasi']));
+        $waktuKeberatan = $this->parseDate($this->col($row, ['waktu_penerimaan_keberatan', 'waktu-penerimaan-keberatan', 'Waktu Penerimaan Keberatan']));
+        $waktuPemberian = $this->parseDate($this->col($row, ['waktu_pemberian_dan_tanggapan_dan_keberatan', 'waktu-pemberian-dan-tanggapan-dan-keberatan', 'Waktu Pemberian dan Tanggapan dan Keberatan']));
+        $waktuPenyelesaianKeberatan = $this->parseDate($this->col($row, ['waktu_penyelesaian_keberatan', 'waktu-penyelesaian-keberatan', 'Waktu Penyelesaian Keberatan']));
         
         $alasanKeberatan = $this->colString($row, ['alasan_pengajuan_keberatan', 'alasan-pengajuan-keberatan', 'Alasan Pengajuan Keberatan']);
         $komisiInformasi = $this->colString($row, ['komisi_informasi', 'komisi-informasi', 'Komisi Informasi']);
         $ptunBanding = $this->colString($row, ['ptun_banding', 'ptun-banding', 'PTUN (Banding)', 'ptun_banding']);
         $maKasasi = $this->colString($row, ['ma_kasasi', 'ma-kasasi', 'MA (Kasasi)', 'ma_kasasi']);
+        $statusPermohonan = $this->colString($row, ['status_permohonan', 'status-permohonan', 'Status Permohonan']);
 
         // Validate required fields
         $this->validateRequired([
@@ -72,14 +76,17 @@ class BukuRegisterImport extends BaseImport
             'kontak_pemohon' => $kontakPemohon ?: null,
             'informasi_yang_diminta' => $informasiYangDiminta ?: null,
             'tujuan_permintaan_informasi' => $tujuanPermintaan ?: null,
-            'tanggal_permintaan_informasi' => $tanggalPermintaan,
-            'tanggal_tanggapan_permohonan' => $tanggalTanggapan,
-            'tanggal_penerimaan_keberatan' => $tanggalKeberatan,
+            'waktu_permintaan_informasi' => $waktuPermintaan,
+            'waktu_dan_tanggapan_permohonan' => $waktuTanggapan,
+            'waktu_penyelesaian_permintaan_informasi' => $waktuPenyelesaianPermintaan,
+            'waktu_penerimaan_keberatan' => $waktuKeberatan,
             'alasan_pengajuan_keberatan' => $alasanKeberatan ?: null,
-            'tanggal_pemberian_dan_tanggapan' => $tanggalPemberian,
+            'waktu_pemberian_dan_tanggapan_dan_keberatan' => $waktuPemberian,
+            'waktu_penyelesaian_keberatan' => $waktuPenyelesaianKeberatan,
             'komisi_informasi' => $komisiInformasi ?: null,
             'ptun_banding' => $ptunBanding ?: null,
             'ma_kasasi' => $maKasasi ?: null,
+            'status_permohonan' => $statusPermohonan ?: null,
         ]);
     }
 }

@@ -60,16 +60,7 @@
                 @endif
             </div>
             
-            <div class="d-flex gap-3 justify-content-end">
-                <x-button id="saveLoket" type="submit" class="btn-primary ms-auto d-block" component_type="loading">
-                    <i class="ti ti-check me-1"></i>
-                    Simpan
-                </x-button>
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('antrian.loket.index') }}'">
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
-            </div>
+            <x-button-control-form backUrl="{{ route('antrian.loket.index') }}" />
         </form>
     </div>
 </x-app>

@@ -96,16 +96,8 @@
                 </div>
             </div>
 
-            <div class="d-flex gap-3 mt-4">
-                <x-button id="save-btn" type="submit" class="btn-primary ms-auto d-block" component_type="loading">
-                    <i class="ti ti-check me-1"></i>
-                    Simpan
-                </x-button>
-                <x-button type="button" class="btn-danger" onclick="window.location.href='{{ route('penerimaan-berkas-non-ult.index') }}'">
-                    <i class="ti ti-arrow-left me-1"></i>
-                    Kembali
-                </x-button>
-            </div>
+            {{-- Button --}}
+            <x-button-control-form backUrl="{{ route('penerimaan-berkas-non-ult.index') }}" />
         </form>
     </div>
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>

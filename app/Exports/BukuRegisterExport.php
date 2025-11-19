@@ -63,14 +63,17 @@ class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithEvents, 
             'Kategori Informasi',
             'Informasi yang Diminta',
             'Tujuan Permintaan Informasi',
-            'Tanggal Permintaan Informasi',
-            'Tanggal Tanggapan Permohonan',
-            'Tanggal Penerimaan Keberatan',
+            'Waktu Permintaan Informasi',
+            'Waktu dan Tanggapan Permohonan',
+            'Waktu Penyelesaian Permintaan Informasi',
+            'Waktu Penerimaan Keberatan',
             'Alasan Pengajuan Keberatan',
-            'Tanggal Pemberian dan Tanggapan',
+            'Waktu Pemberian dan Tanggapan dan Keberatan',
+            'Waktu Penyelesaian Keberatan',
             'Komisi Informasi',
             'PTUN (Banding)',
             'MA (Kasasi)',
+            'Status Permohonan',
         ];
     }
 
@@ -88,14 +91,17 @@ class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithEvents, 
             $row->kategori_informasi->nama_kategori_informasi ?? '',
             $row->informasi_yang_diminta,
             $row->tujuan_permintaan_informasi,
-            \Carbon\Carbon::parse($row->tanggal_permintaan_informasi)->format('d-m-Y'),
-            \Carbon\Carbon::parse($row->tanggal_tanggapan_permohonan)->format('d-m-Y'),
-            \Carbon\Carbon::parse($row->tanggal_penerimaan_keberatan)->format('d-m-Y'),
+            $row->waktu_permintaan_informasi ? \Carbon\Carbon::parse($row->waktu_permintaan_informasi)->format('d-m-Y') : '',
+            $row->waktu_dan_tanggapan_permohonan ? \Carbon\Carbon::parse($row->waktu_dan_tanggapan_permohonan)->format('d-m-Y') : '',
+            $row->waktu_penyelesaian_permintaan_informasi ? \Carbon\Carbon::parse($row->waktu_penyelesaian_permintaan_informasi)->format('d-m-Y') : '',
+            $row->waktu_penerimaan_keberatan ? \Carbon\Carbon::parse($row->waktu_penerimaan_keberatan)->format('d-m-Y') : '',
             $row->alasan_pengajuan_keberatan,
-            optional($row)->tanggal_pemberian_dan_tanggapan ? \Carbon\Carbon::parse($row->tanggal_pemberian_dan_tanggapan)->format('d-m-Y') : '',
+            $row->waktu_pemberian_dan_tanggapan_dan_keberatan ? \Carbon\Carbon::parse($row->waktu_pemberian_dan_tanggapan_dan_keberatan)->format('d-m-Y') : '',
+            $row->waktu_penyelesaian_keberatan ? \Carbon\Carbon::parse($row->waktu_penyelesaian_keberatan)->format('d-m-Y') : '',
             $row->komisi_informasi,
             $row->ptun_banding,
             $row->ma_kasasi,
+            $row->status_permohonan,
         ];
     }
 
@@ -106,9 +112,9 @@ class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithEvents, 
      */
     public function styles(Worksheet $sheet)
     {
-        $headerRange = 'A1:P1';
+        $headerRange = 'A1:S1';
         $highestRow = $sheet->getHighestRow();
-        $dataRange = "A1:P{$highestRow}";
+        $dataRange = "A1:S{$highestRow}";
 
         // Header styles: bold, centered, with background color
         $sheet->getStyle($headerRange)->applyFromArray([
@@ -177,7 +183,7 @@ class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithEvents, 
                         ->setWrapText(true);
 
                     // Vertical center alignment for all data
-                    $sheet->getStyle("A2:P{$highestRow}")
+                    $sheet->getStyle("A2:S{$highestRow}")
                         ->getAlignment()
                         ->setVertical(Alignment::VERTICAL_CENTER);
                 }
