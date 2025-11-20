@@ -37,10 +37,44 @@ class BukuRegisterImport extends BaseImport
         // Dates - parse from various formats
         $waktuPermintaan = $this->parseDate($this->col($row, ['waktu_permintaan_informasi', 'waktu-permintaan-informasi', 'Waktu Permintaan Informasi']));
         $waktuTanggapan = $this->parseDate($this->col($row, ['waktu_dan_tanggapan_permohonan', 'waktu-dan-tanggapan-permohonan', 'Waktu dan Tanggapan Permohonan']));
-        $waktuPenyelesaianPermintaan = $this->parseDate($this->col($row, ['waktu_penyelesaian_permintaan_informasi', 'waktu-penyelesaian-permintaan-informasi', 'Waktu Penyelesaian Permintaan Informasi']));
+        // Waktu Penyelesaian Permintaan adalah selisih waktu dari permintaan sampai tanggapan (exclude Sabtu & Minggu)
+        $waktuPenyelesaianPermintaan = null;
+        if ($waktuPermintaan && $waktuTanggapan) {
+            $start = $waktuPermintaan->copy();
+            $end = $waktuTanggapan->copy();
+            $days = 0;
+            
+            while ($start->lte($end)) {
+            // Skip Saturday (6) and Sunday (0)
+            if ($start->dayOfWeek !== 0 && $start->dayOfWeek !== 6) {
+                $days++;
+            }
+            $start->addDay();
+            }
+            
+            $waktuPenyelesaianPermintaan = $days;
+        }
+        
+        $waktuPenyelesaian = $this->parseDate($this->col($row, ['waktu_penyelesaian_permintaan_informasi', 'waktu-penyelesaian-permintaan-informasi', 'Waktu Penyelesaian Permintaan Informasi']));
         $waktuKeberatan = $this->parseDate($this->col($row, ['waktu_penerimaan_keberatan', 'waktu-penerimaan-keberatan', 'Waktu Penerimaan Keberatan']));
         $waktuPemberian = $this->parseDate($this->col($row, ['waktu_pemberian_dan_tanggapan_dan_keberatan', 'waktu-pemberian-dan-tanggapan-dan-keberatan', 'Waktu Pemberian dan Tanggapan dan Keberatan']));
-        $waktuPenyelesaianKeberatan = $this->parseDate($this->col($row, ['waktu_penyelesaian_keberatan', 'waktu-penyelesaian-keberatan', 'Waktu Penyelesaian Keberatan']));
+        // Waktu Penyelesaian Keberatan adalah selisah waktu dari keberatan sampai pemberian (exclude Sabtu & Minggu)
+        $waktuPenyelesaianKeberatan = null;
+        if ($waktuKeberatan && $waktuPemberian) {
+            $start = $waktuKeberatan->copy()->startOfDay();
+            $end = $waktuPemberian->copy()->startOfDay();
+            $days = 0;
+            
+            while ($start->lt($end)) {
+            // Skip Saturday (6) and Sunday (0)
+            if ($start->dayOfWeek !== 0 && $start->dayOfWeek !== 6) {
+                $days++;
+            }
+            $start->addDay();
+            }
+            
+            $waktuPenyelesaianKeberatan = $days;
+        }
         
         $alasanKeberatan = $this->colString($row, ['alasan_pengajuan_keberatan', 'alasan-pengajuan-keberatan', 'Alasan Pengajuan Keberatan']);
         $komisiInformasi = $this->colString($row, ['komisi_informasi', 'komisi-informasi', 'Komisi Informasi']);
