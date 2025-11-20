@@ -56,7 +56,7 @@
                         <td>
                             @if ($item->is_active)
                                 @if ($item->servingQueue)
-                                    <span class="badge bg-success">Sedang Melayani</span>
+                                    <span class="badge bg-primary">Sedang Melayani</span>
                                 @else
                                     <span class="badge bg-danger">Tidak Sedang Melayani</span>
                                 @endif

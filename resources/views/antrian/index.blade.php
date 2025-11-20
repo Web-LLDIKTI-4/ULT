@@ -53,7 +53,7 @@
                             @elseif($item->status === 'served')
                             <span class="badge bg-info">Dipanggil</span>
                             @elseif($item->status === 'finished')
-                            <span class="badge bg-success">Selesai</span>
+                            <span class="badge bg-primary">Selesai</span>
                             @endif
                         </td>
                         <td>{{ \Carbon\Carbon::parse($item->created_at)->translatedFormat('d F Y, H:i') }} WIB</td>

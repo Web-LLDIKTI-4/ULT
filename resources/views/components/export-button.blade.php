@@ -6,7 +6,7 @@
 
 @push('scripts')
 <!-- Simple Export Manager -->
-<script src="{{ asset('js/simple-export-manager.js') }}"></script>
+<script src="{{ asset('js/simple-export-manager.js') }}?v={{ filemtime(public_path('js/simple-export-manager.js')) }}"></script>
 
 <script>
     // Set up global data mappings for filters dynamically
@@ -26,6 +26,15 @@
         exportManager = initExport('{{ $tableId }}', '{{ $exportUrl ?: url()->current() . "/export" }}');
     });
 
-    function exportData() { exportManager?.exportWithFilters(); }
+    function exportData() { 
+        if (exportManager && typeof exportManager.exportWithFilters === 'function') {
+            exportManager.exportWithFilters();
+        } else if (exportManager && typeof exportManager.exportFiltered === 'function') {
+            exportManager.exportFiltered();
+        } else {
+            // Fallback: redirect langsung ke export URL
+            window.location.href = '{{ $exportUrl ?: url()->current() . "/export" }}';
+        }
+    }
 </script>
 @endpush
