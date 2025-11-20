@@ -106,9 +106,7 @@
         @php
             $access = auth()->user()->getPermissionAccess('manage-penerimaan-berkas-ult');
             $itemId = $item->id;
-            $showSignatureModal = $access->has_permission && 
-                                  $access->can_sign_pegawai && 
-                                  $item->tanda_tangan_pegawai == null;
+            $showSignatureModal = $access->has_permission && $access->can_sign_pegawai;
         @endphp
 
         @if ($showSignatureModal)
@@ -130,6 +128,10 @@
                 itemId="{{ $itemId }}"
                 title="Penerimaan Berkas ULT oleh Pegawai YBS"
                 action="{{ route('penerimaan-berkas-ult.updateSignPegawai', $itemId) }}"
+                :isULT="true"
+                :namaPenerimaBerkas="$namaPenerimaBerkas"
+                penerimaBerkasValue="{{ old('nama_penerima_berkas', $item->nama_penerima_berkas ?? '') }}"
+                signatureValue="{{ $item->tanda_tangan_pegawai ?? '' }}"
             />
         @endif
 
@@ -158,6 +160,33 @@
     
     {{-- Load Signature Pad Handler (Reusable) --}}
     <script src="{{ asset('js/signature-pad-handler.js') }}"></script>
+
+    {{-- Cleanup Modal Instances After Submit to Prevent Error --}}
+    @once
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Cleanup all signature modals after page reload (after form submit)
+            document.querySelectorAll('.modal[id*="updateSignPegawaiModal"]').forEach(function(modalEl) {
+                // When modal is fully hidden, cleanup everything
+                modalEl.addEventListener('hidden.bs.modal', function() {
+                    // Remove all modal backdrops
+                    document.querySelectorAll('.modal-backdrop').forEach(bd => bd.remove());
+                    
+                    // Reset body state
+                    document.body.classList.remove('modal-open');
+                    document.body.style.overflow = '';
+                    document.body.style.paddingRight = '';
+                    
+                    // Dispose the modal instance
+                    const instance = bootstrap.Modal.getInstance(modalEl);
+                    if (instance) {
+                        instance.dispose();
+                    }
+                });
+            });
+        });
+    </script>
+    @endonce
 
     {{-- AJAX Script untuk Update Status --}}
     <script>

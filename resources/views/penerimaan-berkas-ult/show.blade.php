@@ -215,7 +215,7 @@
                                     <div class="step-badge badge bg-success mb-2">
                                         <i class="ti ti-check"></i> Selesai
                                     </div>
-                                    <h6 class="fw-bold mb-2">Berkas Diterima Oleh Operator Persuratan ULT</h6>
+                                    <h6 class="fw-bold mb-2">Berkas Diterima Oleh {{ $penerimaanBerkasULT->nama_penerima_berkas }}</h6>
                                     <small class="text-muted d-block">
                                         <i class="ti ti-calendar me-1"></i>
                                         {{ \Carbon\Carbon::parse($penerimaanBerkasULT->tanggal_diterima)->translatedFormat('d M Y') }}
@@ -228,7 +228,7 @@
                                     <div class="step-badge badge bg-secondary mb-2">
                                         <i class="ti ti-clock"></i> Menunggu
                                     </div>
-                                    <h6 class="fw-bold mb-2 text-muted">Operator Persuratan ULT</h6>
+                                    <h6 class="fw-bold mb-2 text-muted">Penerima Berkas</h6>
                                     <small class="text-muted d-block">Belum diterima</small>
                                 @endif
                             </div>
@@ -551,6 +551,11 @@
                         <td class="fw-bold" style="width: 300px;">Nama Berkas</td>
                         <td style="width: 10px;">:</td>
                         <td>{{ $penerimaanBerkasULT->tanda_terima->nama_berkas }}</td>
+                    </tr>
+                    <tr>
+                        <td class="fw-bold" style="width: 300px;">Nama Penerima Berkas</td>
+                        <td style="width: 10px;">:</td>
+                        <td>{{ $penerimaanBerkasULT->nama_penerima_berkas ?? '-' }}</td>
                     </tr>
                     <tr>
                         <td class="fw-bold" style="width: 300px;">Jumlah Berkas</td>

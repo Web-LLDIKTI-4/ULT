@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JenisLayanan;
 use App\Models\LayananULT;
 use App\Models\LogLayananULT;
+use App\Models\NamaPenerimaBerkas;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -18,8 +19,9 @@ class PenerimaanBerkasULTController extends Controller
      */
     public function index(Request $request): View
     {
+        $namaPenerimaBerkas = NamaPenerimaBerkas::orderBy('nama_penerima')->get();
         $penerimaanBerkasULT = $this->getPenerimaanBerkasQuery()->get();
-        return view('penerimaan-berkas-ult.index', compact('penerimaanBerkasULT'));
+        return view('penerimaan-berkas-ult.index', compact('penerimaanBerkasULT', 'namaPenerimaBerkas'));
     }
 
     /**
@@ -165,13 +167,16 @@ class PenerimaanBerkasULTController extends Controller
     public function updateSignPegawai(Request $request, string $id): RedirectResponse
     {
         $request->validate([
+            'nama_penerima_berkas' => 'required',
             'tanda_tangan_pegawai' => 'required',
         ], [
+            'nama_penerima_berkas.required' => 'Nama penerima berkas wajib diisi.',
             'tanda_tangan_pegawai.required' => 'Tanda tangan pegawai wajib diisi.',
         ]);
 
         $berkasULT = LayananULT::findOrFail($id);
         $berkasULT->update([
+            'nama_penerima_berkas' => $request->nama_penerima_berkas,
             'tanda_tangan_pegawai' => $request->tanda_tangan_pegawai,
             'tanggal_diterima_pegawai' => now('Asia/Jakarta'),
         ]);

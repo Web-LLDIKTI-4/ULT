@@ -56,7 +56,7 @@ class ProfileController extends Controller
             'name' => 'required|max:100',
             'email' => 'required|email',
             'username' => 'required',
-            'phone' => 'required|max:15|regex:/^62[0-9\s]+$/',
+            'phone' => 'required|max:15',
             'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
         ], [
             'name.required' => 'Nama tidak boleh kosong.',
@@ -66,10 +66,9 @@ class ProfileController extends Controller
             'username.required' => 'Username tidak boleh kosong.',
             'phone.required' => 'Nomor telepon tidak boleh kosong.',
             'phone.max' => 'Nomor telepon maksimal 15 karakter.',
-            'phone.regex' => 'Format nomor telepon tidak valid.',
             'foto.image' => 'File harus berupa gambar.',
             'foto.mimes' => 'Gambar harus berformat jpeg, png, jpg, gif, atau svg.',
-            'foto.max' => 'Ukuran gambar maksimal 2MB.'
+            'foto.max' => 'Ukuran gambar maksimal 2MB.',
         ]);
 
         // Cek email sudah dipakai user lain
@@ -77,7 +76,7 @@ class ProfileController extends Controller
 
         foreach (['email', 'username', 'phone'] as $field) {
             if (\App\Models\User::where($field, $request->$field)->where('id', '!=', $user->id)->exists()) {
-            return back()->withErrors([$field => ucfirst($field) . ' sudah terdaftar pada akun lain.'])->withInput();
+                return back()->withErrors([$field => ucfirst($field).' sudah terdaftar pada akun lain.'])->withInput();
             }
         }
 
@@ -89,13 +88,13 @@ class ProfileController extends Controller
         // Upload dan hapus foto lama jika ada
         if ($request->hasFile('foto')) {
             // Hapus foto lama jika ada
-            if (!empty($user->foto) && Storage::disk('public')->exists('foto_profiles/' . $user->foto)) {
-                Storage::disk('public')->delete('foto_profiles/' . $user->foto);
+            if (! empty($user->foto) && Storage::disk('public')->exists('foto_profiles/'.$user->foto)) {
+                Storage::disk('public')->delete('foto_profiles/'.$user->foto);
             }
-            
+
             // Upload foto baru ke storage
             $foto = $request->file('foto');
-            $fileName = time() . '_' . $foto->getClientOriginalName();
+            $fileName = time().'_'.$foto->getClientOriginalName();
             $foto->storeAs('foto_profiles', $fileName, 'public');
             $user->foto = $fileName; // Simpan hanya nama file
         }

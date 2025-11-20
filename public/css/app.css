@@ -2465,3 +2465,88 @@ select.select2-hidden-accessible.is-invalid+.select2 .select2-selection {
         min-width: auto;
     }
 }
+
+/* ========== NAVBAR DAN TOPBAR ========== */
+
+.navbar .navbar-nav .topbar-user .profile-pic {
+    color: #2a2f5b;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.navbar .navbar-nav .topbar-user .profile-pic:hover,
+.navbar .navbar-nav .topbar-user .profile-pic:focus {
+    background: #ffffff;
+}
+
+/* Profile username di navbar - truncate untuk nama panjang */
+.navbar .navbar-nav .topbar-user .profile-pic .profile-username {
+    max-width: 180px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    display: block;
+}
+
+/* Avatar di navbar - tetap konsisten */
+.navbar .navbar-nav .topbar-user .profile-pic .avatar-sm {
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+}
+
+.navbar .navbar-nav .topbar-user .profile-pic .avatar-sm .avatar-img {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+}
+
+/* User box di dropdown - avatar tetap konsisten */
+.user-box {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 16px 20px;
+}
+
+.user-box .avatar-lg {
+    flex-shrink: 0;
+    width: 60px;
+    height: 60px;
+}
+
+.user-box .avatar-lg .avatar-img {
+    width: 60px;
+    height: 60px;
+    object-fit: cover;
+}
+
+.user-box .u-text {
+    flex: 1;
+    min-width: 0;
+    align-content: center;
+}
+
+.user-box .u-text h4 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 4px 0;
+    color: #29343d;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    line-height: 1.3;
+}
+
+.user-box .u-text .text-muted {
+    font-size: 13px;
+    margin: 0;
+    color: #6c757d;
+}
+
+/* Responsive untuk layar kecil */
+@media (max-width: 768px) {
+    .navbar .navbar-nav .topbar-user .profile-pic .profile-username {
+        max-width: 120px;
+    }
+}

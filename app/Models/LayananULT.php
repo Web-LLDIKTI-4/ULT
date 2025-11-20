@@ -28,6 +28,7 @@ class LayananULT extends Model
         'tanda_tangan_pegawai',
         'tanggal_diterima_pegawai',
         'dokumen',
+        'nama_penerima_berkas',
         'signature_menyerahkan',
         'signature_penerima',
     ];
