@@ -1,26 +1,8 @@
 @props(['tableId', 'mappingData' => [], 'exportUrl' => null, 'class' => ''])
 
-<div class="dropdown">
-    <x-button class="btn-success dropdown-toggle {{ $class }}" type="button" data-bs-toggle="dropdown">
-        <i class="ti ti-file-export"></i> Export
-    </x-button>
-    <ul class="dropdown-menu">
-        <li>
-            <a class="dropdown-item" href="javascript:void(0)" onclick="exportCurrentData()">
-                <i class="ti ti-filter"></i>
-                Export data Sekarang
-                <small class="text-muted d-block">Export data yang sedang difilter</small>
-            </a>
-        </li>
-        <li>
-            <a class="dropdown-item" href="javascript:void(0)" onclick="exportAllData()">
-                <i class="ti ti-download"></i>
-                Export Semua Data
-                <small class="text-muted d-block">Export semua data</small>
-            </a>
-        </li>
-    </ul>
-</div>
+<x-button class="btn-success {{ $class }}" type="button" onclick="exportData()">
+    <i class="ti ti-file-export"></i> Export
+</x-button>
 
 @push('scripts')
 <!-- Simple Export Manager -->
@@ -44,7 +26,6 @@
         exportManager = initExport('{{ $tableId }}', '{{ $exportUrl ?: url()->current() . "/export" }}');
     });
 
-    function exportCurrentData() { exportManager?.exportFiltered(); }
-    function exportAllData() { exportManager?.exportAll(); }
+    function exportData() { exportManager?.exportWithFilters(); }
 </script>
 @endpush

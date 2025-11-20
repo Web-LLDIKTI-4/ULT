@@ -38,14 +38,15 @@ class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithEvents, 
             $query->where(function ($q) use ($search) {
                 $q->where('nomor_register', 'like', "%$search%")
                     ->orWhere('nama_pemohon', 'like', "%$search%")
-                    ->orWhere('alamat_pemohon', 'like', "%$search%")
+                    ->orWhere('asal_pemohon', 'like', "%$search%")
                     ->orWhere('kontak_pemohon', 'like', "%$search%")
-                    ->orwhere('kategoriinformasiid', 'like', "%$search%")
                     ->orWhere('informasi_yang_diminta', 'like', "%$search%")
                     ->orWhere('tujuan_permintaan_informasi', 'like', "%$search%")
+                    ->orWhere('alasan_pengajuan_keberatan', 'like', "%$search%")
                     ->orWhere('komisi_informasi', 'like', "%$search%")
                     ->orWhere('ptun_banding', 'like', "%$search%")
-                    ->orWhere('ma_kasasi', 'like', "%$search%");
+                    ->orWhere('ma_kasasi', 'like', "%$search%")
+                    ->orWhere('status_permohonan', 'like', "%$search%");
             });
         }
 

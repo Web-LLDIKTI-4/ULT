@@ -25,17 +25,23 @@ class SimpleExportManager {
         window.location.href = `${this.exportUrl}`;
     }
 
-    // Export current filtered data
-    exportFiltered() {
+    // Export with filters - if no filters, export all data
+    exportWithFilters() {
         const table = this.getTable();
-        if (!table) return;
+        if (!table) {
+            // If no table, just export all
+            this.exportAll();
+            return;
+        }
 
         const params = new URLSearchParams();
+        let hasFilters = false;
         
         // Add search term if exists
         const searchTerm = table.search();
         if (searchTerm) {
             params.append('query', searchTerm);
+            hasFilters = true;
         }
 
         // Add column filters with dynamic mapping
@@ -44,6 +50,7 @@ class SimpleExportManager {
             const value = $(this).val();
             
             if (value) {
+                hasFilters = true;
                 // Check if there's a mapping for this column
                 let mapped = false;
                 
@@ -70,7 +77,18 @@ class SimpleExportManager {
                 }
             }
         });
-        window.location.href = `${this.exportUrl}?${params.toString()}`;
+
+        // If no filters, export all data. Otherwise, export with filters
+        if (hasFilters) {
+            window.location.href = `${this.exportUrl}?${params.toString()}`;
+        } else {
+            this.exportAll();
+        }
+    }
+
+    // Export current filtered data (kept for backward compatibility)
+    exportFiltered() {
+        this.exportWithFilters();
     }
 
     // Get visible rows from DataTable (for future use if needed)
