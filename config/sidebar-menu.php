@@ -9,6 +9,116 @@ return [
         // 'permission' => 'view-dashboard', // optional
     ],
     [
+        'section' => 'Layanan ULT',
+        'permission' => [
+            'manage-ult',
+            'manage-penerimaan-berkas-ult',
+            'manage-penerimaan-berkas-non-ult',
+            'manage-antrian',
+        ], // optional
+        'icon' => 'ti ti-headset',
+    ],
+    [
+        'title' => 'Data Layanan ULT',
+        'route' => 'ult.index',
+        'icon' => 'ti ti-database',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-ult', // optional
+    ],
+    [
+        'title' => 'Berkas ULT',
+        'route' => 'penerimaan-berkas-ult.index',
+        'icon' => 'ti ti-files',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-penerimaan-berkas-ult', // optional
+    ],
+    [
+        'title' => 'Berkas Non ULT',
+        'route' => 'penerimaan-berkas-non-ult.index',
+        'icon' => 'ti ti-files',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-penerimaan-berkas-non-ult', // optional
+    ],
+    [
+        'title' => 'Antrian',
+        'route' => 'antrian.index',
+        'icon' => 'ti ti-refresh-dot',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-antrian', // optional
+    ],
+    [
+        'title' => 'Loket',
+        'route' => 'antrian.loket.index',
+        'icon' => 'ti ti-columns',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-antrian', // optional
+    ],
+    [
+        'section' => 'Layanan Informasi',
+        'permission' => ['manage-pengaduan'], // optional
+        'icon' => 'ti ti-headset',
+    ],
+    [
+        'title' => 'Data Layanan Informasi',
+        'route' => 'pengaduan.index',
+        'icon' => 'ti ti-database',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-pengaduan', // optional
+    ],
+    [
+        'section' => 'Audiensi',
+        'permission' => ['manage-rekapitulasi-audiensi'], // optional
+        'icon' => 'ti ti-brand-hipchat',
+    ],
+    [
+        'title' => 'Data Audiensi',
+        'route' => 'rekapitulasi-audiensi.index',
+        'icon' => 'ti ti-report',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-rekapitulasi-audiensi', // optional
+    ],
+    [
+        'section' => 'Jadwal Kegiatan',
+        'permission' => ['manage-jadwal-kegiatan', 'manage-jadwal-kegiatan-pimpinan'], // optional
+        'icon' => 'ti ti-calendar-event',
+    ],
+    [
+        'title' => 'Jadwal Kegiatan LLDIKTI',
+        'route' => 'jadwal-kegiatan.data',
+        'icon' => 'ti ti-calendar-event',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-jadwal-kegiatan', // optional
+    ],
+    [
+        'title' => 'Jadwal Kegiatan Pimpinan',
+        'route' => 'jadwal-kegiatan-pimpinan.index',
+        'icon' => 'ti ti-calendar-event',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-jadwal-kegiatan-pimpinan', // optional
+    ],
+    [
+        'section' => 'Buku Register Pelayanan Informasi Publik',
+        'permission' => [
+            'manage-kategori-informasi',
+            'manage-buku-register-pelayanan-informasi-publik',
+        ], // optional
+        'icon' => 'ti ti-bookmarks',
+    ],
+    [
+        'title' => 'Kategori Informasi',
+        'route' => 'kategori-informasi.index',
+        'icon' => 'ti ti-info-hexagon',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-kategori-informasi', // optional
+    ],
+    [
+        'title' => 'Data Buku Register',
+        'route' => 'buku-register-pelayanan-informasi-publik.index',
+        'icon' => 'ti ti-bookmarks',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-buku-register-pelayanan-informasi-publik', // optional
+    ],
+    [
         'section' => 'Master Data',
         'permission' => [
             'manage-kategori-tamu',
@@ -123,111 +233,6 @@ return [
         'icon' => 'ti ti-users-group',
         // 'roles' => [1], // optional
         'permission' => 'manage-users', // optional
-    ],
-    [
-        'section' => 'Layanan ULT',
-        'permission' => ['manage-ult'], // optional
-        'icon' => 'ti ti-headset',
-    ],
-    [
-        'title' => 'Data Layanan ULT',
-        'route' => 'ult.index',
-        'icon' => 'ti ti-database',
-        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
-        'permission' => 'manage-ult', // optional
-    ],
-    [
-        'title' => 'Berkas ULT',
-        'route' => 'penerimaan-berkas-ult.index',
-        'icon' => 'ti ti-files',
-        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
-        'permission' => 'manage-penerimaan-berkas-ult', // optional
-    ],
-    [
-        'title' => 'Berkas Non ULT',
-        'route' => 'penerimaan-berkas-non-ult.index',
-        'icon' => 'ti ti-files',
-        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
-        'permission' => 'manage-penerimaan-berkas-non-ult', // optional
-    ],
-    [
-        'title' => 'Antrian',
-        'route' => 'antrian.index',
-        'icon' => 'ti ti-refresh-dot',
-        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
-        'permission' => 'manage-antrian', // optional
-    ],
-    [
-        'title' => 'Loket',
-        'route' => 'antrian.loket.index',
-        'icon' => 'ti ti-columns',
-        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
-        'permission' => 'manage-antrian', // optional
-    ],
-    [
-        'section' => 'Layanan Informasi',
-        'permission' => ['manage-pengaduan'], // optional
-        'icon' => 'ti ti-headset',
-    ],
-    [
-        'title' => 'Data Layanan Informasi',
-        'route' => 'pengaduan.index',
-        'icon' => 'ti ti-database',
-        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
-        'permission' => 'manage-pengaduan', // optional
-    ],
-    [
-        'section' => 'Audiensi',
-        'permission' => ['manage-rekapitulasi-audiensi'], // optional
-        'icon' => 'ti ti-brand-hipchat',
-    ],
-    [
-        'title' => 'Data Audiensi',
-        'route' => 'rekapitulasi-audiensi.index',
-        'icon' => 'ti ti-report',
-        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
-        'permission' => 'manage-rekapitulasi-audiensi', // optional
-    ],
-    [
-        'section' => 'Jadwal Kegiatan',
-        'permission' => ['manage-jadwal-kegiatan', 'manage-jadwal-kegiatan-pimpinan'], // optional
-        'icon' => 'ti ti-calendar-event',
-    ],
-    [
-        'title' => 'Jadwal Kegiatan LLDIKTI',
-        'route' => 'jadwal-kegiatan.data',
-        'icon' => 'ti ti-calendar-event',
-        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
-        'permission' => 'manage-jadwal-kegiatan', // optional
-    ],
-    [
-        'title' => 'Jadwal Kegiatan Pimpinan',
-        'route' => 'jadwal-kegiatan-pimpinan.index',
-        'icon' => 'ti ti-calendar-event',
-        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
-        'permission' => 'manage-jadwal-kegiatan-pimpinan', // optional
-    ],
-    [
-        'section' => 'Buku Register Pelayanan Informasi Publik',
-        'permission' => [
-            'manage-kategori-informasi',
-            'manage-buku-register-pelayanan-informasi-publik',
-        ], // optional
-        'icon' => 'ti ti-bookmarks',
-    ],
-    [
-        'title' => 'Kategori Informasi',
-        'route' => 'kategori-informasi.index',
-        'icon' => 'ti ti-info-hexagon',
-        // 'roles' => [1], // optional
-        'permission' => 'manage-kategori-informasi', // optional
-    ],
-    [
-        'title' => 'Data Buku Register',
-        'route' => 'buku-register-pelayanan-informasi-publik.index',
-        'icon' => 'ti ti-bookmarks',
-        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
-        'permission' => 'manage-buku-register-pelayanan-informasi-publik', // optional
     ],
     [
         'section' => 'Sistem',
