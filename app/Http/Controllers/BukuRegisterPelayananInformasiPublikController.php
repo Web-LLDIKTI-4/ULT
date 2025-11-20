@@ -50,7 +50,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
             'komisi_informasi' => 'nullable|max:255',
             'ptun_banding' => 'nullable|max:255',
             'ma_kasasi' => 'nullable|max:255',
-            'status_permohonan' => 'required|in:Selesai,Belum Selesai',
+            'status_permohonan' => 'required|in:Disetujui,Ditolak',
         ], [
             'kategoriinformasiid.required' => 'Kategori informasi harus dipilih.',
             'kategoriinformasiid.exists' => 'Kategori informasi yang dipilih tidak valid.',
@@ -110,7 +110,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
             'komisi_informasi' => 'nullable|max:255',
             'ptun_banding' => 'nullable|max:255',
             'ma_kasasi' => 'nullable|max:255',
-            'status_permohonan' => 'required|in:Selesai,Belum Selesai',
+            'status_permohonan' => 'required|in:Disetujui,Ditolak',
         ], [
             'kategoriinformasiid.required' => 'Kategori informasi harus dipilih.',
             'kategoriinformasiid.exists' => 'Kategori informasi yang dipilih tidak valid.',

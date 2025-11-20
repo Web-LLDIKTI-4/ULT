@@ -297,8 +297,8 @@
                     class="form-select select2-single @error('status_permohonan') is-invalid @enderror"
                 >
                     <option value="">Pilih Status Permohonan</option>
-                    <option value="Selesai" {{ old('status_permohonan') == 'Selesai' ? 'selected' : '' }}>Selesai</option>
-                    <option value="Belum Selesai" {{ old('status_permohonan') == 'Belum Selesai' ? 'selected' : '' }}>Belum Selesai</option>
+                    <option value="Disetujui" {{ old('status_permohonan') == 'Disetujui' ? 'selected' : '' }}>Disetujui</option>
+                    <option value="Ditolak" {{ old('status_permohonan') == 'Ditolak' ? 'selected' : '' }}>Ditolak</option>
                 </select>
                 @error('status_permohonan')
                     <div class="invalid-feedback">
