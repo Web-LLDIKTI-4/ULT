@@ -65,7 +65,8 @@
     padding-right: 5px;
 }
 
-.sidebar.sidebar-style-2 .nav .nav-item.submenu > a::after {
+/* Chevron icon ONLY for submenu parents with data-bs-toggle */
+.sidebar.sidebar-style-2 .nav .nav-item.submenu > a[data-bs-toggle="collapse"]::after {
     content: '\ea5f';
     font-family: 'tabler-icons';
     font-size: 18px;
@@ -77,11 +78,11 @@
     transition: transform 0.3s ease;
 }
 
-.sidebar.sidebar-style-2 .nav .nav-item.submenu > a[aria-expanded="true"]::after {
+.sidebar.sidebar-style-2 .nav .nav-item.submenu > a[data-bs-toggle="collapse"][aria-expanded="true"]::after {
     transform: translateY(-50%) rotate(0deg);
 }
 
-.sidebar.sidebar-style-2 .nav .nav-item.submenu > a.collapsed::after {
+.sidebar.sidebar-style-2 .nav .nav-item.submenu > a[data-bs-toggle="collapse"].collapsed::after {
     transform: translateY(-50%) rotate(-90deg);
 }
 
@@ -165,4 +166,9 @@
 .sidebar.sidebar-style-2 .nav .nav-collapse li a.active i {
     color: #ffffff !important;
     font-weight: 500;
+}
+
+.sidebar.sidebar-style-2 .nav .nav-collapse li a.active:hover p,
+.sidebar.sidebar-style-2 .nav .nav-collapse li a.active:hover i {
+    color: #ffffff !important;
 }

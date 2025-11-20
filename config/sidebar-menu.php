@@ -2,6 +2,7 @@
 
 return [
     [
+        'type' => 'nosection',
         'title' => 'Dashboard',
         'route' => 'dashboard.index',
         'icon' => 'ti ti-layout-dashboard',
@@ -19,6 +20,7 @@ return [
         'icon' => 'ti ti-headset',
     ],
     [
+        'type' => 'section',
         'title' => 'Data Layanan ULT',
         'route' => 'ult.index',
         'icon' => 'ti ti-database',
@@ -26,6 +28,7 @@ return [
         'permission' => 'manage-ult', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Berkas ULT',
         'route' => 'penerimaan-berkas-ult.index',
         'icon' => 'ti ti-files',
@@ -33,6 +36,7 @@ return [
         'permission' => 'manage-penerimaan-berkas-ult', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Berkas Non ULT',
         'route' => 'penerimaan-berkas-non-ult.index',
         'icon' => 'ti ti-files',
@@ -40,6 +44,7 @@ return [
         'permission' => 'manage-penerimaan-berkas-non-ult', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Antrian',
         'route' => 'antrian.index',
         'icon' => 'ti ti-refresh-dot',
@@ -47,6 +52,7 @@ return [
         'permission' => 'manage-antrian', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Loket',
         'route' => 'antrian.loket.index',
         'icon' => 'ti ti-columns',
@@ -59,6 +65,7 @@ return [
         'icon' => 'ti ti-headset',
     ],
     [
+        'type' => 'section',
         'title' => 'Data Layanan Informasi',
         'route' => 'pengaduan.index',
         'icon' => 'ti ti-database',
@@ -66,11 +73,13 @@ return [
         'permission' => 'manage-pengaduan', // optional
     ],
     [
+        'type' => 'section',
         'section' => 'Audiensi',
         'permission' => ['manage-rekapitulasi-audiensi'], // optional
         'icon' => 'ti ti-brand-hipchat',
     ],
     [
+        'type' => 'section',
         'title' => 'Data Audiensi',
         'route' => 'rekapitulasi-audiensi.index',
         'icon' => 'ti ti-report',
@@ -83,6 +92,7 @@ return [
         'icon' => 'ti ti-calendar-event',
     ],
     [
+        'type' => 'section',
         'title' => 'Jadwal Kegiatan LLDIKTI',
         'route' => 'jadwal-kegiatan.data',
         'icon' => 'ti ti-calendar-event',
@@ -90,6 +100,7 @@ return [
         'permission' => 'manage-jadwal-kegiatan', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Jadwal Kegiatan Pimpinan',
         'route' => 'jadwal-kegiatan-pimpinan.index',
         'icon' => 'ti ti-calendar-event',
@@ -105,6 +116,7 @@ return [
         'icon' => 'ti ti-bookmarks',
     ],
     [
+        'type' => 'section',
         'title' => 'Kategori Informasi',
         'route' => 'kategori-informasi.index',
         'icon' => 'ti ti-info-hexagon',
@@ -112,6 +124,7 @@ return [
         'permission' => 'manage-kategori-informasi', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Data Buku Register',
         'route' => 'buku-register-pelayanan-informasi-publik.index',
         'icon' => 'ti ti-bookmarks',
@@ -135,6 +148,7 @@ return [
         'icon' => 'ti ti-database',
     ],
     [
+        'type' => 'section',
         'title' => 'Kategori Tamu',
         'route' => 'kategori-tamu.index',
         'icon' => 'ti ti-user',
@@ -142,6 +156,7 @@ return [
         'permission' => 'manage-kategori-tamu', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Klasifikasi Layanan',
         'route' => 'klasifikasi-layanan.index',
         'icon' => 'ti ti-list-tree',
@@ -149,6 +164,7 @@ return [
         'permission' => 'manage-klasifikasi-layanan', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Jenis Layanan',
         'route' => 'jenis-layanan.index',
         'icon' => 'ti ti-headset',
@@ -156,6 +172,7 @@ return [
         'permission' => 'manage-jenis-layanan', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Platform Layanan Informasi',
         'route' => 'platform-pengaduan.index',
         'icon' => 'ti ti-api-app',
@@ -163,6 +180,7 @@ return [
         'permission' => 'manage-platform-pengaduan', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Status Tindak Lanjut',
         'route' => 'status-tindaklanjut.index',
         'icon' => 'ti ti-abacus',
@@ -170,6 +188,7 @@ return [
         'permission' => 'manage-status-tindaklanjut', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Status Layanan Informasi',
         'route' => 'status-pengaduan.index',
         'icon' => 'ti ti-progress-help',
@@ -177,6 +196,7 @@ return [
         'permission' => 'manage-status-pengaduan', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'PIC Tim Kerja',
         'route' => 'tim-kerja.index',
         'icon' => 'ti ti-users',
@@ -184,6 +204,7 @@ return [
         'permission' => 'manage-tim-kerja', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'PJ Kegiatan',
         'route' => 'penanggung-jawab-kegiatan.index',
         'icon' => 'ti ti-user-exclamation',
@@ -191,6 +212,7 @@ return [
         'permission' => 'manage-penanggung-jawab-kegiatan', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Nama Penerima Berkas',
         'route' => 'nama-penerima-berkas.index',
         'icon' => 'ti ti-file-info',
@@ -198,6 +220,7 @@ return [
         'permission' => 'manage-nama-penerima-berkas', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Tujuan Penerima Berkas',
         'route' => 'tujuan-penerima-berkas.index',
         'icon' => 'ti ti-file-info',
@@ -214,6 +237,7 @@ return [
         'icon' => 'ti ti-users',
     ],
     [
+        'type' => 'section',
         'title' => 'Hak Akses',
         'route' => 'permissions.index',
         'icon' => 'ti ti-lock',
@@ -221,6 +245,7 @@ return [
         'permission' => 'view-permissions', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Role',
         'route' => 'roles.index',
         'icon' => 'ti ti-shield-check',
@@ -228,18 +253,20 @@ return [
         'permission' => 'manage-roles', // optional
     ],
     [
+        'type' => 'section',
         'title' => 'Pengguna',
         'route' => 'users.index',
         'icon' => 'ti ti-users-group',
         // 'roles' => [1], // optional
         'permission' => 'manage-users', // optional
     ],
+    // [
+    //     'section' => 'Sistem',
+    //     'roles' => [1], // optional
+    //     'icon' => 'ti ti-settings',
+    // ],
     [
-        'section' => 'Sistem',
-        'roles' => [1], // optional
-        'icon' => 'ti ti-settings',
-    ],
-    [
+        'type' => 'nosection',
         'title' => 'Backup Database',
         'route' => 'backup.index',
         'icon' => 'ti ti-database',
@@ -253,23 +280,26 @@ return [
         'icon' => 'ti ti-activity',
     ],
     [
+        'type' => 'section',
         'title' => 'Log Aktivitas Layanan',
         'route' => 'log-aktivitas-layanan.index',
         'icon' => 'ti ti-logs',
         'roles' => [1], // optional
     ],
     [
+        'type' => 'section',
         'title' => 'History Hapus Layanan',
         'route' => 'history-hapus-layanan.index',
         'icon' => 'ti ti-recycle',
         'permission' => 'manage-history-hapus-layanan', // optional
     ],
+    // [
+    //     'section' => 'Panduan Pengguna',
+    //     'permission' => ['manage-panduan'], // optional
+    //     'icon' => 'ti ti-book',
+    // ],
     [
-        'section' => 'Panduan Pengguna',
-        'permission' => ['manage-panduan'], // optional
-        'icon' => 'ti ti-book',
-    ],
-    [
+        'type' => 'nosection',
         'title' => 'Panduan',
         'route' => 'panduan.index',
         'icon' => 'ti ti-book',

@@ -7,7 +7,7 @@
 
 <style>
     /* Dynamic Theme Color Styles */
-    .sidebar.sidebar-style-2 .nav .nav-item.submenu > a[aria-expanded="true"]::after {
+    .sidebar.sidebar-style-2 .nav .nav-item.submenu > a[data-bs-toggle="collapse"][aria-expanded="true"]::after {
         color: {{ $attributes['theme_color'] }};
     }
 
@@ -20,6 +20,11 @@
         color: {{ $attributes['theme_color'] }} !important;
     }
 
+    /* Parent submenu button background when child is active */
+    .sidebar.sidebar-style-2 .nav .nav-item.submenu:has(.nav-collapse li a.active) > a {
+        background: #f0f0f0;
+    }
+
     .sidebar .nav.nav-primary > .nav-item a:focus i,
     .sidebar .nav.nav-primary > .nav-item a:hover i,
     .sidebar .nav.nav-primary > .nav-item a[data-bs-toggle="collapse"][aria-expanded="true"] i,
@@ -29,19 +34,32 @@
         color: {{ $attributes['theme_color'] }} !important;
     }
 
-    .sidebar.sidebar-style-2 .nav .nav-collapse li a:hover {
-        background: rgba({{
+    /* Active state for main menu items (without submenu) */
+    .sidebar.sidebar-style-2 .nav.nav-primary > .nav-item:not(.submenu) a.active {
+        background: {{ $attributes['theme_color'] }} !important;
+        box-shadow: 0 10px 15px -5px rgba({{
             hexdec(substr($attributes['theme_color'], 1, 2))
         }}, {{
             hexdec(substr($attributes['theme_color'], 3, 2))
         }}, {{
             hexdec(substr($attributes['theme_color'], 5, 2))
-        }}, 0.1);
+        }}, 0.3);
+    }
+
+    .sidebar.sidebar-style-2 .nav.nav-primary > .nav-item:not(.submenu) a.active p,
+    .sidebar.sidebar-style-2 .nav.nav-primary > .nav-item:not(.submenu) a.active i {
+        color: #ffffff !important;
+        font-weight: 500;
+    }
+
+    /* Submenu items hover and active states */
+    .sidebar.sidebar-style-2 .nav .nav-collapse li a:hover {
+        background: #f0f0f0;
     }
 
     .sidebar.sidebar-style-2 .nav .nav-collapse li a:hover p,
     .sidebar.sidebar-style-2 .nav .nav-collapse li a:hover i {
-        color: {{ $attributes['theme_color'] }};
+        color: #575962;
     }
 
     .sidebar.sidebar-style-2 .nav .nav-collapse li a.active {
@@ -54,6 +72,22 @@
             hexdec(substr($attributes['theme_color'], 5, 2))
         }}, 0.3);
     }
+
+    .sidebar.sidebar-style-2 .nav .nav-collapse li a.active p,
+    .sidebar.sidebar-style-2 .nav .nav-collapse li a.active i {
+        color: #ffffff !important;
+        font-weight: 500;
+    }
+
+    .sidebar.sidebar-style-2 .nav .nav-collapse li a.active:hover {
+        background: {{ $attributes['theme_color'] }};
+    }
+
+    .sidebar.sidebar-style-2 .nav .nav-collapse li a.active:hover p,
+    .sidebar.sidebar-style-2 .nav .nav-collapse li a.active:hover i {
+        color: #ffffff !important;
+    }
+
 </style>
 
 <div class="sidebar sidebar-style-2" data-background-color="white">
@@ -68,7 +102,26 @@
         <div class="sidebar-content">
             <ul class="nav nav-primary">
                 @foreach($sidebarMenu as $index => $menu)
-                    @if(isset($menu['section']))
+                    @if(isset($menu['type']) && $menu['type'] === 'nosection')
+                        {{-- Main menu without section (no children) --}}
+                        @php
+                            $show = true;
+                            if (isset($menu['roles'])) {
+                                $show = in_array(auth()->user()->roleid, $menu['roles']);
+                            }
+                            if (isset($menu['permission'])) {
+                                $show = $show && auth()->user()->hasPermission($menu['permission']);
+                            }
+                        @endphp
+                        @if($show)
+                            <li class="nav-item">
+                                <x-sidebar-link href="{{ route($menu['route']) }}" :active="request()->routeIs($menu['route'].'*')">
+                                    <i class="{{ $menu['icon'] }}"></i>
+                                    <p>{{ $menu['title'] }}</p>
+                                </x-sidebar-link>
+                            </li>
+                        @endif
+                    @elseif(isset($menu['section']))
                         @php
                             $showSection = true;
                             if (isset($menu['permission'])) {
@@ -93,11 +146,18 @@
                             $childMenus = [];
                             if ($showSection) {
                                 for ($i = $index + 1; $i < count($sidebarMenu); $i++) {
-                                    if (isset($sidebarMenu[$i]['section'])) {
-                                        break; // Stop at next section
+                                    // Stop at next section or nosection item
+                                    if (isset($sidebarMenu[$i]['section']) || (isset($sidebarMenu[$i]['type']) && $sidebarMenu[$i]['type'] === 'nosection')) {
+                                        break;
                                     }
                                     
                                     $childMenu = $sidebarMenu[$i];
+                                    
+                                    // Only include items with type 'section' or without type attribute
+                                    if (isset($childMenu['type']) && $childMenu['type'] !== 'section') {
+                                        continue;
+                                    }
+                                    
                                     $showChild = true;
                                     
                                     if (isset($childMenu['roles'])) {
@@ -147,12 +207,21 @@
                         @endif
                     @elseif(isset($menu['route']) && isset($menu['title']))
                         @php
+                            // Skip if menu has type 'section' (already rendered as child)
+                            if (isset($menu['type']) && $menu['type'] === 'section') {
+                                continue;
+                            }
+                            
                             // Check if this menu is already rendered as child
                             $isChild = false;
                             for ($j = $index - 1; $j >= 0; $j--) {
                                 if (isset($sidebarMenu[$j]['section'])) {
                                     // This menu belongs to a section
                                     $isChild = true;
+                                    break;
+                                }
+                                // Stop if we hit a nosection item
+                                if (isset($sidebarMenu[$j]['type']) && $sidebarMenu[$j]['type'] === 'nosection') {
                                     break;
                                 }
                             }
