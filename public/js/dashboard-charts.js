@@ -993,6 +993,65 @@ function renderTopKategoriInformasi(data) {
     }).render();
 }
 
+/**
+ * Render chart status permohonan buku register (pie chart)
+ */
+function renderStatusPermohonanBukuRegister(data) {
+    const element = document.getElementById('chart-pie-status-permohonan-buku-register');
+    if (!window.ApexCharts || !element) return;
+
+    const labels = data.map(item => item.status);
+    const values = data.map(item => item.jumlah);
+
+    // Map colors based on status name
+    const colors = labels.map(status => {
+        if (status === 'Disetujui') return CHART_COLORS.success; // Green for Disetujui
+        if (status === 'Ditolak') return CHART_COLORS.danger; // Red for Ditolak
+        return CHART_COLORS.warning; // Yellow for others (if any)
+    });
+
+    new ApexCharts(element, {
+        ...commonChartOptions,
+        chart: {
+            ...commonChartOptions.chart,
+            type: "donut",
+            height: 300,
+        },
+        series: values,
+        labels: labels,
+        colors: colors,
+        plotOptions: {
+            pie: {
+                donut: {
+                    size: '65%',
+                    labels: {
+                        show: true,
+                        total: {
+                            show: true,
+                            label: 'Total',
+                            fontSize: '16px',
+                            fontWeight: 600
+                        }
+                    }
+                }
+            }
+        },
+        dataLabels: {
+            enabled: true,
+            formatter: function(val) {
+                return val.toFixed(1) + "%"
+            }
+        },
+        tooltip: {
+            y: {
+                formatter: function(val) {
+                    return val + " permohonan"
+                }
+            }
+        }
+    }).render();
+}
+
 // ============================================
 // PENERIMAAN BERKAS CHARTS
 // ============================================
@@ -1124,6 +1183,7 @@ window.DashboardCharts = {
 
     // Buku Register Pelayanan Informasi Publik
     renderBukuRegisterPelayananInformasiPublik,
+    renderStatusPermohonanBukuRegister,
     renderTopKategoriInformasi,
 
     // Penerimaan Berkas

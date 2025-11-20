@@ -132,12 +132,22 @@
             <div id="chart-line-total-buku-register-every-month-this-year" class="chart-container"></div>
         </div>
 
-        <div class="chart-card">
-            <div class="chart-card-title">
-                <i class="ti ti-chart-bar"></i>
-                <span>10 Kategori Informasi Terbanyak</span>
+        <div class="d-flex flex-column flex-md-row gap-3 mb-4">
+            <div class="chart-card">
+                <div class="chart-card-title">
+                    <i class="ti ti-chart-pie"></i>
+                    <span>Status Permohonan</span>
+                </div>
+                <div id="chart-pie-status-permohonan-buku-register" class="chart-container"></div>
             </div>
-            <div id="chart-bar-top-kategori-informasi" class="chart-container"></div>
+
+            <div class="chart-card col">
+                <div class="chart-card-title">
+                    <i class="ti ti-chart-bar"></i>
+                    <span>10 Kategori Informasi Terbanyak</span>
+                </div>
+                <div id="chart-bar-top-kategori-informasi" class="chart-container"></div>
+            </div>
         </div>
     @endif
 
@@ -215,6 +225,7 @@
                     @json($customMonthLabels ?? []),
                     @json($totalBukuRegisterPelayananInformasiPublikLabel ?? 'Total Buku Register Pelayanan Informasi Publik')
                 );
+                DashboardCharts.renderStatusPermohonanBukuRegister(@json($statusPermohonanBukuRegister ?? []));
                 DashboardCharts.renderTopKategoriInformasi(@json($topKategoriInformasi ?? []));
             @endif
 

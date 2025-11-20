@@ -258,6 +258,22 @@ class DashboardController extends Controller
             ])
             ->toArray();
 
+        // Pie chart status permohonan buku register
+        $statusPermohonanBukuRegisterQuery = \App\Models\BukuRegisterPelayananInformasiPublik::selectRaw('status_permohonan, COUNT(*) as jumlah')
+            ->whereNotNull('status_permohonan');
+
+        if ($hasUserBukuRegister) {
+            $statusPermohonanBukuRegisterQuery->where('userid', $currentUser->id);
+        }
+
+        $statusPermohonanBukuRegister = $statusPermohonanBukuRegisterQuery->groupBy('status_permohonan')
+            ->get()
+            ->map(fn ($item) => [
+                'status' => $item->status_permohonan,
+                'jumlah' => $item->jumlah,
+            ])
+            ->toArray();
+
         // Data penerimaan berkas ULT per bulan (line chart)
         $hasUserPenerimaanBerkasULT = \App\Models\LayananULT::whereNotNull('status_penerimaan_berkas')
             ->where('status_penerimaan_berkas', 'Sudah Diterima')
@@ -320,6 +336,7 @@ class DashboardController extends Controller
             'pengajuan' => $pengajuan,
             'rekapAudiensi' => $rekapAudiensi,
             'bukuRegister' => $bukuRegister,
+            'statusPermohonanBukuRegister' => $statusPermohonanBukuRegister,
             'topKategoriInformasi' => $topKategoriInformasi,
             'penerimaanBerkasULT' => $penerimaanBerkasULTArr,
             'penerimaanBerkasNonULT' => $penerimaanBerkasNonULTArr,
