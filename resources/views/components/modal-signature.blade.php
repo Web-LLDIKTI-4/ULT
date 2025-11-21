@@ -39,12 +39,12 @@
                         </label>
                         <input 
                             type="text" 
-                            class="form-control @error('nama_berkas') is-invalid @enderror @if(!$showBerkasInput) bg-light @endif" 
+                            class="form-control @error('nama_berkas') is-invalid @enderror bg-light" 
                             id="nama_berkas_{{ $itemId }}"
                             name="nama_berkas" 
                             value="{{ old('nama_berkas', $berkasValue) }}" 
                             placeholder="Masukkan nama berkas yang diterima"
-                            @if (!$showBerkasInput) readonly @endif
+                            readonly
                         >
                         @error('nama_berkas')
                             <div class="text-danger small mb-2">{{ $message }}</div>

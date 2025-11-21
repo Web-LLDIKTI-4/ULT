@@ -47,7 +47,7 @@
             </div>
             <div>
                 <label for="perihal" class="form-label">Perihal <span class="text-danger">*</span></label>
-                <input type="text" class="form-control @error('perihal') is-invalid @enderror" id="perihal" name="perihal" value="{{ old('perihal') }}">
+                <input type="text" class="form-control @error('perihal') is-invalid @enderror" id="perihal" name="perihal" value="{{ old('perihal', $rekap->perihal) }}">
                 @error('perihal')
                     <div class="invalid-feedback">
                         {{ $message }}

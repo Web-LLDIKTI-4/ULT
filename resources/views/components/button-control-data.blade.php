@@ -79,7 +79,18 @@
     @endif
     
     {{-- Edit Button --}}
-    @if ($showButton && $access->has_permission && $access->can_update && $itemId && Route::has($prefixRoute . '.edit'))
+    @php
+        // Check if edit button should be shown
+        $canEditBase = $access->has_permission && $access->can_update && $itemId && Route::has($prefixRoute . '.edit');
+        
+        // Special logic for surat-ult role: hide edit button if nama_berkas is already filled
+        $isSuratUlt = auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult'); // Adjust role name as needed
+        $shouldHideForSuratUlt = $isSuratUlt && !empty($item->nama_berkas);
+        
+        $showEditButton = $canEditBase && !$shouldHideForSuratUlt;
+    @endphp
+
+    @if ($showButton && $showEditButton)
         <x-button 
             type="button" 
             class="btn-primary" 

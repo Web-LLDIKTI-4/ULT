@@ -71,11 +71,21 @@
 
             <div>
                 <label for="asal_pengirim" class="form-label">Asal Pengirim <span class="text-danger">*</span></label>
-                <input type="text" class="form-control @error('asal_pengirim') is-invalid @enderror" id="asal_pengirim" name="asal_pengirim" placeholder="Masukkan nama lengkap" value="{{ old('asal_pengirim', $berkasNonULT->asal_pengirim) }}">
+                <input type="text" class="form-control @error('asal_pengirim') is-invalid @enderror" id="asal_pengirim" name="asal_pengirim" placeholder="Masukkan Asal Pengirim" value="{{ old('asal_pengirim', $berkasNonULT->asal_pengirim) }}">
                 @error('asal_pengirim')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
             </div>
+
+            @if (empty($berkasNonULT->nama_berkas) && auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult'))
+                <div>
+                    <label for="nama_berkas" class="form-label">Nama Berkas <span class="text-danger">*</span></label>
+                    <input type="text" class="form-control @error('nama_berkas') is-invalid @enderror" id="nama_berkas" name="nama_berkas" placeholder="Masukkan Nama Berkas" value="{{ old('nama_berkas', $berkasNonULT->nama_berkas) }}">
+                    @error('nama_berkas')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
+            @endif
                     
             {{-- Tanda Tangan --}}
             <div class="row g-3">
