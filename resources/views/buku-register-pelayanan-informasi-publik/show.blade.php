@@ -129,7 +129,7 @@
                     <td class="fw-bold" style="width: 300px;">Status Permohonan</td>
                     <td style="width: 10px;">:</td>
                     <td>
-                        @if($data->status_permohonan == 'Selesai')
+                        @if($data->status_permohonan == 'Disetujui')
                             <span class="badge bg-success">{{ $data->status_permohonan }}</span>
                         @else
                             <span class="badge bg-warning text-dark">{{ $data->status_permohonan }}</span>

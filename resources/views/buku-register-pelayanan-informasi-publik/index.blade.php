@@ -19,7 +19,7 @@
             :create_route="'buku-register-pelayanan-informasi-publik.create'" 
             :import_route="'buku-register-pelayanan-informasi-publik.import'" 
             accept=".xlsx"
-            :template="'template_buku-register-pelayanan-informasi-publik.xlsx'"
+            :template="'template-buku-register.xlsx'"
             :export_route="'buku-register-pelayanan-informasi-publik.export'"
             table_id="bukuRegisterPelayananInformasiPublikTable"
             accessName="manage-buku-register-pelayanan-informasi-publik"
