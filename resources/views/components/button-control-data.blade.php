@@ -18,8 +18,7 @@
 <div class="d-flex justify-content-center gap-2">
     {{-- Tanda Tangan Pegawai Button --}}
     @php
-        $showSignatureButton = auth()->user()->roleid != 1 &&
-                               $access->has_permission && 
+        $showSignatureButton = $access->has_permission && 
                                $access->can_sign_pegawai && 
                                $itemId &&
                                Route::has($prefixRoute . '.updateSignPegawai');
@@ -55,8 +54,7 @@
         $showUpdateStatusButton = ($canUpdateStatusUlt || $canUpdateStatusNonUlt) && 
                                   $itemId && 
                                   Route::has($prefixRoute . '.updateStatus') && 
-                                  $item->status_penerimaan_berkas == "Belum Diterima" &&
-                                  !$isRoleIdOneWithBothPermissions;
+                                  $item->status_penerimaan_berkas == "Belum Diterima";
     @endphp
 
     @if ($showButton && $showUpdateStatusButton)
@@ -93,13 +91,10 @@
         $canEditBase = $access->has_permission && $access->can_update && $itemId && Route::has($prefixRoute . '.edit');
         
         // Special logic for surat-ult role: hide edit button if nama_berkas is already filled
-        $isSuratUlt = auth()->user()->roleid != 1 && auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult');
+        $isSuratUlt = auth()->user()->roleid == 1 && auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult');
         $shouldHideForSuratUlt = $isSuratUlt && !empty($item->nama_berkas);
         
-        // Hide edit button for roleid 1 even if they have both permissions
-        $isRoleIdOne = auth()->user()->roleid == 1 && auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult');
-        
-        $showEditButton = $canEditBase && !$shouldHideForSuratUlt && !$isRoleIdOne;
+        $showEditButton = $canEditBase && !$shouldHideForSuratUlt;
     @endphp
 
     @if ($showButton && $showEditButton)
