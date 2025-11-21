@@ -46,17 +46,26 @@ class PengajuanExport implements FromCollection, WithHeadings, ShouldAutoSize, W
         } else {
             $query->where('status', '!=', 'approved');
         }
-        // Filter pencarian
-        if (!empty($this->filters['query'])) {
-            $search = $this->filters['query'];
-            $query->where(function($q) use ($search) {
-                $q->where('perihal', 'like', "%{$search}%")
-                  ->orWhere('deskripsi', 'like', "%{$search}%");
-            });
-        }
-        // Filter status (jika ada)
-        if (!empty($this->filters['status'])) {
-            $query->where('status', $this->filters['status']);
+        
+        // Filter berdasarkan IDs jika ada (data yang visible di tabel setelah filter)
+        if (!empty($this->filters['ids'])) {
+            $ids = is_string($this->filters['ids']) 
+                ? explode(',', $this->filters['ids']) 
+                : $this->filters['ids'];
+            $query->whereIn('id', $ids);
+        } else {
+            // Filter pencarian
+            if (!empty($this->filters['query'])) {
+                $search = $this->filters['query'];
+                $query->where(function($q) use ($search) {
+                    $q->where('perihal', 'like', "%{$search}%")
+                      ->orWhere('deskripsi', 'like', "%{$search}%");
+                });
+            }
+            // Filter status (jika ada)
+            if (!empty($this->filters['status'])) {
+                $query->where('status', $this->filters['status']);
+            }
         }
         // Sort
         if (!empty($this->filters['sort'])) {

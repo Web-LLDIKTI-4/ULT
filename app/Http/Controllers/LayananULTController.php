@@ -715,7 +715,7 @@ class LayananULTController extends Controller
     public function export(\Illuminate\Http\Request $request)
     {
         try {
-            $filters = $request->only(['jenislayananid', 'klasifikasilayananid', 'query']);
+            $filters = $request->only(['jenislayananid', 'klasifikasilayananid', 'query', 'ids']);
             $filename = 'ult_'.date('d-m-Y-His').'.xlsx';
 
             return \Maatwebsite\Excel\Facades\Excel::download(

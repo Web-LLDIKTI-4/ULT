@@ -81,20 +81,37 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             $query->where('userid', $this->user->id);
         }
 
-        // Filter by jenis layanan
-        if (! empty($this->filters['jenislayananid'])) {
-            $query->where('jenislayananid', $this->filters['jenislayananid']);
-        }
+        // Filter berdasarkan IDs jika ada (data yang visible di tabel setelah filter)
+        if (! empty($this->filters['ids'])) {
+            $ids = is_string($this->filters['ids']) 
+                ? explode(',', $this->filters['ids']) 
+                : $this->filters['ids'];
+            $query->whereIn('id', $ids);
+        } else {
+            // Jika tidak ada filter IDs, gunakan filter individual
+            
+            // Filter by jenis layanan
+            if (! empty($this->filters['jenislayananid'])) {
+                $query->where('jenislayananid', $this->filters['jenislayananid']);
+            }
 
-        // Search query
-        if (! empty($this->filters['query'])) {
-            $search = $this->filters['query'];
-            $query->where(function ($q) use ($search) {
-                $q->where('nama', 'like', "%{$search}%")
-                    ->orWhere('asal', 'like', "%{$search}%")
-                    ->orWhere('deskripsi_layanan', 'like', "%{$search}%")
-                    ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
-            });
+            // Filter by klasifikasi layanan (many-to-many relationship)
+            if (! empty($this->filters['klasifikasilayananid'])) {
+                $query->whereHas('klasifikasi_layanan', function ($q) {
+                    $q->where('klasifikasi_layanan.id', $this->filters['klasifikasilayananid']);
+                });
+            }
+
+            // Search query
+            if (! empty($this->filters['query'])) {
+                $search = $this->filters['query'];
+                $query->where(function ($q) use ($search) {
+                    $q->where('nama', 'like', "%{$search}%")
+                        ->orWhere('asal', 'like', "%{$search}%")
+                        ->orWhere('deskripsi_layanan', 'like', "%{$search}%")
+                        ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
+                });
+            }
         }
 
         return $query->get();

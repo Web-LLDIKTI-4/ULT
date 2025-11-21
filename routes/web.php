@@ -179,6 +179,8 @@ Route::middleware('auth')->group(function () {
         Route::get('jadwal-kegiatan-pimpinan/{id}/edit', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'edit'])->name('jadwal-kegiatan-pimpinan.edit');
         Route::put('jadwal-kegiatan-pimpinan/{id}/update', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'update'])->name('jadwal-kegiatan-pimpinan.update');
         Route::delete('jadwal-kegiatan-pimpinan/{id}/delete', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'destroy'])->name('jadwal-kegiatan-pimpinan.destroy');
+        Route::get('jadwal-kegiatan-pimpinan/export', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'export'])->name('jadwal-kegiatan-pimpinan.export');
+        Route::post('jadwal-kegiatan-pimpinan/import', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'import'])->name('jadwal-kegiatan-pimpinan.import');
     });
 
     // Penanggung Jawab Kegiatan Management

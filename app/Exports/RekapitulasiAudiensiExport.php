@@ -16,6 +16,16 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class RekapitulasiAudiensiExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithStyles
 {
+    protected array $filters;
+
+    public function __construct(array $filters = [])
+    {
+        $this->filters = collect($filters)
+            ->map(fn ($v) => is_string($v) ? trim($v) : $v)
+            ->reject(fn ($v) => $v === null || $v === '')
+            ->toArray();
+    }
+
     /**
      * Retrieve collection of data for export
      *
@@ -23,9 +33,27 @@ class RekapitulasiAudiensiExport implements FromCollection, ShouldAutoSize, With
      */
     public function collection()
     {
-        $data = RekapitulasiAudiensi::with('user')
-            ->orderBy('created_at', 'desc')
-            ->get();
+        $query = RekapitulasiAudiensi::with('user');
+        
+        // Filter berdasarkan IDs jika ada (data yang visible di tabel setelah filter)
+        if (! empty($this->filters['ids'])) {
+            $ids = is_string($this->filters['ids']) 
+                ? explode(',', $this->filters['ids']) 
+                : $this->filters['ids'];
+            $query->whereIn('id', $ids);
+        }
+        // Filter jika ada search query (fallback jika tidak ada ids)
+        elseif (! empty($this->filters['query'])) {
+            $search = $this->filters['query'];
+            $query->where(function ($q) use ($search) {
+                $q->where('nama_tamu', 'like', "%$search%")
+                    ->orWhere('asal_tamu', 'like', "%$search%")
+                    ->orWhere('perihal', 'like', "%$search%")
+                    ->orWhere('catatan', 'like', "%$search%");
+            });
+        }
+        
+        $data = $query->orderBy('created_at', 'desc')->get();
 
         $rows = [];
         $no = 1;

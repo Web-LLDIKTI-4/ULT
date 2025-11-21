@@ -16,19 +16,26 @@
             </div>
             <div class="d-flex flex-column flex-md-row gap-3">
                 <div class="col">
-                    <label for="tanggal" class="form-label">Jadwal Kegiatan <span class="text-danger">*</span></label>
-                    <input type="datetime-local" name="tanggal" id="tanggal" class="form-control @error('tanggal') is-invalid @enderror" value="{{ old('tanggal', $jadwal_kegiatan_pimpinan->tanggal) }}" placeholder="Masukkan Tanggal Kegiatan">
-                    @error('tanggal')
+                    <label for="tanggal_mulai_acara" class="form-label">Tanggal Mulai Acara <span class="text-danger">*</span></label>
+                    <input type="datetime-local" name="tanggal_mulai_acara" id="tanggal_mulai_acara" class="form-control @error('tanggal_mulai_acara') is-invalid @enderror" value="{{ old('tanggal_mulai_acara', $jadwal_kegiatan_pimpinan->tanggal_mulai_acara ? \Carbon\Carbon::parse($jadwal_kegiatan_pimpinan->tanggal_mulai_acara)->format('Y-m-d\TH:i') : '') }}" placeholder="Masukkan Waktu Kegiatan">
+                    @error('tanggal_mulai_acara')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col">
-                    <label for="lokasi" class="form-label">Lokasi <span class="text-danger">*</span></label>
-                    <input type="text" name="lokasi" id="lokasi" class="form-control @error('lokasi') is-invalid @enderror" value="{{ old('lokasi', $jadwal_kegiatan_pimpinan->lokasi) }}" placeholder="Masukkan Lokasi Kegiatan">
-                    @error('lokasi')
+                    <label for="tanggal_selesai_acara" class="form-label">Tanggal Selesai Acara</label>
+                    <input type="datetime-local" name="tanggal_selesai_acara" id="tanggal_selesai_acara" class="form-control @error('tanggal_selesai_acara') is-invalid @enderror" value="{{ old('tanggal_selesai_acara', $jadwal_kegiatan_pimpinan->tanggal_selesai_acara ? \Carbon\Carbon::parse($jadwal_kegiatan_pimpinan->tanggal_selesai_acara)->format('Y-m-d\TH:i') : '') }}" placeholder="Masukkan Waktu Kegiatan">
+                    @error('tanggal_selesai_acara')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
+            </div>
+            <div class="col">
+                <label for="tempat_kegiatan" class="form-label">Tempat Kegiatan <span class="text-danger">*</span></label>
+                <textarea name="tempat_kegiatan" id="tempat_kegiatan" class="form-control @error('tempat_kegiatan') is-invalid @enderror" rows="7" placeholder="ex: Hotel, Aula, Lapangan, dll.">{{ old('tempat_kegiatan', $jadwal_kegiatan_pimpinan->tempat_kegiatan) }}</textarea>
+                @error('tempat_kegiatan')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
             </div>
             <div class="col">
                 <label for="keterangan" class="form-label">Keterangan</label>

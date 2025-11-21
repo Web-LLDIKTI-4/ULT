@@ -39,7 +39,7 @@
         >
             <x-slot:body>
                 @foreach ($rekap as $item)
-                    <tr>
+                    <tr data-id="{{ $item->id }}">
                         <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->nama_tamu }}</td>
                         <td>{{ $item->asal_tamu }}</td>

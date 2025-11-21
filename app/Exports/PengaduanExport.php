@@ -62,23 +62,31 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
             $query->where('userid', $this->user->id);
         }
 
-        // Apply filters
-        if (! empty($this->filters['platformid'])) {
-            $query->where('platformid', $this->filters['platformid']);
-        }
-        if (! empty($this->filters['statuspengaduanid'])) {
-            $query->where('statuspengaduanid', $this->filters['statuspengaduanid']);
-        }
-        if (! empty($this->filters['statustindaklanjutid'])) {
-            $query->where('statustindaklanjutid', $this->filters['statustindaklanjutid']);
-        }
-        if (! empty($this->filters['query'])) {
-            $search = $this->filters['query'];
-            $query->where(function ($q) use ($search) {
-                $q->where('identitas_pelapor', 'like', "%{$search}%")
-                    ->orWhere('nama_instansi', 'like', "%{$search}%")
-                    ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
-            });
+        // Filter berdasarkan IDs jika ada (data yang visible di tabel setelah filter)
+        if (! empty($this->filters['ids'])) {
+            $ids = is_string($this->filters['ids']) 
+                ? explode(',', $this->filters['ids']) 
+                : $this->filters['ids'];
+            $query->whereIn('id', $ids);
+        } else {
+            // Apply individual filters
+            if (! empty($this->filters['platformid'])) {
+                $query->where('platformid', $this->filters['platformid']);
+            }
+            if (! empty($this->filters['statuspengaduanid'])) {
+                $query->where('statuspengaduanid', $this->filters['statuspengaduanid']);
+            }
+            if (! empty($this->filters['statustindaklanjutid'])) {
+                $query->where('statustindaklanjutid', $this->filters['statustindaklanjutid']);
+            }
+            if (! empty($this->filters['query'])) {
+                $search = $this->filters['query'];
+                $query->where(function ($q) use ($search) {
+                    $q->where('identitas_pelapor', 'like', "%{$search}%")
+                        ->orWhere('nama_instansi', 'like', "%{$search}%")
+                        ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
+                });
+            }
         }
 
         return $query->get();

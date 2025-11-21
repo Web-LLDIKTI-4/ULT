@@ -254,7 +254,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
     public function export(\Illuminate\Http\Request $request)
     {
         try {
-            $filters = $request->only(['query']);
+            $filters = $request->only(['query', 'ids']);
 
             $filename = 'buku_register_pelayanan_informasi_publik_'.date('d-m-Y-His').'.xlsx';
 

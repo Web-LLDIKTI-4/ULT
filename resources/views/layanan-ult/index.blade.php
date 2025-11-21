@@ -84,7 +84,7 @@
         >
             <x-slot:body>
                 @foreach($layananULT as $index => $item)
-                    <tr>
+                    <tr data-id="{{ $item->id }}">
                         <td class="text-center">
                             {{ $loop->iteration }}
                         </td>

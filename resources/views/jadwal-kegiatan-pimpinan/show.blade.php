@@ -11,14 +11,25 @@
                     <td>{{ $jadwal_kegiatan_pimpinan->nama_kegiatan }}</td>
                 </tr>
                 <tr>
-                    <td class="fw-bold" style="width: 300px;">Jadwal Kegiatan</td>
+                    <td class="fw-bold" style="width: 300px;">Tanggal Mulai Acara</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ \Carbon\Carbon::parse($jadwal_kegiatan_pimpinan->jadwal_kegiatan)->translatedFormat('l, d F Y, H:i') }} WIB</td>
+                    <td>{{ \Carbon\Carbon::parse($jadwal_kegiatan_pimpinan->tanggal_mulai_acara)->translatedFormat('l, d F Y, H:i') }} WIB</td>
                 </tr>
                 <tr>
-                    <td class="fw-bold" style="width: 300px;">Lokasi</td>
+                    <td class="fw-bold" style="width: 300px;">Tanggal Selesai Acara</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ $jadwal_kegiatan_pimpinan->lokasi }}</td>
+                    <td>
+                        @if ($jadwal_kegiatan_pimpinan->tanggal_selesai_acara)
+                            {{ \Carbon\Carbon::parse($jadwal_kegiatan_pimpinan->tanggal_selesai_acara)->translatedFormat('l, d F Y, H:i') }} WIB
+                        @else
+                            -
+                        @endif
+                    </td>
+                </tr>
+                <tr>
+                    <td class="fw-bold" style="width: 300px;">Tempat Kegiatan</td>
+                    <td style="width: 10px;">:</td>
+                    <td>{{ $jadwal_kegiatan_pimpinan->tempat_kegiatan }}</td>
                 </tr>
                 <tr>
                     <td class="fw-bold" style="width: 200px;">Keterangan</td>

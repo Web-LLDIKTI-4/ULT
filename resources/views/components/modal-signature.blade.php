@@ -6,8 +6,6 @@
     'method' => 'PUT',             // Form method (PUT/POST)
     'required' => true,            // Is signature required?
     'showBerkasInput' => false,    // Show berkas input field (for non-ULT only)
-    'isULT' => false,                 // Default value for penerima berkas input
-    'namaPenerimaBerkas' => [],    // Default value for nama penerima berkas input
     'berkasValue' => '',           // Default value for berkas input
     'tujuanPenerimaBerkas' => [],  // List of tujuan penerima berkas options
     'penerimaBerkasValue' => '',   // Default value for selected penerima berkas
@@ -32,51 +30,41 @@
                     {{ $slot ?? '' }}
                     
                     {{-- Input Nama Berkas untuk Penerimaan Berkas Non-ULT --}}
-                    @if($showBerkasInput)
-                        <div class="mb-3">
-                            <label class="form-label" for="nama_berkas_{{ $itemId }}">
-                                Nama Berkas 
-                                @if($required)
-                                    <span class="text-danger">*</span>
-                                @endif
-                            </label>
-                            <input 
-                                type="text" 
-                                class="form-control @error('nama_berkas') is-invalid @enderror" 
-                                id="nama_berkas_{{ $itemId }}"
-                                name="nama_berkas" 
-                                value="{{ old('nama_berkas', $berkasValue) }}" 
-                                placeholder="Masukkan nama berkas yang diterima"
-                            >
-                            @error('nama_berkas')
-                                <div class="text-danger small mb-2">{{ $message }}</div>
-                            @enderror
-                            <small class="form-text text-muted">
-                                <i class="ti ti-info-circle me-1"></i>
-                                Contoh: Surat Permohonan, KTP, Surat Keterangan, dll.
-                            </small>
-                        </div>
-                    @endif
+                    <div class="mb-3">
+                        <label class="form-label" for="nama_berkas_{{ $itemId }}">
+                            Nama Berkas 
+                            @if($required)
+                                <span class="text-danger">*</span>
+                            @endif
+                        </label>
+                        <input 
+                            type="text" 
+                            class="form-control @error('nama_berkas') is-invalid @enderror @if(!$showBerkasInput) bg-light @endif" 
+                            id="nama_berkas_{{ $itemId }}"
+                            name="nama_berkas" 
+                            value="{{ old('nama_berkas', $berkasValue) }}" 
+                            placeholder="Masukkan nama berkas yang diterima"
+                            @if (!$showBerkasInput) readonly @endif
+                        >
+                        @error('nama_berkas')
+                            <div class="text-danger small mb-2">{{ $message }}</div>
+                        @enderror
+                        <small class="form-text text-muted">
+                            <i class="ti ti-info-circle me-1"></i>
+                            Contoh: Surat Permohonan, KTP, Surat Keterangan, dll.
+                        </small>
+                    </div>
 
                     <div class="mb-3">
                         <label for="nama_penerima_berkas_{{ $itemId }}" class="form-label">Nama Penerima Berkas <span class="text-danger">*</span></label>
                         <select class="form-select select2-single @error('nama_penerima_berkas') is-invalid @enderror" id="nama_penerima_berkas_{{ $itemId }}" name="nama_penerima_berkas" >
                             <option value="">-- Pilih Nama Penerima Berkas --</option>
-                            @if ($isULT)
-                                @foreach($namaPenerimaBerkas as $item)
-                                    <option value="{{ $item->nama_penerima }}" 
-                                        {{ (old('nama_penerima_berkas', $penerimaBerkasValue) == $item->nama_penerima) ? 'selected' : '' }}>
-                                        {{ $item->nama_penerima }}
-                                    </option>
-                                @endforeach
-                            @else
-                                @foreach($tujuanPenerimaBerkas as $item)
-                                    <option value="{{ $item->tujuan_penerima }}" 
-                                        {{ (old('tujuan_penerima_berkas', $penerimaBerkasValue) == $item->tujuan_penerima) ? 'selected' : '' }}>
-                                        {{ $item->tujuan_penerima }}
-                                    </option>
-                                @endforeach
-                            @endif
+                            @foreach($tujuanPenerimaBerkas as $item)
+                                <option value="{{ $item->tujuan_penerima }}" 
+                                    {{ (old('tujuan_penerima_berkas', $penerimaBerkasValue) == $item->tujuan_penerima) ? 'selected' : '' }}>
+                                    {{ $item->tujuan_penerima }}
+                                </option>
+                            @endforeach
                         </select>
                         @error('nama_penerima_berkas')
                             <div class="invalid-feedback">{{ $message }}</div>

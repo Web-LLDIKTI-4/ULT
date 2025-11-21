@@ -78,6 +78,23 @@ class SimpleExportManager {
             }
         });
 
+        // Get IDs of filtered/visible rows
+        const visibleIds = [];
+        table.rows({ filter: 'applied', search: 'applied' }).every(function() {
+            const data = this.data();
+            // Try to get ID from data-id attribute or data object
+            const rowNode = this.node();
+            const id = $(rowNode).data('id') || data.id || data.DT_RowId;
+            if (id) {
+                visibleIds.push(id);
+            }
+        });
+
+        // If we have visible IDs and filters are active, send only those IDs
+        if (hasFilters && visibleIds.length > 0) {
+            params.append('ids', visibleIds.join(','));
+        }
+
         // If no filters, export all data. Otherwise, export with filters
         if (hasFilters) {
             window.location.href = `${this.exportUrl}?${params.toString()}`;

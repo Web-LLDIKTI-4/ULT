@@ -32,8 +32,16 @@ class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithEvents, 
     public function collection()
     {
         $query = \App\Models\BukuRegisterPelayananInformasiPublik::query();
-        // Filter jika ada
-        if (! empty($this->filters['query'])) {
+        
+        // Filter berdasarkan IDs jika ada (data yang visible di tabel setelah filter)
+        if (! empty($this->filters['ids'])) {
+            $ids = is_string($this->filters['ids']) 
+                ? explode(',', $this->filters['ids']) 
+                : $this->filters['ids'];
+            $query->whereIn('id', $ids);
+        }
+        // Filter jika ada search query (fallback jika tidak ada ids)
+        elseif (! empty($this->filters['query'])) {
             $search = $this->filters['query'];
             $query->where(function ($q) use ($search) {
                 $q->where('nomor_register', 'like', "%$search%")

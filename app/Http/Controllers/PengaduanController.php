@@ -674,7 +674,7 @@ class PengaduanController extends Controller
     public function export(\Illuminate\Http\Request $request)
     {
         try {
-            $filters = $request->only(['platformid', 'statuspengaduanid', 'statustindaklanjutid', 'klasifikasilayananid', 'query']);
+            $filters = $request->only(['platformid', 'statuspengaduanid', 'statustindaklanjutid', 'klasifikasilayananid', 'query', 'ids']);
 
             $filename = 'layanan_informasi_'.date('d-m-Y-His').'.xlsx';
 

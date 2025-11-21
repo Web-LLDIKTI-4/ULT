@@ -128,8 +128,8 @@
                 itemId="{{ $itemId }}"
                 title="Penerimaan Berkas ULT oleh Pegawai YBS"
                 action="{{ route('penerimaan-berkas-ult.updateSignPegawai', $itemId) }}"
-                :isULT="true"
-                :namaPenerimaBerkas="$namaPenerimaBerkas"
+                berkasValue="{{ old('nama_berkas', $item->tanda_terima->nama_berkas ?? '') }}"
+                :tujuanPenerimaBerkas="$tujuanPenerimaBerkas"
                 penerimaBerkasValue="{{ old('nama_penerima_berkas', $item->nama_penerima_berkas ?? '') }}"
                 signatureValue="{{ $item->tanda_tangan_pegawai ?? '' }}"
             />

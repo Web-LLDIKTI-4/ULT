@@ -5,7 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\JenisLayanan;
 use App\Models\LayananULT;
 use App\Models\LogLayananULT;
-use App\Models\NamaPenerimaBerkas;
+use App\Models\TujuanPenerimaBerkas;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -19,9 +19,9 @@ class PenerimaanBerkasULTController extends Controller
      */
     public function index(Request $request): View
     {
-        $namaPenerimaBerkas = NamaPenerimaBerkas::orderBy('nama_penerima')->get();
+        $tujuanPenerimaBerkas = TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
         $penerimaanBerkasULT = $this->getPenerimaanBerkasQuery()->get();
-        return view('penerimaan-berkas-ult.index', compact('penerimaanBerkasULT', 'namaPenerimaBerkas'));
+        return view('penerimaan-berkas-ult.index', compact('penerimaanBerkasULT', 'tujuanPenerimaBerkas'));
     }
 
     /**

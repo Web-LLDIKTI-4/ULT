@@ -96,7 +96,7 @@
         >
             <x-slot:body>
                 @foreach($pengaduan as $index => $item)
-                    <tr>
+                    <tr data-id="{{ $item->id }}">
                         <td class="text-center">{{ $loop->iteration }}</td>
                         <td>{{ $item->identitas_pelapor }}</td>
                         <td>{{ $item->nama_instansi }}</td>

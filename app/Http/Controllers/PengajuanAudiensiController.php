@@ -224,7 +224,7 @@ class PengajuanAudiensiController extends Controller
     public function export(\Illuminate\Http\Request $request)
     {
         try {
-            $filters = $request->only(['query']);
+            $filters = $request->only(['query', 'ids']);
             $filename = 'pengajuan_audiensi_' . date('Y-m-d-His') . '.xlsx';
             
             return \Maatwebsite\Excel\Facades\Excel::download(

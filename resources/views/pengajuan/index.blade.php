@@ -45,7 +45,7 @@
         >
             <x-slot:body>
                 @foreach ($pengajuan as $item)
-                    <tr>
+                    <tr data-id="{{ $item->id }}">
                         <td class="text-center">
                             {{ $loop->iteration + ($pengajuan->currentPage() - 1) * $pengajuan->perPage() }}
                         </td>

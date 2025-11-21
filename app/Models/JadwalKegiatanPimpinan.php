@@ -10,14 +10,16 @@ class JadwalKegiatanPimpinan extends Model
 
     protected $fillable = [
         'userid',
+        'tanggal_mulai_acara',
+        'tanggal_selesai_acara',
         'nama_kegiatan',
-        'tanggal',
-        'lokasi',
+        'tempat_kegiatan',
         'keterangan',
     ];
 
     protected $casts = [
-        'tanggal' => 'datetime',
+        'tanggal_mulai_acara' => 'datetime',
+        'tanggal_selesai_acara' => 'datetime',
     ];
 
     /**

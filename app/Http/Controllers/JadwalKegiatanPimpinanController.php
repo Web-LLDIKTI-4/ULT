@@ -2,7 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Exports\JadwalKegiatanPimpinanExport;
+use App\Imports\JadwalKegiatanPimpinanImport;
 use Illuminate\Http\Request;
+use Maatwebsite\Excel\Facades\Excel;
 
 class JadwalKegiatanPimpinanController extends Controller
 {
@@ -35,20 +38,22 @@ class JadwalKegiatanPimpinanController extends Controller
     {
         $request->validate([
             'nama_kegiatan' => 'required|max:255',
-            'tanggal' => 'required',
-            'lokasi' => 'required',
+            'tanggal_mulai_acara' => 'required',
+            'tanggal_selesai_acara' => 'nullable',
+            'tempat_kegiatan' => 'required',
         ], [
             'nama_kegiatan.required' => 'Nama Kegiatan wajib diisi.',
             'nama_kegiatan.max' => 'Nama Kegiatan maksimal 255 karakter.',
-            'tanggal.required' => 'Tanggal wajib diisi.',
-            'lokasi.required' => 'Lokasi wajib diisi.',
+            'tanggal_mulai_acara.required' => 'Tanggal Mulai Acara wajib diisi.',
+            'tempat_kegiatan.required' => 'Tempat Kegiatan wajib diisi.',
         ]);
 
         \App\Models\JadwalKegiatanPimpinan::create([
             'userid' => auth()->user()->id,
             'nama_kegiatan' => $request->nama_kegiatan,
-            'tanggal' => $request->tanggal,
-            'lokasi' => $request->lokasi,
+            'tanggal_mulai_acara' => $request->tanggal_mulai_acara,
+            'tanggal_selesai_acara' => $request->tanggal_selesai_acara,
+            'tempat_kegiatan' => $request->tempat_kegiatan,
             'keterangan' => $request->keterangan,
         ]);
 
@@ -67,20 +72,22 @@ class JadwalKegiatanPimpinanController extends Controller
     {
         $request->validate([
             'nama_kegiatan' => 'required|max:255',
-            'tanggal' => 'required',
-            'lokasi' => 'required',
+            'tanggal_mulai_acara' => 'required',
+            'tanggal_selesai_acara' => 'nullable',
+            'tempat_kegiatan' => 'required',
         ], [
             'nama_kegiatan.required' => 'Nama Kegiatan wajib diisi.',
             'nama_kegiatan.max' => 'Nama Kegiatan maksimal 255 karakter.',
-            'tanggal.required' => 'Tanggal wajib diisi.',
-            'lokasi.required' => 'Lokasi wajib diisi.',
+            'tanggal_mulai_acara.required' => 'Tanggal Mulai Acara wajib diisi.',
+            'tempat_kegiatan.required' => 'Tempat Kegiatan wajib diisi.',
         ]);
 
         $jadwal_kegiatan_pimpinan = \App\Models\JadwalKegiatanPimpinan::findOrFail($id);
         $jadwal_kegiatan_pimpinan->update([
             'nama_kegiatan' => $request->nama_kegiatan,
-            'tanggal' => $request->tanggal,
-            'lokasi' => $request->lokasi,
+            'tanggal_mulai_acara' => $request->tanggal_mulai_acara,
+            'tanggal_selesai_acara' => $request->tanggal_selesai_acara,
+            'tempat_kegiatan' => $request->tempat_kegiatan,
             'keterangan' => $request->keterangan,
         ]);
 
@@ -95,5 +102,39 @@ class JadwalKegiatanPimpinanController extends Controller
 
         return redirect()->route('jadwal-kegiatan-pimpinan.index')
             ->with('success', 'Jadwal Kegiatan Pimpinan berhasil dihapus.');
+    }
+
+    public function export(Request $request)
+    {
+        $filters = $request->only(['query', 'ids']);
+
+        return Excel::download(
+            new JadwalKegiatanPimpinanExport(auth()->user(), $filters),
+            'jadwal-kegiatan-pimpinan-'.date('Y-m-d-His').'.xlsx'
+        );
+    }
+
+    public function import(Request $request)
+    {
+        $request->validate([
+            'file' => 'required|mimes:xlsx,xls',
+        ], [
+            'file.required' => 'File wajib diupload.',
+            'file.mimes' => 'File harus berformat Excel (.xlsx atau .xls).',
+        ]);
+
+        try {
+            $import = new JadwalKegiatanPimpinanImport(auth()->id());
+            Excel::import($import, $request->file('file'));
+
+            $importedCount = $import->getImportedCount();
+            $message = "Berhasil mengimport {$importedCount} data.";
+
+            return redirect()->route('jadwal-kegiatan-pimpinan.index')
+                ->with('success', $message);
+        } catch (\Exception $e) {
+            return redirect()->route('jadwal-kegiatan-pimpinan.index')
+                ->with('error', 'Gagal mengimport data: '.$e->getMessage());
+        }
     }
 }
