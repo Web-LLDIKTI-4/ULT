@@ -18,7 +18,8 @@
 <div class="d-flex justify-content-center gap-2">
     {{-- Tanda Tangan Pegawai Button --}}
     @php
-        $showSignatureButton = $access->has_permission && 
+        $showSignatureButton = auth()->user()->roleid != 1 &&
+                               $access->has_permission && 
                                $access->can_sign_pegawai && 
                                $itemId &&
                                Route::has($prefixRoute . '.updateSignPegawai');
@@ -30,8 +31,10 @@
             class="btn-secondary btn-update-signature" 
             data-bs-toggle="modal"
             data-bs-target="#updateSignPegawaiModal{{ $itemId }}"
+            data-bs-placement="top"
+            title="Tanda Tangan Pegawai"
         >
-            <i class="ti ti-signature" data-bs-toggle="tooltip" data-bs-placement="top" title="Tanda Tangan Pegawai"></i>
+            <i class="ti ti-signature"></i>
         </x-button>
     @endif
 
@@ -44,10 +47,16 @@
         $canUpdateStatusNonUlt = $access->has_permission && 
                                  $access->can_update_status_penerimaan_berkas;
         
+        // Hide button for roleid 1 if they have both permissions
+        $isRoleIdOneWithBothPermissions = auth()->user()->roleid == 1 && 
+                                          auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && 
+                                          auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult');
+        
         $showUpdateStatusButton = ($canUpdateStatusUlt || $canUpdateStatusNonUlt) && 
                                   $itemId && 
                                   Route::has($prefixRoute . '.updateStatus') && 
-                                  $item->status_penerimaan_berkas == "Belum Diterima";
+                                  $item->status_penerimaan_berkas == "Belum Diterima" &&
+                                  !$isRoleIdOneWithBothPermissions;
     @endphp
 
     @if ($showButton && $showUpdateStatusButton)
@@ -84,10 +93,13 @@
         $canEditBase = $access->has_permission && $access->can_update && $itemId && Route::has($prefixRoute . '.edit');
         
         // Special logic for surat-ult role: hide edit button if nama_berkas is already filled
-        $isSuratUlt = auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult'); // Adjust role name as needed
+        $isSuratUlt = auth()->user()->roleid != 1 && auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult');
         $shouldHideForSuratUlt = $isSuratUlt && !empty($item->nama_berkas);
         
-        $showEditButton = $canEditBase && !$shouldHideForSuratUlt;
+        // Hide edit button for roleid 1 even if they have both permissions
+        $isRoleIdOne = auth()->user()->roleid == 1 && auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult');
+        
+        $showEditButton = $canEditBase && !$shouldHideForSuratUlt && !$isRoleIdOne;
     @endphp
 
     @if ($showButton && $showEditButton)
