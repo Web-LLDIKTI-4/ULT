@@ -50,10 +50,11 @@
 
     {{-- Modal Array --}}
     @foreach ($status_pengaduan as $item)
-        <x-modal-delete 
+        <x-modal
             id="modalDataDelete{{ $item->id }}" 
-            url_route="{{ route('status-pengaduan.destroy', $item->id) }}" 
-            accessName="manage-status-pengaduan"
+            action="{{ route('status-pengaduan.destroy', $item->id) }}" 
+            :isDelete="true"
+            method="DELETE"
         />
     @endforeach
 </x-app>

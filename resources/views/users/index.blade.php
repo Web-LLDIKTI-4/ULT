@@ -68,11 +68,13 @@
 
     {{-- Modal Array --}}
     @foreach ($users as $item)
-        <x-modal-delete 
-            id="modalDataDelete{{ $item->id }}" 
-            url_route="{{ route('users.destroy', $item->id) }}" 
-            modal_text="Jika Anda menghapus pengguna ini, semua data terkait pengguna akan dihapus."
-            accessName="manage-users"
+        <x-modal
+            id="modalDataDelete{{ $item->id }}"
+            :isDelete="true"
+            action="{{ route('users.destroy', $item->id) }}"
+            method="DELETE"
+            cancelButtonText="Batal"
+            confirmButtonText="Hapus"
         />
     @endforeach
 </x-app>

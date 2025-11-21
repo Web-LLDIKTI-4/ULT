@@ -65,10 +65,11 @@
 
     {{-- Modal Array --}}
     @foreach ($jadwal_kegiatan_pimpinan as $item)
-        <x-modal-delete 
+        <x-modal 
             id="modalDataDelete{{ $item->id }}" 
-            url_route="{{ route('jadwal-kegiatan-pimpinan.destroy', $item->id) }}" 
-            accessName="manage-jadwal-kegiatan-pimpinan"
+            action="{{ route('jadwal-kegiatan-pimpinan.destroy', $item->id) }}" 
+            :isDelete="true"
+            method="DELETE"
         />
     @endforeach
 </x-app>

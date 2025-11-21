@@ -50,10 +50,11 @@
 
     {{-- All Modals Outside Table (For Responsive DataTables) --}}
     @foreach ($namaPenerimaBerkas as $item)
-        <x-modal-delete 
+        <x-modal 
             id="modalDataDelete{{ $item->id }}" 
-            url_route="{{ route('nama-penerima-berkas.destroy', $item->id) }}" 
-            accessName="manage-nama-penerima-berkas"
+            action="{{ route('nama-penerima-berkas.destroy', $item->id) }}" 
+            :isDelete="true"
+            method="DELETE"
         />
     @endforeach
 </x-app>

@@ -74,9 +74,11 @@
     <!-- Modal Array -->
     @foreach ($data as $item)
         <!-- Modal Delete Confirmation -->
-        <x-modal-delete 
+        <x-modal 
             id="modalDataDelete{{ $item->id }}" 
-            url_route="{{ route('buku-register-pelayanan-informasi-publik.destroy', $item->id) }}" 
-            accessName="manage-buku-register-pelayanan-informasi-publik" />
+            action="{{ route('buku-register-pelayanan-informasi-publik.destroy', $item->id) }}" 
+            :isDelete="true"
+            method="DELETE"
+        />
     @endforeach
 </x-app>

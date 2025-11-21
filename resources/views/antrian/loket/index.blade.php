@@ -100,10 +100,11 @@
 
     {{-- Modal Array --}}
     @foreach ($lokets as $item)
-        <x-modal-delete 
+        <x-modal 
             id="modalDataDelete{{ $item->id }}" 
-            url_route="{{ route('antrian.loket.destroy', $item->id) }}" 
-            accessName="manage-antrian"
+            action="{{ route('antrian.loket.destroy', $item->id) }}" 
+            :isDelete="true"
+            method="DELETE"
         />
     @endforeach
 </x-app>

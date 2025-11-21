@@ -72,10 +72,11 @@
 
     {{-- Modal Array --}}
     @foreach ($panduan as $item)
-        <x-modal-delete 
+        <x-modal 
             id="modalDataDelete{{ $item->id }}" 
-            url_route="{{ route('panduan.destroy', $item->id) }}" 
-            accessName="manage-panduan"
+            action="{{ route('panduan.destroy', $item->id) }}" 
+            :isDelete="true"
+            method="DELETE"
         />
     @endforeach
 </x-app>

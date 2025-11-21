@@ -134,11 +134,22 @@
     <!-- Modal Array -->
     @foreach ($pengaduan as $item)
         <!-- Modal Delete Confirmation -->
-        <x-modal-delete
+        <x-modal
             id="modalDataDeleteLayanan{{ $item->id }}" 
-            url_route="{{ route('pengaduan.destroy', $item->id) }}" 
-            accessName="manage-pengaduan"
-            :formAlasan="true"
-        />
+            :isDelete="true"
+            action="{{ route('pengaduan.destroy', $item->id) }}" 
+            method="DELETE"
+        >
+            <div class="mt-3">
+                <label for="alasan_hapus" class="form-label">Alasan Dihapus <span class="text-danger">*</span></label>
+                <textarea 
+                    class="form-control" 
+                    id="alasan_hapus" 
+                    name="alasan_hapus" 
+                    rows="3" 
+                    placeholder="Tulis alasan disini..."
+                    required oninvalid="this.setCustomValidity('Alasan penghapusan harus diisi!')" oninput="this.setCustomValidity('')"></textarea>
+            </div>
+        </x-modal>
     @endforeach
 </x-app>

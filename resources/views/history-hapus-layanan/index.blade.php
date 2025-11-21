@@ -60,10 +60,11 @@
 
     {{-- Modal Array --}}
     @foreach ($history as $item)
-        <x-modal-delete 
+        <x-modal 
             id="modalDataDelete{{ $item->id }}" 
-            url_route="{{ route('history-hapus-layanan.destroy', $item->id) }}" 
-            accessName="manage-history-hapus-layanan"
+            action="{{ route('history-hapus-layanan.destroy', $item->id) }}" 
+            :isDelete="true"
+            method="DELETE"
         />
     @endforeach
 </x-app>

@@ -9,7 +9,7 @@
 @if ($component_type === 'loading')
     {{-- Tombol dengan behavior loading --}}
     <button
-        class="btn btn-sm {{ $class }}"
+        class="btn btn-sm {{ $class }} btn-loading"
         style="@if($theme_color)background-color: {{ $theme_color }}; color: #fff;@endif"
         {{ $attributes }}
     >
@@ -20,19 +20,20 @@
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            var btn = document.getElementById(@json($attributes['id']));
-            if (!btn) return;
-            var spinner = btn.querySelector('.spinner-border');
-            var btnText = btn.querySelector('#btnText');
-            var form = btn.closest('form');
-            if (form) {
-                form.addEventListener('submit', function() {
-                    // aktifkan loading saat form submit
-                    btn.setAttribute('disabled', 'disabled');
-                    if (spinner) spinner.classList.remove('d-none');
-                    if (btnText) btnText.textContent = 'Loading...';
-                });
-            }
+            var btns = document.querySelectorAll('.btn-loading');
+            btns.forEach(function(btn) {
+                var spinner = btn.querySelector('.spinner-border');
+                var btnText = btn.querySelector('#btnText');
+                var form = btn.closest('form');
+                if (form) {
+                    form.addEventListener('submit', function() {
+                        // aktifkan loading saat form submit
+                        btn.setAttribute('disabled', 'disabled');
+                        if (spinner) spinner.classList.remove('d-none');
+                        if (btnText) btnText.textContent = 'Loading...';
+                    });
+                }
+            });
         });
     </script>
 @else

@@ -9,10 +9,18 @@
                 <i class="ti ti-download me-1"></i>
                 Proses Backup Database
             </x-button>
-            <x-modal-confirm 
+
+            {{-- Modal Confirm Backup --}}
+            <x-modal 
                 id="modalBackupDatabase" 
-                url_route="{{ route('backup.create') }}" 
-            />
+                title="Proses Backup Database" 
+                action="{{ route('backup.create') }}" 
+                method="POST" 
+                confirmButtonText="Proses"
+                cancelButtonText="Batal"
+            >
+                <p>Apakah yakin ingin memproses backup database saat ini? Proses ini dapat memakan waktu beberapa saat tergantung pada ukuran database.</p>
+            </x-modal>
         </div>
 
         {{-- Datatable --}}

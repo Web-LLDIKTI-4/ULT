@@ -136,23 +136,17 @@
         @endif
 
         {{-- Modal QR Code --}}
-        <div class="modal fade" id="modalQRCode{{ $item->id }}" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content">
-                    <div class="modal-header mb-3">
-                        <h5 class="modal-title" id="modalQRCodeLabel{{ $item->id }}">Tanda Terima Dokumen</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div class="modal-body d-flex flex-column justify-content-center align-items-center" style="height: 300px;">
-                        <!-- Menampilkan QR Code -->
-                        <div id="qrCodeContainer{{ $item->id }}" class="text-center mb-1">
-                            <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $item->id)) }}&size=200x200" alt="QR Code" class="mb-3">
-                        </div>
-                        <p class="text-center fs-6">Scan QR code untuk melihat tanda terima penerimaan berkas dalam bentuk PDF.</p>
-                    </div>
-                </div>
+        <x-modal
+            id="modalQRCode{{ $item->id }}" 
+            title="QR Code Tanda Terima Dokumen"
+            :justShow="true"
+        >
+            <!-- Menampilkan QR Code -->
+            <div id="qrCodeContainer{{ $item->id }}" class="text-center mb-1">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $item->id)) }}&size=200x200" alt="QR Code" class="mb-3">
             </div>
-        </div>
+            <p class="text-center fs-6">Scan QR code untuk melihat tanda terima penerimaan berkas dalam bentuk PDF.</p>
+        </x-modal>
     @endforeach
 
     {{-- Load SignaturePad Library --}}

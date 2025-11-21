@@ -105,10 +105,11 @@
         @endif
 
         {{-- Modal Delete --}}
-        <x-modal-delete 
+        <x-modal 
             id="modalDataDelete{{ $itemId }}" 
-            url_route="{{ route('penerimaan-berkas-non-ult.destroy', $itemId) }}" 
-            accessName="manage-penerimaan-berkas-non-ult"
+            action="{{ route('penerimaan-berkas-non-ult.destroy', $itemId) }}" 
+            :isDelete="true"
+            method="DELETE"
         />
     @endforeach
 

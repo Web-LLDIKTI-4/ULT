@@ -60,10 +60,11 @@
         </x-datatable>
     </div>
     @foreach ($rekap as $item)
-        <x-modal-delete 
+        <x-modal 
             id="modalDataDelete{{ $item->id }}" 
-            url_route="{{ route('rekapitulasi-audiensi.destroy', $item->id) }}" 
-            accessName="manage-rekapitulasi-audiensi"
+            action="{{ route('rekapitulasi-audiensi.destroy', $item->id) }}" 
+            :isDelete="true"
+            method="DELETE"
         />
     @endforeach
 </x-app>

@@ -4193,7 +4193,7 @@ label.error {
   vertical-align:top}
 .jqstooltip {
   box-sizing:content-box}
-.alert {
+/* .alert {
   border:0;
   position:relative;
   padding:.95rem 1.25rem;
@@ -4211,8 +4211,8 @@ label.error {
   box-shadow:1px 1px 14px 0 rgba(18,
 38,
 63,
-.26)}
-.alert [data-notify=icon] {
+.26)} */
+/* .alert [data-notify=icon] {
   display:block}
 .alert [data-notify=icon]::before {
   line-height:35px;
@@ -4248,8 +4248,8 @@ label.error {
   border-radius:50%;
   display:flex;
   align-items:center;
-  justify-content:center}
-.alert-black {
+  justify-content:center} */
+/* .alert-black {
   border-left:4px solid #1a2035}
 .alert-black [data-notify=icon]:before {
   background:#1a2035}
@@ -4276,7 +4276,7 @@ label.error {
 .alert-danger {
   border-left:4px solid #f25961}
 .alert-danger [data-notify=icon]:before {
-  background:#f25961}
+  background:#f25961} */
 .btn {
   padding:.65rem 1.4rem;
   font-size:1rem;

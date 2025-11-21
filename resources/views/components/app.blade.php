@@ -140,7 +140,17 @@
         </div>
 
         {{-- Modal logout --}}
-        <x-modal-logout />
+        <x-modal
+            id="modalLogout"
+            title="Konfirmasi Keluar"
+            action="{{ route('logout') }}"
+            method="POST"
+            confirmButtonText="Ya, Keluar"
+        >
+            <div class="mb-2">
+                Apakah Anda yakin ingin logout dari aplikasi?
+            </div>
+        </x-modal>
     </div>
 
     {{-- Bootstrap JS --}}

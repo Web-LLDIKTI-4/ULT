@@ -52,10 +52,11 @@
 
     {{-- Modal Array --}}
     @foreach ($roles as $item)
-        <x-modal-delete 
+        <x-modal 
             id="modalDataDelete{{ $item->id }}" 
-            url_route="{{ route('roles.destroy', $item->id) }}" 
-            accessName="manage-roles"
+            action="{{ route('roles.destroy', $item->id) }}" 
+            :isDelete="true"
+            method="DELETE"
         />
     @endforeach
 </x-app>

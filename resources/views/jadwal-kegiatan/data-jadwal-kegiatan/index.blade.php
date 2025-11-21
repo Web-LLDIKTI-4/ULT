@@ -74,10 +74,11 @@
     </div>
     {{-- Modal Array --}}
     @foreach ($jadwal_kegiatan as $item)
-        <x-modal-delete 
+        <x-modal 
             id="modalDataDelete{{ $item->id }}" 
-            url_route="{{ route('jadwal-kegiatan.destroy', $item->id) }}" 
-            accessName="manage-jadwal-kegiatan"
+            action="{{ route('jadwal-kegiatan.destroy', $item->id) }}" 
+            :isDelete="true"
+            method="DELETE"
         />
     @endforeach
 </x-app>
