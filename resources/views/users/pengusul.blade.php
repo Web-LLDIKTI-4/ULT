@@ -73,11 +73,11 @@
     </div>
 
     {{-- Modal Array --}}
-    @foreach ($users as $item)
+    {{-- @foreach ($users as $item)
         <x-modal-delete 
             id="modalDataDelete{{ $item->id }}" 
             url_route="{{ route('users.destroy', $item->id) }}" 
             modal_text="Jika Anda menghapus pengguna ini, semua data terkait pengguna akan dihapus."
         />
-    @endforeach
+    @endforeach --}}
 </x-app>
