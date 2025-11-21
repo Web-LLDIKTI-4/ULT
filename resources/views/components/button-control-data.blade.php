@@ -47,8 +47,7 @@
                                  $access->can_update_status_penerimaan_berkas;
         
         // Hide button for roleid 1 if they have both permissions
-        $isRoleIdOneWithBothPermissions = auth()->user()->roleid == 1 && 
-                                          auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && 
+        $isRoleIdOneWithBothPermissions = auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && 
                                           auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult');
         
         $showUpdateStatusButton = ($canUpdateStatusUlt || $canUpdateStatusNonUlt) && 
@@ -91,7 +90,7 @@
         $canEditBase = $access->has_permission && $access->can_update && $itemId && Route::has($prefixRoute . '.edit');
         
         // Special logic for surat-ult role: hide edit button if nama_berkas is already filled
-        $isSuratUlt = auth()->user()->roleid != 1 && auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult');
+        $isSuratUlt = auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult');
         $shouldHideForSuratUlt = $isSuratUlt && !empty($item->nama_berkas) && !empty($item->nama_penerima_berkas) && !empty($item->tanda_tangan_pegawai);
         
         $showEditButton = $canEditBase && !$shouldHideForSuratUlt;

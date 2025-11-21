@@ -215,7 +215,7 @@
                                     <div class="step-badge badge bg-success mb-2">
                                         <i class="ti ti-check"></i> Selesai
                                     </div>
-                                    <h6 class="fw-bold mb-2">Berkas Diterima Oleh {{ $penerimaanBerkasULT->nama_penerima_berkas }}</h6>
+                                    <h6 class="fw-bold mb-2">Berkas Diterima Oleh <br /> {{ $penerimaanBerkasULT->nama_penerima_berkas }}</h6>
                                     <small class="text-muted d-block">
                                         <i class="ti ti-calendar me-1"></i>
                                         {{ \Carbon\Carbon::parse($penerimaanBerkasULT->tanggal_diterima)->translatedFormat('d M Y') }}
@@ -258,7 +258,7 @@
                                     <div class="step-badge badge bg-success mb-2">
                                         <i class="ti ti-check"></i> Selesai
                                     </div>
-                                    <h6 class="fw-bold mb-2">Telah Ditandatangani Oleh {{ $penerimaanBerkasULT->user->name }}</h6>
+                                    <h6 class="fw-bold mb-2">Telah Ditandatangani Oleh <br /> {{ $penerimaanBerkasULT->nama_penerima_berkas }}</h6>
                                     @if($penerimaanBerkasULT->tanggal_diterima_pegawai)
                                         <small class="text-muted d-block">
                                             <i class="ti ti-calendar me-1"></i>

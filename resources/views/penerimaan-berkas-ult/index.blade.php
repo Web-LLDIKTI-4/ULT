@@ -103,37 +103,100 @@
 
     {{-- All Modals Outside Table (For Responsive DataTables) --}}
     @foreach ($penerimaanBerkasULT as $item)
-        @php
-            $access = auth()->user()->getPermissionAccess('manage-penerimaan-berkas-ult');
-            $itemId = $item->id;
-            $showSignatureModal = $access->has_permission && $access->can_sign_pegawai;
-        @endphp
+        <x-modal
+            id="updateSignPegawaiModal{{ $item->id }}"
+            title="Penerimaan Berkas ULT oleh Pegawai YBS"
+            action="{{ route('penerimaan-berkas-ult.updateSignPegawai', $item->id) }}"
+            method="PUT"
+            confirmButtonText="Simpan"
+        >
+            <div class="mb-3">
+                <label class="form-label" for="nama_berkas_{{ $item->id }}">
+                    Nama Berkas 
+                    <span class="text-danger">*</span>
+                </label>
+                <input 
+                    type="text" 
+                    class="form-control @error('nama_berkas') is-invalid @enderror bg-light" 
+                    id="nama_berkas_{{ $item->id }}"
+                    name="nama_berkas" 
+                    value="{{ old('nama_berkas', $item->tanda_terima->nama_berkas ?? '') }}" 
+                    placeholder="Masukkan nama berkas yang diterima"
+                    readonly
+                >
+                @error('nama_berkas')
+                    <div class="text-danger small mb-2">{{ $message }}</div>
+                @enderror
+                <small class="form-text text-muted">
+                    <i class="ti ti-info-circle me-1"></i>
+                    Contoh: Surat Permohonan, KTP, Surat Keterangan, dll.
+                </small>
+            </div>
 
-        @if ($showSignatureModal)
-            {{-- <x-modal-signature
-                id="updateSignPegawaiModal{{ $itemId }}"
-                :itemId="$itemId"
-                title="Tanda Tangan Pegawai YBS"
-                label="Tanda Tangan"
-                description="Tanda tangan petugas yang menerima berkas"
-                :action="route('penerimaan-berkas-ult.updateSignPegawai', $itemId)"
-                method="PUT"
-                inputName="tanda_tangan_pegawai"
-                submitText="Terima"
-                cancelText="Batal"
-            /> --}}
+            <div class="mb-3">
+                <label for="nama_penerima_berkas_{{ $item->id }}" class="form-label">Nama Penerima Berkas <span class="text-danger">*</span></label>
+                <select class="form-select select2-single @error('nama_penerima_berkas') is-invalid @enderror" id="nama_penerima_berkas_{{ $item->id }}" name="nama_penerima_berkas" >
+                    <option value="">-- Pilih Nama Penerima Berkas --</option>
+                    @foreach($tujuanPenerimaBerkas as $tujuan)
+                        <option value="{{ $tujuan->tujuan_penerima }}" 
+                            {{ (old('nama_penerima_berkas', $item->nama_penerima_berkas ?? '') == $tujuan->tujuan_penerima) ? 'selected' : '' }}>
+                            {{ $tujuan->tujuan_penerima }}
+                        </option>
+                    @endforeach
+                </select>
+                @error('nama_penerima_berkas')
+                    <div class="invalid-feedback">{{ $message }}</div>
+                @enderror
+            </div>
+            <hr class="my-3">
+            <div class="border rounded p-3">
+                <label for="tanda_tangan_pegawai_{{ $item->id }}" class="form-label">
+                    Tanda Tangan Pegawai YBS
+                    <span class="text-danger">*</span>
+                </label>
+                <small class="text-muted d-block mb-2">
+                    Tanda tangan petugas yang menerima berkas
+                </small>
 
-            <x-modal-signature
-                id="updateSignPegawaiModal{{ $itemId }}"
-                itemId="{{ $itemId }}"
-                title="Penerimaan Berkas ULT oleh Pegawai YBS"
-                action="{{ route('penerimaan-berkas-ult.updateSignPegawai', $itemId) }}"
-                berkasValue="{{ old('nama_berkas', $item->tanda_terima->nama_berkas ?? '') }}"
-                :tujuanPenerimaBerkas="$tujuanPenerimaBerkas"
-                penerimaBerkasValue="{{ old('nama_penerima_berkas', $item->nama_penerima_berkas ?? '') }}"
-                signatureValue="{{ $item->tanda_tangan_pegawai ?? '' }}"
-            />
-        @endif
+                @error('tanda_tangan_pegawai')
+                    <div class="text-danger small mb-2">{{ $message }}</div>
+                @enderror
+                
+                @if($item->tanda_tangan_pegawai && $item->tanda_tangan_pegawai != '')
+                    {{-- Display existing signature as image --}}
+                    <div class="existing-signature-display" style="border:2px solid #ddd; border-radius:8px; width:100%; background:#f8f9fa; padding:20px; text-align:center;">
+                        <img src="{{ $item->tanda_tangan_pegawai }}" alt="Tanda Tangan" style="max-width:100%; height:auto; max-height:250px;">
+                    </div>
+                    <input type="hidden" name="tanda_tangan_pegawai" value="{{ $item->tanda_tangan_pegawai }}">
+                    <p class="text-muted small mt-2 mb-0">
+                        <i class="ti ti-info-circle me-1"></i>
+                        Tanda tangan sudah tersimpan. Tutup modal jika tidak ingin mengubah.
+                    </p>
+                @else
+                    {{-- Signature pad for new signature --}}
+                    <div class="signature-wrapper" style="border:2px solid #ddd; border-radius:8px; width:100%; background:#f8f9fa; position:relative; overflow:hidden;">
+                        <canvas 
+                            id="tanda-tangan-pad-{{ $item->id }}" 
+                            class="signature-canvas"
+                            data-input-id="tanda_tangan_pegawai_{{ $item->id }}"
+                            data-signature-value="{{ old('tanda_tangan_pegawai', $item->tanda_tangan_pegawai ?? '') }}"
+                            style="width:100%; height:250px; display:block; touch-action: none; cursor:crosshair;">
+                        </canvas>
+                        <input 
+                            type="hidden" 
+                            name="tanda_tangan_pegawai" 
+                            id="tanda_tangan_pegawai_{{ $item->id }}" 
+                            value="{{ old('tanda_tangan_pegawai', $item->tanda_tangan_pegawai ?? '') }}"
+                            required
+                        >
+                    </div>
+                    
+                    <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
+                        <i class="ti ti-refresh me-1"></i> Tanda Tangan Ulang
+                    </button>
+                @endif
+            </div>
+        </x-modal>
 
         {{-- Modal QR Code --}}
         <x-modal
