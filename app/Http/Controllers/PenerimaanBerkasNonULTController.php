@@ -221,7 +221,7 @@ class PenerimaanBerkasNonULTController extends Controller
             'nama_pengirim' => 'required|max:255',
             'tanggal_surat_masuk' => 'required|date',
             'asal_pengirim' => 'required|max:255',
-            'nama_berkas' => 'required|max:255',
+            'nama_berkas' => 'max:255',
             'tanda_tangan' => 'required',
         ], [
             'nama_penerima.required' => 'Nama penerima wajib diisi.',
@@ -232,7 +232,6 @@ class PenerimaanBerkasNonULTController extends Controller
             'tanggal_surat_masuk.required' => 'Tanggal masuk wajib diisi.',
             'asal_pengirim.required' => 'Asal pengirim wajib diisi.',
             'asal_pengirim.max' => 'Asal pengirim tidak boleh lebih dari 255 karakter.',
-            'nama_berkas.required' => 'Nama berkas wajib diisi.',
             'nama_berkas.max' => 'Nama berkas tidak boleh lebih dari 255 karakter.',
             'tanda_tangan.required' => 'Tanda tangan wajib diisi.',
         ]);
@@ -244,7 +243,6 @@ class PenerimaanBerkasNonULTController extends Controller
     public function update(Request $request, string $id): RedirectResponse
     {
         $berkasNonULT = PenerimaanBerkasNonULT::findOrFail($id);
-
         $validated = $this->validateBerkasData($request);
 
         $berkasNonULT->update([
@@ -253,7 +251,7 @@ class PenerimaanBerkasNonULTController extends Controller
             'nama_pengirim' => $validated['nama_pengirim'],
             'tanggal_surat_masuk' => $validated['tanggal_surat_masuk'],
             'asal_pengirim' => $validated['asal_pengirim'],
-            'nama_berkas' => $validated['nama_berkas'],
+            'nama_berkas' => auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult') ? $validated['nama_berkas'] : null,
             'tanda_tangan' => $validated['tanda_tangan'],
         ]);
 
