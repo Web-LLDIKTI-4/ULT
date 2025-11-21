@@ -49,8 +49,9 @@
     <script src="https://code.jquery.com/jquery-3.7.1.min.js" integrity="sha256-/JqT3SQfawRcv/BIHPThkBvs0OEvtFFmqPF/lYI/Cxo=" crossorigin="anonymous"></script>
 
     {{-- DataTables (Bootstrap 5) + Responsive (no jQuery in bundle to avoid duplication) --}}
-    <link href="https://cdn.datatables.net/v/bs5/dt-2.3.4/r-3.0.3/datatables.min.css" rel="stylesheet" crossorigin="anonymous">
-    <script src="https://cdn.datatables.net/v/bs5/dt-2.3.4/r-3.0.3/datatables.min.js" crossorigin="anonymous"></script>
+    {{-- <link href="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.5/r-3.0.7/datatables.min.css" rel="stylesheet" integrity="sha384-rUWwIqRYahLK5LS9hRqkWRjiLXzD6uGvygB3GL9mkJUbZLiaQ/LjwJSIPdRvRxMg" crossorigin="anonymous"> --}}
+    <script src="https://cdn.datatables.net/v/bs5/jq-3.7.0/dt-2.3.5/r-3.0.7/datatables.min.js" integrity="sha384-UQIXFOPIlry1+SlGXOX6V7EcyD/PJvmB0PRI1N+ngQe/ElyfwztODOSe915lGjwl" crossorigin="anonymous"></script>
+
 
     @vite(['resources/js/app.js'])
 </head>
