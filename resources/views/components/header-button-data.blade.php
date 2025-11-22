@@ -5,7 +5,6 @@
     'import_route' => 'dashboard.index',
     'title' => 'Data',
     'accept' => '.xlsx,.zip',
-    'label' => 'Pilih file Excel/ZIP',
     'template' => '',
     'template_zip' => null,
     'export_route' => 'dashboard.index',
@@ -42,18 +41,49 @@
                     >
                     <i class="ti ti-file-import"></i> Import
                 </x-button>
-            @endif
-            
-            @if ($is_export)
-                <x-modal-file-import 
+
+                <x-modal 
                     action="{{ route($import_route) }}" 
                     id="modalFileImport" 
                     title="{{ $title }}" 
-                    accept="{{ $accept }}" 
-                    label="{{ $label }}"
-                    template_link="{{ asset('templates/' . $template) }}"
-                    template_link_zip="{{ $template_zip ? asset('templates/' . $template_zip) : null }}"
-                />
+                    :isImport="true"
+                >
+                    <div class="d-flex flex-column gap-2 mb-3">
+                        <label for="fileImportInput" class="form-label">Masukkan file {{ $accept }}<span class="text-danger">*</span></label>
+                        <input type="file" name="file" id="fileImportInput" class="form-control @error('file') is-invalid @enderror" accept="{{ $accept }}" required>
+                        @error('file')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                        <div class="progress" id="progress" style="display: none;">
+                            <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 0%">0%</div>
+                        </div>
+                        <div id="importErrorBox" class="alert alert-danger d-none mt-2" style="max-height: 300px; overflow-y: auto;">
+                            <div class="d-flex align-items-start">
+                                <i class="ti ti-alert-circle fs-5 me-2 flex-shrink-0"></i>
+                                <div class="flex-grow-1" id="importErrorContent"></div>
+                            </div>
+                        </div>
+                        <span>
+                            Untuk mengimpor data, pastikan value data sesuai dan tidak salah, pastikan file yang diunggah sesuai dengan format yang telah ditentukan.
+                            <br />
+                            <span class="text-danger">Jika ada kesalahan selama upload, terdapat ketidakcocokan dengan data.</span>
+                            <br>
+                            @if($template_zip)
+                                <a href="{{ asset('templates/' . $template_zip) }}" class="btn btn-outline-primary p-2 mt-3" download>
+                                    <i class="ti ti-file-download me-2"></i>
+                                    Download ZIP
+                                </a>
+                            @endif
+                            <a href="{{ asset('templates/' . $template) }}" class="btn btn-outline-primary p-2 mt-3" download>
+                                <i class="ti ti-file-download me-2"></i>
+                                Download Format Excel
+                            </a>
+                        </span>
+                    </div>
+                </x-modal>
+            @endif
+            
+            @if ($is_export)
                 <x-export-button 
                     tableId="{{ $table_id }}"
                     exportUrl="{{ route($export_route) }}"

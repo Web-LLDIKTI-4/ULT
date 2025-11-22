@@ -4,17 +4,16 @@
     <x-alert />
     <div class="card p-3">
         <x-header-button-data 
+            title="Import Data Layanan ULT"
             :is_import="true"
             :is_export="true"
             :create_route="'ult.create'" 
             :import_route="'ult.import'" 
-            title="Import Data Layanan ULT"
+            :export_route="'ult.export'" 
             accept=".xlsx,.zip"
-            label="Pilih file Excel/ZIP"
             :template="'template_layanan-ult.xlsx'"
             :template_zip="'template_layanan-ult.zip'"
             table_id="ultTable"
-            :export_route="'ult.export'" 
             :mapping_data="[
                 'jenis_layanan' => [
                     'collection' => $jenis_layanan,
@@ -93,7 +92,7 @@
                         <td>{{ $item->jenis_layanan->nama_layanan }}</td>
                         <td>{{ $item->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ') }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
-                        <td class="text-left text-md-center">
+                        <td>
                             @if($item->dokumen === 'YA')
                                 @if (strtolower(str_replace(' ', '-', $item->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar')
                                     <x-button 

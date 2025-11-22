@@ -4,15 +4,15 @@
     <x-alert />
     <div class="card p-3">
         <x-header-button-data 
-            :create_route="'jadwal-kegiatan-pimpinan.create'" 
-            table_id="jadwalKegiatanPimpinanTable"
-            accessName="manage-jadwal-kegiatan-pimpinan"
+            title="Import Jadwal Kegiatan Pimpinan"
             :is_import="true"
             :is_export="true"
+            template="template-jadwal-kegiatan-pimpinan.xlsx"
+            :create_route="'jadwal-kegiatan-pimpinan.create'" 
             :import_route="'jadwal-kegiatan-pimpinan.import'"
             :export_route="'jadwal-kegiatan-pimpinan.export'"
-            title="Jadwal Kegiatan Pimpinan"
-            template="template-jadwal-kegiatan-pimpinan.xlsx"
+            table_id="jadwalKegiatanPimpinanTable"
+            accessName="manage-jadwal-kegiatan-pimpinan"
         />
 
         {{-- Datatable --}}

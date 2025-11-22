@@ -4,7 +4,7 @@
     <x-alert />
     <div class="card p-3">
         <x-header-button-data 
-            title="Rekapitulasi Audiensi"
+            title="Import Rekapitulasi Audiensi"
             :is_import="true"
             :is_export="true"
             accept=".xlsx"

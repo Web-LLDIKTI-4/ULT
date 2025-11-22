@@ -198,7 +198,7 @@
                     @foreach($data as $index => $item)
                         <tr>
                             @foreach($columns as $column)
-                                <td class="{{ $column['class'] ?? 'text-center' }}">
+                                <td class="{{ $column['class']}}">
                                     @if(isset($column['view']))
                                         @include($column['view'], [
                                             'item' => $item, 
@@ -399,10 +399,9 @@ $(function() {
                     }
 
                     return (
-                        '<div class="row mb-2">' +
-                            '<div class="col-4 text-muted fw-semibold">' + col.title + '</div>' +
-                            '<div class="col-1 text-center px-1">:</div>' +
-                            '<div class="col-7 ps-2">' + value + '</div>' +
+                        '<div class="d-flex flex-column mb-3">' +
+                            '<div class="fw-semibold">' + col.title + '</div>' +
+                            '<div class="text-start">' + value + '</div>' +
                         '</div>'
                     );
                 }).join('');
