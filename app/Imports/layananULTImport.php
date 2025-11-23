@@ -57,20 +57,20 @@ class layananULTImport extends BaseImport
         $deskripsiLayanan = $this->colString($row, ['deskripsi_layanan', 'deskripsi-layanan', 'Deskripsi Layanan']);
 
         // Status and descriptions
-        $statusPengName = $this->colString($row, ['status_pengaduan', 'status-pengaduan', 'Status Pengaduan']);
+        $statusPengName = $this->colString($row, ['status_layanan_informasi', 'status-layanan-informasi', 'Status Layanan Informasi']);
         $statusTLName = $this->colString($row, ['status_tindak_lanjut', 'status-tindak-lanjut', 'Status Tindak Lanjut']);
-        $deskripsiPeng = $this->colString($row, ['deskripsi_pengaduan', 'deskripsi-pengaduan', 'Deskripsi Pengaduan']);
+        $deskripsiPeng = $this->colString($row, ['deskripsi_layanan_informasi', 'deskripsi-layanan-informasi', 'Deskripsi Layanan Informasi']);
         $deskripsiTL = $this->colString($row, ['deskripsi_tindak_lanjut', 'deskripsi-tindak-lanjut', 'Deskripsi Tindak Lanjut']);
 
         // Dates
         $tanggalMasukRaw = $this->col($row, ['tanggal', 'Tanggal', 'tanggal_masuk', 'tanggal-masuk']);
-        $tglPenyelesaianRaw = $this->col($row, ['tanggal_penyelesaian_pengaduan', 'tanggal-penyelesaian-pengaduan', 'Tanggal Penyelesaian Pengaduan']);
+        $tglPenyelesaianRaw = $this->col($row, ['tanggal_penyelesaian_layanan_informasi', 'tanggal-penyelesaian-layanan-informasi', 'Tanggal Penyelesaian Layanan Informasi']);
 
         // Files
         $fileListRaw = $this->colString($row, [
-            'file_penyelesaian_pengaduan',
-            'file-penyelesaian-pengaduan',
-            'File Penyelesaian Pengaduan',
+            'file_penyelesaian_layanan_informasi',
+            'file-penyelesaian-layanan-informasi',
+            'File Penyelesaian Layanan Informasi',
             'daftar_nama_file_bukti',
             'daftar-nama-file-bukti',
         ]);
@@ -206,13 +206,13 @@ class layananULTImport extends BaseImport
             if (! empty($fileList)) {
                 $processed = $this->processFileList(
                     $fileList,
-                    'dokumen-penyelesaian-pengaduan',
-                    'dokumen-penyelesaian-pengaduan'
+                    'dokumen-penyelesaian-layanan-informasi',
+                    'dokumen_penyelesaian_layanan_informasi'
                 );
 
                 // Report not found files as warnings
                 foreach ($processed['notFound'] as $notFoundFile) {
-                    $this->addError("File '{$notFoundFile}' tidak ditemukan");
+                    $this->addError("File Penyelesaian '{$notFoundFile}' tidak ditemukan");
                 }
 
                 // Create file records for found files

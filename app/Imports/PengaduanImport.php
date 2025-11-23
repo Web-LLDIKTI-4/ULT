@@ -154,8 +154,8 @@ class PengaduanImport extends BaseImport
             if (! empty($fileList)) {
                 $processed = $this->processFileList(
                     $fileList,
-                    'dokumen-penyelesaian-pengaduan',
-                    'dokumen_penyelesaian_pengaduan'
+                    'dokumen-penyelesaian-layanan-informasi',
+                    'dokumen_penyelesaian_layanan_informasi'
                 );
 
                 // Report not found files as warnings (don't stop import)

@@ -198,7 +198,7 @@
                     @foreach($data as $index => $item)
                         <tr>
                             @foreach($columns as $column)
-                                <td class="{{ $column['class']}}">
+                                <td class="{{ $column['class'] ?? 'text-center' }}">
                                     @if(isset($column['view']))
                                         @include($column['view'], [
                                             'item' => $item, 

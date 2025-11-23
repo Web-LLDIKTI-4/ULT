@@ -54,10 +54,10 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             'Nama Tamu',
             'Asal Tamu',
             'Deskripsi Layanan',
-            'Status Pengaduan',
-            'Tanggal Penyelesaian Pengaduan',
-            'Deskripsi Pengaduan',
-            'File Penyelesaian Pengaduan',
+            'Status Layanan Informasi',
+            'Tanggal Penyelesaian Layanan Informasi',
+            'Deskripsi Layanan Informasi',
+            'File Penyelesaian Layanan Informasi',
             'Status Tindak Lanjut',
             'Deskripsi Tindak Lanjut',
             'Ajukan Berkas',
@@ -83,13 +83,13 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
 
         // Filter berdasarkan IDs jika ada (data yang visible di tabel setelah filter)
         if (! empty($this->filters['ids'])) {
-            $ids = is_string($this->filters['ids']) 
-                ? explode(',', $this->filters['ids']) 
+            $ids = is_string($this->filters['ids'])
+                ? explode(',', $this->filters['ids'])
                 : $this->filters['ids'];
             $query->whereIn('id', $ids);
         } else {
             // Jika tidak ada filter IDs, gunakan filter individual
-            
+
             // Filter by jenis layanan
             if (! empty($this->filters['jenislayananid'])) {
                 $query->where('jenislayananid', $this->filters['jenislayananid']);
@@ -189,8 +189,6 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
 
     /**
      * Register events for additional worksheet formatting
-     *
-     * @return array
      */
     public function registerEvents(): array
     {
