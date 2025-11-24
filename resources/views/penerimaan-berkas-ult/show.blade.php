@@ -179,7 +179,7 @@
                                 <div class="step-badge badge bg-success mb-2">
                                     <i class="ti ti-check"></i> Selesai
                                 </div>
-                                <h6 class="fw-bold mb-2">Berkas Diterima ULT</h6>
+                                <h6 class="fw-bold mb-2">Berkas Diterima Petugas ULT <br /> {{ $penerimaanBerkasULT->user->name ?? '-' }}</h6>
                                 <small class="text-muted d-block">
                                     <i class="ti ti-calendar me-1"></i>
                                     {{ \Carbon\Carbon::parse($penerimaanBerkasULT->created_at)->translatedFormat('d M Y') }}
@@ -215,7 +215,7 @@
                                     <div class="step-badge badge bg-success mb-2">
                                         <i class="ti ti-check"></i> Selesai
                                     </div>
-                                    <h6 class="fw-bold mb-2">Berkas Diterima Oleh <br /> {{ $penerimaanBerkasULT->nama_penerima_berkas ?? '-' }}</h6>
+                                    <h6 class="fw-bold mb-2">Berkas Diterima Oleh <br /> Operator Persuratan ULT</h6>
                                     <small class="text-muted d-block">
                                         <i class="ti ti-calendar me-1"></i>
                                         {{ \Carbon\Carbon::parse($penerimaanBerkasULT->tanggal_diterima)->translatedFormat('d M Y') }}
@@ -228,7 +228,7 @@
                                     <div class="step-badge badge bg-secondary mb-2">
                                         <i class="ti ti-clock"></i> Menunggu
                                     </div>
-                                    <h6 class="fw-bold mb-2 text-muted">Penerima Berkas</h6>
+                                    <h6 class="fw-bold mb-2 text-muted">Operator Persuratan ULT</h6>
                                     <small class="text-muted d-block">Belum diterima</small>
                                 @endif
                             </div>
@@ -275,8 +275,8 @@
                                     <div class="step-badge badge bg-secondary mb-2">
                                         <i class="ti ti-clock"></i> Menunggu
                                     </div>
-                                    <h6 class="fw-bold mb-2 text-muted">Penerima Berkas</h6>
-                                    <small class="text-muted d-block">Belum ditandatangani</small>
+                                    <h6 class="fw-bold mb-2 text-muted">Tujuan Penerima</h6>
+                                    <small class="text-muted d-block">Belum Diterima dan Ditandatangani YBS</small>
                                 @endif
                             </div>
                         </div>
