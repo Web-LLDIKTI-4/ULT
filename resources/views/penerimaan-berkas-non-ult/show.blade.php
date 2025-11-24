@@ -178,7 +178,7 @@
                                 <div class="step-badge badge bg-success mb-2">
                                     <i class="ti ti-check"></i> Selesai
                                 </div>
-                                <h6 class="fw-bold mb-2">Berkas Diterima Oleh <br /> {{ $berkasNonULT->namaPenerimaBerkas->nama_penerima ?? '-' }}</h6>
+                                <h6 class="fw-bold mb-2">Berkas Diterima Oleh <br /> {{ $berkasNonULT->nama_penerima_berkas ?? '-' }}</h6>
                                 <small class="text-muted d-block">
                                     <i class="ti ti-calendar me-1"></i>
                                     {{ \Carbon\Carbon::parse($berkasNonULT->created_at)->translatedFormat('d M Y') }}
@@ -214,7 +214,7 @@
                                     <div class="step-badge badge bg-success mb-2">
                                         <i class="ti ti-check"></i> Selesai
                                     </div>
-                                    <h6 class="fw-bold mb-2">Berkas Diterima Oleh <br /> {{ $berkasNonULT->tujuanPenerimaBerkas->tujuan_penerima }}</h6>
+                                    <h6 class="fw-bold mb-2">Berkas Diterima Oleh <br /> {{ $berkasNonULT->nama_penerima_berkas ?? '-' }}</h6>
                                     <small class="text-muted d-block">
                                         <i class="ti ti-calendar me-1"></i>
                                         {{ \Carbon\Carbon::parse($berkasNonULT->tanggal_diterima)->translatedFormat('d M Y') }}
@@ -257,7 +257,7 @@
                                     <div class="step-badge badge bg-success mb-2">
                                         <i class="ti ti-check"></i> Selesai
                                     </div>
-                                    <h6 class="fw-bold mb-2">Telah Ditandatangani Oleh <br /> {{ $berkasNonULT->tujuanPenerimaBerkas->tujuan_penerima }}</h6>
+                                    <h6 class="fw-bold mb-2">Telah Ditandatangani Oleh <br /> {{ $berkasNonULT->nama_penerima_berkas ?? '-' }}</h6>
                                     @if($berkasNonULT->tanggal_diterima_pegawai)
                                         <small class="text-muted d-block">
                                             <i class="ti ti-calendar me-1"></i>
