@@ -258,7 +258,7 @@
                                     <div class="step-badge badge bg-success mb-2">
                                         <i class="ti ti-check"></i> Selesai
                                     </div>
-                                    <h6 class="fw-bold mb-2">Telah Ditandatangani Oleh <br /> {{ $penerimaanBerkasULT->nama_penerima_berkas ?? '-' }}</h6>
+                                    <h6 class="fw-bold mb-2">Diterima dan Ditandatangani Oleh <br /> {{ $penerimaanBerkasULT->nama_penerima_berkas ?? '-' }}</h6>
                                     @if($penerimaanBerkasULT->tanggal_diterima_pegawai)
                                         <small class="text-muted d-block">
                                             <i class="ti ti-calendar me-1"></i>
