@@ -7,8 +7,11 @@
         </div>
         <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
     </div>
-    @if (session('play_audio') === true)
-        <audio id="success-audio" src="{{ asset('sounds/queue.mp3') }}" autoplay></audio>
+    @if (session('play_audio_called_queue') === true)
+        <audio id="success-audio" src="{{ asset('sounds/called_queue.mp3') }}" autoplay></audio>
+    @endif
+    @if (session('play_audio_finish_queue') === true)
+        <audio id="success-audio" src="{{ asset('sounds/finish_queue.mp3') }}" autoplay></audio>
     @endif
 @endif
 
