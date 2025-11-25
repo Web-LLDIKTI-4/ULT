@@ -7,6 +7,9 @@
         </div>
         <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
     </div>
+    @if (session('play_audio') === true)
+        <audio id="success-audio" src="{{ asset('sounds/queue.mp3') }}" autoplay></audio>
+    @endif
 @endif
 
 {{-- Error Alert (single message) --}}

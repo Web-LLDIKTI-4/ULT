@@ -259,7 +259,9 @@ class LoketController extends Controller
                 }
             }
 
-            return back()->with('success', 'Antrian berhasil dipanggil.');
+            return back()
+                ->with('success', 'Antrian berhasil dipanggil.')
+                ->with('play_audio', true);
         }
 
         return back()->with('error', 'Tidak ada antrian yang dapat dipanggil.');
@@ -303,7 +305,9 @@ class LoketController extends Controller
                 }
             }
 
-            return back()->with('success', 'Antrian telah diselesaikan.');
+            // Membunyikan audio (frontend)
+            return back()
+                ->with('success', 'Antrian telah diselesaikan.');
         }
 
         return back()->with('error', 'Tidak ada antrian yang sedang dilayani.');
