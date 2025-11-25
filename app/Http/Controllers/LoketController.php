@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
 use App\Services\ProductionApiClient;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 
 class LoketController extends Controller
@@ -12,7 +12,7 @@ class LoketController extends Controller
 
     public function __construct()
     {
-        $this->productionApi = new ProductionApiClient();
+        $this->productionApi = new ProductionApiClient;
     }
 
     public function index(Request $request)
@@ -21,21 +21,21 @@ class LoketController extends Controller
             $lokets = \App\Models\Counter::with([
                 'user',
                 'queues' => function ($query) {
-                $query->whereDate('created_at', now()->toDateString())
-                    ->orderBy('id', 'asc');
-                }
+                    $query->whereDate('created_at', now()->toDateString())
+                        ->orderBy('id', 'asc');
+                },
             ])
-            ->get();
+                ->get();
         } else {
             $lokets = \App\Models\Counter::with([
                 'user',
                 'queues' => function ($query) {
-                $query->whereDate('created_at', now()->toDateString())
-                    ->orderBy('id', 'asc');
-                }
+                    $query->whereDate('created_at', now()->toDateString())
+                        ->orderBy('id', 'asc');
+                },
             ])
-            ->where('userid', auth()->id())
-            ->get();
+                ->where('userid', auth()->id())
+                ->get();
         }
 
         // Coba ambil data tambahan dari production via API
@@ -43,19 +43,19 @@ class LoketController extends Controller
             try {
                 $productionQueues = $this->productionApi->getQueues(now()->toDateString());
 
-                if (!empty($productionQueues)) {
+                if (! empty($productionQueues)) {
                     // Merge queue dari production ke loket
                     foreach ($lokets as $loket) {
                         $localQueueNumbers = $loket->queues->pluck('number')->toArray();
-                        
-                        $additionalQueues = collect($productionQueues)->filter(function($queue) use ($localQueueNumbers, $loket) {
-                            return $queue['counterid'] == $loket->id && !in_array($queue['number'], $localQueueNumbers);
+
+                        $additionalQueues = collect($productionQueues)->filter(function ($queue) use ($localQueueNumbers, $loket) {
+                            return $queue['counterid'] == $loket->id && ! in_array($queue['number'], $localQueueNumbers);
                         });
 
                         if ($additionalQueues->isNotEmpty()) {
                             // Convert array to Queue model instances untuk compatibility
-                            $additionalQueues = $additionalQueues->map(function($q) {
-                                $queueModel = new \App\Models\Queue();
+                            $additionalQueues = $additionalQueues->map(function ($q) {
+                                $queueModel = new \App\Models\Queue;
                                 $queueModel->id = $q['id'];
                                 $queueModel->number = $q['number'];
                                 $queueModel->counterid = $q['counterid'];
@@ -66,6 +66,7 @@ class LoketController extends Controller
                                 $queueModel->created_at = $q['created_at'];
                                 $queueModel->updated_at = $q['updated_at'];
                                 $queueModel->exists = true; // Mark as existing record
+
                                 return $queueModel;
                             });
                             // Merge dengan queues yang ada
@@ -74,7 +75,7 @@ class LoketController extends Controller
                     }
                 }
             } catch (\Exception $e) {
-                Log::warning('Failed to fetch production queues for loket: ' . $e->getMessage());
+                Log::warning('Failed to fetch production queues for loket: '.$e->getMessage());
             }
         }
 
@@ -90,7 +91,8 @@ class LoketController extends Controller
 
     public function create()
     {
-        $operators = \App\Models\User::where('roleid', 4)->get();
+        $operators = \App\Models\User::where('roleid', 4)->orderBy('name')->get();
+
         return view('antrian.loket.create', compact('operators'));
     }
 
@@ -125,8 +127,9 @@ class LoketController extends Controller
 
     public function edit($id)
     {
-        $operators = \App\Models\User::where('roleid', 5)->get();
+        $operators = \App\Models\User::where('roleid', 4)->orderBy('name')->get();
         $loket = \App\Models\Counter::findOrFail($id);
+
         return view('antrian.loket.edit', compact('loket', 'operators'));
     }
 
@@ -146,7 +149,7 @@ class LoketController extends Controller
         ]);
 
         $loket = \App\Models\Counter::findOrFail($id);
-        
+
         // Cek apakah operator sudah memiliki loket lain (kecuali loket yang sedang diedit)
         $hasLoket = \App\Models\Counter::where('userid', $request->userid)
             ->where('id', '!=', $id)
@@ -184,10 +187,10 @@ class LoketController extends Controller
             ->first();
 
         // Jika tidak ada di local, coba cek dari PRODUCTION
-        if (!$antrian && $this->productionApi->isEnabled()) {
+        if (! $antrian && $this->productionApi->isEnabled()) {
             try {
                 $productionQueues = $this->productionApi->getQueues(now()->toDateString());
-                
+
                 // Filter: hanya yang counterid=null dan status=waiting
                 $availableQueue = collect($productionQueues)
                     ->where('counterid', null)
@@ -214,14 +217,14 @@ class LoketController extends Controller
 
                     Log::info('✅ Called queue from production', [
                         'number' => $antrian->number,
-                        'counter' => $loket->name
+                        'counter' => $loket->name,
                     ]);
 
                     return back()->with('success', 'Antrian berhasil dipanggil (dari production).');
                 }
             } catch (\Exception $e) {
                 Log::error('Failed to call queue from production', [
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
             }
         }
@@ -243,15 +246,15 @@ class LoketController extends Controller
                         now()->format('Y-m-d H:i:s'),
                         null
                     );
-                    
+
                     Log::info('✅ Called queue and synced to production', [
                         'number' => $antrian->number,
-                        'counter' => $loket->name
+                        'counter' => $loket->name,
                     ]);
                 } catch (\Exception $e) {
                     Log::warning('Queue called locally but failed to sync to production', [
                         'number' => $antrian->number,
-                        'error' => $e->getMessage()
+                        'error' => $e->getMessage(),
                     ]);
                 }
             }
@@ -262,7 +265,7 @@ class LoketController extends Controller
         return back()->with('error', 'Tidak ada antrian yang dapat dipanggil.');
     }
 
-    public function finish ($id)
+    public function finish($id)
     {
         $loket = \App\Models\Counter::findOrFail($id);
 
@@ -287,19 +290,19 @@ class LoketController extends Controller
                         null,
                         now()->format('Y-m-d H:i:s')
                     );
-                    
+
                     Log::info('✅ Finished queue and synced to production', [
                         'number' => $antrian->number,
-                        'counter' => $loket->name
+                        'counter' => $loket->name,
                     ]);
                 } catch (\Exception $e) {
                     Log::warning('Queue finished locally but failed to sync to production', [
                         'number' => $antrian->number,
-                        'error' => $e->getMessage()
+                        'error' => $e->getMessage(),
                     ]);
                 }
             }
-            
+
             return back()->with('success', 'Antrian telah diselesaikan.');
         }
 
