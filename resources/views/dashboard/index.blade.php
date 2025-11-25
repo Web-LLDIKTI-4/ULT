@@ -24,7 +24,7 @@
         <div class="chart-card">
             <div class="chart-card-title">
                 <i class="ti ti-category"></i>
-                <span>Klasifikasi Layanan</span>
+                <span>Klasifikasi Layanan dari Data Layanan Tamu</span>
             </div>
             <div id="chart-bar-klasifikasi-layanan-ult" class="chart-container"></div>
         </div>
@@ -97,7 +97,7 @@
         <div class="chart-card">
             <div class="chart-card-title">
                 <i class="ti ti-category"></i>
-                <span>Klasifikasi Layanan</span>
+                <span>Klasifikasi Layanan dari Data Layanan Informasi</span>
             </div>
             <div id="chart-bar-klasifikasi-layanan-pengaduan" class="chart-container"></div>
         </div>
