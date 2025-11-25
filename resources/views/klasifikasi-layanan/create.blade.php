@@ -16,7 +16,7 @@
             </div>
             
             {{-- Button --}}
-            <x-button-control-form backUrl="{{ route('klasifikasi-layanan.index') }}"
+            <x-button-control-form backUrl="{{ route('klasifikasi-layanan.index') }}" />
         </form>
     </div>
 </x-app>

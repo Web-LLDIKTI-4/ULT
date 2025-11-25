@@ -2,7 +2,7 @@
     <x-slot:title>Edit Data</x-slot:title>
                 
     <x-alert />
-    @if ($errors->any())
+    {{-- @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
             <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
             <div>
@@ -15,7 +15,10 @@
             </div>
             <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
         </div>
-    @endif
+    @endif --}}
+    @php
+        $isOpPersuratan = empty($berkasNonULT->nama_berkas) && auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult')
+    @endphp
     <div class="card p-3">
         <form action="{{ route('penerimaan-berkas-non-ult.update', $berkasNonULT->id) }}" method="POST" enctype="multipart/form-data" class="d-flex flex-column gap-4">
             @csrf
@@ -25,7 +28,7 @@
             <div class="d-flex flex-column flex-md-row gap-3 mt-3">
                 <div class="col">
                     <label for="nama_penerima" class="form-label">Nama Penerima <span class="text-danger">*</span></label>
-                    <select class="form-select select2-single @error('nama_penerima') is-invalid @enderror" id="nama_penerima" name="nama_penerima" >
+                    <select class="form-select @error('nama_penerima') is-invalid @enderror @if($isOpPersuratan) bg-light @else select2-single @endif" id="nama_penerima" name="nama_penerima" @if($isOpPersuratan) style="pointer-events:none;" @endif>
                         <option value="">-- Pilih Nama Penerima --</option>
                         @foreach($namaPenerimaBerkas as $item)
                             <option value="{{ $item->id }}" {{ old('nama_penerima', $berkasNonULT->namapenerimaid) == $item->id ? 'selected' : '' }}>
@@ -39,7 +42,7 @@
                 </div>
                 <div class="col">
                     <label for="tanggal_surat_masuk" class="form-label">Tanggal Surat Masuk <span class="text-danger">*</span></label>
-                    <input type="datetime-local" class="form-control @error('tanggal_surat_masuk') is-invalid @enderror" id="tanggal_surat_masuk" name="tanggal_surat_masuk" placeholder="Masukkan tanggal masuk" value="{{ old('tanggal_surat_masuk', $berkasNonULT->tanggal_surat_masuk) }}">
+                    <input type="datetime-local" class="form-control @error('tanggal_surat_masuk') is-invalid @enderror @if($isOpPersuratan) bg-light @endif" id="tanggal_surat_masuk" name="tanggal_surat_masuk" placeholder="Masukkan tanggal masuk" value="{{ old('tanggal_surat_masuk', $berkasNonULT->tanggal_surat_masuk) }}" @if($isOpPersuratan) readonly @endif />
                     @error('tanggal_surat_masuk')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -48,14 +51,14 @@
             <div class="d-flex flex-column flex-md-row gap-3 mt-3">
                 <div class="col">
                     <label for="nama_pengirim" class="form-label">Nama Pengirim <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control @error('nama_pengirim') is-invalid @enderror" id="nama_pengirim" name="nama_pengirim" placeholder="Masukkan nama lengkap" value="{{ old('nama_pengirim', $berkasNonULT->nama_pengirim) }}">
+                    <input type="text" class="form-control @error('nama_pengirim') is-invalid @enderror @if($isOpPersuratan) bg-light @endif" id="nama_pengirim" name="nama_pengirim" placeholder="Masukkan nama lengkap" value="{{ old('nama_pengirim', $berkasNonULT->nama_pengirim) }}" @if($isOpPersuratan) readonly @endif />
                     @error('nama_pengirim')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
                 <div class="col">
                     <label for="tujuan_penerima" class="form-label">Tujuan Penerima <span class="text-danger">*</span></label>
-                    <select class="form-select select2-single @error('tujuan_penerima') is-invalid @enderror" id="tujuan_penerima" name="tujuan_penerima" >
+                    <select class="form-select @error('tujuan_penerima') is-invalid @enderror @if($isOpPersuratan) bg-light @else select2-single @endif" id="tujuan_penerima" name="tujuan_penerima" @if($isOpPersuratan) style="pointer-events:none;" @endif>
                         <option value="">-- Pilih Tujuan Penerima --</option>
                         @foreach($tujuanPenerimaBerkas as $item)
                             <option value="{{ $item->id }}" {{ old('tujuan_penerima', $berkasNonULT->tujuanpenerimaid) == $item->id ? 'selected' : '' }}>
@@ -71,7 +74,7 @@
 
             <div>
                 <label for="asal_pengirim" class="form-label">Asal Pengirim <span class="text-danger">*</span></label>
-                <input type="text" class="form-control @error('asal_pengirim') is-invalid @enderror" id="asal_pengirim" name="asal_pengirim" placeholder="Masukkan Asal Pengirim" value="{{ old('asal_pengirim', $berkasNonULT->asal_pengirim) }}">
+                <input type="text" class="form-control @error('asal_pengirim') is-invalid @enderror @if($isOpPersuratan) bg-light @endif" id="asal_pengirim" name="asal_pengirim" placeholder="Masukkan Asal Pengirim" value="{{ old('asal_pengirim', $berkasNonULT->asal_pengirim) }}" />
                 @error('asal_pengirim')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
@@ -80,7 +83,7 @@
             @if (empty($berkasNonULT->nama_berkas) && auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult'))
                 <div>
                     <label for="nama_berkas" class="form-label">Nama Berkas <span class="text-danger">*</span></label>
-                    <input type="text" class="form-control @error('nama_berkas') is-invalid @enderror" id="nama_berkas" name="nama_berkas" placeholder="Masukkan Nama Berkas" value="{{ old('nama_berkas', $berkasNonULT->nama_berkas) }}">
+                    <input type="text" class="form-control @error('nama_berkas') is-invalid @enderror" id="nama_berkas" name="nama_berkas" placeholder="Masukkan Nama Berkas" value="{{ old('nama_berkas', $berkasNonULT->nama_berkas) }}" required />
                     @error('nama_berkas')
                         <div class="invalid-feedback">{{ $message }}</div>
                     @enderror
@@ -99,11 +102,19 @@
                         
                         <div style="border:2px solid #ddd; border-radius:8px; width:100%; height:300px; background:#f8f9fa; position:relative; cursor:crosshair;">
                             <canvas id="tanda-tangan-pad" width="300" height="300" style="width:100%;height:100%; border-radius:6px; display:block; touch-action: none; cursor:crosshair; position:absolute; top:0; left:0;"></canvas>
+
+                            @if($isOpPersuratan)
+                                <canvas id="tanda-tangan-pad" width="300" height="300" style="position:absolute; top:0; left:0; width:100%; height:100%;
+                                    background:rgba(255,255,255,0.0); cursor:not-allowed;
+                                    border-radius:6px;"></canvas>
+                            @endif
                             <input type="hidden" name="tanda_tangan" id="tanda_tangan" value="{{ old('tanda_tangan', $berkasNonULT->tanda_tangan) }}">
                         </div>
-                        <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
-                            <i class="ti ti-refresh me-1"></i>Tanda Tangan Ulang
-                        </button>
+                        @if(!$isOpPersuratan)
+                            <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
+                                <i class="ti ti-refresh me-1"></i>Tanda Tangan Ulang
+                            </button>
+                        @endif
                     </div>
                 </div>
             </div>
