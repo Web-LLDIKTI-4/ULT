@@ -18,7 +18,7 @@ class SettingSeeder extends Seeder
             ['settingsid' => 1],
             [
                 'app_name' => 'Sistem Penerima Layanan Tamu',
-                'app_name_singkatan' => 'SPLT',
+                'app_name_singkatan' => 'ULT',
                 'instansi' => 'Lembaga Layanan Pendidikan Tinggi Wilayah IV',
                 'instansi_singkatan' => 'LLDIKTI WILAYAH IV',
                 'theme_color' => '#1570e8',

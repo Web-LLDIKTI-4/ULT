@@ -74,7 +74,7 @@
 
             <div>
                 <label for="asal_pengirim" class="form-label">Asal Pengirim <span class="text-danger">*</span></label>
-                <input type="text" class="form-control @error('asal_pengirim') is-invalid @enderror @if($isOpPersuratan) bg-light @endif" id="asal_pengirim" name="asal_pengirim" placeholder="Masukkan Asal Pengirim" value="{{ old('asal_pengirim', $berkasNonULT->asal_pengirim) }}" />
+                <input type="text" class="form-control @error('asal_pengirim') is-invalid @enderror @if($isOpPersuratan) bg-light @endif" id="asal_pengirim" name="asal_pengirim" placeholder="Masukkan Asal Pengirim" value="{{ old('asal_pengirim', $berkasNonULT->asal_pengirim) }}"  @if($isOpPersuratan) readonly @endif />
                 @error('asal_pengirim')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror
