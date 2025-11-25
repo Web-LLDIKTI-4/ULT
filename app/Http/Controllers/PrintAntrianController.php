@@ -190,7 +190,6 @@ class PrintAntrianController extends Controller
                     'detail' => 'Queue sudah dibuat, tapi printer gagal terkoneksi',
                 ], 500);
             }
-
         } catch (\Exception $e) {
             // General error (database, dll)
             Log::error('Queue creation failed', [

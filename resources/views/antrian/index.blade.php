@@ -31,8 +31,8 @@
                 ['title' => 'Nomor Antrian', 'priority' => 1],
                 ['title' => 'Waktu Dipanggil', 'priority' => 2],
                 ['title' => 'Waktu Selesai'],
+                ['title' => 'Waktu Cetak Antrian'],
                 ['title' => 'Status'],
-                ['title' => 'Dibuat Pada Tanggal'],
                 ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
             ]"
             :ordering="true"
@@ -47,16 +47,16 @@
                         <td>{{ $item->number }}</td>
                         <td>{{ $item->called_at ? \Carbon\Carbon::parse($item->called_at)->translatedFormat('d F Y, H:i') . ' WIB' : '' }}</td>
                         <td>{{ $item->finished_at ? \Carbon\Carbon::parse($item->finished_at)->translatedFormat('d F Y, H:i') . ' WIB' : '' }}</td>
+                        <td>{{ \Carbon\Carbon::parse($item->created_at)->translatedFormat('d F Y, H:i') }} WIB</td>
                         <td class="text-center">
                             @if($item->status === 'waiting')
-                            <span class="badge bg-warning">Menunggu</span>
+                            <span class="badge bg-warning">Sedang Menunggu</span>
                             @elseif($item->status === 'served')
-                            <span class="badge bg-info">Dipanggil</span>
+                            <span class="badge bg-info">Sedang Dipanggil</span>
                             @elseif($item->status === 'finished')
                             <span class="badge bg-primary">Selesai</span>
                             @endif
                         </td>
-                        <td>{{ \Carbon\Carbon::parse($item->created_at)->translatedFormat('d F Y, H:i') }} WIB</td>
                         <td></td>
                     </tr>
                 @endforeach
