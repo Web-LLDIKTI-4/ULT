@@ -240,7 +240,17 @@ try {
                 ],
             ]);
             break;
+        case 'settings':
+            // Fetch only the first settings row
+            $stmt = $pdo->prepare('SELECT * FROM settings LIMIT 1');
+            $stmt->execute();
+            $setting = $stmt->fetch();
 
+            echo json_encode([
+                'success' => true,
+                'data' => $setting,
+            ]);
+            break;
         default:
             throw new Exception('Invalid action: '.$action);
     }

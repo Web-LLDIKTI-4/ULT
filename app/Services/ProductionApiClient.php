@@ -375,4 +375,40 @@ class ProductionApiClient
             return null;
         }
     }
+
+    // Setting
+    // public function getSetting(string $key): ?string
+    // {
+    //     if (!$this->isEnabled()) {
+    //         return null;
+    //     }
+
+    //     try {
+    //         $response = Http::timeout(10)
+    //             ->withHeaders([
+    //                 'Authorization' => 'Bearer ' . $this->apiToken,
+    //                 'Accept' => 'application/json',
+    //             ])
+    //             ->post($this->apiUrl, [
+    //                 'action' => 'query',
+    //                 'sql' => 'SELECT value FROM settings WHERE `key` = ? LIMIT 1',
+    //                 'params' => [$key]
+    //             ]);
+
+    //         if ($response->successful()) {
+    //             $data = $response->json();
+    //             $first = !empty($data['data']) ? $data['data'][0] : null;
+    //             return $first['value'] ?? null;
+    //         }
+
+    //         return null;
+
+    //     } catch (\Exception $e) {
+    //         Log::error('Failed to get setting from production', [
+    //             'error' => $e->getMessage(),
+    //             'key' => $key
+    //         ]);
+    //         return null;
+    //     }
+    // }
 }

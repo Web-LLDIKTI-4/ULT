@@ -45,7 +45,7 @@
                         <td>{{ $item->asal_tamu }}</td>
                         <td class="text-start">{{ $item->kontak }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal_audiensi)->translatedFormat('d F Y') }}</td>
-                        <td>
+                        <td class="text-center">
                             <x-button-control-data 
                                 :item="$item"
                                 prefixRoute="rekapitulasi-audiensi"

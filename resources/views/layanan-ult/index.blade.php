@@ -92,7 +92,7 @@
                         <td>{{ $item->jenis_layanan->nama_layanan }}</td>
                         <td>{{ $item->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ') }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
-                        <td>
+                        <td class="text-start text-md-center">
                             @if($item->dokumen === 'YA')
                                 @if (strtolower(str_replace(' ', '-', $item->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar')
                                     <x-button 

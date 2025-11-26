@@ -47,7 +47,7 @@
                         <td>{{ $item->asal }}</td>
                         <td>{{ $item->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ') }}</td>
                         <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y') }}</td>
-                        <td class="text-left text-md-center">
+                        <td class="text-start text-md-center">
                             @if($item->dokumen === 'YA')
                                 <x-button 
                                     data-bs-toggle="modal"

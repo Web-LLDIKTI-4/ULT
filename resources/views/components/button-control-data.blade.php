@@ -15,7 +15,7 @@
     $itemId = $item->id ?? null;
 @endphp
 
-<div class="d-flex justify-content-start justify-content-md-center gap-2">
+<div class="d-flex gap-2">
     {{-- Tanda Tangan Pegawai Button --}}
     @php
         $showSignatureButton = $access->has_permission && 

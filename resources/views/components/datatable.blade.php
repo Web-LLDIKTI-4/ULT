@@ -399,7 +399,7 @@ $(function() {
                     }
 
                     return (
-                        '<div class="d-flex flex-column mb-3">' +
+                        '<div class="mb-3">' +
                             '<div class="fw-semibold">' + col.title + '</div>' +
                             '<div class="text-start">' + value + '</div>' +
                         '</div>'
