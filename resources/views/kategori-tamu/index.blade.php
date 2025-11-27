@@ -23,7 +23,7 @@
                 ['title' => 'No', 'orderable' => false, 'searchable' => false],
                 ['title' => 'Nama Kategori', 'priority' => 1],
                 ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
-                ['title' => '', 'orderable' => false, 'searchable' => false],
+                ['title' => '', 'style' => 'width: 30px;', 'orderable' => false, 'searchable' => false],
             ]"
             :ordering="true"
             :responsive="true"

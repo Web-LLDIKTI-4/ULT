@@ -181,6 +181,29 @@
         </div>
     @endif
 
+    {{-- DATA JADWAL KEGIATAN LLDIKTI --}}
+    @if (auth()->user()->hasPermission('manage-jadwal-kegiatan'))
+        <div class="section-divider">
+            <span class="section-divider-label">Data Jadwal Kegiatan LLDIKTI</span>
+        </div>
+
+        <div class="chart-card">
+            <div class="chart-card-title">
+                <i class="ti ti-report-analytics"></i>
+                <span>Total Jadwal Kegiatan LLDIKTI Tiap Bulan Tahun {{ date('Y') }}</span>
+            </div>
+            <div id="chart-line-total-jadwal-kegiatan-every-month-this-year" class="chart-container"></div>
+        </div>
+
+        <div class="chart-card col">
+            <div class="chart-card-title">
+                <i class="ti ti-chart-bar"></i>
+                <span>Jadwal Kegiatan By PJ Kegiatan</span>
+            </div>
+            <div id="chart-bar-jadwal-kegiatan-by-pj" class="chart-container"></div>
+        </div>
+    @endif
+
     {{-- Load Dashboard Charts JS --}}
     <script src="{{ asset('js/dashboard-charts.js') }}?v={{ filemtime(public_path('js/dashboard-charts.js')) }}"></script>
 
@@ -237,6 +260,12 @@
             // Data Penerimaan Berkas NON-ULT Charts
             @if (auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult'))
                 DashboardCharts.renderPenerimaanBerkasNonULT(@json($penerimaanBerkasNonULT ?? []));
+            @endif
+
+            // Data Jadwal Kegiatan LLDIKTI Charts
+            @if (auth()->user()->hasPermission('manage-jadwal-kegiatan'))
+                DashboardCharts.renderJadwalKegiatan(@json($jadwalKegiatan ?? []));
+                DashboardCharts.renderJadwalKegiatanByPj(@json($jadwalKegiatanPj ?? []));
             @endif
         });
     </script>

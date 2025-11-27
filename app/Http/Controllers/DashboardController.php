@@ -322,6 +322,33 @@ class DashboardController extends Controller
             $penerimaanBerkasNonULTArr[] = $penerimaanBerkasNonULT[$i] ?? 0;
         }
 
+        // Jadwal Kegiatan
+        $jadwalKegiatanQuery = \App\Models\JadwalKegiatan::whereYear('created_at', date('Y'));
+        $jadwalKegiatan = $jadwalKegiatanQuery->selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
+            ->groupBy('bulan')
+            ->orderBy('bulan')
+            ->pluck('jumlah', 'bulan')
+            ->toArray();
+
+        $jadwalKegiatanArr = [];
+        for ($i = 1; $i <= 12; $i++) {
+            $jadwalKegiatanArr[] = $jadwalKegiatan[$i] ?? 0;
+        }
+
+        // Jadwal Kegiatan Barchart by pj kegiatan
+        $jadwalKegiatanPj = [];
+        $pjkegiatanlist = \App\Models\PJKegiatan::all();
+
+        foreach ($pjkegiatanlist as $pj) {
+            $count = \App\Models\JadwalKegiatan::where('pjkegiatanid', $pj->id)
+                ->whereYear('created_at', date('Y'))
+                ->count();
+
+            if ($count > 0) {
+                $jadwalKegiatanPj[$pj->nama_pj] = $count;
+            }
+        }
+
         return view('dashboard.index', [
             'pengaduan_bulanan' => $layanan_bulanan,
             'pengaduan_per_jenis_bulanan' => $layanan_per_jenis_bulanan,
@@ -340,6 +367,8 @@ class DashboardController extends Controller
             'topKategoriInformasi' => $topKategoriInformasi,
             'penerimaanBerkasULT' => $penerimaanBerkasULTArr,
             'penerimaanBerkasNonULT' => $penerimaanBerkasNonULTArr,
+            'jadwalKegiatan' => $jadwalKegiatanArr,
+            'jadwalKegiatanPj' => $jadwalKegiatanPj,
         ]);
     }
 }

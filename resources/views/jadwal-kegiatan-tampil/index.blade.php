@@ -395,8 +395,11 @@
             margin-bottom: var(--spacing-sm);
         }
 
-        .fs-30 {
+        .fs-20 {
             font-size: 20pt;
+        }
+        .fs-15 {
+            font-size: 15pt;
         }
     </style>
 
@@ -433,9 +436,9 @@
                 :data="$jadwal_kegiatan" 
                 pageLength="100"
                 :columns="[
-                    ['title' => 'No.', 'class' => 'text-center fs-30 text-uppercase', 'orderable' => false, 'searchable' => false, 'width' => '60px'],
-                    ['title' => 'Nama Kegiatan', 'priority' => 1, 'class' => 'fs-30 text-uppercase'],
-                    ['title' => 'Lokasi dan Waktu Pelaksanaan', 'priority' => 2, 'class' => 'fs-30 text-uppercase']
+                    ['title' => 'No.', 'class' => 'text-center fs-20 text-uppercase', 'orderable' => false, 'searchable' => false, 'width' => '60px'],
+                    ['title' => 'Nama Kegiatan', 'priority' => 1, 'class' => 'fs-20 text-uppercase'],
+                    ['title' => 'Lokasi dan Waktu Pelaksanaan', 'priority' => 2, 'class' => 'fs-20 text-uppercase']
                 ]"
                 :ordering="true" 
                 :responsive="true"
@@ -443,11 +446,11 @@
             >
                 <x-slot:body>
                     @forelse ($jadwal_kegiatan as $item)
-                        <tr class="text-uppercase fs-30">
+                        <tr class="text-uppercase fs-15">
                             <td class="text-center fw-semibold">
                                 {{ $loop->iteration }}
                             </td>
-                            <td style="width: 20%;">
+                            <td style="width: 50%;">
                                 <div class="fw-semibold text-dark">{{ $item->nama_kegiatan }} <br /> ({{ $item->pj_kegiatan->nama_pj }})</div>
                             </td>
                             <td>

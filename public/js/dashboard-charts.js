@@ -1154,6 +1154,129 @@ function renderPenerimaanBerkasNonULT(data) {
     }).render();
 }
 
+// Jadwal Kegiatan per Bulan
+function renderJadwalKegiatan(data) {
+    const element = document.getElementById('chart-line-total-jadwal-kegiatan-every-month-this-year');
+    if (!window.ApexCharts || !element) return;
+
+    new ApexCharts(element, {
+        ...commonChartOptions,
+        chart: {
+            ...commonChartOptions.chart,
+            type: "area",
+            height: 350,
+        },
+        stroke: { width: 3, curve: "smooth" },
+        series: [{
+            name: "Jumlah Jadwal Kegiatan",
+            data: data || []
+        }],
+        xaxis: {
+            categories: MONTH_LABELS,
+            labels: { style: { fontSize: '12px' } }
+        },
+        yaxis: {
+            labels: {
+                formatter: (val) => Math.floor(val)
+            }
+        },
+        colors: [CHART_COLORS.pink],
+        fill: {
+            type: 'gradient',
+            gradient: {
+                shadeIntensity: 1,
+                opacityFrom: 0.7,
+                opacityTo: 0.2,
+                stops: [0, 90, 100]
+            }
+        },
+        dataLabels: { enabled: false },
+        tooltip: {
+            y: {
+                formatter: function(val) {
+                    return val + " kegiatan"
+                }
+            }
+        }
+    }).render();
+}
+
+// Jadwal Kegiatan Barchart by pj kegiatan
+function renderJadwalKegiatanByPj(data) {
+    const element = document.getElementById('chart-bar-jadwal-kegiatan-by-pj');
+    if (!window.ApexCharts || !element) return;
+
+    let labels = [];
+    let values = [];
+    if (Array.isArray(data)) {
+        labels = data.map(item => item.pj_kegiatan || item.nama_pj || '');
+        values = data.map(item => Number(item.jumlah_kegiatan) || Number(item.count) || 0);
+    } else if (typeof data === 'object' && data !== null) {
+        labels = Object.keys(data);
+        values = Object.values(data).map(v => Number(v) || 0);
+    }
+
+    new ApexCharts(element, {
+        ...commonChartOptions,
+        chart: {
+            ...commonChartOptions.chart,
+            type: "bar",
+            height: 400,
+        },
+        plotOptions: {
+            bar: {
+                horizontal: true,
+                borderRadius: 8,
+                distributed: true,
+                barHeight: '70%'
+            }
+        },
+        dataLabels: { 
+            enabled: true,
+            style: {
+                fontSize: '12px',
+                fontWeight: 'bold',
+                colors: ['#fff']
+            },
+            offsetX: 30
+        },
+        series: [{
+            name: "Jumlah Kegiatan",
+            data: values
+        }],
+        xaxis: {
+            categories: labels,
+            labels: { style: { fontSize: '12px' } }
+        },
+        yaxis: {
+            labels: {
+                style: { fontSize: '11px' },
+                maxWidth: 200
+            }
+        },
+        colors: [
+            CHART_COLORS.primary, 
+            CHART_COLORS.success, 
+            CHART_COLORS.warning, 
+            CHART_COLORS.danger, 
+            CHART_COLORS.secondary,
+            CHART_COLORS.purple,
+            CHART_COLORS.pink,
+            CHART_COLORS.orange,
+            CHART_COLORS.info,
+            '#17a2b8'
+        ],
+        legend: { show: false },
+        tooltip: {
+            y: {
+                formatter: function(val) {
+                    return val + " kegiatan"
+                }
+            }
+        }
+    }).render();
+}
+
 // ============================================
 // EXPORT FUNCTIONS
 // ============================================
@@ -1188,5 +1311,9 @@ window.DashboardCharts = {
 
     // Penerimaan Berkas
     renderPenerimaanBerkasULT,
-    renderPenerimaanBerkasNonULT
+    renderPenerimaanBerkasNonULT,
+
+    // Jadwal Kegiatan
+    renderJadwalKegiatan,
+    renderJadwalKegiatanByPj
 };
