@@ -451,12 +451,14 @@
                                 {{ $loop->iteration }}
                             </td>
                             <td style="width: 50%;">
-                                <div class="fw-semibold text-dark">{{ $item->nama_kegiatan }} <br /> ({{ $item->pj_kegiatan->nama_pj }})</div>
+                                <div class="fw-semibold text-dark">{{ $item->nama_kegiatan }}</div>
                             </td>
                             <td>
                                 {{ $item->lokasi }}
                                 <br />
                                 {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB
+                                <br /> 
+                                ({{ $item->pj_kegiatan->nama_pj }})
                                 <br />
                                 <span class="text-muted">{{ $item->keterangan ?: '' }}</span>
                             </td>
