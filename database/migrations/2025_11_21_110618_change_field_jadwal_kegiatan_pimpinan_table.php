@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        Schema::table('jadwal_kegiatan', function (Blueprint $table) {
+            $table->text('keterangan')->nullable()->change();
+        });
+
         Schema::table('jadwal_kegiatan_pimpinan', function (Blueprint $table) {
             $table->renameColumn('tanggal', 'tanggal_mulai_acara');
             $table->dateTime('tanggal_selesai_acara')->nullable()->after('tanggal_mulai_acara');
@@ -24,6 +28,10 @@ return new class extends Migration
      */
     public function down(): void
     {
+        Schema::table('jadwal_kegiatan', function (Blueprint $table) {
+            $table->text('keterangan')->nullable()->change();
+        });
+
         Schema::table('jadwal_kegiatan_pimpinan', function (Blueprint $table) {
             $table->renameColumn('tanggal_mulai_acara', 'tanggal');
             $table->dropColumn('tanggal_selesai_acara');
