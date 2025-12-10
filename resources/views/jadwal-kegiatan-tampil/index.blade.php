@@ -506,33 +506,57 @@
             
             if (document.fullscreenElement) {
                 document.exitFullscreen();
+                // localStorage.setItem('keepFullscreen', 'false');
             } else {
                 if (document.documentElement.requestFullscreen) {
                     document.documentElement.requestFullscreen();
-                } else if (document.documentElement.webkitRequestFullscreen) {
+                    // localStorage.setItem('keepFullscreen', 'true');
+                } else if (document.documentElement.mozRequestFullScreen) {
                     document.documentElement.webkitRequestFullscreen();
+                    // localStorage.setItem('keepFullscreen', 'false');
                 } else if (document.documentElement.msRequestFullscreen) {
                     document.documentElement.msRequestFullscreen();
+                    // localStorage.setItem('keepFullscreen', 'msie');
                 }
             }
         });
 
-        // Update fullscreen icon
-        document.addEventListener('fullscreenchange', function() {
-            const fullscreenIcon = document.getElementById('fullscreenIcon');
-            if (document.fullscreenElement) {
-                fullscreenIcon.classList.remove('ti-maximize');
-                fullscreenIcon.classList.add('ti-minimize');
-            } else {
-                fullscreenIcon.classList.remove('ti-minimize');
-                fullscreenIcon.classList.add('ti-maximize');
-            }
-        });
+        // // Update fullscreen icon
+        // document.addEventListener('fullscreenchange', function() {
+        //     const fullscreenIcon = document.getElementById('fullscreenIcon');
+        //     if (document.fullscreenElement) {
+        //         fullscreenIcon.classList.remove('ti-maximize');
+        //         fullscreenIcon.classList.add('ti-minimize');
+        //     } else {
+        //         fullscreenIcon.classList.remove('ti-minimize');
+        //         fullscreenIcon.classList.add('ti-maximize');
+        //     }
+        // });
 
-        // Auto-refresh page every 5 minutes to get latest data
-        setInterval(function() {
-            location.reload();
-        }, 300000); // 5 minutes
+        // // Auto-refresh page every 5 minutes to get latest data
+        // function autoRefresh() {
+        //     // Simpan status fullscreen sebelum reload
+        //     if (document.fullscreenElement) {
+        //         localStorage.setItem('keepFullscreen', 'true');
+        //     } else {
+        //         localStorage.removeItem('keepFullscreen');
+        //     }
+        //     location.reload();
+        // }
+
+        // // Panggil autoRefresh sesuai kebutuhan, misal setiap 30 detik
+        // setTimeout(autoRefresh, 5000);
+
+        // document.addEventListener('DOMContentLoaded', function() {
+        //     if (localStorage.getItem('keepFullscreen') === 'true') {
+        //         // Aktifkan fullscreen lagi
+        //         let elem = document.documentElement;
+        //         if (elem.requestFullscreen) {
+        //             elem.requestFullscreen();
+        //         }
+        //         localStorage.removeItem('keepFullscreen');
+        //     }
+        // });
 
         // Add animation to rows when page loads
         document.addEventListener('DOMContentLoaded', function() {
