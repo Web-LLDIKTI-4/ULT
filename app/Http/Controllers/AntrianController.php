@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Mike42\Escpos\Printer;
 use Mike42\Escpos\PrintConnectors\WindowsPrintConnector;
 use App\Services\ProductionApiClient;
+use Yajra\DataTables\Facades\DataTables;
 
 class AntrianController extends Controller
 {
@@ -18,11 +19,16 @@ class AntrianController extends Controller
 
     public function index(Request $request)
     {
+        $setting = \App\Models\Settings::first();
+        return view('antrian.index', compact('setting'));
+    }
+
+    public function getData(Request $request)
+    {
         // Ambil data dari lokal database
         $queuesLocal = \App\Models\Queue::whereDate('created_at', now()->toDateString())
             ->orderBy('created_at', 'desc')
-            ->with('counter.user')
-            ->get();
+            ->with('counter.user');
 
         // Coba ambil data dari production via API
         $queues = $queuesLocal;
@@ -32,47 +38,45 @@ class AntrianController extends Controller
                 $queuesProduction = $this->productionApi->getQueues(now()->toDateString());
 
                 if (!empty($queuesProduction)) {
-                    // Merge data (unique by number, prioritas lokal)
-                    $mergedNumbers = $queuesLocal->pluck('number')->toArray();
-                    
-                    $additionalQueues = collect($queuesProduction)->filter(function($queue) use ($mergedNumbers) {
-                        return !in_array($queue['number'], $mergedNumbers);
-                    });
-
-                    if ($additionalQueues->isNotEmpty()) {
-                        // Convert array to Queue model instances
-                        $additionalQueues = $additionalQueues->map(function($q) {
-                            $queueModel = new \App\Models\Queue();
-                            $queueModel->id = $q['id'];
-                            $queueModel->number = $q['number'];
-                            $queueModel->counterid = $q['counterid'];
-                            $queueModel->status = $q['status'];
-                            $queueModel->called_at = $q['called_at'];
-                            $queueModel->served_at = $q['served_at'] ?? null;
-                            $queueModel->finished_at = $q['finished_at'];
-                            $queueModel->created_at = $q['created_at'];
-                            $queueModel->updated_at = $q['updated_at'];
-                            $queueModel->exists = true;
-                            
-                            // Load counter relation if exists
-                            if ($q['counterid']) {
-                                $counter = \App\Models\Counter::find($q['counterid']);
-                                $queueModel->setRelation('counter', $counter);
-                            }
-                            
-                            return $queueModel;
-                        });
-                        
-                        $queues = $queuesLocal->merge($additionalQueues);
-                    }
+                    // Note: Untuk production API, kita perlu handle secara berbeda
+                    // karena DataTables bekerja dengan Eloquent query
+                    // Untuk saat ini kita gunakan data lokal saja
                 }
             } catch (\Exception $e) {
-                // Jika production gagal, tetap gunakan data lokal
                 \Log::warning('Failed to fetch from production: ' . $e->getMessage());
             }
         }
 
-        return view('antrian.index', compact('queues'));
+        return DataTables::eloquent($queues)
+            ->addIndexColumn()
+            ->editColumn('number', function ($row) {
+                return $row->number ?? '-';
+            })
+            ->editColumn('called_at', function ($row) {
+                return $row->called_at ? \Carbon\Carbon::parse($row->called_at)->translatedFormat('d F Y, H:i').' WIB' : '';
+            })
+            ->editColumn('finished_at', function ($row) {
+                return $row->finished_at ? \Carbon\Carbon::parse($row->finished_at)->translatedFormat('d F Y, H:i').' WIB' : '';
+            })
+            ->editColumn('created_at', function ($row) {
+                return \Carbon\Carbon::parse($row->created_at)->translatedFormat('d F Y, H:i').' WIB';
+            })
+            ->addColumn('status_display', function ($row) {
+                if ($row->status === 'waiting') {
+                    return '<span class="badge bg-warning">Sedang Menunggu</span>';
+                } elseif ($row->status === 'served') {
+                    return '<span class="badge bg-info">Sedang Dipanggil</span>';
+                } elseif ($row->status === 'finished') {
+                    return '<span class="badge bg-primary">Selesai</span>';
+                }
+                return '<span class="badge bg-secondary">-</span>';
+            })
+            ->filterColumn('number', function ($query, $keyword) {
+                $query->where('number', 'like', "%{$keyword}%");
+            })
+            ->rawColumns(['status_display'])
+            ->smart(false)
+            ->make(true);
     }
 
     public function destroy($id)

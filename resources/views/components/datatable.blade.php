@@ -1,7 +1,5 @@
-{{-- 
-    DataTable Component - Refactored Version
-    A clean and modular datatable component for Laravel applications
---}}
+<link rel="stylesheet" href="{{ asset('/css/datatable.css') }}">
+
 @props([
     // Basic Configuration
     'id' => 'datatable',
@@ -57,7 +55,7 @@
                     <span class="text-muted fw-medium">Tampilkan</span>
                     <select class="form-select form-select-sm custom-length-select" 
                             id="customLength{{ $id }}" 
-                            style="width: 100px;">
+                            style="width: 75px;">
                         @foreach($lengthOptions as $option)
                             <option value="{{ $option }}" {{ $option == $pageLength ? 'selected' : '' }}>
                                 {{ $option }}
@@ -175,14 +173,32 @@
     {{-- ============================================
          DATA TABLE SECTION
          ============================================ --}}
-    <table id="{{ $id }}" class="table w-100 datatable-custom border rounded-3" style="width:100%">
+    <div class="table-responsive-md" style="position: relative;">
+        {{-- Loading Overlay - Show by default for server-side/ajax --}}
+        <div class="datatable-loading-overlay" id="loadingOverlay{{ $id }}" 
+             @if($serverSide || $ajax) style="display: flex;" @else style="display: none;" @endif>
+            <div class="datatable-spinner-container">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="mt-2 text-muted fw-medium">Memuat data...</p>
+            </div>
+        </div>
+        
+        <table id="{{ $id }}" class="table w-100 datatable-custom border rounded-3 datatable-loading" style="width:100%;">
         <thead class="table-light">
             @if (trim($head ?? ''))
                 {{ $head }}
             @else
                 <tr>
                     @foreach($columns as $column)
-                        <th class="{{ $column['class'] ?? 'text-center' }}" 
+                        @php
+                            $thClass = $column['class'] ?? 'text-center';
+                            if (isset($column['priority'])) {
+                                $thClass .= ' priority-' . $column['priority'];
+                            }
+                        @endphp
+                        <th class="{{ $thClass }}" 
                             @if(isset($column['width'])) style="width: {{ $column['width'] }};" @endif>
                             {{ $column['title'] }}
                         </th>
@@ -216,6 +232,7 @@
             @endunless
         </tbody>
     </table>
+    </div>
 
     {{-- ============================================
          PAGINATION & INFO SECTION
@@ -300,7 +317,6 @@ $(function() {
             ...{!! json_encode($language) !!},
             emptyTable: "Data tidak tersedia",
             zeroRecords: "Data tidak ditemukan",
-            processing: "Sedang memuat data...",
             loadingRecords: "Memuat data...",
             search: "",
             searchPlaceholder: "Ketik untuk mencari...",
@@ -353,7 +369,7 @@ $(function() {
         ,columns: [
             @foreach($columns as $column)
             {
-                @if(isset($column['data']))
+                @if(isset($column['data']) && $column['data'] !== null)
                 data: '{{ $column['data'] }}',
                 @else
                 data: null,
@@ -379,8 +395,8 @@ $(function() {
     @if($responsive)
     dtOptions.responsive = {
         details: {
-            type: 'column',
-            target: -1,
+            type: 'inline',
+            target: 'td:first-child',
             renderer: function(api, rowIdx, columns) {
                 const hiddenCols = columns.filter(function(col) {
                     return col.hidden && (col.title || '').toString().trim() !== '';
@@ -399,26 +415,17 @@ $(function() {
                     }
 
                     return (
-                        '<div class="mb-3">' +
-                            '<div class="fw-semibold">' + col.title + '</div>' +
-                            '<div class="text-start">' + value + '</div>' +
-                        '</div>'
+                        '<tr>' +
+                            '<td class="fw-semibold text-muted" style="width: 150px; padding: 8px 12px;">' + col.title + ': <br/> ' + value + '</td>' +
+                        '</tr>'
                     );
                 }).join('');
 
-                return '<div class="container-fluid px-0 py-3">' + rows + '</div>';
+                return $('<table class="table table-sm table-borderless mb-0" style="background: #f8f9fa;"/>')
+                    .append('<tbody>' + rows + '</tbody>');
             }
         }
     };
-    
-    // Add responsive control column
-    dtOptions.columnDefs = dtOptions.columnDefs || [];
-    dtOptions.columnDefs.push({
-        className: 'control',
-        orderable: false,
-        width: '30px',
-        targets: -1
-    });
     @endif
 
     // ============================================
@@ -432,6 +439,34 @@ $(function() {
 
         const dt = $table.DataTable(dtOptions);
         const $wrapper = $table.closest('.datatable-wrapper');
+        const $loadingOverlay = $('#loadingOverlay{{ $id }}');
+        
+        // Hide overlay after initial load
+        $loadingOverlay.fadeOut(300);
+        
+        // Remove loading state after initialization
+        $table.removeClass('datatable-loading').addClass('datatable-ready');
+        
+        // Show/hide loading overlay on subsequent processing (for server-side/ajax)
+        @if($serverSide || $ajax)
+        $table.on('processing.dt', function(e, settings, processing) {
+            if (processing) {
+                $loadingOverlay.fadeIn(200);
+            } else {
+                $loadingOverlay.fadeOut(200);
+            }
+        });
+        
+        // Also show overlay when ajax starts (before processing event)
+        $table.on('preXhr.dt', function() {
+            $loadingOverlay.fadeIn(200);
+        });
+        
+        // Hide overlay after ajax complete
+        $table.on('xhr.dt', function() {
+            $loadingOverlay.fadeOut(200);
+        });
+        @endif
             
         // ============================================
         // CUSTOM SEARCH FUNCTIONALITY
@@ -631,6 +666,11 @@ $(function() {
         // COLUMN FILTERS
         // ============================================
         $('.column-filter').on('keyup change', function() {
+            @if($serverSide)
+            // For server-side processing, just reload with ajax
+            // Custom parameters handled in ajax.data function
+            dt.ajax.reload();
+            @else
             const columnIndex = $(this).data('column');
             const filterType = $(this).data('type');
             let value = $(this).val();
@@ -667,12 +707,17 @@ $(function() {
             } else {
                 dt.column(columnIndex).search(value).draw();
             }
+            @endif
         });
         
         // Clear all filters
         $('.clear-filters').on('click', function() {
             $('.column-filter').val('');
+            @if($serverSide)
+            dt.ajax.reload();
+            @else
             dt.search('').columns().search('').draw();
+            @endif
         });
         
         // ============================================
@@ -682,14 +727,14 @@ $(function() {
         // Toggle icon when row is expanded/collapsed
         $table.on('responsive-display', function(e, datatable, row, showHide, update) {
             const $row = $(row.node());
-            const $icon = $row.find('td.dtr-control .dtr-icon i');
+            const $toggle = $row.find('td.dtr-control');
             
             if (showHide) {
-                // Row is being expanded
-                $icon.removeClass('ti-chevron-down').addClass('ti-chevron-up');
+                // Row is being expanded - change + to -
+                $toggle.addClass('expanded');
             } else {
-                // Row is being collapsed
-                $icon.removeClass('ti-chevron-up').addClass('ti-chevron-down');
+                // Row is being collapsed - change - to +
+                $toggle.removeClass('expanded');
             }
         });
         @endif

@@ -102,15 +102,28 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
                 });
             }
 
-            // Search query
-            if (! empty($this->filters['query'])) {
-                $search = $this->filters['query'];
+            // Search filter
+            if (! empty($this->filters['search'])) {
+                $search = $this->filters['search'];
                 $query->where(function ($q) use ($search) {
                     $q->where('nama', 'like', "%{$search}%")
                         ->orWhere('asal', 'like', "%{$search}%")
                         ->orWhere('deskripsi_layanan', 'like', "%{$search}%")
                         ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
                 });
+            }
+
+            // Date range filter
+            if (! empty($this->filters['range'])) {
+                $dates = explode(' to ', $this->filters['range']);
+                if (count($dates) === 2) {
+                    $startDate = \Carbon\Carbon::parse($dates[0])->startOfDay();
+                    $endDate = \Carbon\Carbon::parse($dates[1])->endOfDay();
+                    $query->whereBetween('tanggal', [$startDate, $endDate]);
+                } elseif (count($dates) === 1) {
+                    $date = \Carbon\Carbon::parse($dates[0]);
+                    $query->whereDate('tanggal', $date);
+                }
             }
         }
 

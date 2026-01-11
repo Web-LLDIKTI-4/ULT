@@ -567,7 +567,7 @@
                     <tr>
                         <td class="fw-bold" style="width: 300px;">Lampiran</td>
                         <td style="width: 10px;">:</td>
-                        <td>{!! format_text($layananULT->tanda_terima->lampiran) !!}</td>
+                        <td>{!! format_text($layananULT->tanda_terima->lampiran ?? '-') !!}</td>
                     </tr>
                 @endif
             </table>

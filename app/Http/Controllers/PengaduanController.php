@@ -45,7 +45,91 @@ class PengaduanController extends Controller
         // Untuk DataTable client-side, ambil semua data tanpa pagination
         $pengaduan = $query->orderByDesc('created_at')->get();
 
-        return view('pengaduan.index', compact('platform_pengaduan', 'status_pengaduan', 'klasifikasi_layanan', 'pengaduan'));
+        $setting = \App\Models\Settings::first();
+
+        return view('pengaduan.index', compact('platform_pengaduan', 'status_pengaduan', 'klasifikasi_layanan', 'pengaduan', 'setting'));
+    }
+
+    /**
+     * Get data for DataTables (Yajra)
+     */
+    public function getData(Request $request)
+    {
+        $query = \App\Models\Pengaduan::with([
+            'platform_pengaduan:id,nama_platform',
+            'klasifikasi_layanan',
+            'status_pengaduan:id,nama_status_pengaduan',
+        ])->select('pengaduan.*');
+
+        // Filter berdasarkan role
+        if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
+            // Superadmin, Kabag, Admin - lihat semua
+        } else {
+            $query->where('userid', auth()->user()->id);
+        }
+
+        // Filter berdasarkan platform (dari dropdown)
+        if ($request->filled('platformid')) {
+            $query->where('platformid', $request->platformid);
+        }
+
+        // Filter berdasarkan status (dari dropdown)
+        if ($request->filled('statuspengaduanid')) {
+            $query->where('statuspengaduanid', $request->statuspengaduanid);
+        }
+
+        // Filter berdasarkan klasifikasi layanan (dari dropdown)
+        if ($request->filled('klasifikasilayananid')) {
+            $query->whereHas('klasifikasi_layanan', function ($q) use ($request) {
+                $q->where('klasifikasi_layanan.id', $request->klasifikasilayananid);
+            });
+        }
+
+        return \Yajra\DataTables\Facades\DataTables::eloquent($query)
+            ->addIndexColumn()
+            ->editColumn('tanggal_pengaduan', function ($row) {
+                return \Carbon\Carbon::parse($row->tanggal_pengaduan)->translatedFormat('d F Y').' WIB';
+            })
+            ->editColumn('platform_pengaduan', function ($row) {
+                return $row->platform_pengaduan->nama_platform ?? '-';
+            })
+            ->editColumn('klasifikasi_layanan', function ($row) {
+                if ($row->klasifikasi_layanan && $row->klasifikasi_layanan->count() > 0) {
+                    return $row->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
+                }
+
+                return '-';
+            })
+            ->addColumn('status', function ($row) {
+                if ($row->statuspengaduanid == 1) {
+                    return '<span class="badge bg-success"><i class="ti ti-circle-dashed-check me-1"></i> Buka</span>';
+                } else {
+                    return '<span class="badge bg-danger"><i class="ti ti-circle-dashed-x me-1"></i> Tutup</span>';
+                }
+            })
+            ->addColumn('action', function ($row) {
+                return view('components.button-control-data', [
+                    'item' => $row,
+                    'prefixRoute' => 'pengaduan',
+                    'modalDeleteTarget' => '#modalDataDeleteLayanan',
+                    'accessName' => 'manage-pengaduan',
+                    'useDataAttribute' => true,
+                ])->render();
+            })
+            // Filter columns untuk pencarian global
+            ->filterColumn('platform_pengaduan', function ($query, $keyword) {
+                $query->whereHas('platform_pengaduan', function ($q) use ($keyword) {
+                    $q->where('nama_platform', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('klasifikasi_layanan', function ($query, $keyword) {
+                $query->whereHas('klasifikasi_layanan', function ($q) use ($keyword) {
+                    $q->where('nama_klasifikasi', 'like', "%{$keyword}%");
+                });
+            })
+            ->rawColumns(['status', 'action'])
+            ->smart(false)
+            ->make(true);
     }
 
     /**

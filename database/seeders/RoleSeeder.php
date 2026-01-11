@@ -15,8 +15,8 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        // Get all permissions by group name
-        $permissions = [
+        // Define permissions
+        $allPermissions = [
             'manage-settings',
             'manage-users',
             'view-permissions',
@@ -46,17 +46,29 @@ class RoleSeeder extends Seeder
             'manage-history-hapus-layanan',
         ];
 
-        $permissionIds = Permissions::whereIn('group_name', $permissions)->pluck('id')->toArray();
+        $superadminPermissionIds = Permissions::whereIn('group_name', $allPermissions)->pluck('id', 'group_name')->toArray();
 
-        // Create SUPERADMIN role
-        $roleSuperadmin = Role::firstOrCreate(['jenis_role' => 'SUPERADMIN']);
-        $roleSuperadmin->permissions()->syncWithoutDetaching($permissionIds);
+        // Only manage-ult and manage-antrian for ANTRIAN role
+        $antrianPermissions = ['manage-ult', 'manage-antrian'];
+        $antrianPermissionIds = Permissions::whereIn('group_name', $antrianPermissions)->pluck('id', 'group_name')->toArray();
 
-        // Create permission_accesses for superadmin with full access (CRUD)
-        foreach ($permissionIds as $permissionId) {
-            \App\Models\PermissionAccess::updateOrCreate(
+        // Roles to create
+        $roles = [
+            ['jenis_role' => 'SUPERADMIN', 'can_sign_pegawai' => true],
+            ['jenis_role' => 'KABAG', 'can_sign_pegawai' => false],
+            ['jenis_role' => 'OPERATOR LAYANAN INFORMASI', 'can_sign_pegawai' => true],
+            ['jenis_role' => 'OPERATOR ULT', 'can_sign_pegawai' => true],
+        ];
+
+        foreach ($roles as $roleData) {
+            $role = Role::firstOrCreate(['jenis_role' => $roleData['jenis_role']]);
+
+            if ($roleData['jenis_role'] === 'SUPERADMIN') {
+            $role->permissions()->syncWithoutDetaching(array_values($superadminPermissionIds));
+            foreach ($superadminPermissionIds as $permissionId) {
+                \App\Models\PermissionAccess::updateOrCreate(
                 [
-                    'roleid' => $roleSuperadmin->id,
+                    'roleid' => $role->id,
                     'permissionsid' => $permissionId,
                 ],
                 [
@@ -64,9 +76,45 @@ class RoleSeeder extends Seeder
                     'can_show' => true,
                     'can_update' => true,
                     'can_delete' => true,
-                    'can_sign_pegawai' => true,
+                    'can_sign_pegawai' => $roleData['can_sign_pegawai'],
                 ]
-            );
+                );
+            }
+            } elseif ($roleData['jenis_role'] === 'OPERATOR ULT') {
+            $role->permissions()->syncWithoutDetaching(array_values($antrianPermissionIds));
+                foreach ($antrianPermissionIds as $groupName => $permissionId) {
+                    // Only read for manage-antrian, full for manage-ult
+                    if ($groupName === 'manage-antrian') {
+                    \App\Models\PermissionAccess::updateOrCreate(
+                        [
+                        'roleid' => $role->id,
+                        'permissionsid' => $permissionId,
+                        ],
+                        [
+                        'can_create' => false,
+                        'can_show' => true,
+                        'can_update' => false,
+                        'can_delete' => false,
+                        'can_sign_pegawai' => $roleData['can_sign_pegawai'],
+                        ]
+                    );
+                } else {
+                    \App\Models\PermissionAccess::updateOrCreate(
+                        [
+                        'roleid' => $role->id,
+                        'permissionsid' => $permissionId,
+                        ],
+                        [
+                        'can_create' => true,
+                        'can_show' => true,
+                        'can_update' => true,
+                        'can_delete' => true,
+                        'can_sign_pegawai' => $roleData['can_sign_pegawai'],
+                        ]
+                    );
+                }
+            }
+            }
         }
     }
 }

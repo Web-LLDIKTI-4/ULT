@@ -10,6 +10,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Yajra\DataTables\Facades\DataTables;
 
 class PenerimaanBerkasNonULTController extends Controller
 {
@@ -19,9 +20,84 @@ class PenerimaanBerkasNonULTController extends Controller
     public function index(): View
     {
         $tujuanPenerimaBerkas = TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
-        $berkasNonULT = $this->getBerkasQuery()->get();
+        $setting = \App\Models\Settings::first();
 
-        return view('penerimaan-berkas-non-ult.index', compact('berkasNonULT', 'tujuanPenerimaBerkas'));
+        return view('penerimaan-berkas-non-ult.index', compact('tujuanPenerimaBerkas', 'setting'));
+    }
+
+    /**
+     * Get data for DataTables (Yajra)
+     */
+    public function getData(Request $request)
+    {
+        $query = $this->getBerkasQuery();
+
+        return DataTables::eloquent($query)
+            ->addIndexColumn()
+            ->editColumn('nama_pengirim', function ($row) {
+                return $row->nama_pengirim ?? '-';
+            })
+            ->editColumn('tujuan_penerima', function ($row) {
+                return $row->tujuanPenerimaBerkas->tujuan_penerima ?? '';
+            })
+            ->editColumn('nama_penerima', function ($row) {
+                return $row->namaPenerimaBerkas->nama_penerima ?? '';
+            })
+            ->editColumn('tanggal_surat_masuk', function ($row) {
+                return \Carbon\Carbon::parse($row->tanggal_surat_masuk)->translatedFormat('d F Y, H:i').' WIB';
+            })
+            ->editColumn('nama_berkas', function ($row) {
+                return $row->nama_berkas ?? '';
+            })
+            ->editColumn('nama_penerima_berkas', function ($row) {
+                return $row->nama_penerima_berkas ?? '';
+            })
+            ->addColumn('tanggal_diterima_display', function ($row) {
+                $html = '';
+                if ($row->tanggal_diterima) {
+                    $html .= '<b><i>Diterima Operator Persuratan :</i></b> <br />';
+                    $html .= \Carbon\Carbon::parse($row->tanggal_diterima)->translatedFormat('d F Y, H:i').' WIB';
+                }
+                if ($row->tanggal_diterima_pegawai) {
+                    if ($row->tanggal_diterima) {
+                        $html .= '<br />';
+                    }
+                    $html .= '<b><i>Diterima Pegawai YBS : </i></b> <br />';
+                    $html .= \Carbon\Carbon::parse($row->tanggal_diterima_pegawai)->translatedFormat('d F Y, H:i').' WIB';
+                }
+                return $html;
+            })
+            ->addColumn('action', function ($row) {
+                return view('components.button-control-data', [
+                    'item' => $row,
+                    'prefixRoute' => 'penerimaan-berkas-non-ult',
+                    'modalDeleteTarget' => '#modalDataDelete',
+                    'accessName' => 'manage-penerimaan-berkas-non-ult',
+                    'useDataAttribute' => true,
+                ])->render();
+            })
+            ->filterColumn('nama_pengirim', function ($query, $keyword) {
+                $query->where('nama_pengirim', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('tujuan_penerima', function ($query, $keyword) {
+                $query->whereHas('tujuanPenerimaBerkas', function ($q) use ($keyword) {
+                    $q->where('tujuan_penerima', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('nama_penerima', function ($query, $keyword) {
+                $query->whereHas('namaPenerimaBerkas', function ($q) use ($keyword) {
+                    $q->where('nama_penerima', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('nama_berkas', function ($query, $keyword) {
+                $query->where('nama_berkas', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('nama_penerima_berkas', function ($query, $keyword) {
+                $query->where('nama_penerima_berkas', 'like', "%{$keyword}%");
+            })
+            ->rawColumns(['tanggal_diterima_display', 'action'])
+            ->smart(false)
+            ->make(true);
     }
 
     /**

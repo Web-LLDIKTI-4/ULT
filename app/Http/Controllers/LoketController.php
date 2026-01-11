@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\ProductionApiClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
+use Yajra\DataTables\Facades\DataTables;
 
 class LoketController extends Controller
 {
@@ -17,76 +18,81 @@ class LoketController extends Controller
 
     public function index(Request $request)
     {
-        if (auth()->user()->roleid == 1) {
-            $lokets = \App\Models\Counter::with([
-                'user',
-                'queues' => function ($query) {
-                    $query->whereDate('created_at', now()->toDateString())
-                        ->orderBy('id', 'asc');
-                },
-            ])
-                ->get();
-        } else {
-            $lokets = \App\Models\Counter::with([
-                'user',
-                'queues' => function ($query) {
-                    $query->whereDate('created_at', now()->toDateString())
-                        ->orderBy('id', 'asc');
-                },
-            ])
-                ->where('userid', auth()->id())
-                ->get();
+        $setting = \App\Models\Settings::first();
+        return view('antrian.loket.index', compact('setting'));
+    }
+
+    public function getData(Request $request)
+    {
+        $query = \App\Models\Counter::with([
+            'user',
+            'queues' => function ($query) {
+                $query->whereDate('created_at', now()->toDateString())
+                    ->orderBy('id', 'asc');
+            },
+        ]);
+
+        if (auth()->user()->roleid != 1) {
+            $query->where('userid', auth()->id());
         }
 
-        // Coba ambil data tambahan dari production via API
-        if ($this->productionApi->isEnabled()) {
-            try {
-                $productionQueues = $this->productionApi->getQueues(now()->toDateString());
-
-                if (! empty($productionQueues)) {
-                    // Merge queue dari production ke loket
-                    foreach ($lokets as $loket) {
-                        $localQueueNumbers = $loket->queues->pluck('number')->toArray();
-
-                        $additionalQueues = collect($productionQueues)->filter(function ($queue) use ($localQueueNumbers, $loket) {
-                            return $queue['counterid'] == $loket->id && ! in_array($queue['number'], $localQueueNumbers);
-                        });
-
-                        if ($additionalQueues->isNotEmpty()) {
-                            // Convert array to Queue model instances untuk compatibility
-                            $additionalQueues = $additionalQueues->map(function ($q) {
-                                $queueModel = new \App\Models\Queue;
-                                $queueModel->id = $q['id'];
-                                $queueModel->number = $q['number'];
-                                $queueModel->counterid = $q['counterid'];
-                                $queueModel->status = $q['status'];
-                                $queueModel->called_at = $q['called_at'];
-                                $queueModel->served_at = $q['served_at'] ?? null;
-                                $queueModel->finished_at = $q['finished_at'];
-                                $queueModel->created_at = $q['created_at'];
-                                $queueModel->updated_at = $q['updated_at'];
-                                $queueModel->exists = true; // Mark as existing record
-
-                                return $queueModel;
-                            });
-                            // Merge dengan queues yang ada
-                            $loket->queues = $loket->queues->merge($additionalQueues);
-                        }
+        return DataTables::eloquent($query)
+            ->addIndexColumn()
+            ->editColumn('name', function ($row) {
+                return $row->name ?? '-';
+            })
+            ->editColumn('user_name', function ($row) {
+                return $row->user->name ?? '-';
+            })
+            ->addColumn('current_queue', function ($row) {
+                // Queue yang sedang dilayani
+                $servingQueue = $row->queues->where('status', 'served')->first();
+                return $servingQueue ? $servingQueue->number : 'Tidak Ada Antrian';
+            })
+            ->addColumn('status_display', function ($row) {
+                if ($row->is_active) {
+                    $servingQueue = $row->queues->where('status', 'served')->first();
+                    if ($servingQueue) {
+                        return '<span class="badge bg-primary">Sedang Melayani</span>';
+                    } else {
+                        return '<span class="badge bg-danger">Tidak Sedang Melayani</span>';
+                    }
+                } else {
+                    return '<span class="badge bg-secondary">Tidak Aktif</span>';
+                }
+            })
+            ->addColumn('action', function ($row) {
+                $servingQueue = $row->queues->where('status', 'served')->first();
+                
+                $html = view('components.button-control-data', [
+                    'item' => $row,
+                    'prefixRoute' => 'antrian.loket',
+                    'modalDeleteTarget' => '#modalDataDelete',
+                    'accessName' => 'manage-antrian',
+                    'useDataAttribute' => true,
+                ])->render();
+                
+                if ($row->is_active && auth()->user()->roleid != 1) {
+                    if (!$servingQueue) {
+                        $html .= '<button type="button" class="btn btn-success btn-sm ms-2 text-white" onclick="window.location.href=\'' . route('antrian.loket.called', $row->id) . '\'">Panggil Antrian Berikutnya</button>';
+                    } else {
+                        $html .= '<button type="button" class="btn btn-success btn-sm ms-2 text-white" onclick="window.location.href=\'' . route('antrian.loket.finished', $row->id) . '\'">Selesai Melayani</button>';
                     }
                 }
-            } catch (\Exception $e) {
-                Log::warning('Failed to fetch production queues for loket: '.$e->getMessage());
-            }
-        }
-
-        foreach ($lokets as $loket) {
-            // Queue waiting berikutnya
-            $loket->waitingQueue = $loket->queues->where('status', 'waiting')->first();
-            // Queue yang sedang dilayani
-            $loket->servingQueue = $loket->queues->where('status', 'served')->first();
-        }
-
-        return view('antrian.loket.index', compact('lokets'));
+                
+                return '<div class="d-flex gap-2 justify-content-center">' . $html . '</div>';
+            })
+            ->filterColumn('name', function ($query, $keyword) {
+                $query->where('name', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('user_name', function ($query, $keyword) {
+                $query->whereHas('user', function ($q) use ($keyword) {
+                    $q->where('name', 'like', "%{$keyword}%");
+                });
+            })
+            ->rawColumns(['status_display', 'action'])
+            ->smart(false)
+            ->make(true);
     }
 
     public function create()

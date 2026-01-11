@@ -292,6 +292,7 @@ Route::middleware('auth')->group(function () {
     // Pengaduan Management
     Route::middleware('permissions:manage-pengaduan')->group(function () {
         Route::get('pengaduan', [\App\Http\Controllers\PengaduanController::class, 'index'])->name('pengaduan.index');
+        Route::get('pengaduan/get-data', [\App\Http\Controllers\PengaduanController::class, 'getData'])->name('pengaduan.getData');
         Route::get('pengaduan/create', [\App\Http\Controllers\PengaduanController::class, 'create'])->name('pengaduan.create');
         Route::post('pengaduan/store', [\App\Http\Controllers\PengaduanController::class, 'store'])->name('pengaduan.store');
         Route::get('pengaduan/{id}/edit', [\App\Http\Controllers\PengaduanController::class, 'edit'])->name('pengaduan.edit');
@@ -305,6 +306,7 @@ Route::middleware('auth')->group(function () {
     // Layanan ULT Management
     Route::middleware('permissions:manage-ult')->group(function () {
         Route::get('ult', [\App\Http\Controllers\LayananULTController::class, 'index'])->name('ult.index');
+        Route::get('ult/get-data', [\App\Http\Controllers\LayananULTController::class, 'getData'])->name('ult.getData');
         Route::get('ult/create', [\App\Http\Controllers\LayananULTController::class, 'create'])->name('ult.create');
         Route::post('ult/store', [\App\Http\Controllers\LayananULTController::class, 'store'])->name('ult.store');
         Route::get('ult/{id}/edit', [\App\Http\Controllers\LayananULTController::class, 'edit'])->name('ult.edit');
@@ -318,6 +320,7 @@ Route::middleware('auth')->group(function () {
     // Penerimaan Berkas ULT Management
     Route::middleware('permissions:manage-penerimaan-berkas-ult')->group(function () {
         Route::get('penerimaan-berkas-ult', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'index'])->name('penerimaan-berkas-ult.index');
+        Route::get('penerimaan-berkas-ult/get-data', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'getData'])->name('penerimaan-berkas-ult.getData');
         Route::get('penerimaan-berkas-ult/{id}/show', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'show'])->name('penerimaan-berkas-ult.show');
         Route::get('penerimaan-berkas-ult/{id}/update-status', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'updateStatusPenerimaanBerkasULT'])->name('penerimaan-berkas-ult.updateStatus');
         Route::put('penerimaan-berkas-ult/{id}/update-sign-pegawai', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'updateSignPegawai'])->name('penerimaan-berkas-ult.updateSignPegawai');
@@ -326,6 +329,7 @@ Route::middleware('auth')->group(function () {
     // Penerimaan Berkas Non ULT Management
     Route::middleware('permissions:manage-penerimaan-berkas-non-ult')->group(function () {
         Route::get('penerimaan-berkas-non-ult', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'index'])->name('penerimaan-berkas-non-ult.index');
+        Route::get('penerimaan-berkas-non-ult/get-data', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'getData'])->name('penerimaan-berkas-non-ult.getData');
         Route::get('penerimaan-berkas-non-ult/{id}/update-status', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'updateStatusPenerimaanBerkasNonULT'])->name('penerimaan-berkas-non-ult.updateStatus');
         Route::put('penerimaan-berkas-non-ult/{id}/update-sign-pegawai', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'updateSignPegawai'])->name('penerimaan-berkas-non-ult.updateSignPegawai');
         Route::get('penerimaan-berkas-non-ult/{id}/show', [\App\Http\Controllers\PenerimaanBerkasNonULTController::class, 'show'])->name('penerimaan-berkas-non-ult.show');
@@ -340,10 +344,12 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permissions:manage-antrian')->group(function () {
         // Antrian
         Route::get('antrian', [\App\Http\Controllers\AntrianController::class, 'index'])->name('antrian.index');
+        Route::get('antrian/get-data', [\App\Http\Controllers\AntrianController::class, 'getData'])->name('antrian.getData');
         Route::delete('antrian/{id}/delete', [\App\Http\Controllers\AntrianController::class, 'destroy'])->name('antrian.destroy');
 
         // Loket
         Route::get('antrian/loket', [\App\Http\Controllers\LoketController::class, 'index'])->name('antrian.loket.index');
+        Route::get('antrian/loket/get-data', [\App\Http\Controllers\LoketController::class, 'getData'])->name('antrian.loket.getData');
         Route::get('antrian/loket/create', [\App\Http\Controllers\LoketController::class, 'create'])->name('antrian.loket.create');
         Route::post('antrian/loket/store', [\App\Http\Controllers\LoketController::class, 'store'])->name('antrian.loket.store');
         Route::get('antrian/loket/{id}/edit', [\App\Http\Controllers\LoketController::class, 'edit'])->name('antrian.loket.edit');

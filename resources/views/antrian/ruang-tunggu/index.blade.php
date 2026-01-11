@@ -493,8 +493,9 @@
     <script>
         // Auto refresh every 30 seconds for real-time updates
         setTimeout(function() {
+            // Reload and set a flag to restore fullscreen
             window.location.reload();
-        }, 30000);
+        }, 5000);
 
         // Fullscreen functionality
         document.addEventListener('DOMContentLoaded', function() {
@@ -583,6 +584,31 @@
             // Initialize fullscreen state on load
             updateFullscreenUI(!!document.fullscreenElement || !!document.webkitFullscreenElement || !!document.msFullscreenElement);
         });
+
+                    // POLLING: Update Loket Grid setiap 3 detik tanpa refresh
+                    function updateLoketGrid() {
+                        fetch('/api/loket-antrian')
+                            .then(res => res.json())
+                            .then(data => {
+                                let html = '';
+                                data.lokets.forEach(loket => {
+                                    html += `
+                                    <div class="loket-card ${loket.is_active ? 'active' : ''} ${loket.servingQueue ? 'serving' : ''}">
+                                        <h3 class="loket-name">${loket.name}</h3>
+                                        <div class="queue-number ${loket.servingQueue ? 'serving' : (loket.is_active ? 'waiting' : 'empty')}">
+                                            ${loket.servingQueue ? loket.servingQueue.number : (loket.waitingQueue ? loket.waitingQueue.number : 'Tidak Ada Antrian')}
+                                        </div>
+                                        ${loket.is_active ? (loket.servingQueue ?
+                                            `<span class="status-badge status-serving"><i class=\"ti ti-user-check\"></i> Sedang Melayani</span>` :
+                                            `<span class="status-badge status-inactive"><i class=\"ti ti-clock\"></i> Tidak Sedang Melayani</span>`)
+                                            : `<span class="status-badge status-inactive"><i class=\"ti ti-x\"></i> Tidak Aktif</span>`}
+                                    </div>`;
+                                });
+                                const grid = document.querySelector('.loket-grid');
+                                if (grid) grid.innerHTML = html;
+                            });
+                    }
+                    setInterval(updateLoketGrid, 3000);
     </script>
 </body>
 

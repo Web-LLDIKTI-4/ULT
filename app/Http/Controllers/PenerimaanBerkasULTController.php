@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
+use Yajra\DataTables\Facades\DataTables;
 
 class PenerimaanBerkasULTController extends Controller
 {
@@ -20,8 +21,96 @@ class PenerimaanBerkasULTController extends Controller
     public function index(Request $request): View
     {
         $tujuanPenerimaBerkas = TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
-        $penerimaanBerkasULT = $this->getPenerimaanBerkasQuery()->get();
-        return view('penerimaan-berkas-ult.index', compact('penerimaanBerkasULT', 'tujuanPenerimaBerkas'));
+        $setting = \App\Models\Settings::first();
+        return view('penerimaan-berkas-ult.index', compact('tujuanPenerimaBerkas', 'setting'));
+    }
+
+    /**
+     * Get data for DataTables (Yajra)
+     */
+    public function getData(Request $request)
+    {
+        $query = $this->getPenerimaanBerkasQuery();
+
+        return DataTables::eloquent($query)
+            ->addIndexColumn()
+            ->editColumn('nama', function ($row) {
+                return $row->nama ?? '-';
+            })
+            ->editColumn('asal', function ($row) {
+                return $row->asal ?? '-';
+            })
+            ->editColumn('klasifikasi_layanan', function ($row) {
+                if ($row->klasifikasi_layanan && $row->klasifikasi_layanan->count() > 0) {
+                    return $row->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
+                }
+                return '-';
+            })
+            ->editColumn('tanggal', function ($row) {
+                return \Carbon\Carbon::parse($row->tanggal)->translatedFormat('d F Y');
+            })
+            ->addColumn('tanda_terima', function ($row) {
+                if ($row->dokumen === 'YA') {
+                    return '<button type="button" 
+                                class="btn btn-sm btn-secondary" 
+                                onclick="showQRModal('.$row->id.')"
+                                title="Lihat QR Code">
+                                <i class="ti ti-qrcode"></i>
+                            </button>';
+                } else {
+                    return '<button type="button" 
+                                class="btn btn-sm btn-outline-danger" 
+                                data-bs-toggle="tooltip" 
+                                title="Dokumen tidak tersedia">
+                                <i class="ti ti-alert-triangle"></i>
+                            </button>';
+                }
+            })
+            ->addColumn('nama_berkas', function ($row) {
+                return $row->tanda_terima->nama_berkas ?? '';
+            })
+            ->addColumn('tanggal_diterima_display', function ($row) {
+                $html = '';
+                if ($row->tanggal_diterima) {
+                    $html .= '<b><i>Diterima Operator Persuratan :</i></b> <br />';
+                    $html .= \Carbon\Carbon::parse($row->tanggal_diterima)->translatedFormat('d F Y, H:i').' WIB';
+                }
+                if ($row->tanggal_diterima_pegawai) {
+                    if ($row->tanggal_diterima) {
+                        $html .= '<br />';
+                    }
+                    $html .= '<b><i>Diterima Pegawai YBS : </i></b> <br />';
+                    $html .= \Carbon\Carbon::parse($row->tanggal_diterima_pegawai)->translatedFormat('d F Y, H:i').' WIB';
+                }
+                return $html;
+            })
+            ->addColumn('action', function ($row) {
+                return view('components.button-control-data', [
+                    'item' => $row,
+                    'prefixRoute' => 'penerimaan-berkas-ult',
+                    'accessName' => 'manage-penerimaan-berkas-ult',
+                    'useDataAttribute' => true,
+                ])->render();
+            })
+            ->filterColumn('nama', function ($query, $keyword) {
+                $query->where('nama', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('asal', function ($query, $keyword) {
+                $query->where('asal', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('klasifikasi_layanan', function ($query, $keyword) {
+                $query->whereHas('klasifikasi_layanan', function ($q) use ($keyword) {
+                    $q->where('nama_klasifikasi', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('nama_berkas', function ($query, $keyword) {
+                $query->whereHas('tanda_terima', function ($q) use ($keyword) {
+                    $q->where('nama_berkas', 'like', "%{$keyword}%");
+                });
+            })
+            ->rawColumns(['tanda_terima', 'tanggal_diterima_display', 'action'])
+            ->smart(false)
+            ->make(true);
     }
 
     /**

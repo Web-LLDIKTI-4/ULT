@@ -14,7 +14,7 @@
             :template="'template_layanan-ult.xlsx'"
             :template_zip="'template_layanan-ult.zip'"
             table_id="ultTable"
-            :mapping_data="[
+            {{-- :mapping_data="[
                 'jenis_layanan' => [
                     'collection' => $jenis_layanan,
                     'keyField' => 'id',
@@ -27,35 +27,43 @@
                     'nameField' => 'nama_klasifikasi',
                     'paramName' => 'klasifikasilayananid'
                 ]
-            ]"
+            ]" --}}
             accessName="manage-ult"
         />
         
-        {{-- Datatables --}}
+        {{-- Datatables Server-Side dengan Yajra --}}
         @php
             $columns = [
-                ['title' => 'No.', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Tamu', 'priority' => 1],
-                ['title' => 'Asal Tamu', 'priority' => 2],
-                ['title' => 'Jenis Layanan'],
-                ['title' => 'Klasifikasi Layanan'],
-                ['title' => 'Tanggal'],
-                ['title' => 'Tanda Terima Dokumen', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Berkas'],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
-                ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
+                [
+                    'title' => 'No.', 
+                    'data' => 'DT_RowIndex', 
+                    'name' => 'DT_RowIndex',
+                    'priority' => 1,
+                    'orderable' => false, 
+                    'searchable' => false, 
+                    'className' => 'text-center'
+                ],
+                ['title' => 'Nama Tamu', 'data' => 'nama', 'name' => 'nama', 'priority' => 2, 'defaultContent' => ''],
+                ['title' => 'Asal Tamu', 'data' => 'asal', 'name' => 'asal', 'priority' => 3, 'defaultContent' => ''],
+                ['title' => 'Jenis Layanan', 'data' => 'jenis_layanan', 'name' => 'jenis_layanan', 'defaultContent' => '-'],
+                ['title' => 'Klasifikasi Layanan', 'data' => 'klasifikasi_layanan', 'name' => 'klasifikasi_layanan', 'defaultContent' => '-'],
+                ['title' => 'Tanggal', 'data' => 'tanggal', 'name' => 'tanggal', 'defaultContent' => ''],
+                ['title' => 'Tanda Terima Dokumen', 'data' => 'tanda_terima', 'name' => 'tanda_terima', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
+                ['title' => 'Nama Berkas', 'data' => 'nama_berkas', 'name' => 'tanda_terima.nama_berkas'],
+                ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
             ];
         @endphp
         
         <x-datatable
             id="ultTable"
-            :data="$layananULT"
+            :ajax="route('ult.getData')"
+            :server-side="true"
             :custom-search="true"
             :custom-length="true"
             :length-options="[5, 10, 25, 50, 100]"
-            paging="true"
+            :paging="true"
             themeColor="{{ $setting->theme_color }}"
-            :columnFilters="[
+            {{-- :columnFilters="[
                 [
                     'column' => 3,
                     'label' => 'Jenis Layanan',
@@ -63,7 +71,7 @@
                     'width' => '3',
                     'placeholder' => 'Semua Jenis Layanan',
                     'options' => collect($jenis_layanan)->mapWithKeys(function($item) {
-                        return [$item->nama_layanan => ['display' => $item->nama_layanan]];
+                        return [$item->id => ['display' => $item->nama_layanan, 'value' => $item->id]];
                     })->toArray()
                 ],
                 [
@@ -73,107 +81,122 @@
                     'width' => '3',
                     'placeholder' => 'Semua Klasifikasi Layanan',
                     'options' => collect($klasifikasi_layanan)->mapWithKeys(function($item) {
-                        return [$item->nama_klasifikasi => ['display' => $item->nama_klasifikasi]];
+                        return [$item->id => ['display' => $item->nama_klasifikasi, 'value' => $item->id]];
                     })->toArray()
                 ]
-            ]"
+            ]" --}}
             :columns="$columns"
             :ordering="true"
             :responsive="true"
-        >
-            <x-slot:body>
-                @foreach($layananULT as $index => $item)
-                    <tr data-id="{{ $item->id }}">
-                        <td class="text-center">
-                            {{ $loop->iteration }}
-                        </td>
-                        <td>{{ $item->nama }}</td>
-                        <td>{{ $item->asal }}</td>
-                        <td>{{ $item->jenis_layanan->nama_layanan }}</td>
-                        <td>{{ $item->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ') }}</td>
-                        <td>{{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB</td>
-                        <td class="text-start text-md-center">
-                            @if($item->dokumen === 'YA')
-                                @if (strtolower(str_replace(' ', '-', $item->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar')
-                                    <x-button 
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalTandaTerima{{ $item->id }}"
-                                        type="button" 
-                                        class="btn btn-success"
-                                    >
-                                        <i class="ti ti-qrcode"></i>
-                                    </x-button>
-                                @else 
-                                    <x-button 
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#modalTandaTerima{{ $item->id }}"
-                                        type="button" 
-                                        class="btn btn-secondary"
-                                    >
-                                        <i class="ti ti-qrcode"></i>
-                                    </x-button>
-                                @endif
-                            @else
-                                <x-button 
-                                    type="button" 
-                                    class="btn btn-outline-danger"
-                                    data-bs-toggle="tooltip"
-                                    data-bs-placement="top"
-                                    title="Dokumen tidak tersedia"
-                                >
-                                    <i class="ti ti-alert-triangle"></i>
-                                </x-button>
-                            @endif
-                        </td>
-                        <td>
-                            {{ $item->tanda_terima->nama_berkas ?? '' }}
-                        </td>
-                        <td>
-                            <x-button-control-data 
-                                :item="$item"
-                                prefixRoute="ult"
-                                modalDeleteTarget="#modalDataDeleteLayanan{{ $item->id }}"
-                                accessName="manage-ult"
-                            />
-                        </td>
-                        <td></td>
-                    </tr>
-                @endforeach
-            </x-slot:body>
-        </x-datatable>
+        />
     </div>
 
-    <!-- Modal Array -->
-    @foreach ($layananULT as $item)
-        <!-- Modal Delete Confirmation -->
-        <x-modal
-            id="modalDataDeleteLayanan{{ $item->id }}" 
-            :isDelete="true"
-            action="{{ route('ult.destroy', $item->id) }}" 
-            method="DELETE"
-        >
-            <div class="mt-3">
-                <label for="alasan_hapus" class="form-label">Alasan Dihapus <span class="text-danger">*</span></label>
-                <textarea 
-                    class="form-control" 
-                    id="alasan_hapus" 
-                    name="alasan_hapus" 
-                    rows="3" 
-                    placeholder="Tulis alasan disini..."
-                    required oninvalid="this.setCustomValidity('Alasan penghapusan harus diisi!')" oninput="this.setCustomValidity('')"></textarea>
-            </div>
-        </x-modal>
+    <!-- Modal Delete Confirmation (Single Modal untuk Server-Side) -->
+    <x-modal
+        id="modalDataDeleteLayanan" 
+        :isDelete="true"
+        action="" 
+        method="DELETE"
+    >
+        <div class="mt-3">
+            <label for="alasan_hapus" class="form-label">Alasan Dihapus <span class="text-danger">*</span></label>
+            <textarea 
+                class="form-control" 
+                id="alasan_hapus" 
+                name="alasan_hapus" 
+                rows="3" 
+                placeholder="Tulis alasan disini..."
+                required oninvalid="this.setCustomValidity('Alasan penghapusan harus diisi!')" oninput="this.setCustomValidity('')"></textarea>
+        </div>
+    </x-modal>
 
-        <x-modal
-            id="modalTandaTerima{{ $item->id }}" 
-            title="Tanda Terima Dokumen"
-            :justShow="true"
-        >
-            <!-- Menampilkan QR Code -->
-            <div id="qrCodeContainer{{ $item->id }}" class="text-center mb-1">
-                <img src="https://api.qrserver.com/v1/create-qr-code/?data={{ urlencode(route('tanda-terima.download', $item->id)) }}&size=200x200" alt="QR Code" class="mb-3">
-            </div>
-            <p class="text-center fs-6">Scan QR code untuk melihat tanda terima penerimaan berkas dalam bentuk PDF.</p>
-        </x-modal>
-    @endforeach
+    <!-- Modal QR Code (Single Modal untuk Server-Side) -->
+    <x-modal
+        id="modalTandaTerima" 
+        title="Tanda Terima Dokumen"
+        :justShow="true"
+    >
+        <div id="qrCodeContainer" class="text-center mb-1">
+            <img id="qrCodeImage" src="" alt="QR Code" class="mb-3" style="width: 200px; height: 200px;">
+        </div>
+        <p class="text-center fs-6">Scan QR code untuk melihat tanda terima penerimaan berkas dalam bentuk PDF.</p>
+    </x-modal>
+
+    {{-- Define modal functions in inline script to ensure they're available immediately --}}
+    <script>
+        // Define modal functions globally IMMEDIATELY (not in push)
+        window.showQRModal = function(id) {
+            const qrUrl = 'https://api.qrserver.com/v1/create-qr-code/?data=' + 
+                encodeURIComponent('{{ url("tanda-terima") }}/' + id + '/download') + '&size=200x200';
+            $('#qrCodeImage').attr('src', qrUrl);
+            $('#modalTandaTerima').modal('show');
+        };
+
+        window.showDeleteModal = function(id) {
+            const deleteUrl = '{{ url("ult") }}/' + id;
+            $('#modalDataDeleteLayanan form').attr('action', deleteUrl);
+            $('#modalDataDeleteLayanan').modal('show');
+        };
+    </script>
 </x-app>
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    console.log('Document ready, waiting for DataTable...');
+    
+    // Wait for DataTable initialization
+    $('#ultTable').on('init.dt', function() {
+        console.log('DataTable initialized!');
+        
+        var table = $('#ultTable').DataTable();
+        var settings = table.settings()[0];
+        var originalAjax = settings.ajax;
+        
+        console.log('Original Ajax:', originalAjax);
+        
+        // Override ajax configuration
+        settings.ajax = {
+            url: typeof originalAjax === 'string' ? originalAjax : (originalAjax.url || originalAjax),
+            type: 'GET',
+            data: function(d) {
+                // Get filter values
+                var jenisLayanan = $('select[data-column="3"]').val();
+                var klasifikasiLayanan = $('select[data-column="4"]').val();
+                
+                // Add to request data
+                d.jenislayananid = jenisLayanan || '';
+                d.klasifikasilayananid = klasifikasiLayanan || '';
+                
+                console.log('Sending request with filters:', {
+                    jenislayananid: d.jenislayananid,
+                    klasifikasilayananid: d.klasifikasilayananid,
+                    search: d.search ? d.search.value : '',
+                    draw: d.draw
+                });
+                
+                return d;
+            }
+        };
+        
+        console.log('Ajax config updated:', settings.ajax);
+    });
+
+    // Event delegation untuk buttons
+    $(document).on('click', '[data-action="delete"]', function(e) {
+        e.preventDefault();
+        var id = $(this).data('id');
+        console.log('Delete button clicked, id:', id);
+        showDeleteModal(id);
+    });
+    
+    // Test filter change
+    $(document).on('change', 'select[data-column="3"], select[data-column="4"]', function() {
+        console.log('Filter changed:', {
+            column: $(this).data('column'),
+            value: $(this).val()
+        });
+    });
+});
+</script>
+@endpush

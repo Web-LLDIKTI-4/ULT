@@ -23,88 +23,56 @@
             accessName="manage-antrian"
         />
 
-        {{-- Datables --}}
-        <x-datatable 
+        {{-- Datatables Server-Side dengan Yajra --}}
+        @php
+            $columns = [
+                [
+                    'title' => 'No.', 
+                    'data' => 'DT_RowIndex', 
+                    'name' => 'DT_RowIndex',
+                    'priority' => 1,
+                    'orderable' => false, 
+                    'searchable' => false, 
+                    'className' => 'text-center'
+                ],
+                ['title' => 'Nama Loket', 'data' => 'name', 'name' => 'name', 'priority' => 1, 'defaultContent' => ''],
+                ['title' => 'Nama Penerima', 'data' => 'user_name', 'name' => 'user_name', 'priority' => 2, 'defaultContent' => ''],
+                ['title' => 'Nomor Antrian Saat Ini', 'data' => 'current_queue', 'name' => 'current_queue', 'orderable' => false, 'searchable' => false, 'defaultContent' => ''],
+                ['title' => 'Status', 'data' => 'status_display', 'name' => 'status_display', 'orderable' => false, 'searchable' => false, 'className' => 'text-center', 'defaultContent' => ''],
+                ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
+            ];
+        @endphp
+        
+        <x-datatable
             id="loketTable"
-            :data="$lokets"
+            :ajax="route('antrian.loket.getData')"
+            :server-side="true"
             :custom-search="true"
             :custom-length="true"
             :length-options="[5, 10, 25, 50, 100]"
-            paging="true"
+            :paging="true"
             themeColor="{{ $setting->theme_color }}"
-            :columns="[
-                ['title' => 'No.', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Loket', 'priority' => 1],
-                ['title' => 'Nama Penerima', 'priority' => 2],
-                ['title' => 'Nomor Antrian Saat Ini'],
-                ['title' => 'Status'],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
-                ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
-            ]"
+            :columns="$columns"
             :ordering="false"
             :responsive="true"
-        >
-            <x-slot:body>
-                @foreach ($lokets as $item)
-                    <tr class="d-md-table-row d-none">
-                        <td class="text-center">{{ $loop->iteration }}</td>
-                        <td>{{ $item->name }}</td>
-                        <td>{{ $item->user->name }}</td>
-                        <td>
-                            {{ $item->servingQueue->number ?? 'Tidak Ada Antrian' }}
-                        </td>
-                        <td>
-                            @if ($item->is_active)
-                                @if ($item->servingQueue)
-                                    <span class="badge bg-primary">Sedang Melayani</span>
-                                @else
-                                    <span class="badge bg-danger">Tidak Sedang Melayani</span>
-                                @endif
-                            @else
-                                <span class="badge bg-secondary">Tidak Aktif</span>
-                            @endif
-                        </td>
-                        <td class="d-flex gap-3 justify-content-center">
-                            <x-button-control-data 
-                                :item="$item"
-                                prefixRoute="antrian.loket"
-                                modalDeleteTarget="#modalDataDelete{{ $item->id }}"
-                                accessName="manage-antrian"
-                            />
-                            @if ($item->is_active && auth()->user()->roleid != 1)
-                                @if (!$item->servingQueue)
-                                    <x-button 
-                                        type="button" 
-                                        id="btnCalled"
-                                        class="btn-success col text-white"
-                                        component_type="loading"
-                                        onclick="window.location.href='{{ route('antrian.loket.called', $item->id) }}'">
-                                        Panggil Antrian Berikutnya
-                                    </x-button>
-                                @else
-                                    <x-button 
-                                        type="button" 
-                                        class="btn-success col text-white"
-                                        onclick="window.location.href='{{ route('antrian.loket.finished', $item->id) }}'">
-                                        Selesai Melayani
-                                    </x-button>
-                                @endif
-                            @endif
-                        </td>
-                        <td></td>
-                    </tr>
-                @endforeach
-            </x-slot:body>
-        </x-datatable>
+        />
     </div>
 
-    {{-- Modal Array --}}
-    @foreach ($lokets as $item)
-        <x-modal 
-            id="modalDataDelete{{ $item->id }}" 
-            action="{{ route('antrian.loket.destroy', $item->id) }}" 
-            :isDelete="true"
-            method="DELETE"
-        />
-    @endforeach
+    <!-- Modal Delete (Single Modal untuk Server-Side) -->
+    <x-modal 
+        id="modalDataDelete" 
+        action="" 
+        :isDelete="true"
+        method="DELETE"
+    />
+
+    {{-- Define modal functions in inline script --}}
+    <script>
+        // Define modal functions globally IMMEDIATELY
+        window.showDeleteModal = function(id) {
+            const deleteUrl = '{{ url("antrian/loket") }}/' + id + '/delete';
+            $('#modalDataDelete form').attr('action', deleteUrl);
+            $('#modalDataDelete').modal('show');
+        };
+    </script>
 </x-app>

@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str; // added for ZIP import
+use Yajra\DataTables\Facades\DataTables;
 use ZipArchive;
 
 class LayananULTController extends Controller
@@ -18,19 +19,134 @@ class LayananULTController extends Controller
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
         $setting = \App\Models\Settings::first();
 
+        return view('layanan-ult.index', compact('jenis_layanan', 'klasifikasi_layanan', 'setting'));
+    }
+
+    /**
+     * Get data for DataTables (Yajra)
+     */
+    /**
+     * Get data for DataTables (Yajra)
+     */
+    public function getData(Request $request)
+    {
+        // Log untuk debugging filter
+        \Log::info('getData called with filters:', [
+            'jenislayananid' => $request->input('jenislayananid'),
+            'klasifikasilayananid' => $request->input('klasifikasilayananid'),
+            'search' => $request->input('search.value'),
+        ]);
+        
+        $query = \App\Models\LayananULT::with([
+            'jenis_layanan:id,nama_layanan',
+            'klasifikasi_layanan',
+            'tanda_terima:id,layananultid,nama_berkas',
+        ])->select('layanan_ult.*');
+
+        // Filter berdasarkan role
         if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
-            $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian']);
+            // Superadmin, Kabag, Admin - lihat semua
         } elseif (auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
-            $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian'])
-                ->where('dokumen', 'YA');
+            $query->where('dokumen', 'YA');
         } else {
-            $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian'])
-                ->where('userid', auth()->user()->id);
+            $query->where('userid', auth()->user()->id);
         }
 
-        $layananULT = $layananULT->orderByDesc('created_at')->get();
+        // Filter berdasarkan jenis layanan (dari dropdown)
+        if ($request->filled('jenislayananid')) {
+            $query->where('jenislayananid', $request->jenislayananid);
+        }
 
-        return view('layanan-ult.index', compact('layananULT', 'jenis_layanan', 'klasifikasi_layanan', 'setting'));
+        // Filter berdasarkan klasifikasi layanan (dari dropdown)
+        if ($request->filled('klasifikasilayananid')) {
+            $query->whereHas('klasifikasi_layanan', function ($q) use ($request) {
+                $q->where('klasifikasi_layanan.id', $request->klasifikasilayananid);
+            });
+        }
+
+        // Filter berdasarkan date range
+        if ($request->filled('range')) {
+            $range = explode(' to ', $request->range);
+            if (count($range) == 2) {
+                $startDate = \Carbon\Carbon::createFromFormat('d-m-Y', trim($range[0]))->startOfDay();
+                $endDate = \Carbon\Carbon::createFromFormat('d-m-Y', trim($range[1]))->endOfDay();
+                $query->whereBetween('tanggal', [$startDate, $endDate]);
+            }
+        }
+
+        return DataTables::eloquent($query)
+            ->addIndexColumn()
+            ->editColumn('jenis_layanan', function ($row) {
+                return $row->jenis_layanan->nama_layanan ?? '-';
+            })
+            ->editColumn('klasifikasi_layanan', function ($row) {
+                if ($row->klasifikasi_layanan && $row->klasifikasi_layanan->count() > 0) {
+                    return $row->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
+                }
+                return '-';
+            })
+            ->editColumn('tanggal', function ($row) {
+                return \Carbon\Carbon::parse($row->tanggal)->translatedFormat('d F Y, H:i').' WIB';
+            })
+            ->addColumn('tanda_terima', function ($row) {
+                if ($row->dokumen === 'YA') {
+                    $jenisLayananSlug = strtolower(str_replace(' ', '-', $row->jenis_layanan->nama_layanan ?? ''));
+                    $btnClass = $jenisLayananSlug == 'penyerahan-surat-keluar' ? 'btn-success' : 'btn-secondary';
+
+                    return '<button type="button" 
+                                class="btn btn-sm '.$btnClass.'" 
+                                onclick="showQRModal('.$row->id.')"
+                                title="Lihat QR Code">
+                                <i class="ti ti-qrcode"></i>
+                            </button>';
+                } else {
+                    return '<button type="button" 
+                                class="btn btn-sm btn-outline-danger" 
+                                data-bs-toggle="tooltip" 
+                                title="Dokumen tidak tersedia">
+                                <i class="ti ti-alert-triangle"></i>
+                            </button>';
+                }
+            })
+            ->addColumn('nama_berkas', function ($row) {
+                return $row->tanda_terima->nama_berkas ?? '-';
+            })
+            ->addColumn('action', function ($row) {
+                return view('components.button-control-data', [
+                    'item' => $row,
+                    'prefixRoute' => 'ult',
+                    'modalDeleteTarget' => '#modalDataDeleteLayanan',
+                    'accessName' => 'manage-ult',
+                    'useDataAttribute' => true,
+                ])->render();
+            })
+            // Filter columns untuk pencarian global
+            ->filterColumn('jenis_layanan', function ($query, $keyword) {
+                $query->whereHas('jenis_layanan', function ($q) use ($keyword) {
+                    $q->where('nama_layanan', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('klasifikasi_layanan', function ($query, $keyword) {
+                $query->whereHas('klasifikasi_layanan', function ($q) use ($keyword) {
+                    $q->where('nama_klasifikasi', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('nama_berkas', function ($query, $keyword) {
+                $query->whereHas('tanda_terima', function ($q) use ($keyword) {
+                    $q->where('nama_berkas', 'like', "%{$keyword}%");
+                });
+            })
+            // Order columns
+            ->orderColumn('jenis_layanan', function ($query, $order) {
+                $query->leftJoin('jenis_layanan', 'layanan_ult.jenislayananid', '=', 'jenis_layanan.id')
+                    ->orderBy('jenis_layanan.nama_layanan', $order);
+            })
+            ->orderColumn('tanggal', function ($query, $order) {
+                $query->orderBy('layanan_ult.tanggal', $order);
+            })
+            ->rawColumns(['tanda_terima', 'action'])
+            ->smart(false)
+            ->make(true);
     }
 
     public function showQRCode($id)
@@ -49,10 +165,10 @@ class LayananULTController extends Controller
             'layananULT',
             'layananULT.user',
             'layananULT.klasifikasi_layanan',
-            'layananULT.tim_kerja'
+            'layananULT.tim_kerja',
         ])->where('layananultid', $id)->first();
 
-        if (!$tanda_terima) {
+        if (! $tanda_terima) {
             abort(404, 'Tanda Terima tidak ditemukan.');
         }
 
@@ -67,37 +183,37 @@ class LayananULTController extends Controller
         if (file_exists($path)) {
             $type = pathinfo($path, PATHINFO_EXTENSION);
             $data = file_get_contents($path);
-            $image = 'data:image/' . $type . ';base64,' . base64_encode($data);
+            $image = 'data:image/'.$type.';base64,'.base64_encode($data);
         }
 
         $stempelDefaultPath = public_path('/images/default/cap.png');
         if (file_exists($stempelDefaultPath)) {
             $type = pathinfo($stempelDefaultPath, PATHINFO_EXTENSION);
             $data = file_get_contents($stempelDefaultPath);
-            $defaultStempel = 'data:image/' . $type . ';base64,' . base64_encode($data);
+            $defaultStempel = 'data:image/'.$type.';base64,'.base64_encode($data);
         }
 
         // Jika cap_stempel ada dan file-nya ada, gunakan itu; jika tidak, fallback ke default
-        if ($settings && !empty($settings->cap_stempel)) {
-            $stempelPath = public_path('/images/' . ltrim($settings->cap_stempel, '/'));
+        if ($settings && ! empty($settings->cap_stempel)) {
+            $stempelPath = public_path('/images/'.ltrim($settings->cap_stempel, '/'));
             if (file_exists($stempelPath)) {
                 $type = pathinfo($stempelPath, PATHINFO_EXTENSION);
                 $data = file_get_contents($stempelPath);
-                $stempelImage = 'data:image/' . $type . ';base64,' . base64_encode($data);
+                $stempelImage = 'data:image/'.$type.';base64,'.base64_encode($data);
             }
         }
-        
+
         // Fallback ke default bila null atau file tidak ditemukan
-        if (!$stempelImage) {
+        if (! $stempelImage) {
             $stempelImage = $defaultStempel;
         }
 
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('layanan-ult.tanda-terima', [
-            'setting'           => $settings,
-            'tanda_terima'      => $tanda_terima,
-            'image'             => $image,
-            'defaultStempel'    => $defaultStempel,
-            'stempelImage'      => $stempelImage,
+            'setting' => $settings,
+            'tanda_terima' => $tanda_terima,
+            'image' => $image,
+            'defaultStempel' => $defaultStempel,
+            'stempelImage' => $stempelImage,
         ]);
 
         // Return PDF for inline viewing instead of download
@@ -712,10 +828,13 @@ class LayananULTController extends Controller
         }
     }
 
+    /**
+     * Export layanan ULT data with filters
+     */
     public function export(\Illuminate\Http\Request $request)
     {
         try {
-            $filters = $request->only(['jenislayananid', 'klasifikasilayananid', 'query', 'ids']);
+            $filters = $request->only(['jenislayananid', 'klasifikasilayananid', 'search', 'range', 'query', 'ids']);
             $filename = 'ult_'.date('d-m-Y-His').'.xlsx';
 
             return \Maatwebsite\Excel\Facades\Excel::download(

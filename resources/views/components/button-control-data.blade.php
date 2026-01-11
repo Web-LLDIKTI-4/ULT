@@ -6,6 +6,7 @@
     'showModals' => true,    // Control whether modals are rendered (set false for responsive datatables)
     'modalDeleteTarget' => '#', // Modal target ID for delete confirmation
     'modalUpdateStatusTarget' => '#', // Modal target ID for update status confirmation
+    'useDataAttribute' => false, // Use data-id attribute for dynamic modal (for Yajra DataTables)
 ])
 
 @php
@@ -111,13 +112,29 @@
 
     {{-- Delete Button with Modal --}}
     @if ($showButton && $access->has_permission && $access->can_delete && $itemId && Route::has($prefixRoute . '.destroy'))
-        <x-button 
-            type="button" 
-            class="btn-danger"  
-            data-bs-toggle="modal" 
-            data-bs-target="{{ $modalDeleteTarget }}"
-        >
-            <i class="ti ti-trash" data-bs-toggle="tooltip" data-bs-placement="top" title="Hapus Data"></i>
-        </x-button>
+        @if($useDataAttribute)
+            <x-button 
+                type="button" 
+                class="btn-danger" 
+                onclick="showDeleteModal({{ $itemId }})"
+                data-bs-toggle="tooltip"
+                data-bs-placement="top"
+                title="Hapus Data"
+            >
+                <i class="ti ti-trash"></i>
+            </x-button>
+        @else
+            <x-button 
+                type="button" 
+                class="btn-danger"  
+                data-bs-toggle="modal" 
+                data-bs-target="{{ $modalDeleteTarget }}{{ $itemId }}"
+                data-bs-toggle="tooltip"
+                data-bs-placement="top"
+                title="Hapus Data"
+            >
+                <i class="ti ti-trash"></i>
+            </x-button>
+        @endif
     @endif
 </div>

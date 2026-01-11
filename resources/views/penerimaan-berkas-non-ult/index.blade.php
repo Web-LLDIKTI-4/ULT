@@ -10,189 +10,67 @@
             :create_route="'penerimaan-berkas-non-ult.create'"
         />
         
-        {{-- Datatables --}}
+        {{-- Datatables Server-Side dengan Yajra --}}
         @php
             $columns = [
-                ['title' => 'No.', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Pengirim', 'priority' => 1],
-                ['title' => 'Tujuan Penerima', 'priority' => 2],
-                ['title' => 'Nama Penerima'],
-                ['title' => 'Tanggal Surat Masuk'],
-                ['title' => 'Nama Berkas'],
-                ['title' => 'Nama Penerima Berkas'],
-                ['title' => 'Tanggal Berkas Diterima'],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
-                ['title' => '', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
+                [
+                    'title' => 'No.', 
+                    'data' => 'DT_RowIndex', 
+                    'name' => 'DT_RowIndex',
+                    'priority' => 1,
+                    'orderable' => false, 
+                    'searchable' => false, 
+                    'className' => 'text-center'
+                ],
+                ['title' => 'Nama Pengirim', 'data' => 'nama_pengirim', 'name' => 'nama_pengirim', 'priority' => 1, 'defaultContent' => ''],
+                ['title' => 'Tujuan Penerima', 'data' => 'tujuan_penerima', 'name' => 'tujuan_penerima', 'priority' => 2, 'defaultContent' => ''],
+                ['title' => 'Nama Penerima', 'data' => 'nama_penerima', 'name' => 'nama_penerima', 'defaultContent' => ''],
+                ['title' => 'Tanggal Surat Masuk', 'data' => 'tanggal_surat_masuk', 'name' => 'tanggal_surat_masuk', 'defaultContent' => ''],
+                ['title' => 'Nama Berkas', 'data' => 'nama_berkas', 'name' => 'nama_berkas', 'defaultContent' => ''],
+                ['title' => 'Nama Penerima Berkas', 'data' => 'nama_penerima_berkas', 'name' => 'nama_penerima_berkas', 'defaultContent' => ''],
+                ['title' => 'Tanggal Berkas Diterima', 'data' => 'tanggal_diterima_display', 'name' => 'tanggal_diterima', 'defaultContent' => ''],
+                ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
             ];
         @endphp
         
         <x-datatable
             id="berkasNonULTTable"
-            :data="$berkasNonULT"
+            :ajax="route('penerimaan-berkas-non-ult.getData')"
+            :server-side="true"
             :custom-search="true"
             :custom-length="true"
             :length-options="[5, 10, 25, 50, 100]"
-            paging="true"
+            :paging="true"
             themeColor="{{ $setting->theme_color }}"
             :columns="$columns"
             :ordering="true"
             :responsive="true"
-        >
-            <x-slot:body>
-                @foreach($berkasNonULT as $index => $item)
-                    <tr>
-                        <td class="text-center">
-                            {{ $loop->iteration }}
-                        </td>
-                        <td>{{ $item->nama_pengirim }}</td>
-                        <td>{{ $item->tujuanPenerimaBerkas->tujuan_penerima ?? '' }}</td>
-                        <td>{{ $item->namaPenerimaBerkas->nama_penerima ?? '' }}</td>
-                        <td>
-                            {{ \Carbon\Carbon::parse($item->tanggal_surat_masuk)->translatedFormat('d F Y, H:i') }} WIB
-                        </td>
-                        <td>{{ $item->nama_berkas ?? '' }}</td>
-                        <td>{{ $item->nama_penerima_berkas ?? '' }}</td>
-                        <td>
-                            @if ($item->tanggal_diterima)
-                                <b>
-                                    <i>Diterima Operator Persuratan :</i>
-                                </b> <br />
-                                {{ \Carbon\Carbon::parse($item->tanggal_diterima)->translatedFormat('d F Y, H:i') }} WIB
-                            @endif
-                            @if ($item->tanggal_diterima_pegawai)
-                                @if ($item->tanggal_diterima)<br />@endif
-                                <b>
-                                    <i>Diterima Pegawai YBS : </i>
-                                </b> <br />
-                                {{ \Carbon\Carbon::parse($item->tanggal_diterima_pegawai)->translatedFormat('d F Y, H:i') }} WIB
-                            @endif
-                        </td>
-                        <td>
-                            <x-button-control-data 
-                                :item="$item"
-                                prefixRoute="penerimaan-berkas-non-ult"
-                                modalDeleteTarget="#modalDataDelete{{ $item->id }}"
-                                accessName="manage-penerimaan-berkas-non-ult"
-                            />
-                        </td>
-                        <td></td>
-                    </tr>
-                @endforeach
-            </x-slot:body>
-        </x-datatable>
+        />
     </div>
 
-    {{-- All Modals Outside Table (For Responsive DataTables) --}}
-    @foreach($berkasNonULT as $item)
-        <x-modal
-            id="updateSignPegawaiModal{{ $item->id }}"
-            title="Penerimaan Berkas Non ULT oleh Pegawai YBS"
-            action="{{ route('penerimaan-berkas-non-ult.updateSignPegawai', $item->id) }}"
-            method="PUT"
-            confirmButtonText="Simpan"
-        >
-            <div class="mb-3">
-                <label class="form-label" for="nama_berkas_{{ $item->id }}">
-                    Nama Berkas 
-                    <span class="text-danger">*</span>
-                </label>
-                <input 
-                    type="text" 
-                    class="form-control @error('nama_berkas') is-invalid @enderror bg-light" 
-                    id="nama_berkas_{{ $item->id }}"
-                    name="nama_berkas" 
-                    value="{{ old('nama_berkas', $item->nama_berkas ?? '') }}" 
-                    placeholder="Masukkan nama berkas yang diterima"
-                    readonly
-                >
-                @error('nama_berkas')
-                    <div class="text-danger small mb-2">{{ $message }}</div>
-                @enderror
-                <small class="form-text text-muted">
-                    <i class="ti ti-info-circle me-1"></i>
-                    Contoh: Surat Permohonan, KTP, Surat Keterangan, dll.
-                </small>
-            </div>
-
-            <div class="mb-3">
-                <label for="nama_penerima_berkas_{{ $item->id }}" class="form-label">Nama Penerima Berkas <span class="text-danger">*</span></label>
-                <select class="form-select select2-single @error('nama_penerima_berkas') is-invalid @enderror" id="nama_penerima_berkas_{{ $item->id }}" name="nama_penerima_berkas" >
-                    <option value="">-- Pilih Nama Penerima Berkas --</option>
-                    @foreach($tujuanPenerimaBerkas as $tujuan)
-                        <option value="{{ $tujuan->tujuan_penerima }}" 
-                            {{ (old('nama_penerima_berkas', $item->nama_penerima_berkas ?? '') == $tujuan->tujuan_penerima) ? 'selected' : '' }}>
-                            {{ $tujuan->tujuan_penerima }}
-                        </option>
-                    @endforeach
-                </select>
-                @error('nama_penerima_berkas')
-                    <div class="invalid-feedback">{{ $message }}</div>
-                @enderror
-            </div>
-            <hr class="my-3">
-            <div class="border rounded p-3">
-                <label for="tanda_tangan_pegawai_{{ $item->id }}" class="form-label">
-                    Tanda Tangan Pegawai YBS
-                    <span class="text-danger">*</span>
-                </label>
-                <small class="text-muted d-block mb-2">
-                    Tanda tangan petugas yang menerima berkas
-                </small>
-
-                @error('tanda_tangan_pegawai')
-                    <div class="text-danger small mb-2">{{ $message }}</div>
-                @enderror
-                
-                @if($item->tanda_tangan_pegawai && $item->tanda_tangan_pegawai != '')
-                    {{-- Display existing signature as image --}}
-                    <div class="existing-signature-display" style="border:2px solid #ddd; border-radius:8px; width:100%; background:#f8f9fa; padding:20px; text-align:center;">
-                        <img src="{{ $item->tanda_tangan_pegawai }}" alt="Tanda Tangan" style="max-width:100%; height:auto; max-height:250px;">
-                    </div>
-                    <input type="hidden" name="tanda_tangan_pegawai" value="{{ $item->tanda_tangan_pegawai }}">
-                    <p class="text-muted small mt-2 mb-0">
-                        <i class="ti ti-info-circle me-1"></i>
-                        Tanda tangan sudah tersimpan. Tutup modal jika tidak ingin mengubah.
-                    </p>
-                @else
-                    {{-- Signature pad for new signature --}}
-                    <div class="signature-wrapper" style="border:2px solid #ddd; border-radius:8px; width:100%; background:#f8f9fa; position:relative; overflow:hidden;">
-                        <canvas 
-                            id="tanda-tangan-pad-{{ $item->id }}" 
-                            class="signature-canvas"
-                            data-input-id="tanda_tangan_pegawai_{{ $item->id }}"
-                            data-signature-value="{{ old('tanda_tangan_pegawai', $item->tanda_tangan_pegawai ?? '') }}"
-                            style="width:100%; height:250px; display:block; touch-action: none; cursor:crosshair;">
-                        </canvas>
-                        <input 
-                            type="hidden" 
-                            name="tanda_tangan_pegawai" 
-                            id="tanda_tangan_pegawai_{{ $item->id }}" 
-                            value="{{ old('tanda_tangan_pegawai', $item->tanda_tangan_pegawai ?? '') }}"
-                            required
-                        >
-                    </div>
-                    
-                    <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
-                        <i class="ti ti-refresh me-1"></i> Tanda Tangan Ulang
-                    </button>
-                @endif
-            </div>
-        </x-modal>
-
-        {{-- Modal Delete --}}
-        <x-modal 
-            id="modalDataDelete{{ $item->id }}" 
-            action="{{ route('penerimaan-berkas-non-ult.destroy', $item->id) }}" 
-            :isDelete="true"
-            method="DELETE"
-        />
-    @endforeach
+    <!-- Modal Delete (Single Modal untuk Server-Side) -->
+    <x-modal 
+        id="modalDataDelete" 
+        action="" 
+        :isDelete="true"
+        method="DELETE"
+    />
 
     {{-- Load SignaturePad Library --}}
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
     
     {{-- Load Signature Pad Handler (Reusable) --}}
     <script src="{{ asset('js/signature-pad-handler.js') }}"></script>
+
+    {{-- Define modal functions in inline script --}}
+    <script>
+        // Define modal functions globally IMMEDIATELY
+        window.showDeleteModal = function(id) {
+            const deleteUrl = '{{ url("penerimaan-berkas-non-ult") }}/' + id;
+            $('#modalDataDelete form').attr('action', deleteUrl);
+            $('#modalDataDelete').modal('show');
+        };
+    </script>
 
     {{-- AJAX Script untuk Update Status --}}
     <script>
@@ -231,44 +109,11 @@
                     .then(response => response.json())
                     .then(data => {
                         if (data.success) {
-                            // Update UI tanpa refresh
-                            // Find the row - could be in main table or child row
-                            let row = button.closest('tr');
-                            let tanggalCell = null;
-                            
-                            // Check if we're in a child row (DataTables responsive)
-                            if (row && row.classList.contains('child')) {
-                                // Find the parent row by matching data-id or item ID
-                                const table = document.getElementById('berkasNonULTTable');
-                                const mainRows = table.querySelectorAll('tbody tr:not(.child)');
-                                
-                                for (let mainRow of mainRows) {
-                                    // Try to find matching row by checking if next sibling is the child row
-                                    if (mainRow.nextElementSibling === row) {
-                                        tanggalCell = mainRow.cells[7]; // Kolom tanggal diterima
-                                        break;
-                                    }
-                                }
-                            } else if (row) {
-                                // We're in the main table row
-                                tanggalCell = row.cells[7]; // Kolom tanggal diterima
-                            }
-                            
-                            // Update tanggal diterima if we found the cell
-                            if (tanggalCell && data.data.tanggal_diterima) {
-                                tanggalCell.innerHTML = `
-                                    <b><i>Diterima Operator Persuratan :</i></b> <br />
-                                    ${data.data.tanggal_diterima} WIB
-                                `;
-                            }
-                            
                             // Show success message using alert component
                             showAlert('success', data.message);
                             
-                            // Hide button if status is now "Sudah Diterima"
-                            if (data.data.status_penerimaan_berkas === 'Sudah Diterima') {
-                                button.style.display = 'none';
-                            }
+                            // Reload DataTable untuk refresh data
+                            $('#berkasNonULTTable').DataTable().ajax.reload(null, false);
                         } else {
                             showAlert('error', data.message);
                             // Restore button
@@ -315,12 +160,6 @@
                 if (alertContainer) {
                     alertContainer.insertBefore(alertDiv, alertContainer.firstChild);
                 }
-                
-                // Auto dismiss after 5 seconds
-                // setTimeout(() => {
-                //     alertDiv.classList.remove('show');
-                //     setTimeout(() => alertDiv.remove(), 150);
-                // }, 5000);
             }
         });
     </script>

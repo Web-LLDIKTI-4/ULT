@@ -16,7 +16,7 @@
             template_zip="template_layanan-informasi-publik.zip" 
             table_id="pengaduanTable"   
             export_route="pengaduan.export" 
-            :mapping_data="[
+            {{-- :mapping_data="[
                 'platform' => [
                     'collection' => $platform_pengaduan,
                     'keyField' => 'id',
@@ -35,121 +35,138 @@
                     'nameField' => 'nama_klasifikasi',
                     'paramName' => 'klasifikasilayananid'
                 ]
-            ]"
+            ]" --}}
             accessName="manage-pengaduan"
         />
 
-        <!-- Datatable -->
-        <x-datatable 
+        {{-- Datatables Server-Side dengan Yajra --}}
+        @php
+            $columns = [
+                [
+                    'title' => 'No.', 
+                    'data' => 'DT_RowIndex', 
+                    'name' => 'DT_RowIndex',
+                    'priority' => 1,
+                    'orderable' => false, 
+                    'searchable' => false, 
+                    'className' => 'text-center'
+                ],
+                ['title' => 'Identitas Pelapor', 'data' => 'identitas_pelapor', 'name' => 'identitas_pelapor', 'priority' => 2, 'defaultContent' => ''],
+                ['title' => 'Asal Pelapor', 'data' => 'nama_instansi', 'name' => 'nama_instansi', 'priority' => 3, 'defaultContent' => ''],
+                ['title' => 'Tanggal Layanan Informasi', 'data' => 'tanggal_pengaduan', 'name' => 'tanggal_pengaduan', 'defaultContent' => ''],
+                ['title' => 'Platform Layanan Informasi', 'data' => 'platform_pengaduan', 'name' => 'platform_pengaduan.nama_platform', 'defaultContent' => '-'],
+                ['title' => 'Klasifikasi Layanan', 'data' => 'klasifikasi_layanan', 'name' => 'klasifikasi_layanan.nama_klasifikasi', 'defaultContent' => '-'],
+                ['title' => 'Status', 'data' => 'status', 'name' => 'statuspengaduanid', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
+                ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
+            ];
+        @endphp
+        
+        <x-datatable
             id="pengaduanTable"
-            :data="$pengaduan"
+            :ajax="route('pengaduan.getData')"
+            :server-side="true"
             :custom-search="true"
             :custom-length="true"
             :length-options="[5, 10, 25, 50, 100]"
-            paging="true"
+            :paging="true"
             themeColor="{{ $setting->theme_color }}"
-            :columnFilters="[
+            {{-- :columnFilters="[
                 [
-                    'column' => 6, 
-                    'label' => 'Status Layanan Informasi', 
-                    'type' => 'select', 
-                    'width' => '3',
-                    'placeholder' => 'Semua Status Layanan Informasi',
-                    'options' => collect($status_pengaduan)->mapWithKeys(function($item) {
-                        return [$item->nama_status_pengaduan => ['display' => $item->nama_status_pengaduan]];
-                    })->toArray()
-                ],
-                [
-                    'column' => 4, 
-                    'label' => 'Platform Layanan Informasi', 
-                    'type' => 'select', 
+                    'column' => 4,
+                    'label' => 'Platform Layanan Informasi',
+                    'type' => 'select',
                     'width' => '3',
                     'placeholder' => 'Semua Platform Layanan Informasi',
                     'options' => collect($platform_pengaduan)->mapWithKeys(function($item) {
-                        return [$item->nama_platform => ['display' => $item->nama_platform]];
+                        return [$item->id => ['display' => $item->nama_platform, 'value' => $item->id]];
                     })->toArray()
                 ],
                 [
-                    'column' => 5, 
-                    'label' => 'Klasifikasi Layanan', 
-                    'type' => 'select', 
+                    'column' => 5,
+                    'label' => 'Klasifikasi Layanan',
+                    'type' => 'select',
                     'width' => '3',
                     'placeholder' => 'Semua Klasifikasi Layanan',
                     'options' => collect($klasifikasi_layanan)->mapWithKeys(function($item) {
-                        return [$item->nama_klasifikasi => ['display' => $item->nama_klasifikasi]];
+                        return [$item->id => ['display' => $item->nama_klasifikasi, 'value' => $item->id]];
+                    })->toArray()
+                ],
+                [
+                    'column' => 6,
+                    'label' => 'Status Layanan Informasi',
+                    'type' => 'select',
+                    'width' => '3',
+                    'placeholder' => 'Semua Status Layanan Informasi',
+                    'options' => collect($status_pengaduan)->mapWithKeys(function($item) {
+                        return [$item->id => ['display' => $item->nama_status_pengaduan, 'value' => $item->id]];
                     })->toArray()
                 ]
-            ]"
-            :columns="[
-                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Identitas Pelapor', 'priority' => 1],
-                ['title' => 'Asal Pelapor', 'priority' => 2],
-                ['title' => 'Tanggal Layanan Informasi'],
-                ['title' => 'Platform Layanan Informasi'],
-                ['title' => 'Klasifikasi Layanan'],
-                ['title' => 'Status'],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
-                ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
-            ]"
+            ]" --}}
+            :columns="$columns"
             :ordering="true"
             :responsive="true"
-        >
-            <x-slot:body>
-                @foreach($pengaduan as $index => $item)
-                    <tr data-id="{{ $item->id }}">
-                        <td class="text-center">{{ $loop->iteration }}</td>
-                        <td>{{ $item->identitas_pelapor }}</td>
-                        <td>{{ $item->nama_instansi }}</td>
-                        <td>{{ \Carbon\Carbon::parse($item->tanggal_pengaduan)->translatedFormat('d F Y') }} WIB</td>
-                        <td>{{ $item->platform_pengaduan->nama_platform ?? '' }}</td>
-                        <td>
-                            @if($item->klasifikasi_layanan && $item->klasifikasi_layanan->isNotEmpty())
-                                {{ $item->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ') }}
-                            @else
-                                -
-                            @endif
-                        </td>
-                        <td class="text-center">
-                            @if($item->statuspengaduanid == 1)
-                                <span class="badge bg-success"><i class="ti ti-circle-dashed-check me-1"></i> Buka</span>
-                            @else
-                                <span class="badge bg-danger"><i class="ti ti-circle-dashed-x me-1"></i> Tutup</span>
-                            @endif
-                        </td>
-                        <td class="text-center">
-                            <x-button-control-data 
-                                :item="$item"
-                                prefixRoute="pengaduan"
-                                modalDeleteTarget="#modalDataDeleteLayanan{{ $item->id }}"
-                                accessName="manage-pengaduan"
-                            />
-                        </td>
-                        <td></td> {{-- Kolom kosong untuk control icon --}}
-                    </tr>
-                @endforeach
-            </x-slot:body>
-        </x-datatable>
+        />
     </div>
     
-    <!-- Modal Array -->
-    @foreach ($pengaduan as $item)
-        <!-- Modal Delete Confirmation -->
-        <x-modal
-            id="modalDataDeleteLayanan{{ $item->id }}" 
-            :isDelete="true"
-            action="{{ route('pengaduan.destroy', $item->id) }}" 
-            method="DELETE"
-        >
-            <div class="mt-3">
-                <label for="alasan_hapus" class="form-label">Alasan Dihapus <span class="text-danger">*</span></label>
-                <textarea 
-                    class="form-control" 
-                    id="alasan_hapus" 
-                    name="alasan_hapus" 
-                    rows="3" 
-                    placeholder="Tulis alasan disini..."
-                    required oninvalid="this.setCustomValidity('Alasan penghapusan harus diisi!')" oninput="this.setCustomValidity('')"></textarea>
-            </div>
-        </x-modal>
-    @endforeach
+    <!-- Modal Delete Confirmation (Single Modal untuk Server-Side) -->
+    <x-modal
+        id="modalDataDeleteLayanan" 
+        :isDelete="true"
+        action="" 
+        method="DELETE"
+    >
+        <div class="mt-3">
+            <label for="alasan_hapus" class="form-label">Alasan Dihapus <span class="text-danger">*</span></label>
+            <textarea 
+                class="form-control" 
+                id="alasan_hapus" 
+                name="alasan_hapus" 
+                rows="3" 
+                placeholder="Tulis alasan disini..."
+                required oninvalid="this.setCustomValidity('Alasan penghapusan harus diisi!')" oninput="this.setCustomValidity('')"></textarea>
+        </div>
+    </x-modal>
+
+    {{-- Define modal functions in inline script to ensure they're available immediately --}}
+    <script>
+        // Define modal functions globally IMMEDIATELY (not in push)
+        window.showDeleteModal = function(id) {
+            const deleteUrl = '{{ url("pengaduan") }}/' + id;
+            $('#modalDataDeleteLayanan form').attr('action', deleteUrl);
+            $('#modalDataDeleteLayanan').modal('show');
+        };
+    </script>
 </x-app>
+
+@push('scripts')
+<script>
+$(document).ready(function() {
+    // Get DataTable instance and modify ajax config
+    $('#pengaduanTable').on('init.dt', function() {
+        var table = $('#pengaduanTable').DataTable();
+        var settings = table.settings()[0];
+        var originalAjax = settings.ajax;
+        
+        // Override ajax with custom data function for filters
+        settings.ajax = {
+            url: typeof originalAjax === 'string' ? originalAjax : (originalAjax.url || originalAjax),
+            type: 'GET',
+            data: function(d) {
+                // Get filter values
+                d.platformid = $('select[data-column="4"]').val() || '';
+                d.klasifikasilayananid = $('select[data-column="5"]').val() || '';
+                d.statuspengaduanid = $('select[data-column="6"]').val() || '';
+                return d;
+            }
+        };
+    });
+
+    // Event delegation untuk buttons
+    $(document).on('click', '[data-action="delete"]', function(e) {
+        e.preventDefault();
+        var id = $(this).data('id');
+        showDeleteModal(id);
+    });
+});
+</script>
+@endpush
