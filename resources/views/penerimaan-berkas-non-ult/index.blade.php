@@ -75,12 +75,20 @@
 
         <div class="mb-3">
             <label for="modal_nama_penerima_berkas" class="form-label">Nama Penerima Berkas <span class="text-danger">*</span></label>
-            <input type="text" 
-                    class="form-control" 
+            <select class="form-select select2-single @error('nama_penerima_berkas') is-invalid @enderror" 
                     id="modal_nama_penerima_berkas" 
                     name="nama_penerima_berkas" 
-                    placeholder="Masukkan nama penerima berkas"
                     required>
+                <option value="">- Pilih Nama Penerima Berkas -</option>
+                @foreach($tujuanPenerimaBerkas as $tujuan)
+                    <option value="{{ $tujuan->tujuan_penerima }}">
+                        {{ $tujuan->tujuan_penerima }}
+                    </option>
+                @endforeach
+            </select>
+            @error('nama_penerima_berkas')
+                <div class="invalid-feedback">{{ $message }}</div>
+            @enderror
         </div>
         
         <div class="mb-3">
@@ -115,7 +123,25 @@
             const updateUrl = '{{ url("penerimaan-berkas-non-ult") }}/' + id + '/update-sign-pegawai';
             $('#modalUpdateSignPegawai form').attr('action', updateUrl);
             $('#modal_nama_berkas').val(namaBerkas || '');
-            $('#modal_nama_penerima_berkas').val(namaPenerimaBarkas || '');
+            
+            // Wait for modal to be shown, then set values
+            $('#modalUpdateSignPegawai').one('shown.bs.modal', function () {
+                // Initialize or reinitialize Select2 if needed
+                if (!$('#modal_nama_penerima_berkas').hasClass('select2-hidden-accessible')) {
+                    $('#modal_nama_penerima_berkas').select2({
+                        dropdownParent: $('#modalUpdateSignPegawai'),
+                        width: '100%'
+                    });
+                }
+                
+                // Set select value
+                if (namaPenerimaBarkas) {
+                    $('#modal_nama_penerima_berkas').val(namaPenerimaBarkas).trigger('change');
+                } else {
+                    $('#modal_nama_penerima_berkas').val('').trigger('change');
+                }
+            });
+            
             $('#modalUpdateSignPegawai').modal('show');
         };
     </script>
@@ -130,6 +156,10 @@
                 // Clear form when modal is closed
                 $(this).find('form')[0].reset();
                 $('#modal_tanda_tangan_pegawai').val('');
+                // Reset Select2 if initialized
+                if ($('#modal_nama_penerima_berkas').hasClass('select2-hidden-accessible')) {
+                    $('#modal_nama_penerima_berkas').val('').trigger('change');
+                }
             });
 
             // ============================================
