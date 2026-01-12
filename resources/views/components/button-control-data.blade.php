@@ -34,7 +34,7 @@
                 <x-button 
                     type="button" 
                     class="btn-secondary" 
-                    onclick="showSignatureModal({{ $itemId }}, '{{ $item->nama_berkas ?? '' }}', '{{ $item->nama_penerima_berkas ?? '' }}')"
+                    onclick="showSignatureModal({{ $itemId }}, '{{ $item->nama_berkas ?? '' }}', '{{ $item->nama_penerima_berkas ?? '' }}', '{{ $item->tanda_tangan_pegawai ?? '' }}')"
                     data-bs-toggle="tooltip"
                     data-bs-placement="top"
                     title="Tanda Tangan Pegawai"
@@ -45,7 +45,7 @@
                 <x-button 
                     type="button" 
                     class="btn-secondary" 
-                    onclick="showSignatureModal({{ $itemId }}, '{{ $item->nama_penerima_berkas ?? '' }}')"
+                    onclick="showSignatureModal({{ $itemId }}, '{{ $item->nama_penerima_berkas ?? '' }}', '{{ $item->tanda_tangan_pegawai ?? '' }}')"
                     data-bs-toggle="tooltip"
                     data-bs-placement="top"
                     title="Tanda Tangan Pegawai"

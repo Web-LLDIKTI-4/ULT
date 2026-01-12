@@ -93,7 +93,7 @@
         
         <div class="mb-3">
             <label for="modal_tanda_tangan_pegawai" class="form-label">Tanda Tangan Pegawai <span class="text-danger">*</span></label>
-            <small class="text-muted d-block mb-2">Tanda tangan petugas yang menerima berkas</small>
+            <small class="text-muted d-block mb-2">Tanda tangan petugas yang menerima berkas. <span id="signature_status_text" class="badge bg-secondary">Belum ada tanda tangan</span></small>
             <div style="border:2px solid #ddd; border-radius:8px; width:100%; height:175px; background:#f8f9fa; position:relative; cursor:crosshair;">
                 <canvas id="tanda-tangan-pad-modal" width="350" height="175" style="width:100%;height:100%; border-radius:6px; display:block; touch-action: none; cursor:crosshair; position:absolute; top:0; left:0;"></canvas>
                 <input type="hidden" name="tanda_tangan_pegawai" id="modal_tanda_tangan_pegawai">
@@ -112,6 +112,74 @@
 
     {{-- Define modal functions in inline script --}}
     <script>
+        // Helper function to load signature with retry mechanism
+        function loadSignatureToCanvas(signatureData, retryCount = 0) {
+            const maxRetries = 5;
+            const canvas = document.getElementById('tanda-tangan-pad-modal');
+            const canvasId = canvas ? canvas.id : null;
+            const signaturePads = window.SignaturePadHandler ? window.SignaturePadHandler.getPads() : {};
+            let signaturePad = canvasId ? signaturePads[canvasId] : null;
+            
+            // If signature pad doesn't exist, try to initialize it manually
+            if (!signaturePad && canvas && window.SignaturePad && retryCount === 0) {
+                try {
+                    const rect = canvas.getBoundingClientRect();
+                    const ratio = Math.max(window.devicePixelRatio || 1, 1);
+                    canvas.width = rect.width * ratio;
+                    canvas.height = rect.height * ratio;
+                    const ctx = canvas.getContext('2d');
+                    ctx.scale(ratio, ratio);
+                    
+                    signaturePad = new SignaturePad(canvas, {
+                        backgroundColor: 'rgba(255, 255, 255, 0)',
+                        penColor: 'rgb(0, 0, 0)',
+                        minWidth: 0.5,
+                        maxWidth: 2.5,
+                        throttle: 16,
+                        minDistance: 5
+                    });
+                    
+                    // Store in SignaturePadHandler if available
+                    if (window.SignaturePadHandler) {
+                        const pads = window.SignaturePadHandler.getPads();
+                        pads[canvasId] = signaturePad;
+                    }
+                    
+                    // Add event listener to update hidden input
+                    signaturePad.addEventListener('endStroke', function() {
+                        const input = document.getElementById('modal_tanda_tangan_pegawai');
+                        if (input && !signaturePad.isEmpty()) {
+                            input.value = signaturePad.toDataURL('image/png');
+                        }
+                    });
+                } catch (error) {
+                    // Silent error
+                }
+            }
+            
+            if (signaturePad && signatureData && signatureData.trim() !== '') {
+                try {
+                    signaturePad.fromDataURL(signatureData);
+                    
+                    // Mark canvas as having previous signature to prevent clearing
+                    if (canvas) {
+                        canvas.setAttribute('data-signature-value', signatureData);
+                        canvas.setAttribute('data-has-signature', 'true');
+                    }
+                } catch (error) {
+                    if (retryCount < maxRetries) {
+                        setTimeout(function() {
+                            loadSignatureToCanvas(signatureData, retryCount + 1);
+                        }, 200);
+                    }
+                }
+            } else if (retryCount < maxRetries) {
+                setTimeout(function() {
+                    loadSignatureToCanvas(signatureData, retryCount + 1);
+                }, 200);
+            }
+        }
+        
         // Define modal functions globally IMMEDIATELY
         window.showDeleteModal = function(id) {
             const deleteUrl = '{{ url("penerimaan-berkas-non-ult") }}/' + id;
@@ -119,10 +187,22 @@
             $('#modalDataDelete').modal('show');
         };
 
-        window.showSignatureModal = function(id, namaBerkas, namaPenerimaBarkas) {
+        window.showSignatureModal = function(id, namaBerkas, namaPenerimaBarkas, tandaTanganPegawai) {
             const updateUrl = '{{ url("penerimaan-berkas-non-ult") }}/' + id + '/update-sign-pegawai';
             $('#modalUpdateSignPegawai form').attr('action', updateUrl);
             $('#modal_nama_berkas').val(namaBerkas || '');
+            
+            // Store the previous signature data for loading into canvas
+            window._previousSignatureData = tandaTanganPegawai || '';
+            
+            // Set badge status and hidden input immediately based on signature data
+            if (window._previousSignatureData && window._previousSignatureData.trim() !== '') {
+                $('#signature_status_text').text('Tanda tangan sudah ada').removeClass('bg-secondary').addClass('bg-success');
+                $('#modal_tanda_tangan_pegawai').val(window._previousSignatureData);
+            } else {
+                $('#signature_status_text').text('Belum ada tanda tangan').removeClass('bg-success').addClass('bg-secondary');
+                $('#modal_tanda_tangan_pegawai').val('');
+            }
             
             // Wait for modal to be shown, then set values
             $('#modalUpdateSignPegawai').one('shown.bs.modal', function () {
@@ -139,6 +219,14 @@
                     $('#modal_nama_penerima_berkas').val(namaPenerimaBarkas).trigger('change');
                 } else {
                     $('#modal_nama_penerima_berkas').val('').trigger('change');
+                }
+                
+                // Load previous signature into canvas if exists
+                if (window._previousSignatureData && window._previousSignatureData.trim() !== '') {
+                    // Wait longer to ensure signature-pad-handler.js has finished initializing
+                    setTimeout(function() {
+                        loadSignatureToCanvas(window._previousSignatureData);
+                    }, 300);
                 }
             });
             
@@ -160,6 +248,10 @@
                 if ($('#modal_nama_penerima_berkas').hasClass('select2-hidden-accessible')) {
                     $('#modal_nama_penerima_berkas').val('').trigger('change');
                 }
+                // Reset signature status badge
+                $('#signature_status_text').text('Belum ada tanda tangan').removeClass('bg-success').addClass('bg-secondary');
+                // Clear previous signature data
+                window._previousSignatureData = '';
             });
 
             // ============================================
