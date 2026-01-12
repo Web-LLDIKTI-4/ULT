@@ -5,6 +5,7 @@
     'isDelete' => false,        // Is this a delete confirmation modal?
     'justShow' => false,        // Just show information without form submission
     'isImport' => false,        // Is this an import modal?
+    'size' => '',               // Modal size: '' (default), 'sm', 'lg', 'xl'
 
     // Import
     'template_link_zip' => '',  // Link to ZIP template for import
@@ -20,7 +21,7 @@
 ])
 
 <div class="modal fade" id="{{ $id }}" data-bs-backdrop="{{ $backdrop }}" data-bs-keyboard="false" tabindex="-1" aria-labelledby="{{ $id }}Label" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-dialog modal-dialog-centered {{ $size ? 'modal-' . $size : '' }}">
         <form action="{{ $action }}" method="POST" enctype="multipart/form-data" class="ps-2">
             @csrf
             @method($method)

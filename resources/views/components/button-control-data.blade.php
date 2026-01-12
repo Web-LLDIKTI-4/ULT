@@ -23,19 +23,48 @@
                                $access->can_sign_pegawai && 
                                $itemId &&
                                Route::has($prefixRoute . '.updateSignPegawai');
+        
+        // Determine if this is ULT or Non-ULT based on route prefix
+        $isNonULT = str_contains($prefixRoute, 'non-ult');
     @endphp
 
     @if ($showButton && $showSignatureButton)
-        <x-button 
-            type="button" 
-            class="btn-secondary btn-update-signature" 
-            data-bs-toggle="modal"
-            data-bs-target="#updateSignPegawaiModal{{ $itemId }}"
-            data-bs-placement="top"
-            title="Tanda Tangan Pegawai"
-        >
-            <i class="ti ti-signature"></i>
-        </x-button>
+        @if($useDataAttribute)
+            @if($isNonULT)
+                <x-button 
+                    type="button" 
+                    class="btn-secondary" 
+                    onclick="showSignatureModal({{ $itemId }}, '{{ $item->nama_berkas ?? '' }}', '{{ $item->nama_penerima_berkas ?? '' }}')"
+                    data-bs-toggle="tooltip"
+                    data-bs-placement="top"
+                    title="Tanda Tangan Pegawai"
+                >
+                    <i class="ti ti-signature"></i>
+                </x-button>
+            @else
+                <x-button 
+                    type="button" 
+                    class="btn-secondary" 
+                    onclick="showSignatureModal({{ $itemId }}, '{{ $item->nama_penerima_berkas ?? '' }}')"
+                    data-bs-toggle="tooltip"
+                    data-bs-placement="top"
+                    title="Tanda Tangan Pegawai"
+                >
+                    <i class="ti ti-signature"></i>
+                </x-button>
+            @endif
+        @else
+            <x-button 
+                type="button" 
+                class="btn-secondary btn-update-signature" 
+                data-bs-toggle="modal"
+                data-bs-target="#updateSignPegawaiModal{{ $itemId }}"
+                data-bs-placement="top"
+                title="Tanda Tangan Pegawai"
+            >
+                <i class="ti ti-signature"></i>
+            </x-button>
+        @endif
     @endif
 
     {{-- Update Status Penerimaan Berkas --}}

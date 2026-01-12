@@ -56,6 +56,47 @@
         method="DELETE"
     />
 
+    <!-- Modal Tanda Tangan Pegawai (Single Modal untuk Server-Side) -->
+    <x-modal
+        id="modalUpdateSignPegawai" 
+        title="Tanda Tangan Pegawai"
+        action=""
+        method="PUT"
+        size="lg"
+    >
+        <div class="mb-3">
+            <label for="modal_nama_berkas" class="form-label">Nama Berkas <span class="text-danger">*</span></label>
+            <input type="text" 
+                    class="form-control" 
+                    id="modal_nama_berkas" 
+                    name="nama_berkas" 
+                    placeholder="Masukkan nama berkas"
+                    required>
+        </div>
+
+        <div class="mb-3">
+            <label for="modal_nama_penerima_berkas" class="form-label">Nama Penerima Berkas <span class="text-danger">*</span></label>
+            <input type="text" 
+                    class="form-control" 
+                    id="modal_nama_penerima_berkas" 
+                    name="nama_penerima_berkas" 
+                    placeholder="Masukkan nama penerima berkas"
+                    required>
+        </div>
+        
+        <div class="mb-3">
+            <label for="modal_tanda_tangan_pegawai" class="form-label">Tanda Tangan Pegawai <span class="text-danger">*</span></label>
+            <small class="text-muted d-block mb-2">Tanda tangan petugas yang menerima berkas</small>
+            <div style="border:2px solid #ddd; border-radius:8px; width:100%; height:175px; background:#f8f9fa; position:relative; cursor:crosshair;">
+                <canvas id="tanda-tangan-pad-modal" width="350" height="175" style="width:100%;height:100%; border-radius:6px; display:block; touch-action: none; cursor:crosshair; position:absolute; top:0; left:0;"></canvas>
+                <input type="hidden" name="tanda_tangan_pegawai" id="modal_tanda_tangan_pegawai">
+            </div>
+            <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
+                <i class="ti ti-refresh me-1"></i>Tanda Tangan Ulang
+            </button>
+        </div>
+    </x-modal>
+
     {{-- Load SignaturePad Library --}}
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
     
@@ -70,11 +111,28 @@
             $('#modalDataDelete form').attr('action', deleteUrl);
             $('#modalDataDelete').modal('show');
         };
+
+        window.showSignatureModal = function(id, namaBerkas, namaPenerimaBarkas) {
+            const updateUrl = '{{ url("penerimaan-berkas-non-ult") }}/' + id + '/update-sign-pegawai';
+            $('#modalUpdateSignPegawai form').attr('action', updateUrl);
+            $('#modal_nama_berkas').val(namaBerkas || '');
+            $('#modal_nama_penerima_berkas').val(namaPenerimaBarkas || '');
+            $('#modalUpdateSignPegawai').modal('show');
+        };
     </script>
 
     {{-- AJAX Script untuk Update Status --}}
     <script>
         document.addEventListener('DOMContentLoaded', function() {
+            // ============================================
+            // HANDLE FORM SUBMISSION FOR SIGNATURE MODAL
+            // ============================================
+            $('#modalUpdateSignPegawai').on('hidden.bs.modal', function() {
+                // Clear form when modal is closed
+                $(this).find('form')[0].reset();
+                $('#modal_tanda_tangan_pegawai').val('');
+            });
+
             // ============================================
             // UPDATE STATUS AJAX (Using Event Delegation for DataTables Responsive)
             // ============================================
