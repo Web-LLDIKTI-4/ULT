@@ -65,7 +65,6 @@
         title="Tanda Tangan Pegawai"
         action=""
         method="PUT"
-        size="lg"
     >
         <div class="mb-3">
             <label for="modal_nama_penerima_berkas" class="form-label">Nama Penerima Berkas <span class="text-danger">*</span></label>
