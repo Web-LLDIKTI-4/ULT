@@ -32,6 +32,9 @@ class PenerimaanBerkasNonULTController extends Controller
     {
         $query = $this->getBerkasQuery();
 
+        // Order by created_at descending (newest first) by default
+        $query->orderByDesc('created_at');
+
         return DataTables::eloquent($query)
             ->addIndexColumn()
             ->editColumn('nama_pengirim', function ($row) {

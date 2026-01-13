@@ -230,12 +230,12 @@
             </div>
 
             {{-- ===== BERKAS & DOKUMEN ===== --}}
-            
             <div>
                 <h6 class="text-secondary mb-3 border-bottom pb-2">
                     <i class="ti ti-file-text me-2"></i>Berkas & Dokumen
                     <small class="text-muted ms-2 fw-normal">penerimaan / penyerahan berkas</small>
                 </h6>
+
                 <div class="form-check mb-3">
                     <input class="form-check-input" name="dokumen" type="checkbox" value="YA" id="berkas" {{ old('dokumen') == 'YA' ? 'checked' : '' }}>
                     <label class="form-check-label fw-bold" for="berkas">
@@ -297,13 +297,31 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
+
+                    <div class="mb-5">
+                        <label for="petugas_penerima" class="form-label">Petugas Penerima <i class="text-sm">(Petugas Yang Menerima) (Opsional)</i></label>
+                        <select class="form-select select2-single @error('petugas_penerima') is-invalid @enderror" id="petugas_penerima" name="petugas_penerima">
+                            <option value="">- Pilih Petugas Penerima -</option>
+                            @foreach ($petugas_penerima as $item)
+                                <option value="{{ $item->id }}" {{ old('petugas_penerima') == $item->id ? 'selected' : '' }}>{{ $item->tujuan_penerima }}</option>
+                            @endforeach
+                        </select>
+                        @error('petugas_penerima')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
                     
                     {{-- Tanda Tangan --}}
-                    <div class="row g-3">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" name="signature_otomatis" type="checkbox" value="YA" id="ttd" {{ old('signature_otomatis') == 'YA' ? 'checked' : '' }}>
+                        <label class="form-check-label fw-bold" for="ttd">
+                            <i class="ti ti-signature me-1"></i> Tanda Tangan Otomatis
+                        </label>
+                    </div>
+                    <div class="row g-3" id="signature-row">
                         <div class="col-md-6">
                             <div class="border rounded p-3">
-                                <label for="signature-menyerahkan" class="form-label">Tanda Tangan Yang Menyerahkan <span class="text-danger">*</span></label>
-                                <small class="text-muted d-block mb-2">Tanda tangan tamu yang menyerahkan berkas</small>
+                                <label for="signature-menyerahkan" class="form-label">Tanda Tangan Tamu <span class="text-danger">*</span></label>
                                 @error('signature-menyerahkan')
                                     <div class="text-danger small">{{ $message }}</div>
                                 @enderror
@@ -318,8 +336,7 @@
                         </div>
                         <div class="col-md-6">
                             <div class="border rounded p-3">
-                                <label for="signature-penerima" class="form-label">Tanda Tangan Penerima <span class="text-danger">*</span></label>
-                                <small class="text-muted d-block mb-2">Tanda tangan petugas yang menerima berkas</small>
+                                <label for="signature-penerima" class="form-label">Tanda Tangan Petugas <span class="text-danger">*</span></label>
                                 @error('signature-penerima')
                                     <div class="text-danger small">{{ $message }}</div>
                                 @enderror
@@ -523,6 +540,47 @@
                         }
                     }
                 });
+            }
+
+            // ============================================
+            // TANDA TANGAN OTOMATIS HANDLER
+            // ============================================
+            const ttdOtomatisCheckbox = document.getElementById('ttd');
+            const signatureRow = document.getElementById('signature-row');
+
+            // Function to toggle signature row visibility
+            function toggleSignatureRow() {
+                if (ttdOtomatisCheckbox && ttdOtomatisCheckbox.checked) {
+                    // Hide signature row
+                    if (signatureRow) {
+                        signatureRow.style.display = 'none';
+                    }
+                    
+                    // Clear signature pads and reset values
+                    if (padMenyerahkan) {
+                        padMenyerahkan.clear();
+                        const inputMenyerahkan = document.getElementById('signature-menyerahkan');
+                        if (inputMenyerahkan) inputMenyerahkan.value = '';
+                    }
+                    if (padPenerima) {
+                        padPenerima.clear();
+                        const inputPenerima = document.getElementById('signature-penerima');
+                        if (inputPenerima) inputPenerima.value = '';
+                    }
+                } else {
+                    // Show signature row
+                    if (signatureRow) {
+                        signatureRow.style.display = '';
+                    }
+                }
+            }
+
+            // Initialize on page load
+            if (ttdOtomatisCheckbox) {
+                toggleSignatureRow();
+                
+                // Add event listener for checkbox change
+                ttdOtomatisCheckbox.addEventListener('change', toggleSignatureRow);
             }
 
             // Form submit handler

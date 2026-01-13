@@ -57,13 +57,22 @@ class TandaTerimaController extends Controller
             $stempelImage = $defaultStempel;
         }
 
+        // Load signature font path
+        $signatureFontPath = public_path('fonts/Signature.ttf');
+
         $pdf = Pdf::loadView('layanan-ult.tanda-terima', [
             'setting'           => $settings,
             'tanda_terima'      => $tanda_terima,
             'image'             => $image,
             'defaultStempel'    => $defaultStempel,
             'stempelImage'      => $stempelImage,
+            'signatureFontPath' => $signatureFontPath,
         ]);
+        
+        // Set font cache untuk DomPDF
+        $pdf->getDomPDF()->getOptions()->set('fontCache', storage_path('fonts'));
+        $pdf->getDomPDF()->getOptions()->set('isRemoteEnabled', true);
+        
         $filename = strtolower(str_replace(' ', '', $tanda_terima->layananULT->nama)) . '_' . \Carbon\Carbon::parse($tanda_terima->layananULT->tanggal)->translatedFormat('d-m-Y') . '.pdf';
         return $pdf->stream($filename);
     }

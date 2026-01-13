@@ -85,6 +85,9 @@ class PengaduanController extends Controller
             });
         }
 
+        // Order by created_at descending (newest first) by default
+        $query->orderByDesc('created_at');
+
         return \Yajra\DataTables\Facades\DataTables::eloquent($query)
             ->addIndexColumn()
             ->editColumn('tanggal_pengaduan', function ($row) {

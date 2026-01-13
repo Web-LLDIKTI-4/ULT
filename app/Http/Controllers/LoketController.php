@@ -36,6 +36,9 @@ class LoketController extends Controller
             $query->where('userid', auth()->id());
         }
 
+        // Order by created_at descending (newest first) by default
+        $query->orderByDesc('created_at');
+
         return DataTables::eloquent($query)
             ->addIndexColumn()
             ->editColumn('name', function ($row) {

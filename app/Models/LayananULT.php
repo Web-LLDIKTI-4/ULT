@@ -28,7 +28,9 @@ class LayananULT extends Model
         'tanda_tangan_pegawai',
         'tanggal_diterima_pegawai',
         'dokumen',
+        'petugas_penerima',
         'nama_penerima_berkas',
+        'signature_otomatis',
         'signature_menyerahkan',
         'signature_penerima',
     ];
@@ -93,5 +95,10 @@ class LayananULT extends Model
 
     public function tanda_terima() {
         return $this->hasOne(TandaTerima::class, 'layananultid');
+    }
+
+    public function tujuan_penerima_berkas()
+    {
+        return $this->belongsTo(TujuanPenerimaBerkas::class, 'petugas_penerima');
     }
 }

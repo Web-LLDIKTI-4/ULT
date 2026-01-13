@@ -7,6 +7,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tanda Terima Layanan ULT</title>
     <style>
+        @font-face {
+            font-family: 'Signature';
+            src: url("{{ str_replace('\\', '/', $signatureFontPath) }}");
+            font-weight: normal;
+            font-style: normal;
+        }
+
         body {
             font-family: Arial, sans-serif;
             margin: 0;
@@ -187,6 +194,13 @@
         .width-titik-2 {
             width: 5%;
         }
+        
+        .signature-font {
+            font-family: 'Signature', cursive !important;
+            font-size: 25px;
+            font-weight: normal;
+            white-space: nowrap;
+        }
     </style>
 </head>
 
@@ -237,12 +251,25 @@
                 <tr>
                     <td class="label">Telah Diterima Dari</td>
                     <td class="width-titik-2">:</td>
-                    <td>{{ strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar' ? $tanda_terima->layananULT->user->name : $tanda_terima->layananULT->nama }}</td>
+                    <td>
+                        @if (strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar')
+                            {{ $tanda_terima->layananULT->petugas_penerima ? $tanda_terima->layananULT->tujuan_penerima_berkas->tujuan_penerima : $tanda_terima->layananULT->user->name }}
+                        @else
+                            {{ $tanda_terima->layananULT->nama }}
+                        @endif
+                        {{-- {{ strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar' ? $tanda_terima->layananULT->user->name : $tanda_terima->layananULT->nama }} --}}
+                    </td>
                 </tr>
                 <tr>
                     <td class="label">Nama Penerima</td>
                     <td class="width-titik-2">:</td>
-                    <td>{{ strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar' ? $tanda_terima->layananULT->nama : $tanda_terima->layananULT->user->name }}</td>
+                    <td>
+                        @if (strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar')
+                            {{ $tanda_terima->layananULT->nama }}
+                        @else
+                            {{ $tanda_terima->layananULT->petugas_penerima ? $tanda_terima->layananULT->tujuan_penerima_berkas->tujuan_penerima : $tanda_terima->layananULT->user->name }}
+                        @endif
+                    </td>
                 </tr>
                 <tr>
                     <td class="label">Tanggal Terima</td>
@@ -289,8 +316,8 @@
                 </tr>
                 <tr>
                     <td class="left">
-                        <div class="sign-box sign-box-left">
-                            @if(!empty($tanda_terima->layananULT->signature_menyerahkan))
+                        <div class="sign-box sign-box-left signature-font">
+                            @if(!empty($tanda_terima->layananULT->signature_menyerahkan) && $tanda_terima->layananULT->signature_otomatis !== 'YA')
                                 @php
                                     $signature = $tanda_terima->layananULT->signature_menyerahkan;
                                     $isSquare = false;
@@ -329,15 +356,19 @@
                                 <img class="sign-img {{ $isSquare ? 'sign-img-not-square' : 'sign-img-square' }}" 
                                     src="{{ $signature }}" 
                                     alt="TTD Menyerahkan">
+                            @else
+                                {{ signature($tanda_terima->layananULT->nama) }}
                             @endif
                         </div>
                     </td>
                     <td class="right">
-                        <div class="sign-box sign-box-right">
+                        <div class="sign-box sign-box-right signature-font">
+                            {{-- {{ $tanda_terima->layananULT->petugas_penerima ? signature($tanda_terima->layananULT->tujuan_penerima_berkas->tujuan_penerima) : signature($tanda_terima->layananULT->user->name) }}
+                            <img class="sign-stamp sign-stamp-right" src="{{ $stempelImage }}" alt="Cap"> --}}
                             @if(!empty($stempelImage))
                                 <img class="sign-stamp sign-stamp-right" src="{{ $stempelImage }}" alt="Cap">
                             @endif
-                            @if(!empty($tanda_terima->layananULT->signature_penerima))
+                            @if(!empty($tanda_terima->layananULT->signature_penerima) && $tanda_terima->layananULT->signature_otomatis !== 'YA')
                                 @php
                                     $signature2 = $tanda_terima->layananULT->signature_penerima;
                                     $isSquare2 = false;
@@ -376,6 +407,8 @@
                                 <img class="sign-img {{ $isSquare2 ? 'sign-img-right-not-square' : 'sign-img-right-square' }}" 
                                     src="{{ $signature2 }}" 
                                     alt="TTD Penerima">
+                            @else
+                                {{ signature($tanda_terima->layananULT->petugas_penerima ? $tanda_terima->layananULT->tujuan_penerima_berkas->tujuan_penerima : $tanda_terima->layananULT->user->name) }}
                             @endif
                         </div>
                     </td>
@@ -388,7 +421,7 @@
                     </td>
                     <td class="right">
                         <div class="sign-name sign-name-right">
-                            <b>{{ $tanda_terima->layananULT->user->name }}</b>
+                            <b>{{ $tanda_terima->layananULT->petugas_penerima ? $tanda_terima->layananULT->tujuan_penerima_berkas->tujuan_penerima : $tanda_terima->layananULT->user->name }}</b>
                         </div>
                     </td>
                 </tr>

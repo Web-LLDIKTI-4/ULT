@@ -1,10 +1,10 @@
 <?php
 
-if (!function_exists('safe_image_url')) {
+if (! function_exists('safe_image_url')) {
     function safe_image_url($filename = null, $folder = 'images', $default = null)
     {
         // Default image jika tidak diberikan
-        $defaultImage = $default ?? ($folder . '/avatar.png');
+        $defaultImage = $default ?? ($folder.'/avatar.png');
 
         // Jika filename kosong atau null, gunakan default
         if (empty($filename)) {
@@ -15,13 +15,13 @@ if (!function_exists('safe_image_url')) {
         if ($folder === 'foto_profiles') {
             // Untuk foto profile, gunakan Storage dengan nama file saja
             $storageFile = "foto_profiles/{$filename}";
-            
+
             if (\Illuminate\Support\Facades\Storage::disk('public')->exists($storageFile)) {
                 return \Illuminate\Support\Facades\Storage::url($storageFile);
             }
         } else {
             // Untuk file lain, gunakan public path (legacy)
-            $fullPath = $folder . '/' . $filename;
+            $fullPath = $folder.'/'.$filename;
             $publicPath = public_path($fullPath);
 
             if (file_exists($publicPath)) {
@@ -34,7 +34,7 @@ if (!function_exists('safe_image_url')) {
     }
 }
 
-if (!function_exists('format_text')) {
+if (! function_exists('format_text')) {
     function format_text($text)
     {
         // Escape supaya aman dari XSS
@@ -52,14 +52,16 @@ if (!function_exists('format_text')) {
     }
 }
 
-if (!function_exists('darken_color')) {
+if (! function_exists('darken_color')) {
     /**
      * Gelapkan warna HEX berdasarkan persentase (0-100).
      * Contoh: darken_color('#14438B', 15)
      */
     function darken_color($hexColor, int $percent = 10): string
     {
-        if (!$hexColor) return '#000000';
+        if (! $hexColor) {
+            return '#000000';
+        }
         $hex = ltrim(trim($hexColor), '#');
         // expand 3-digit hex
         if (strlen($hex) === 3) {
@@ -67,7 +69,7 @@ if (!function_exists('darken_color')) {
         }
         if (strlen($hex) !== 6 || preg_match('/[^0-9a-fA-F]/', $hex)) {
             // jika bukan hex valid, kembalikan asalnya (dengan # jika perlu)
-            return (str_starts_with($hexColor, '#') ? $hexColor : ('#'.$hexColor));
+            return str_starts_with($hexColor, '#') ? $hexColor : ('#'.$hexColor);
         }
         $r = hexdec(substr($hex, 0, 2));
         $g = hexdec(substr($hex, 2, 2));
@@ -84,3 +86,25 @@ if (!function_exists('darken_color')) {
     }
 }
 
+if (! function_exists('signature')) {
+    function signature($nama)
+    {
+        $parts = preg_split('/\s+/', trim($nama));
+
+        if (count($parts) === 0) {
+            return '';
+        }
+
+        $result = $parts[0];
+
+        for ($i = 1; $i < count($parts); $i++) {
+            // Skip bagian yang mengandung titik (seperti S.E., M.Kom., dll)
+            if (strpos($parts[$i], '.') !== false) {
+                continue;
+            }
+            $result .= ' '.strtoupper(mb_substr($parts[$i], 0, 1));
+        }
+
+        return $result;
+    }
+}

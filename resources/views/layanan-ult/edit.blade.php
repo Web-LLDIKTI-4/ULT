@@ -315,19 +315,48 @@
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
                     </div>
+
+                    <div class="mb-3">
+                        <label for="petugas_penerima" class="form-label">Petugas Penerima <i class="text-sm">(Petugas Yang Menerima) (Opsional)</i></label>
+                        <select class="form-select select2-single @error('petugas_penerima') is-invalid @enderror" id="petugas_penerima" name="petugas_penerima">
+                            <option value="">- Pilih Petugas Penerima -</option>
+                            @foreach ($petugas_penerima as $item)
+                                <option value="{{ $item->id }}" {{ old('petugas_penerima', $layananULT->petugas_penerima) == $item->id ? 'selected' : '' }}>{{ $item->tujuan_penerima }}</option>
+                            @endforeach
+                        </select>
+                        @error('petugas_penerima')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
                     
                     {{-- Tanda Tangan --}}
-                    <div class="row g-3">
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" name="signature_otomatis" type="checkbox" value="YA" id="ttd" {{ old('signature_otomatis', $layananULT->signature_otomatis) == 'YA' ? 'checked' : '' }}>
+                        <label class="form-check-label fw-bold" for="ttd">
+                            <i class="ti ti-signature me-1"></i> Tanda Tangan Otomatis
+                        </label>
+                    </div>
+                    <div class="row g-3" id="signature-row">
                         <div class="col-md-6">
                             <div class="border rounded p-3">
-                                <label for="signature-menyerahkan" class="form-label">Tanda Tangan Yang Menyerahkan <span class="text-danger">*</span></label>
-                                <small class="text-muted d-block mb-2">Tanda tangan tamu yang menyerahkan berkas</small>
+                                <label for="signature-menyerahkan" class="form-label">Tanda Tangan Tamu <span class="text-danger">*</span></label>
                                 @error('signature-menyerahkan')
                                     <div class="text-danger small">{{ $message }}</div>
                                 @enderror
+                                
+                                @if($layananULT->signature_menyerahkan && $layananULT->signature_otomatis != 'YA')
+                                    <div class="mb-2 p-2 border rounded bg-light" id="preview-signature-menyerahkan">
+                                        <small class="text-muted d-block mb-1"><i class="ti ti-info-circle me-1"></i>Tanda tangan sebelumnya:</small>
+                                        <img src="{{ $layananULT->signature_menyerahkan }}" alt="Signature" style="max-width: 200px; max-height: 100px; border: 1px solid #ddd; border-radius: 4px;">
+                                        <div class="mt-1">
+                                            <small class="text-muted">Gambar ulang jika ingin mengubah</small>
+                                        </div>
+                                    </div>
+                                @endif
+                                
                                 <div style="border:2px solid #ddd; border-radius:8px; width:100%; height:300px; background:#f8f9fa; position:relative; cursor:crosshair;">
                                     <canvas id="signature-pad-menyerahkan" width="300" height="300" style="width:100%;height:100%; border-radius:6px; display:block; touch-action: none; cursor:crosshair; position:absolute; top:0; left:0;"></canvas>
-                                    <input type="hidden" name="signature-menyerahkan" id="signature-menyerahkan">
+                                    <input type="hidden" name="signature-menyerahkan" id="signature-menyerahkan" value="{{ old('signature-menyerahkan', $layananULT->signature_menyerahkan) }}">
                                 </div>
                                 <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
                                     <i class="ti ti-refresh me-1"></i>Tanda Tangan Ulang
@@ -336,14 +365,24 @@
                         </div>
                         <div class="col-md-6">
                             <div class="border rounded p-3">
-                                <label for="signature-penerima" class="form-label">Tanda Tangan Penerima <span class="text-danger">*</span></label>
-                                <small class="text-muted d-block mb-2">Tanda tangan petugas yang menerima berkas</small>
+                                <label for="signature-penerima" class="form-label">Tanda Tangan Petugas <span class="text-danger">*</span></label>
                                 @error('signature-penerima')
                                     <div class="text-danger small">{{ $message }}</div>
                                 @enderror
+                                
+                                @if($layananULT->signature_penerima && $layananULT->signature_otomatis != 'YA')
+                                    <div class="mb-2 p-2 border rounded bg-light" id="preview-signature-penerima">
+                                        <small class="text-muted d-block mb-1"><i class="ti ti-info-circle me-1"></i>Tanda tangan sebelumnya:</small>
+                                        <img src="{{ $layananULT->signature_penerima }}" alt="Signature" style="max-width: 200px; max-height: 100px; border: 1px solid #ddd; border-radius: 4px;">
+                                        <div class="mt-1">
+                                            <small class="text-muted">Gambar ulang jika ingin mengubah</small>
+                                        </div>
+                                    </div>
+                                @endif
+                                
                                 <div style="border:2px solid #ddd; border-radius:8px; width:100%; height:300px; background:#f8f9fa; position:relative; cursor:crosshair;">
                                     <canvas id="signature-pad-penerima" width="300" height="300" style="width:100%;height:100%; border-radius:6px; display:block; touch-action: none; cursor:crosshair; position:absolute; top:0; left:0;"></canvas>
-                                    <input type="hidden" name="signature-penerima" id="signature-penerima">
+                                    <input type="hidden" name="signature-penerima" id="signature-penerima" value="{{ old('signature-penerima', $layananULT->signature_penerima) }}">
                                 </div>
                                 <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
                                     <i class="ti ti-refresh me-1"></i>Tanda Tangan Ulang
@@ -561,6 +600,65 @@
                         }
                     }
                 });
+            }
+
+            // ============================================
+            // TANDA TANGAN OTOMATIS HANDLER
+            // ============================================
+            const ttdOtomatisCheckbox = document.getElementById('ttd');
+            const signatureRow = document.getElementById('signature-row');
+
+            // Function to toggle signature row visibility
+            function toggleSignatureRow() {
+                if (ttdOtomatisCheckbox && ttdOtomatisCheckbox.checked) {
+                    // Hide signature row
+                    if (signatureRow) {
+                        signatureRow.style.display = 'none';
+                    }
+                    
+                    // Clear signature pads and reset values
+                    if (padMenyerahkan) {
+                        padMenyerahkan.clear();
+                        const inputMenyerahkan = document.getElementById('signature-menyerahkan');
+                        if (inputMenyerahkan) inputMenyerahkan.value = '';
+                    }
+                    if (padPenerima) {
+                        padPenerima.clear();
+                        const inputPenerima = document.getElementById('signature-penerima');
+                        if (inputPenerima) inputPenerima.value = '';
+                    }
+                } else {
+                    // Show signature row
+                    if (signatureRow) {
+                        signatureRow.style.display = '';
+                    }
+                    
+                    // Force destroy and reinitialize signature pads
+                    padMenyerahkan = null;
+                    padPenerima = null;
+                    window.padMenyerahkan = null;
+                    window.padPenerima = null;
+                    
+                    // Reinitialize signature pads when showing the row
+                    setTimeout(() => {
+                        initializeSignaturePads();
+                        
+                        // Force resize after initialization
+                        setTimeout(() => {
+                            if (window.signaturePads && typeof window.signaturePads.resize === 'function') {
+                                window.signaturePads.resize();
+                            }
+                        }, 100);
+                    }, 150);
+                }
+            }
+
+            // Initialize on page load
+            if (ttdOtomatisCheckbox) {
+                toggleSignatureRow();
+                
+                // Add event listener for checkbox change
+                ttdOtomatisCheckbox.addEventListener('change', toggleSignatureRow);
             }
 
             // Form submit handler

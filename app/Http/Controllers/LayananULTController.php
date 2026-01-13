@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str; // added for ZIP import
+use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
 use ZipArchive;
 
@@ -36,7 +37,7 @@ class LayananULTController extends Controller
             'klasifikasilayananid' => $request->input('klasifikasilayananid'),
             'search' => $request->input('search.value'),
         ]);
-        
+
         $query = \App\Models\LayananULT::with([
             'jenis_layanan:id,nama_layanan',
             'klasifikasi_layanan',
@@ -74,6 +75,9 @@ class LayananULTController extends Controller
             }
         }
 
+        // Order by created_at descending (newest first) by default
+        $query->orderByDesc('created_at');
+
         return DataTables::eloquent($query)
             ->addIndexColumn()
             ->editColumn('jenis_layanan', function ($row) {
@@ -83,6 +87,7 @@ class LayananULTController extends Controller
                 if ($row->klasifikasi_layanan && $row->klasifikasi_layanan->count() > 0) {
                     return $row->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
                 }
+
                 return '-';
             })
             ->editColumn('tanggal', function ($row) {
@@ -208,13 +213,21 @@ class LayananULTController extends Controller
             $stempelImage = $defaultStempel;
         }
 
+        // Load signature font path
+        $signatureFontPath = public_path('fonts/Signature.ttf');
+
         $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('layanan-ult.tanda-terima', [
             'setting' => $settings,
             'tanda_terima' => $tanda_terima,
             'image' => $image,
             'defaultStempel' => $defaultStempel,
             'stempelImage' => $stempelImage,
+            'signatureFontPath' => $signatureFontPath,
         ]);
+
+        // Set font cache untuk DomPDF
+        $pdf->getDomPDF()->getOptions()->set('fontCache', storage_path('fonts'));
+        $pdf->getDomPDF()->getOptions()->set('isRemoteEnabled', true);
 
         // Return PDF for inline viewing instead of download
         return $pdf->stream('preview.pdf');
@@ -231,8 +244,9 @@ class LayananULTController extends Controller
         $status_tindaklanjut = \App\Models\StatusTindakLanjut::orderBy('nama_status_tindaklanjut')->get();
         $tim_kerja = \App\Models\TimKerja::orderBy('nama_tim')->get();
         $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
+        $petugas_penerima = \App\Models\TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
 
-        return view('layanan-ult.create', compact('status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'tim_kerja'));
+        return view('layanan-ult.create', compact('status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'tim_kerja', 'petugas_penerima'));
     }
 
     /**
@@ -265,8 +279,17 @@ class LayananULTController extends Controller
             'lampiran' => 'required_if:dokumen,YA',
             'kelengkapan' => 'required_if:dokumen,YA',
             'kekurangan' => 'required_if:kelengkapan,Tidak Lengkap',
-            'signature-menyerahkan' => 'required_if:dokumen,YA',
-            'signature-penerima' => 'required_if:dokumen,YA',
+            'petugas_penerima' => 'nullable|exists:tujuan_penerima_berkas,id',
+            'signature-menyerahkan' => [
+                Rule::requiredIf(function () use ($request) {
+                    return $request->input('dokumen') === 'YA' && $request->input('signature_otomatis') !== 'YA';
+                }),
+            ],
+            'signature-penerima' => [
+                Rule::requiredIf(function () use ($request) {
+                    return $request->input('dokumen') === 'YA' && $request->input('signature_otomatis') !== 'YA';
+                }),
+            ],
         ], [
             'jenislayananid.required' => 'Jenis layanan harus dipilih.',
             'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
@@ -298,8 +321,9 @@ class LayananULTController extends Controller
             'lampiran.required_if' => 'Lampiran harus diisi.',
             'kelengkapan.required_if' => 'Kelengkapan berkas harus dipilih.',
             'kekurangan.required_if' => 'Kekurangan berkas harus diisi jika kelengkapan adalah Tidak Lengkap.',
-            'signature-menyerahkan.required_if' => 'Tanda tangan yang menyerahkan wajib diisi ketika mengajukan berkas.',
-            'signature-penerima.required_if' => 'Tanda tangan penerima wajib diisi ketika mengajukan berkas.',
+            'petugas_penerima.exists' => 'Petugas penerima tidak valid.',
+            'signature-menyerahkan.required' => 'Tanda tangan tamu wajib diisi ketika mengajukan berkas.',
+            'signature-penerima.required' => 'Tanda tangan petugas wajib diisi ketika mengajukan berkas.',
         ]);
 
         $isPengaduan = (string) $request->jenislayananid === '1';
@@ -324,10 +348,10 @@ class LayananULTController extends Controller
             'tanggal_penyelesaian_pengaduan' => ($isPengaduan && (string) $statusId === '2') ? ($request->tanggal_penyelesaian_pengaduan ?? null) : null,
 
             'dokumen' => $dokumenFlag,
-            'signature_menyerahkan' => $dokumenFlag === 'YA' ?
-                ($request->filled('signature-menyerahkan') ? $request->input('signature-menyerahkan') : $layananULT->signature_menyerahkan) : null,
-            'signature_penerima' => $dokumenFlag === 'YA' ?
-                ($request->filled('signature-penerima') ? $request->input('signature-penerima') : $layananULT->signature_penerima) : null,
+            'petugas_penerima' => $request->filled('petugas_penerima') ? $request->petugas_penerima : null,
+            'signature_otomatis' => $request->input('signature_otomatis') ?? 'TIDAK',
+            'signature_menyerahkan' => $dokumenFlag === 'YA' ? $request->input('signature-menyerahkan') : null,
+            'signature_penerima' => $dokumenFlag === 'YA' ? $request->input('signature-penerima') : null,
         ]);
 
         // Attach klasifikasi layanan (many-to-many)
@@ -433,8 +457,9 @@ class LayananULTController extends Controller
         $status_tindaklanjut = \App\Models\StatusTindakLanjut::orderBy('nama_status_tindaklanjut')->get();
         $tim_kerja = \App\Models\TimKerja::orderBy('nama_tim')->get();
         $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
+        $petugas_penerima = \App\Models\TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
 
-        return view('layanan-ult.edit', compact('layananULT', 'status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'tim_kerja'));
+        return view('layanan-ult.edit', compact('layananULT', 'status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'tim_kerja', 'petugas_penerima'));
     }
 
     /**
@@ -468,8 +493,17 @@ class LayananULTController extends Controller
             'lampiran' => 'required_if:dokumen,YA',
             'kelengkapan' => 'required_if:dokumen,YA',
             'kekurangan' => 'required_if:kelengkapan,Tidak Lengkap',
-            'signature-menyerahkan' => 'required_if:dokumen,YA',
-            'signature-penerima' => 'required_if:dokumen,YA',
+            'petugas_penerima' => 'nullable|exists:tujuan_penerima_berkas,id',
+            'signature-menyerahkan' => [
+                Rule::requiredIf(function () use ($request) {
+                    return $request->input('dokumen') === 'YA' && $request->input('signature_otomatis') !== 'YA';
+                }),
+            ],
+            'signature-penerima' => [
+                Rule::requiredIf(function () use ($request) {
+                    return $request->input('dokumen') === 'YA' && $request->input('signature_otomatis') !== 'YA';
+                }),
+            ],
         ], [
             'jenislayananid.required' => 'Jenis layanan harus dipilih.',
             'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
@@ -500,8 +534,9 @@ class LayananULTController extends Controller
             'lampiran.required_if' => 'Lampiran harus diisi.',
             'kelengkapan.required_if' => 'Kelengkapan berkas harus dipilih.',
             'kekurangan.required_if' => 'Kekurangan berkas harus diisi jika kelengkapan adalah Tidak Lengkap.',
-            'signature-menyerahkan.required_if' => 'Tanda tangan yang menyerahkan wajib diisi ketika mengajukan berkas.',
-            'signature-penerima.required_if' => 'Tanda tangan penerima wajib diisi ketika mengajukan berkas.',
+            'petugas_penerima.exists' => 'Petugas penerima tidak valid.',
+            'signature-menyerahkan.required' => 'Tanda tangan tamu wajib diisi ketika mengajukan berkas.',
+            'signature-penerima.required' => 'Tanda tangan petugas wajib diisi ketika mengajukan berkas.',
         ]);
 
         $isPengaduan = (string) $request->jenislayananid === '1';
@@ -524,10 +559,10 @@ class LayananULTController extends Controller
             'tanggal_penyelesaian_pengaduan' => ($isPengaduan && (string) $statusId === '2') ? ($request->tanggal_penyelesaian_pengaduan ?? null) : null,
 
             'dokumen' => $dokumenFlag,
-            'signature_menyerahkan' => $dokumenFlag === 'YA' ?
-                ($request->filled('signature-menyerahkan') ? $request->input('signature-menyerahkan') : $layananULT->signature_menyerahkan) : null,
-            'signature_penerima' => $dokumenFlag === 'YA' ?
-                ($request->filled('signature-penerima') ? $request->input('signature-penerima') : $layananULT->signature_penerima) : null,
+            'petugas_penerima' => $request->filled('petugas_penerima') ? $request->petugas_penerima : null,
+            'signature_otomatis' => $request->input('signature_otomatis') ?? 'TIDAK',
+            'signature_menyerahkan' => $dokumenFlag === 'YA' ? $request->input('signature-menyerahkan') : null,
+            'signature_penerima' => $dokumenFlag === 'YA' ? $request->input('signature-penerima') : null,
         ]);
 
         // Sync klasifikasi layanan (many-to-many)
