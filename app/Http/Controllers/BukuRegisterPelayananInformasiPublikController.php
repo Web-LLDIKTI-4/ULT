@@ -9,17 +9,34 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
 {
     public function index()
     {
-        $data = [];
+        return view('buku-register-pelayanan-informasi-publik.index');
+    }
 
+    public function getData()
+    {
         if (in_array(auth()->user()->roleid, [1])) {
-            $data = \App\Models\BukuRegisterPelayananInformasiPublik::with('kategori_informasi')->orderBy('created_at', 'desc')->get();
+            $query = \App\Models\BukuRegisterPelayananInformasiPublik::with('kategori_informasi')->orderBy('created_at', 'desc');
         } else {
-            $data = \App\Models\BukuRegisterPelayananInformasiPublik::with('kategori_informasi')->where('userid', auth()->id())
-                ->orderBy('created_at', 'desc')
-                ->get();
+            $query = \App\Models\BukuRegisterPelayananInformasiPublik::with('kategori_informasi')
+                ->where('userid', auth()->id())
+                ->orderBy('created_at', 'desc');
         }
 
-        return view('buku-register-pelayanan-informasi-publik.index', compact('data'));
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('kategori', function ($data) {
+                return $data->kategori_informasi->nama_kategori_informasi ?? '-';
+            })
+            ->addColumn('action', function ($data) {
+                return view('components.button-control-data', [
+                    'item' => $data,
+                    'prefixRoute' => 'buku-register-pelayanan-informasi-publik',
+                    'accessName' => 'manage-buku-register-pelayanan-informasi-publik',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     public function create()

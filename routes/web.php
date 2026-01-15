@@ -223,6 +223,7 @@ Route::middleware('auth')->group(function () {
     // Kategori Informasi Management
     Route::middleware('permissions:manage-kategori-informasi')->group(function () {
         Route::get('kategori-informasi', [\App\Http\Controllers\KategoriInformasiController::class, 'index'])->name('kategori-informasi.index');
+        Route::get('kategori-informasi/get-data', [\App\Http\Controllers\KategoriInformasiController::class, 'getData'])->name('kategori-informasi.getData');
         Route::get('kategori-informasi/create', [\App\Http\Controllers\KategoriInformasiController::class, 'create'])->name('kategori-informasi.create');
         Route::post('kategori-informasi/store', [\App\Http\Controllers\KategoriInformasiController::class, 'store'])->name('kategori-informasi.store');
         Route::get('kategori-informasi/{id}/edit', [\App\Http\Controllers\KategoriInformasiController::class, 'edit'])->name('kategori-informasi.edit');
@@ -378,6 +379,7 @@ Route::middleware('auth')->group(function () {
     // Rekapitulasi Audiensi Management
     Route::middleware('permissions:manage-rekapitulasi-audiensi')->group(function () {
         Route::get('rekapitulasi-audiensi', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'index'])->name('rekapitulasi-audiensi.index');
+        Route::get('rekapitulasi-audiensi/get-data', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'getData'])->name('rekapitulasi-audiensi.getData');
         Route::get('rekapitulasi-audiensi/create', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'createRekapAudiensi'])->name('rekapitulasi-audiensi.create');
         Route::post('rekapitulasi-audiensi/store', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'storeRekapAudiensi'])->name('rekapitulasi-audiensi.store');
         Route::get('rekapitulasi-audiensi/{id}/show', [\App\Http\Controllers\RekapitulasiAudiensiController::class, 'showRekapAudiensi'])->name('rekapitulasi-audiensi.show');
@@ -405,6 +407,7 @@ Route::middleware('auth')->group(function () {
     // Buku Register Pelayanan Informasi Publik Management
     Route::middleware('permissions:manage-buku-register-pelayanan-informasi-publik')->group(function () {
         Route::get('buku-register-pelayanan-informasi-publik', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'index'])->name('buku-register-pelayanan-informasi-publik.index');
+        Route::get('buku-register-pelayanan-informasi-publik/get-data', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'getData'])->name('buku-register-pelayanan-informasi-publik.getData');
         Route::get('buku-register-pelayanan-informasi-publik/create', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'create'])->name('buku-register-pelayanan-informasi-publik.create');
         Route::post('buku-register-pelayanan-informasi-publik/store', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'store'])->name('buku-register-pelayanan-informasi-publik.store');
         Route::get('buku-register-pelayanan-informasi-publik/{id}/edit', [\App\Http\Controllers\BukuRegisterPelayananInformasiPublikController::class, 'edit'])->name('buku-register-pelayanan-informasi-publik.edit');

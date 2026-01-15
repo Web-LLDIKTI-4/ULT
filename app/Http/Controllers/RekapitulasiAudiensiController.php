@@ -8,13 +8,35 @@ class RekapitulasiAudiensiController extends Controller
 {
     public function index()
     {
+        return view('rekapitulasi-audiensi.index');
+    }
+
+    public function getData()
+    {
         if (in_array(auth()->user()->roleid, [1])) {
-            $rekap = \App\Models\RekapitulasiAudiensi::with('user')->orderBy('created_at', 'desc')->get();
+            $query = \App\Models\RekapitulasiAudiensi::with('user')->orderBy('created_at', 'desc');
         } else {
-            $rekap = auth()->user()->rekap_audiensi()->with('user')->orderBy('created_at', 'desc')->get();
+            $query = auth()->user()->rekap_audiensi()->with('user')->orderBy('created_at', 'desc');
         }
 
-        return view('rekapitulasi-audiensi.index', compact('rekap'));
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('user_name', function ($rekap) {
+                return $rekap->user->name ?? 'N/A';
+            })
+            ->addColumn('formatted_date', function ($rekap) {
+                return \Carbon\Carbon::parse($rekap->tanggal_audiensi)->translatedFormat('d F Y');
+            })
+            ->addColumn('action', function ($rekap) {
+                return view('components.button-control-data', [
+                    'item' => $rekap,
+                    'prefixRoute' => 'rekapitulasi-audiensi',
+                    'accessName' => 'manage-rekapitulasi-audiensi',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     public function showRekapAudiensi($id)

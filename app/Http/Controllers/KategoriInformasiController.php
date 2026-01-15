@@ -8,9 +8,25 @@ class KategoriInformasiController extends Controller
 {
     public function index()
     {
-        $kategori_informasi = \App\Models\KategoriInformasi::orderBy('nama_kategori_informasi')->get();
+        return view('kategori-informasi.index');
+    }
 
-        return view('kategori-informasi.index', compact('kategori_informasi'));
+    public function getData()
+    {
+        $query = \App\Models\KategoriInformasi::query()->orderBy('nama_kategori_informasi');
+
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('action', function ($item) {
+                return view('components.button-control-data', [
+                    'item' => $item,
+                    'prefixRoute' => 'kategori-informasi',
+                    'accessName' => 'manage-kategori-informasi',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     public function create()

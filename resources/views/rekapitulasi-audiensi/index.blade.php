@@ -17,54 +17,45 @@
         />
 
         <!-- Datatable -->
+        @php
+            $columns = [
+                ['data' => 'DT_RowIndex', 'name' => 'DT_RowIndex', 'title' => 'No', 'orderable' => false, 'searchable' => false, 'width' => '5%'],
+                ['data' => 'nama_tamu', 'name' => 'nama_tamu', 'title' => 'Nama Tamu'],
+                ['data' => 'asal_tamu', 'name' => 'asal_tamu', 'title' => 'Asal Tamu'],
+                ['data' => 'kontak', 'name' => 'kontak', 'title' => 'Kontak Tamu'],
+                ['data' => 'formatted_date', 'name' => 'tanggal_audiensi', 'title' => 'Tanggal Audiensi'],
+                ['data' => 'action', 'name' => 'action', 'title' => 'Aksi', 'orderable' => false, 'searchable' => false],
+            ];
+        @endphp
+
         <x-datatable
             id="rekapitulasiAudiensiTable"
-            :data="$rekap"
+            :columns="$columns"
+            :ajax="route('rekapitulasi-audiensi.getData')"
+            :server-side="true"
             :custom-search="true"
             :custom-length="true"
             :length-options="[5, 10, 25, 50, 100]"
             paging="true"
-            themeColor="{{ $setting->theme_color }}"
-            :columns="[
-                ['title' => 'No.', 'class' => 'text-center', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Tamu', 'priority' => 1],
-                ['title' => 'Asal Tamu', 'priority' => 2],
-                ['title' => 'Kontak Tamu'],
-                ['title' => 'Tanggal Audiensi'],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
-                ['title' => '', 'class' => 'text-center', 'orderable' => false, 'searchable' => false, 'width' => '30px'],
-            ]"
             :ordering="true"
             :responsive="true"
-        >
-            <x-slot:body>
-                @foreach ($rekap as $item)
-                    <tr data-id="{{ $item->id }}">
-                        <td class="text-center">{{ $loop->iteration }}</td>
-                        <td>{{ $item->nama_tamu }}</td>
-                        <td>{{ $item->asal_tamu }}</td>
-                        <td class="text-start">{{ $item->kontak }}</td>
-                        <td>{{ \Carbon\Carbon::parse($item->tanggal_audiensi)->translatedFormat('d F Y') }}</td>
-                        <td class="text-center">
-                            <x-button-control-data 
-                                :item="$item"
-                                prefixRoute="rekapitulasi-audiensi"
-                                modalDeleteTarget="#modalDataDelete{{ $item->id }}"
-                                accessName="manage-rekapitulasi-audiensi"
-                            />
-                        </td>
-                        <td></td> {{-- Empty cell for responsive control --}}
-                    </tr>
-                @endforeach
-            </x-slot:body>
-        </x-datatable>
-    </div>
-    @foreach ($rekap as $item)
-        <x-modal 
-            id="modalDataDelete{{ $item->id }}" 
-            action="{{ route('rekapitulasi-audiensi.destroy', $item->id) }}" 
-            :isDelete="true"
-            method="DELETE"
         />
-    @endforeach
+    </div>
+
+    {{-- Single Modal --}}
+    <x-modal 
+        id="modalDataDelete" 
+        action="" 
+        :isDelete="true"
+        method="DELETE"
+    />
+
+    <script>
+        function showDeleteModal(id) {
+            const modal = $('#modalDataDelete');
+            const form = modal.find('form');
+            form.attr('action', '/rekapitulasi-audiensi/' + id + '/delete');
+            modal.modal('show');
+        }
+    </script>
 </x-app>
