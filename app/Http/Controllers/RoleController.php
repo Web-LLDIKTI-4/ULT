@@ -11,9 +11,26 @@ class RoleController extends Controller
      */
     public function index(Request $request)
     {
-        $roles = \App\Models\Role::orderby('jenis_role')->get();
+        return view('roles.index');
+    }
 
-        return view('roles.index', compact('roles'));
+    public function getData()
+    {
+        $roles = \App\Models\Role::orderBy('jenis_role');
+
+        return datatables()->eloquent($roles)
+            ->addIndexColumn()
+            ->addColumn('action', function ($row) {
+                return view('components.button-control-data', [
+                    'item' => $row,
+                    'prefixRoute' => 'roles',
+                    'modalDeleteTarget' => '#modalDataDelete',
+                    'accessName' => 'manage-roles',
+                    'useDataAttribute' => true,
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     /**

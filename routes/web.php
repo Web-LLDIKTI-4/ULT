@@ -119,6 +119,7 @@ Route::middleware('auth')->group(function () {
     // Hak Akses
     Route::middleware(['permissions:view-permissions', 'role:1'])->group(function () {
         Route::get('permissions', [\App\Http\Controllers\PermissionsController::class, 'index'])->name('permissions.index');
+        Route::get('permissions/get-data', [\App\Http\Controllers\PermissionsController::class, 'getData'])->name('permissions.getData');
 
         // Log Aktivitas Layanan
         Route::get('log-aktivitas-layanan', [\App\Http\Controllers\LogAktivitasLayananController::class, 'index'])->name('log-aktivitas-layanan.index');
@@ -127,6 +128,7 @@ Route::middleware('auth')->group(function () {
     // Role Management
     Route::middleware('permissions:manage-roles')->group(function () {
         Route::get('roles', [\App\Http\Controllers\RoleController::class, 'index'])->name('roles.index');
+        Route::get('roles/get-data', [\App\Http\Controllers\RoleController::class, 'getData'])->name('roles.getData');
         Route::get('roles/create', [\App\Http\Controllers\RoleController::class, 'create'])->name('roles.create');
         Route::post('roles/store', [\App\Http\Controllers\RoleController::class, 'store'])->name('roles.store');
         Route::get('roles/{id}', [\App\Http\Controllers\RoleController::class, 'show'])->name('roles.show');
@@ -138,6 +140,7 @@ Route::middleware('auth')->group(function () {
     // User Management
     Route::middleware('permissions:manage-users')->group(function () {
         Route::get('users', [\App\Http\Controllers\UsersController::class, 'index'])->name('users.index');
+        Route::get('users/get-data', [\App\Http\Controllers\UsersController::class, 'getData'])->name('users.getData');
         Route::get('users/pengusul', [\App\Http\Controllers\UsersController::class, 'pengusul'])->name('users.pengusul');
         Route::get('users/create', [\App\Http\Controllers\UsersController::class, 'create'])->name('users.create');
         Route::post('users/store', [\App\Http\Controllers\UsersController::class, 'store'])->name('users.store');

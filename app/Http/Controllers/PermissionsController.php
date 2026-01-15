@@ -11,8 +11,16 @@ class PermissionsController extends Controller
      */
     public function index(Request $request)
     {
-        $permissions = \App\Models\Permissions::orderBy('permission_name')->get();
-        return view('permissions.index', compact('permissions'));
+        return view('permissions.index');
+    }
+
+    public function getData()
+    {
+        $permissions = \App\Models\Permissions::orderBy('permission_name');
+
+        return datatables()->eloquent($permissions)
+            ->addIndexColumn()
+            ->make(true);
     }
 
     /**

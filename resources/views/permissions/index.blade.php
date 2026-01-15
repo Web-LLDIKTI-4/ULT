@@ -2,30 +2,32 @@
     <x-slot:title>Akses Route Tersedia</x-slot:title>
 
     <div class="card p-3 rounded">
-        {{-- Datatable --}}
-        <x-datatable 
+        {{-- Datatables Server-Side dengan Yajra --}}
+        @php
+            $columns = [
+                [
+                    'title' => 'No', 
+                    'data' => 'DT_RowIndex', 
+                    'name' => 'DT_RowIndex',
+                    'priority' => 1,
+                    'orderable' => false, 
+                    'searchable' => false, 
+                    'className' => 'text-center'
+                ],
+                ['title' => 'Hak Akses', 'data' => 'permission_name', 'name' => 'permission_name', 'priority' => 2, 'defaultContent' => ''],
+            ];
+        @endphp
+        
+        <x-datatable
             id="tablePermissions"
-            :data="$permissions"
+            :ajax="route('permissions.getData')"
+            :server-side="true"
             pageLength="10"
-            paging="true"
+            :paging="true"
             themeColor="{{ $setting->theme_color }}"
-            :columns="[
-                ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Hak Akses', 'priority' => 1],
-                ['title' => '', 'orderable' => false, 'searchable' => false],
-            ]"
+            :columns="$columns"
             :ordering="true"
             :responsive="true"
-        >
-            <x-slot:body>
-                @foreach ($permissions as $item)
-                    <tr>
-                        <td class="text-center">{{ $loop->iteration }}</td>
-                        <td>{{ $item->permission_name }}</td>
-                        <td></td> {{-- Empty cell for responsive control --}}
-                    </tr>
-                @endforeach
-            </x-slot:body>
-        </x-datatable>
+        />
     </div>
 </x-app>

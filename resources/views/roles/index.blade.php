@@ -10,53 +10,53 @@
             accessName="manage-roles"
         />
 
-        {{-- Datatable --}}
+        {{-- Datatables Server-Side dengan Yajra --}}
+        @php
+            $columns = [
+                [
+                    'title' => 'No', 
+                    'data' => 'DT_RowIndex', 
+                    'name' => 'DT_RowIndex',
+                    'priority' => 1,
+                    'orderable' => false, 
+                    'searchable' => false, 
+                    'className' => 'text-center'
+                ],
+                ['title' => 'Nama Jabatan', 'data' => 'jenis_role', 'name' => 'jenis_role', 'priority' => 2, 'defaultContent' => ''],
+                ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
+            ];
+        @endphp
+        
         <x-datatable
             id="tableRoles"
-            :data="$roles"
+            :ajax="route('roles.getData')"
+            :server-side="true"
             :custom-search="true"
             :custom-length="true"
             :length-options="[5, 10, 25, 50, 100]"
-            paging="true"
+            :paging="true"
             themeColor="{{ $setting->theme_color }}"
-            :columns="[
-                ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Jabatan', 'priority' => 1],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
-                ['title' => '', 'orderable' => false, 'searchable' => false],
-            ]"
+            :columns="$columns"
             :ordering="true"
             :responsive="true"
-        >
-            <x-slot:body>
-                @foreach ($roles as $item)
-                    <tr>
-                        <td class="text-center">{{ $loop->iteration }}</td>
-                        <td>{{ $item->jenis_role }}</td>
-                        <td>
-                            <div class="d-flex justify-content-start justify-content-md-center gap-3">
-                                <x-button-control-data 
-                                    :item="$item"
-                                    prefixRoute="roles"
-                                    modalDeleteTarget="#modalDataDelete{{ $item->id }}"
-                                    accessName="manage-roles"
-                                />
-                            </div>
-                        </td>
-                        <td></td> {{-- Empty cell for responsive control --}}
-                    </tr>
-                @endforeach
-            </x-slot:body>
-        </x-datatable>
+        />
     </div>
 
-    {{-- Modal Array --}}
-    @foreach ($roles as $item)
-        <x-modal 
-            id="modalDataDelete{{ $item->id }}" 
-            action="{{ route('roles.destroy', $item->id) }}" 
-            :isDelete="true"
-            method="DELETE"
-        />
-    @endforeach
+    {{-- Single Modal Delete --}}
+    <x-modal
+        id="modalDataDelete" 
+        :isDelete="true"
+        action="" 
+        method="DELETE"
+    />
+
+    {{-- Define modal functions in inline script to ensure they're available immediately --}}
+    <script>
+        // Define modal functions globally IMMEDIATELY
+        window.showDeleteModal = function(id) {
+            const deleteUrl = '{{ url("roles") }}/' + id + '/delete';
+            $('#modalDataDelete form').attr('action', deleteUrl);
+            $('#modalDataDelete').modal('show');
+        };
+    </script>
 </x-app>

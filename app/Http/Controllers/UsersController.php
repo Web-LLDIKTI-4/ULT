@@ -13,14 +13,30 @@ class UsersController extends Controller
      */
     public function index(Request $request)
     {
-        $roles = \App\Models\Role::all();
+        return view('users.index');
+    }
 
+    public function getData()
+    {
         $users = \App\Models\User::with('roles')
-            // ->where('roleid', '!=', 6) // Exclude users with roleid 6 (PENGUSUL)
-            ->get()
-            ->sortBy('roles.jenis_role');
+            ->orderBy('name');
 
-        return view('users.index', compact('users', 'roles'));
+        return datatables()->eloquent($users)
+            ->addIndexColumn()
+            ->addColumn('role', function ($row) {
+                return $row->roles->jenis_role ?? '-';
+            })
+            ->addColumn('action', function ($row) {
+                return view('components.button-control-data', [
+                    'item' => $row,
+                    'prefixRoute' => 'users',
+                    'modalDeleteTarget' => '#modalDataDelete',
+                    'accessName' => 'manage-users',
+                    'useDataAttribute' => true,
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     /**

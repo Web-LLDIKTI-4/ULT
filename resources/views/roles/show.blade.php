@@ -181,13 +181,12 @@
                 </div>
             @endif
         </div>
-
-        <div class="d-flex justify-content-end mb-4">
-            <x-button-control-show
-                :item="$role"
-                accessName="manage-roles"
-                :prefixRoute="'roles'"
-            />
-        </div>
+        
+        {{-- Action Buttons --}}
+        <x-button-control-show
+            :item="$role"
+            accessName="manage-roles"
+            :prefixRoute="'roles'"
+        />
     </div>
 </x-app>

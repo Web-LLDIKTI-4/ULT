@@ -10,71 +10,57 @@
             accessName="manage-users"
         />
 
-        {{-- Datatable --}}
+        {{-- Datatables Server-Side dengan Yajra --}}
+        @php
+            $columns = [
+                [
+                    'title' => 'No', 
+                    'data' => 'DT_RowIndex', 
+                    'name' => 'DT_RowIndex',
+                    'priority' => 1,
+                    'orderable' => false, 
+                    'searchable' => false, 
+                    'className' => 'text-center'
+                ],
+                ['title' => 'Nama Pengguna', 'data' => 'name', 'name' => 'name', 'priority' => 2, 'defaultContent' => ''],
+                ['title' => 'Username', 'data' => 'username', 'name' => 'username', 'priority' => 3, 'defaultContent' => ''],
+                ['title' => 'Role', 'data' => 'role', 'name' => 'roles.jenis_role', 'defaultContent' => '-'],
+                ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
+            ];
+        @endphp
+        
         <x-datatable
             id="tableUsers"
-            :data="$users"
+            :ajax="route('users.getData')"
+            :server-side="true"
             :custom-search="true"
             :custom-length="true"
             :length-options="[5, 10, 25, 50, 100]"
-            paging="true"
+            :paging="true"
             themeColor="{{ $setting->theme_color }}"
-            :columnFilters="[
-                [
-                    'column' => 3, 
-                    'label' => 'Jenis Role', 
-                    'type' => 'select', 
-                    'width' => '3',
-                    'placeholder' => 'Semua Role',
-                    'options' => collect($roles)->mapWithKeys(function($item) {
-                        return [$item->jenis_role => ['display' => $item->jenis_role]];
-                    })->toArray()
-                ]
-            ]"
-            :columns="[
-                ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Pengguna', 'priority' => 1],
-                ['title' => 'Username', 'priority' => 2],
-                ['title' => 'Role'],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
-                ['title' => '', 'orderable' => false, 'searchable' => false],
-            ]"
+            :columns="$columns"
             :ordering="true"
             :responsive="true"
-        >
-            <x-slot:body>
-                @foreach ($users as $item)
-                    <tr>
-                        <td class="text-center">{{ $loop->iteration }}</td>
-                        <td>{{ $item->name }}</td>
-                        <td>{{ $item->username }}</td>
-                        <td>{{ $item->roles->jenis_role }}</td>
-                        <td>
-                            <div class="d-flex justify-content-start justify-content-md-center gap-3">
-                                <x-button-control-data 
-                                    :item="$item"
-                                    prefixRoute="users"
-                                    modalDeleteTarget="#modalDataDelete{{ $item->id }}"
-                                    accessName="manage-users"
-                                />
-                            </div>
-                        </td>
-                        <td></td> {{-- Empty cell for responsive control --}}
-                    </tr>
-                @endforeach
-            </x-slot:body>
-        </x-datatable>
+        />
     </div>
 
-    {{-- Modal Array --}}
-    @foreach ($users as $item)
-        <x-modal
-            id="modalDataDelete{{ $item->id }}"
-            :isDelete="true"
-            action="{{ route('users.destroy', $item->id) }}"
-            method="DELETE"
-            cancelButtonText="Batal"
-            confirmButtonText="Hapus"
-        />
-    @endforeach
+    {{-- Single Modal Delete --}}
+    <x-modal
+        id="modalDataDelete"
+        :isDelete="true"
+        action=""
+        method="DELETE"
+        cancelButtonText="Batal"
+        confirmButtonText="Hapus"
+    />
+
+    {{-- Define modal functions in inline script to ensure they're available immediately --}}
+    <script>
+        // Define modal functions globally IMMEDIATELY
+        window.showDeleteModal = function(id) {
+            const deleteUrl = '{{ url("users") }}/' + id + '/delete';
+            $('#modalDataDelete form').attr('action', deleteUrl);
+            $('#modalDataDelete').modal('show');
+        };
+    </script>
 </x-app>
