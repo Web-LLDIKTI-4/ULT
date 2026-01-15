@@ -9,9 +9,6 @@
         
         <!-- Informasi Role -->
         <div class="card mb-3">
-            <div class="card-header bg-white">
-                <h6 class="mb-0">Informasi Role</h6>
-            </div>
             <div class="card-body">
                 <div class="row g-3">
                     <div class="col-md-6">
@@ -47,9 +44,6 @@
         
         <!-- Detail Hak Akses CRUD -->
         <div class="card mb-3">
-            <div class="card-header bg-white">
-                <h6 class="mb-0">Detail Hak Akses CRUD <span class="text-muted small">(Opsional)</span></h6>
-            </div>
             <div class="card-body">
                 <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
                     <table class="table table-sm table-hover align-middle mb-0">
