@@ -446,9 +446,9 @@
     </button>
 
     <!-- Live indicator -->
-    <div class="live-indicator {{ collect($lokets)->contains('is_active', true) ? '' : 'offline' }}">
+    <div class="live-indicator {{ collect($lokets)->contains(fn($loket) => $loket->is_active == 1 || $loket->is_active === true) ? '' : 'offline' }}">
         <div class="live-dot"></div>
-        {{ collect($lokets)->contains('is_active', true) ? 'LIVE' : 'OFFLINE' }}
+        {{ collect($lokets)->contains(fn($loket) => $loket->is_active == 1 || $loket->is_active === true) ? 'LIVE' : 'OFFLINE' }}
     </div>
 
     <div class="display-container">
@@ -604,8 +604,8 @@
                     return;
                 }
                 
-                // Cek apakah ada loket yang aktif
-                const hasActiveLoket = lokets.some(loket => loket.is_active === true);
+                // Cek apakah ada loket yang aktif (is_active bisa bernilai 1, true, atau '1')
+                const hasActiveLoket = lokets.some(loket => loket.is_active === true || loket.is_active === 1 || loket.is_active === '1');
                 
                 if (hasActiveLoket) {
                     liveIndicator.classList.remove('offline');
