@@ -12,18 +12,32 @@ class PanduanController extends Controller
      */
     public function index()
     {
-        $limit = request()->query('limit', 5);
-        $query = request()->query('query');
+        return view('panduan.index');
+    }
 
-        $panduan = Panduan::query()
-            ->when($query, function ($q) use ($query) {
-                $q->where('judul', 'like', '%'.$query.'%')
-                    ->orWhere('konten', 'like', '%'.$query.'%');
+    /**
+     * Get data for DataTables
+     */
+    public function getData()
+    {
+        $query = Panduan::query()->orderByDesc('created_at');
+
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('action', function ($panduan) {
+                if (auth()->user()->roleid != 1) {
+                    return '<a href="' . route('panduan.show', $panduan->id) . '" class="btn btn-sm btn-info" data-bs-toggle="tooltip" title="Lihat Detail Panduan"><i class="ti ti-eye"></i></a>';
+                } else {
+                    return view('components.button-control-data', [
+                        'item' => $panduan,
+                        'prefixRoute' => 'panduan',
+                        'accessName' => 'manage-panduan',
+                        'useDataAttribute' => true
+                    ])->render();
+                }
             })
-            ->orderByDesc('created_at')
-            ->paginate($limit);
-
-        return view('panduan.index', compact('panduan'));
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     /**

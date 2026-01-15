@@ -123,8 +123,6 @@ Route::middleware('auth')->group(function () {
 
         // Log Aktivitas Layanan
         Route::get('log-aktivitas-layanan', [\App\Http\Controllers\LogAktivitasLayananController::class, 'index'])->name('log-aktivitas-layanan.index');
-        Route::get('log-aktivitas-layanan/get-data-pengaduan', [\App\Http\Controllers\LogAktivitasLayananController::class, 'getDataPengaduan'])->name('log-aktivitas-layanan.getDataPengaduan');
-        Route::get('log-aktivitas-layanan/get-data-layanan-ult', [\App\Http\Controllers\LogAktivitasLayananController::class, 'getDataLayananULT'])->name('log-aktivitas-layanan.getDataLayananULT');
     });
 
     // Role Management
@@ -154,7 +152,8 @@ Route::middleware('auth')->group(function () {
     });
 
     // Panduan Management
-    Route::middleware(['permissions:manage-panduan', 'role:1'])->group(function () {
+    Route::middleware(['permissions:manage-panduan', 'role:1'])->group(function () {        
+        Route::get('panduan/get-data', [\App\Http\Controllers\PanduanController::class, 'getData'])->name('panduan.getData');        
         Route::get('panduan/create', [\App\Http\Controllers\PanduanController::class, 'create'])->name('panduan.create');
         Route::post('panduan/store', [\App\Http\Controllers\PanduanController::class, 'store'])->name('panduan.store');
         Route::get('panduan/{id}/edit', [\App\Http\Controllers\PanduanController::class, 'edit'])->name('panduan.edit');
