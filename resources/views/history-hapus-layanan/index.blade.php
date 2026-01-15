@@ -10,61 +10,58 @@
             accessName="manage-history-hapus-layanan"
         />
         
-        {{-- Datatable --}}
-        <x-datatable 
+        {{-- Datatables Server-Side dengan Yajra --}}
+        @php
+            $columns = [
+                [
+                    'title' => 'No', 
+                    'data' => 'DT_RowIndex', 
+                    'name' => 'DT_RowIndex',
+                    'priority' => 1,
+                    'orderable' => false, 
+                    'searchable' => false, 
+                    'className' => 'text-center'
+                ],
+                ['title' => 'Nama Operator', 'data' => 'nama_operator', 'name' => 'user.name', 'priority' => 2, 'defaultContent' => '-'],
+                ['title' => 'Layanan', 'data' => 'layanan', 'name' => 'layanan', 'priority' => 3, 'defaultContent' => ''],
+                ['title' => 'Klasifikasi Layanan', 'data' => 'klasifikasi_layanan', 'name' => 'klasifikasi_layanan', 'defaultContent' => ''],
+                ['title' => 'Tanggal Layanan', 'data' => 'tanggal_layanan', 'name' => 'tanggal_layanan', 'defaultContent' => ''],
+                ['title' => 'Nama Pengusul', 'data' => 'nama', 'name' => 'nama', 'defaultContent' => ''],
+                ['title' => 'Tanggal Hapus', 'data' => 'tanggal_hapus', 'name' => 'tanggal_hapus', 'defaultContent' => ''],
+                ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
+            ];
+        @endphp
+        
+        <x-datatable
             id="tableHistory"
-            :data="$history"
+            :ajax="route('history-hapus-layanan.getData')"
+            :server-side="true"
             :custom-search="true"
             :custom-length="true"
             :length-options="[5, 10, 25, 50, 100]"
-            paging="true"
+            :paging="true"
             themeColor="{{ $setting->theme_color }}"
-            :columns="[
-                ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Operator', 'priority' => 1],
-                ['title' => 'Layanan', 'priority' => 2],
-                ['title' => 'Klasifikasi Layanan'],
-                ['title' => 'Tanggal Layanan'],
-                ['title' => 'Nama Pengusul'],
-                ['title' => 'Tanggal Hapus'],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
-                ['title' => '', 'orderable' => false, 'searchable' => false],
-            ]"
+            :columns="$columns"
             :ordering="true"
             :responsive="true"
-        >
-            <x-slot:body>
-                @foreach ($history as $item)
-                    <tr>
-                        <td class="text-center">{{ $loop->iteration }}</td>
-                        <td>{{ $item->user->name }}</td>
-                        <td>{{ $item->layanan }}</td>
-                        <td>{{ $item->klasifikasi_layanan }}</td>
-                        <td>{{ \Carbon\Carbon::parse($item->tanggal_layanan)->translatedFormat('d F Y, H:i') }} WIB</td>
-                        <td>{{ $item->nama }}</td>
-                        <td>{{ \Carbon\Carbon::parse($item->tanggal_hapus)->translatedFormat('d F Y, H:i') }} WIB</td>
-                        <td>
-                            <x-button-control-data 
-                                :item="$item"
-                                prefixRoute="history-hapus-layanan"
-                                modalDeleteTarget="#modalDataDelete{{ $item->id }}"
-                                accessName="manage-history-hapus-layanan"
-                            />
-                        </td>
-                        <td></td> {{-- Empty cell for responsive control --}}
-                    </tr>
-                @endforeach
-            </x-slot:body>
-        </x-datatable>
+        />
     </div>
 
-    {{-- Modal Array --}}
-    @foreach ($history as $item)
-        <x-modal 
-            id="modalDataDelete{{ $item->id }}" 
-            action="{{ route('history-hapus-layanan.destroy', $item->id) }}" 
-            :isDelete="true"
-            method="DELETE"
-        />
-    @endforeach
+    {{-- Single Modal Delete --}}
+    <x-modal
+        id="modalDataDelete" 
+        :isDelete="true"
+        action="" 
+        method="DELETE"
+    />
+
+    {{-- Define modal functions in inline script to ensure they're available immediately --}}
+    <script>
+        // Define modal functions globally IMMEDIATELY
+        window.showDeleteModal = function(id) {
+            const deleteUrl = '{{ url("history-hapus-layanan") }}/' + id;
+            $('#modalDataDelete form').attr('action', deleteUrl);
+            $('#modalDataDelete').modal('show');
+        };
+    </script>
 </x-app>

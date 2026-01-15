@@ -123,6 +123,8 @@ Route::middleware('auth')->group(function () {
 
         // Log Aktivitas Layanan
         Route::get('log-aktivitas-layanan', [\App\Http\Controllers\LogAktivitasLayananController::class, 'index'])->name('log-aktivitas-layanan.index');
+        Route::get('log-aktivitas-layanan/get-data-pengaduan', [\App\Http\Controllers\LogAktivitasLayananController::class, 'getDataPengaduan'])->name('log-aktivitas-layanan.getDataPengaduan');
+        Route::get('log-aktivitas-layanan/get-data-layanan-ult', [\App\Http\Controllers\LogAktivitasLayananController::class, 'getDataLayananULT'])->name('log-aktivitas-layanan.getDataLayananULT');
     });
 
     // Role Management
@@ -437,6 +439,7 @@ Route::middleware('auth')->group(function () {
     // Manajemen Histori Hapus Layanan
     Route::middleware('permissions:manage-history-hapus-layanan')->group(function () {
         Route::get('history-hapus-layanan', [\App\Http\Controllers\HistoryHapusLayananController::class, 'index'])->name('history-hapus-layanan.index');
+        Route::get('history-hapus-layanan/get-data', [\App\Http\Controllers\HistoryHapusLayananController::class, 'getData'])->name('history-hapus-layanan.getData');
         Route::get('history-hapus-layanan/{id}/show', [\App\Http\Controllers\HistoryHapusLayananController::class, 'show'])->name('history-hapus-layanan.show');
         Route::delete('history-hapus-layanan/{id}/delete', [\App\Http\Controllers\HistoryHapusLayananController::class, 'destroy'])->name('history-hapus-layanan.destroy');
     });
