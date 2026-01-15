@@ -280,6 +280,12 @@
             gap: 8px;
             z-index: 1000;
             box-shadow: 0 8px 25px rgba(40, 167, 69, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .live-indicator.offline {
+            background: #dc3545;
+            box-shadow: 0 8px 25px rgba(220, 53, 69, 0.3);
         }
 
         .live-dot {
@@ -288,6 +294,11 @@
             background: white;
             border-radius: 50%;
             animation: livePulse 1.5s infinite;
+        }
+
+        .live-indicator.offline .live-dot {
+            animation: none;
+            opacity: 0.6;
         }
 
         @keyframes livePulse {
@@ -435,9 +446,9 @@
     </button>
 
     <!-- Live indicator -->
-    <div class="live-indicator">
+    <div class="live-indicator {{ collect($lokets)->contains('is_active', true) ? '' : 'offline' }}">
         <div class="live-dot"></div>
-        LIVE
+        {{ collect($lokets)->contains('is_active', true) ? 'LIVE' : 'OFFLINE' }}
     </div>
 
     <div class="display-container">
@@ -491,12 +502,6 @@
 
     <!-- Auto refresh script -->
     <script>
-        // Auto refresh every 30 seconds for real-time updates
-        setTimeout(function() {
-            // Reload and set a flag to restore fullscreen
-            window.location.reload();
-        }, 5000);
-
         // Fullscreen functionality
         document.addEventListener('DOMContentLoaded', function() {
             const fullscreenBtn = document.getElementById('fullscreenBtn');
@@ -585,30 +590,92 @@
             updateFullscreenUI(!!document.fullscreenElement || !!document.webkitFullscreenElement || !!document.msFullscreenElement);
         });
 
-                    // POLLING: Update Loket Grid setiap 3 detik tanpa refresh
-                    function updateLoketGrid() {
-                        fetch('/api/loket-antrian')
-                            .then(res => res.json())
-                            .then(data => {
-                                let html = '';
-                                data.lokets.forEach(loket => {
-                                    html += `
-                                    <div class="loket-card ${loket.is_active ? 'active' : ''} ${loket.servingQueue ? 'serving' : ''}">
-                                        <h3 class="loket-name">${loket.name}</h3>
-                                        <div class="queue-number ${loket.servingQueue ? 'serving' : (loket.is_active ? 'waiting' : 'empty')}">
-                                            ${loket.servingQueue ? loket.servingQueue.number : (loket.waitingQueue ? loket.waitingQueue.number : 'Tidak Ada Antrian')}
-                                        </div>
-                                        ${loket.is_active ? (loket.servingQueue ?
-                                            `<span class="status-badge status-serving"><i class=\"ti ti-user-check\"></i> Sedang Melayani</span>` :
-                                            `<span class="status-badge status-inactive"><i class=\"ti ti-clock\"></i> Tidak Sedang Melayani</span>`)
-                                            : `<span class="status-badge status-inactive"><i class=\"ti ti-x\"></i> Tidak Aktif</span>`}
-                                    </div>`;
-                                });
-                                const grid = document.querySelector('.loket-grid');
-                                if (grid) grid.innerHTML = html;
-                            });
+            // Update Live Indicator
+            function updateLiveIndicator(lokets) {
+                const liveIndicator = document.querySelector('.live-indicator');
+                const liveText = liveIndicator.querySelector('span:not(.live-dot)');
+                
+                if (!lokets || lokets.length === 0) {
+                    liveIndicator.classList.add('offline');
+                    if (liveText) liveText.textContent = 'OFFLINE';
+                    else {
+                        liveIndicator.innerHTML = '<div class="live-dot"></div>OFFLINE';
                     }
-                    setInterval(updateLoketGrid, 3000);
+                    return;
+                }
+                
+                // Cek apakah ada loket yang aktif
+                const hasActiveLoket = lokets.some(loket => loket.is_active === true);
+                
+                if (hasActiveLoket) {
+                    liveIndicator.classList.remove('offline');
+                    if (liveText) liveText.textContent = 'LIVE';
+                    else {
+                        liveIndicator.innerHTML = '<div class="live-dot"></div>LIVE';
+                    }
+                } else {
+                    liveIndicator.classList.add('offline');
+                    if (liveText) liveText.textContent = 'OFFLINE';
+                    else {
+                        liveIndicator.innerHTML = '<div class="live-dot"></div>OFFLINE';
+                    }
+                }
+            }
+
+            // POLLING: Update Loket Grid setiap 1 menit tanpa refresh
+            function updateLoketGrid() {
+                fetch('{{ route("antrian.ruang-tunggu.getData") }}')
+                    .then(res => {
+                        if (!res.ok) throw new Error('Network response was not ok');
+                        return res.json();
+                    })
+                    .then(data => {
+                        if (!data.lokets || data.lokets.length === 0) {
+                            const grid = document.querySelector('.loket-grid');
+                            if (grid) {
+                                grid.innerHTML = `
+                                    <div class="col-12">
+                                        <div class="alert alert-danger text-center">
+                                            <i class="ti ti-alert-triangle"></i>
+                                            Tidak Ada Loket Yang Tersedia
+                                        </div>
+                                    </div>`;
+                            }
+                            updateLiveIndicator([]);
+                            return;
+                        }
+                        
+                        // Update live indicator
+                        updateLiveIndicator(data.lokets);
+                        
+                        let html = '';
+                        data.lokets.forEach(loket => {
+                            html += `
+                            <div class="loket-card ${loket.is_active ? 'active' : ''} ${loket.servingQueue ? 'serving' : ''}">
+                                <h3 class="loket-name">${loket.name}</h3>
+                                <div class="queue-number ${loket.servingQueue ? 'serving' : (loket.is_active ? 'waiting' : 'empty')}">
+                                    ${loket.servingQueue ? loket.servingQueue.number : (loket.waitingQueue ? loket.waitingQueue.number : 'Tidak Ada Antrian')}
+                                </div>
+                                ${loket.is_active ? (loket.servingQueue ?
+                                    `<span class="status-badge status-serving"><i class="ti ti-user-check"></i> Sedang Melayani</span>` :
+                                    `<span class="status-badge status-inactive"><i class="ti ti-clock"></i> Tidak Sedang Melayani</span>`)
+                                    : `<span class="status-badge status-inactive"><i class="ti ti-x"></i> Tidak Aktif</span>`}
+                            </div>`;
+                        });
+                        const grid = document.querySelector('.loket-grid');
+                        if (grid) grid.innerHTML = html;
+                    })
+                    .catch(error => {
+                        console.error('Error updating loket grid:', error);
+                        updateLiveIndicator([]);
+                    });
+            }
+            
+            // Update data setiap 1 menit (60000 ms)
+            setInterval(updateLoketGrid, 60000);
+            
+            // Panggil sekali saat halaman dimuat
+            updateLoketGrid();
     </script>
 </body>
 

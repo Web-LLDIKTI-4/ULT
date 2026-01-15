@@ -39,6 +39,7 @@ Route::match(['GET', 'POST'], 'antrian/print/struk', [\App\Http\Controllers\Prin
 
 // Ruang Tunggu
 Route::get('antrian/ruang-tunggu', [\App\Http\Controllers\RuangTungguController::class, 'index'])->name('antrian.ruang-tunggu.index');
+Route::get('antrian/ruang-tunggu/get-data', [\App\Http\Controllers\RuangTungguController::class, 'getData'])->name('antrian.ruang-tunggu.getData');
 
 Route::middleware('guest')->group(function () {
     // Login Routes (accessible without login)
@@ -152,8 +153,8 @@ Route::middleware('auth')->group(function () {
     });
 
     // Panduan Management
-    Route::middleware(['permissions:manage-panduan', 'role:1'])->group(function () {        
-        Route::get('panduan/get-data', [\App\Http\Controllers\PanduanController::class, 'getData'])->name('panduan.getData');        
+    Route::middleware(['permissions:manage-panduan', 'role:1'])->group(function () {
+        Route::get('panduan/get-data', [\App\Http\Controllers\PanduanController::class, 'getData'])->name('panduan.getData');
         Route::get('panduan/create', [\App\Http\Controllers\PanduanController::class, 'create'])->name('panduan.create');
         Route::post('panduan/store', [\App\Http\Controllers\PanduanController::class, 'store'])->name('panduan.store');
         Route::get('panduan/{id}/edit', [\App\Http\Controllers\PanduanController::class, 'edit'])->name('panduan.edit');
