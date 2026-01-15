@@ -28,6 +28,7 @@ Route::get('/', function () {
 
 // Halaman Publik
 Route::get('jadwal-kegiatan-tampil', [\App\Http\Controllers\JadwalKegiatanController::class, 'tampil'])->name('jadwal-kegiatan.tampil');
+Route::get('jadwal-kegiatan-tampil/get-data', [\App\Http\Controllers\JadwalKegiatanController::class, 'getTampilData'])->name('jadwal-kegiatan.tampil.getData');
 Route::get('layanan-ult/qrcode/{id}/show', [\App\Http\Controllers\LayananULTController::class, 'showQRCode'])->name('layanan-ult.qrcode.show');
 Route::get('layanan-ult/{id}/preview-tanda-terima', [\App\Http\Controllers\LayananULTController::class, 'previewTandaTerima'])->name('layanan-ult.preview-tanda-terima');
 Route::get('tanda-terima/{id}/download', [\App\Http\Controllers\TandaTerimaController::class, 'show'])->name('tanda-terima.download');
@@ -162,6 +163,7 @@ Route::middleware('auth')->group(function () {
     Route::middleware('permissions:manage-jadwal-kegiatan')->group(function () {
         Route::get('jadwal-kegiatan', [\App\Http\Controllers\JadwalKegiatanController::class, 'index'])->name('jadwal-kegiatan.index');
         Route::get('jadwal-kegiatan/data', [\App\Http\Controllers\JadwalKegiatanController::class, 'showAll'])->name('jadwal-kegiatan.data');
+        Route::get('jadwal-kegiatan/get-data', [\App\Http\Controllers\JadwalKegiatanController::class, 'getData'])->name('jadwal-kegiatan.getData');
         Route::get('jadwal-kegiatan/{id}/show', [\App\Http\Controllers\JadwalKegiatanController::class, 'show'])->name('jadwal-kegiatan.show');
         Route::get('jadwal-kegiatan/create', [\App\Http\Controllers\JadwalKegiatanController::class, 'create'])->name('jadwal-kegiatan.create');
         Route::post('jadwal-kegiatan/store', [\App\Http\Controllers\JadwalKegiatanController::class, 'store'])->name('jadwal-kegiatan.store');
@@ -173,6 +175,7 @@ Route::middleware('auth')->group(function () {
     // Jadwal Kegiatan Pimpinan Management
     Route::middleware('permissions:manage-jadwal-kegiatan-pimpinan')->group(function () {
         Route::get('jadwal-kegiatan-pimpinan', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'index'])->name('jadwal-kegiatan-pimpinan.index');
+        Route::get('jadwal-kegiatan-pimpinan/get-data', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'getData'])->name('jadwal-kegiatan-pimpinan.getData');
         Route::get('jadwal-kegiatan-pimpinan/{id}/show', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'show'])->name('jadwal-kegiatan-pimpinan.show');
         Route::get('jadwal-kegiatan-pimpinan/create', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'create'])->name('jadwal-kegiatan-pimpinan.create');
         Route::post('jadwal-kegiatan-pimpinan/store', [\App\Http\Controllers\JadwalKegiatanPimpinanController::class, 'store'])->name('jadwal-kegiatan-pimpinan.store');

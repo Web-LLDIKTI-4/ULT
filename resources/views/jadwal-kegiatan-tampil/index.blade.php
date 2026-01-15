@@ -8,79 +8,22 @@
     <link rel="icon" type="image/x-icon" href="{{ safe_image_url($setting->favicon, 'images', 'images/default/favicon.ico') }}">
 
     {{-- Bootstrap CSS --}}
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    {{-- FullCalendar CSS --}}
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.19/index.global.min.css">
-    {{-- tabler icons CSS --}}
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    {{-- Tabler Icons --}}
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css" />
     {{-- Google Fonts --}}
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    {{-- Custom CSS --}}
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* ============================================
-           CSS VARIABLES - Ubah warna di sini
-           ============================================ */
         :root {
-            /* Primary Colors - Gradient */
-            --primary-color-1: {{ $setting->theme_color }};
-            --primary-color-2: #764ba2;
-            
-            /* Text Colors */
+            --primary-color: {{ $setting->theme_color }};
+            --primary-dark: #4338ca;
             --text-dark: #1e293b;
-            --text-medium: #64748b;
-            --text-light: #94a3b8;
-            --text-white: #ffffff;
-            
-            /* Background Colors */
-            --bg-white: rgba(255, 255, 255, 0.98);
+            --text-muted: #64748b;
+            --bg-white: #ffffff;
             --bg-light: #f8fafc;
-            --bg-gray: #f1f5f9;
-            --bg-gray-hover: #e2e8f0;
-            
-            /* Border Colors */
-            --border-light: #f1f5f9;
-            --border-medium: #e2e8f0;
-            --border-dark: #cbd5e1;
-            
-            /* Status Colors */
-            --color-primary: {{ $setting->theme_color }};
-            --color-success: #10b981;
-            --color-danger: #ef4444;
-            --color-warning: #f59e0b;
-            --color-info: #3b82f6;
-            
-            /* Shadow Colors */
-            --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.05);
-            --shadow-md: 0 10px 40px rgba(0, 0, 0, 0.1);
-            --shadow-lg: 0 4px 15px rgba(102, 126, 234, 0.4);
-            --shadow-gradient: 0 4px 15px rgba(102, 126, 234, 0.3);
-            
-            /* Border Radius */
-            --radius-sm: 8px;
-            --radius-md: 12px;
-            --radius-lg: 15px;
-            --radius-xl: 20px;
-            
-            /* Spacing */
-            --spacing-xs: 0.5rem;
-            --spacing-sm: 1rem;
-            --spacing-md: 1.5rem;
-            --spacing-lg: 2rem;
-            
-            /* Font Sizes */
-            --font-xs: 0.75rem;
-            --font-sm: 0.875rem;
-            --font-md: 1rem;
-            --font-lg: 1.25rem;
-            --font-xl: 1.75rem;
-            
-            /* Transitions */
-            --transition-fast: 0.2s ease;
-            --transition-normal: 0.3s ease;
-            --transition-slow: 0.5s ease;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
         }
 
         * {
@@ -91,391 +34,336 @@
 
         body {
             font-family: 'Inter', sans-serif;
-            background: linear-gradient(135deg, var(--primary-color-1) 0%, var(--primary-color-2) 100%);
+            background: var(--primary-color);
             min-height: 100vh;
-            overflow: hidden;
+            padding: 1.5rem;
         }
 
-        .main-container {
-            padding: var(--spacing-md);
-            min-height: 100vh;
-            max-height: 100vh;
-            overflow: hidden;
-            animation: fadeIn var(--transition-slow) ease-in;
+        .container-fluid {
+            max-width: 1400px;
+            margin: 0 auto;
         }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .header-card {
+        /* Header */
+        .header-section {
             background: var(--bg-white);
-            border-radius: var(--radius-xl);
-            padding: var(--spacing-md) var(--spacing-lg);
-            margin-bottom: var(--spacing-md);
-            box-shadow: var(--shadow-md);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            margin-bottom: 1.5rem;
+            box-shadow: var(--shadow);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-wrap: wrap;
-            gap: var(--spacing-sm);
-            animation: slideDown 0.6s ease-out;
-        }
-
-        @keyframes slideDown {
-            from { opacity: 0; transform: translateY(-30px); }
-            to { opacity: 1; transform: translateY(0); }
+            gap: 1rem;
         }
 
         .header-left {
             display: flex;
             align-items: center;
-            gap: var(--spacing-md);
+            gap: 1rem;
         }
 
-        .logo-container {
-            width: 60px;
-            height: 60px;
-            background: linear-gradient(135deg, var(--primary-color-1) 0%, var(--primary-color-2) 100%);
-            border-radius: var(--radius-lg);
+        .header-icon {
+            width: 56px;
+            height: 56px;
+            background: var(--primary-color);
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
-            box-shadow: var(--shadow-lg);
-        }
-
-        .logo-container i {
-            font-size: 32px;
-            color: var(--text-white);
+            color: white;
+            font-size: 28px;
         }
 
         .header-title h1 {
-            font-size: var(--font-xl);
+            font-size: 1.5rem;
             font-weight: 700;
             color: var(--text-dark);
             margin: 0;
-            letter-spacing: -0.5px;
         }
 
         .header-title p {
-            font-size: var(--font-sm);
-            color: var(--text-medium);
+            font-size: 0.875rem;
+            color: var(--text-muted);
             margin: 0;
-            font-weight: 400;
         }
 
         .header-right {
             display: flex;
             align-items: center;
-            gap: var(--spacing-sm);
+            gap: 1rem;
         }
 
-        .clock-display {
-            background: linear-gradient(135deg, var(--primary-color-1) 0%, var(--primary-color-2) 100%);
-            color: var(--text-white);
-            padding: 0.75rem var(--spacing-md);
-            border-radius: var(--radius-md);
-            font-size: var(--font-lg);
-            font-weight: 600;
-            box-shadow: var(--shadow-gradient);
-            letter-spacing: 0.5px;
-            min-width: 200px;
+        .clock-box {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 12px;
             text-align: center;
+            min-width: 200px;
+        }
+
+        .clock-time {
+            font-size: 1.25rem;
+            font-weight: 600;
+            letter-spacing: 1px;
         }
 
         .clock-date {
-            font-size: var(--font-xs);
-            font-weight: 400;
+            font-size: 0.75rem;
             opacity: 0.9;
-            margin-top: 2px;
+            margin-top: 0.25rem;
         }
 
-        .fullscreen-btn {
-            background: var(--bg-gray);
+        .btn-fullscreen {
+            width: 48px;
+            height: 48px;
+            background: var(--bg-light);
             border: none;
-            width: 45px;
-            height: 45px;
-            border-radius: var(--radius-md);
+            border-radius: 12px;
             display: flex;
             align-items: center;
             justify-content: center;
             cursor: pointer;
-            transition: all var(--transition-normal);
-            color: var(--text-medium);
+            transition: all 0.3s;
+            color: var(--text-muted);
         }
 
-        .fullscreen-btn:hover {
-            background: var(--bg-gray-hover);
-            transform: scale(1.05);
+        .btn-fullscreen:hover {
+            background: var(--border-color);
             color: var(--text-dark);
         }
 
-        .fullscreen-btn i {
-            font-size: 22px;
+        .btn-fullscreen i {
+            font-size: 20px;
         }
 
-        .content-card {
+        /* Content */
+        .content-section {
             background: var(--bg-white);
-            border-radius: var(--radius-xl);
-            padding: var(--spacing-lg);
-            box-shadow: var(--shadow-md);
-            height: calc(100vh - 180px);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+            max-height: calc(100vh - 180px);
             overflow: auto;
-            animation: slideUp 0.7s ease-out;
         }
 
-        @keyframes slideUp {
-            from { opacity: 0; transform: translateY(30px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Custom Scrollbar */
-        .content-card::-webkit-scrollbar {
+        .content-section::-webkit-scrollbar {
             width: 8px;
         }
 
-        .content-card::-webkit-scrollbar-track {
-            background: var(--bg-gray);
-            border-radius: 10px;
-        }
-
-        .content-card::-webkit-scrollbar-thumb {
-            background: linear-gradient(135deg, var(--primary-color-1) 0%, var(--primary-color-2) 100%);
-            border-radius: 10px;
-        }
-
-        .content-card::-webkit-scrollbar-thumb:hover {
-            background: linear-gradient(135deg, var(--primary-color-2) 0%, var(--primary-color-1) 100%);
-        }
-
-        /* DataTable Styling */
-        .dataTables_wrapper {
-            padding: 0 !important;
-        }
-
-        table.dataTable thead th {
-            background: linear-gradient(135deg, var(--primary-color-1) 0%, var(--primary-color-2) 100%);
-            color: var(--text-white);
-            font-weight: 600;
-            border: none;
-            padding: var(--spacing-sm);
-            font-size: var(--font-sm);
-            letter-spacing: 0.3px;
-        }
-
-        table.dataTable tbody tr {
-            transition: all var(--transition-normal);
-        }
-
-        table.dataTable tbody tr:hover {
+        .content-section::-webkit-scrollbar-track {
             background: var(--bg-light);
-            transform: scale(1.01);
-            box-shadow: var(--shadow-sm);
+            border-radius: 4px;
         }
 
-        table.dataTable tbody td {
-            padding: var(--spacing-sm);
-            vertical-align: middle;
-            border-bottom: 1px solid var(--border-light);
+        .content-section::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
         }
 
-        /* Search and Length Styling */
-        .dataTables_filter input {
-            border: 2px solid var(--border-medium);
-            border-radius: 10px;
-            padding: var(--spacing-xs) var(--spacing-sm);
-            transition: all var(--transition-normal);
+        .content-section::-webkit-scrollbar-thumb:hover {
+            background: var(--text-muted);
         }
 
-        .dataTables_filter input:focus {
-            border-color: var(--color-primary);
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        /* Table */
+        .table-custom {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
         }
 
-        .dataTables_length select {
-            border: 2px solid var(--border-medium);
-            border-radius: 10px;
-            padding: var(--spacing-xs) var(--spacing-sm);
-            transition: all var(--transition-normal);
+        .table-custom thead th {
+            background: var(--bg-light);
+            color: var(--text-dark);
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            font-size: 25pt;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
 
-        /* Pagination Styling */
-        .dataTables_paginate .paginate_button {
-            border-radius: var(--radius-sm) !important;
-            margin: 0 2px;
+        .table-custom thead th:first-child {
+            border-top-left-radius: 12px;
+            text-align: center;
+            width: 80px;
         }
 
-        .dataTables_paginate .paginate_button.current {
-            background: linear-gradient(135deg, var(--primary-color-1) 0%, var(--primary-color-2) 100%) !important;
-            border: none !important;
-            color: var(--text-white) !important;
+        .table-custom thead th:last-child {
+            border-top-right-radius: 12px;
         }
 
-        .dataTables_paginate .paginate_button:hover {
-            background: var(--bg-gray) !important;
-            border: none !important;
-            color: var(--text-dark) !important;
+        .table-custom tbody tr {
+            transition: all 0.3s;
+            border-bottom: 1px solid var(--border-color);
         }
 
-        /* Badge Styling */
-        .badge-status {
-            padding: var(--spacing-xs) var(--spacing-sm);
-            border-radius: var(--radius-sm);
-            font-weight: 500;
-            font-size: var(--font-xs);
+        .table-custom tbody tr:hover {
+            background: var(--bg-light);
+        }
+
+        .table-custom tbody td {
+            padding: 1.25rem 1rem;
+            vertical-align: top;
+        }
+
+        .table-custom tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        .table-no {
+            text-align: center;
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 25pt;
+        }
+
+        .kegiatan-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            font-size: 25pt;
+            margin-bottom: 0.25rem;
+        }
+
+        .kegiatan-detail {
+            color: var(--text-muted);
+            font-size: 25pt;
+            line-height: 1.6;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .empty-state i {
+            font-size: 4rem;
+            color: var(--border-color);
+            margin-bottom: 1rem;
+        }
+
+        .empty-state h5 {
+            color: var(--text-dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            color: var(--text-muted);
+            font-size: 0.875rem;
         }
 
         /* Responsive */
         @media (max-width: 768px) {
-            .header-card {
-                padding: var(--spacing-sm);
+            body {
+                padding: 1rem;
+            }
+
+            .header-section {
+                padding: 1rem;
+            }
+
+            .header-icon {
+                width: 48px;
+                height: 48px;
+                font-size: 24px;
             }
 
             .header-title h1 {
-                font-size: var(--font-lg);
+                font-size: 1.125rem;
             }
 
-            .clock-display {
-                font-size: var(--font-md);
-                padding: var(--spacing-xs) var(--spacing-sm);
-                min-width: 150px;
+            .clock-box {
+                min-width: 160px;
+                padding: 0.5rem 1rem;
             }
 
-            .content-card {
-                padding: var(--spacing-sm);
-                height: calc(100vh - 200px);
+            .clock-time {
+                font-size: 1rem;
             }
 
-            .logo-container {
-                width: 50px;
-                height: 50px;
+            .content-section {
+                padding: 1rem;
             }
 
-            .logo-container i {
-                font-size: 24px;
+            .table-custom {
+                font-size: 0.875rem;
             }
-        }
 
-        /* Fullscreen Mode */
-        :fullscreen .main-container {
-            padding: var(--spacing-lg);
-        }
-
-        :fullscreen .content-card {
-            height: calc(100vh - 200px);
-        }
-
-        /* Loading Animation */
-        .loading-spinner {
-            display: inline-block;
-            width: 20px;
-            height: 20px;
-            border: 3px solid rgba(255, 255, 255, 0.3);
-            border-radius: 50%;
-            border-top-color: var(--text-white);
-            animation: spin 0.8s linear infinite;
-        }
-
-        @keyframes spin {
-            to { transform: rotate(360deg); }
-        }
-
-        /* No Data Message */
-        .no-data-message {
-            text-align: center;
-            padding: 3rem;
-            color: var(--text-medium);
-        }
-
-        .no-data-message i {
-            font-size: 4rem;
-            color: var(--border-dark);
-            margin-bottom: var(--spacing-sm);
-        }
-
-        .fs-20 {
-            font-size: 20pt;
-        }
-        .fs-15 {
-            font-size: 15pt;
+            .table-custom thead th,
+            .table-custom tbody td {
+                padding: 0.75rem 0.5rem;
+            }
         }
     </style>
 
 </head>
 <body>
-    <div class="main-container">
-        {{-- Header Card --}}
-        <div class="header-card">
+    <div class="container-fluid">
+        {{-- Header --}}
+        <div class="header-section">
             <div class="header-left">
-                <div class="logo-container">
+                <div class="header-icon">
                     <i class="ti ti-calendar-event"></i>
                 </div>
                 <div class="header-title">
                     <h1>Jadwal Kegiatan Hari Ini</h1>
-                    <p>{{ strtoupper('Unit Layanan Terpadu') }} DI {{ strtoupper($setting->instansi_singkatan) }}</p>
+                    <p>Unit Layanan Terpadu {{ $setting->instansi_singkatan }}</p>
                 </div>
             </div>
             <div class="header-right">
-                <div class="clock-display">
-                    <div id="clock">--:--:--</div>
+                <div class="clock-box">
+                    <div class="clock-time" id="clock">--:--:--</div>
                     <div class="clock-date" id="date">-- --- ----</div>
                 </div>
-                <button id="fullscreenBtn" class="fullscreen-btn">
+                <button id="fullscreenBtn" class="btn-fullscreen">
                     <i class="ti ti-maximize" id="fullscreenIcon"></i>
                 </button>
             </div>
         </div>
 
-        {{-- Content Card --}}
-        <div class="content-card">
-            {{-- Datatable --}}
-            <x-datatable 
-                id="jadwalKegiatanTable" 
-                :data="$jadwal_kegiatan" 
-                pageLength="100"
-                :columns="[
-                    ['title' => 'No.', 'class' => 'text-center fs-20 text-uppercase', 'orderable' => false, 'searchable' => false, 'width' => '60px'],
-                    ['title' => 'Nama Kegiatan', 'priority' => 1, 'class' => 'fs-20 text-uppercase'],
-                    ['title' => 'Lokasi dan Waktu Pelaksanaan', 'priority' => 2, 'class' => 'fs-20 text-uppercase']
-                ]"
-                :ordering="true" 
-                :responsive="true"
-                :pageLength="10"
-            >
-                <x-slot:body>
+        {{-- Content --}}
+        <div class="content-section">
+            <table class="table-custom" id="jadwalTable">
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Nama Kegiatan</th>
+                        <th>Lokasi & Waktu</th>
+                    </tr>
+                </thead>
+                <tbody>
                     @forelse ($jadwal_kegiatan as $item)
-                        <tr class="text-uppercase fs-15">
-                            <td class="text-center fw-semibold">
-                                {{ $loop->iteration }}
-                            </td>
-                            <td style="width: 50%;">
-                                <div class="fw-semibold text-dark">{{ $item->nama_kegiatan }}</div>
+                        <tr>
+                            <td class="table-no">{{ $loop->iteration }}</td>
+                            <td>
+                                <div class="kegiatan-title">{{ $item->nama_kegiatan }}</div>
                             </td>
                             <td>
-                                {{ $item->lokasi }}
-                                <br />
-                                {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB
-                                <br /> 
-                                ({{ $item->pj_kegiatan->nama_pj }})
-                                <br />
-                                <span class="text-muted">{{ $item->keterangan ?: '' }}</span>
+                                <div class="kegiatan-detail">
+                                    <strong>{{ $item->lokasi }}</strong><br>
+                                    {{ \Carbon\Carbon::parse($item->tanggal)->translatedFormat('d F Y, H:i') }} WIB<br>
+                                    PJ: {{ $item->pj_kegiatan->nama_pj }}<br>
+                                    @if($item->keterangan)
+                                        <span style="color: #94a3b8;">{{ $item->keterangan }}</span>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6">
-                                <div class="no-data-message">
+                            <td colspan="3">
+                                <div class="empty-state">
                                     <i class="ti ti-calendar-off"></i>
-                                    <h5>Tidak Ada Jadwal Kegiatan Hari Ini</h5>
-                                    <p class="text-muted">Belum ada kegiatan yang dijadwalkan untuk hari ini</p>
+                                    <h5>Tidak Ada Jadwal Kegiatan</h5>
+                                    <p>Belum ada kegiatan yang dijadwalkan untuk hari ini</p>
                                 </div>
                             </td>
                         </tr>
                     @endforelse
-                </x-slot:body>
-            </x-datatable>
+                </tbody>
+            </table>
         </div>
     </div>
 
@@ -483,96 +371,93 @@
         // Real-time Clock
         function updateClock() {
             const now = new Date();
-            
-            // Time
             const hours = String(now.getHours()).padStart(2, '0');
             const minutes = String(now.getMinutes()).padStart(2, '0');
             const seconds = String(now.getSeconds()).padStart(2, '0');
             document.getElementById('clock').textContent = `${hours}:${minutes}:${seconds}`;
             
-            // Date
             const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
-            const dateStr = now.toLocaleDateString('id-ID', options);
-            document.getElementById('date').textContent = dateStr;
+            document.getElementById('date').textContent = now.toLocaleDateString('id-ID', options);
         }
 
-        // Update clock every second
         updateClock();
         setInterval(updateClock, 1000);
 
         // Fullscreen Toggle
         document.getElementById('fullscreenBtn').addEventListener('click', function() {
-            const fullscreenIcon = document.getElementById('fullscreenIcon');
-            
             if (document.fullscreenElement) {
                 document.exitFullscreen();
-                // localStorage.setItem('keepFullscreen', 'false');
             } else {
-                if (document.documentElement.requestFullscreen) {
-                    document.documentElement.requestFullscreen();
-                    // localStorage.setItem('keepFullscreen', 'true');
-                } else if (document.documentElement.mozRequestFullScreen) {
-                    document.documentElement.webkitRequestFullscreen();
-                    // localStorage.setItem('keepFullscreen', 'false');
-                } else if (document.documentElement.msRequestFullscreen) {
-                    document.documentElement.msRequestFullscreen();
-                    // localStorage.setItem('keepFullscreen', 'msie');
-                }
+                document.documentElement.requestFullscreen();
             }
         });
 
-        // // Update fullscreen icon
-        // document.addEventListener('fullscreenchange', function() {
-        //     const fullscreenIcon = document.getElementById('fullscreenIcon');
-        //     if (document.fullscreenElement) {
-        //         fullscreenIcon.classList.remove('ti-maximize');
-        //         fullscreenIcon.classList.add('ti-minimize');
-        //     } else {
-        //         fullscreenIcon.classList.remove('ti-minimize');
-        //         fullscreenIcon.classList.add('ti-maximize');
-        //     }
-        // });
-
-        // // Auto-refresh page every 5 minutes to get latest data
-        // function autoRefresh() {
-        //     // Simpan status fullscreen sebelum reload
-        //     if (document.fullscreenElement) {
-        //         localStorage.setItem('keepFullscreen', 'true');
-        //     } else {
-        //         localStorage.removeItem('keepFullscreen');
-        //     }
-        //     location.reload();
-        // }
-
-        // // Panggil autoRefresh sesuai kebutuhan, misal setiap 30 detik
-        // setTimeout(autoRefresh, 5000);
-
-        // document.addEventListener('DOMContentLoaded', function() {
-        //     if (localStorage.getItem('keepFullscreen') === 'true') {
-        //         // Aktifkan fullscreen lagi
-        //         let elem = document.documentElement;
-        //         if (elem.requestFullscreen) {
-        //             elem.requestFullscreen();
-        //         }
-        //         localStorage.removeItem('keepFullscreen');
-        //     }
-        // });
-
-        // Add animation to rows when page loads
-        document.addEventListener('DOMContentLoaded', function() {
-            const rows = document.querySelectorAll('table tbody tr');
-            rows.forEach((row, index) => {
-                setTimeout(() => {
-                    row.style.opacity = '0';
-                    row.style.transform = 'translateX(-20px)';
-                    row.style.transition = 'all 0.4s ease';
-                    setTimeout(() => {
-                        row.style.opacity = '1';
-                        row.style.transform = 'translateX(0)';
-                    }, 50);
-                }, index * 50);
-            });
+        document.addEventListener('fullscreenchange', function() {
+            const icon = document.getElementById('fullscreenIcon');
+            if (document.fullscreenElement) {
+                icon.classList.replace('ti-maximize', 'ti-minimize');
+            } else {
+                icon.classList.replace('ti-minimize', 'ti-maximize');
+            }
         });
+
+        // Auto-refresh data every 10 minutes
+        function refreshData() {
+            fetch('{{ route('jadwal-kegiatan.tampil.getData') }}')
+                .then(response => response.json())
+                .then(result => {
+                    if (result.success) {
+                        updateTable(result.data);
+                        console.log('Data refreshed at ' + new Date().toLocaleTimeString());
+                    }
+                })
+                .catch(error => console.error('Error refreshing data:', error));
+        }
+
+        function updateTable(data) {
+            const tbody = document.querySelector('#jadwalTable tbody');
+            
+            if (data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="3">
+                            <div class="empty-state">
+                                <i class="ti ti-calendar-off"></i>
+                                <h5>Tidak Ada Jadwal Kegiatan</h5>
+                                <p>Belum ada kegiatan yang dijadwalkan untuk hari ini</p>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            } else {
+                let html = '';
+                data.forEach((item, index) => {
+                    const tanggal = new Date(item.tanggal);
+                    const options = { year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' };
+                    const tanggalFormatted = tanggal.toLocaleDateString('id-ID', options);
+                    
+                    html += `
+                        <tr>
+                            <td class="table-no">${index + 1}</td>
+                            <td>
+                                <div class="kegiatan-title">${item.nama_kegiatan}</div>
+                            </td>
+                            <td>
+                                <div class="kegiatan-detail">
+                                    <strong>${item.lokasi}</strong><br>
+                                    ${tanggalFormatted} WIB<br>
+                                    PJ: ${item.pj_kegiatan.nama_pj}<br>
+                                    ${item.keterangan ? '<span style="color: #94a3b8;">' + item.keterangan + '</span>' : ''}
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                });
+                tbody.innerHTML = html;
+            }
+        }
+
+        setInterval(refreshData, 600000); // 10 minutes
     </script>
 </body>
 </html>

@@ -26,20 +26,61 @@ class JadwalKegiatanController extends Controller
 
     public function showAll()
     {
-        $jadwal_kegiatan = \App\Models\JadwalKegiatan::with(['user', 'pj_kegiatan'])
-            ->orderByDesc('created_at')
-            ->get();
+        return view('jadwal-kegiatan.data-jadwal-kegiatan.index');
+    }
 
-        return view('jadwal-kegiatan.data-jadwal-kegiatan.index', compact('jadwal_kegiatan'));
+    public function getData()
+    {
+        $jadwal_kegiatan = \App\Models\JadwalKegiatan::with(['user', 'pj_kegiatan'])
+            ->orderByDesc('created_at');
+
+        return datatables()->eloquent($jadwal_kegiatan)
+            ->addIndexColumn()
+            ->addColumn('tanggal', function ($row) {
+                return \Carbon\Carbon::parse($row->tanggal)->translatedFormat('d F Y, H:i') . ' WIB';
+            })
+            ->addColumn('pj_kegiatan', function ($row) {
+                return $row->pj_kegiatan->nama_pj ?? '-';
+            })
+            ->addColumn('keterangan', function ($row) {
+                return $row->keterangan ?: '-';
+            })
+            ->addColumn('action', function ($row) {
+                return view('components.button-control-data', [
+                    'item' => $row,
+                    'prefixRoute' => 'jadwal-kegiatan',
+                    'modalDeleteTarget' => '#modalDataDelete',
+                    'accessName' => 'manage-jadwal-kegiatan',
+                    'useDataAttribute' => true,
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     public function tampil()
     {
-        $jadwal_kegiatan = \App\Models\JadwalKegiatan::where('tanggal', '>=', now()->startOfDay())
+        $jadwal_kegiatan = \App\Models\JadwalKegiatan::with('pj_kegiatan')
+            ->where('tanggal', '>=', now()->startOfDay())
             ->where('tanggal', '<=', now()->endOfDay())
+            ->orderBy('tanggal', 'asc')
             ->get();
 
         return view('jadwal-kegiatan-tampil.index', compact('jadwal_kegiatan'));
+    }
+
+    public function getTampilData()
+    {
+        $jadwal_kegiatan = \App\Models\JadwalKegiatan::with('pj_kegiatan')
+            ->where('tanggal', '>=', now()->startOfDay())
+            ->where('tanggal', '<=', now()->endOfDay())
+            ->orderBy('tanggal', 'asc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'data' => $jadwal_kegiatan
+        ]);
     }
 
     public function show(string $id)

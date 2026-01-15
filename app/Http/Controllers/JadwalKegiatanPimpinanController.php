@@ -11,15 +11,40 @@ class JadwalKegiatanPimpinanController extends Controller
 {
     public function index()
     {
-        $jadwal_kegiatan_pimpinan = [];
+        return view('jadwal-kegiatan-pimpinan.index');
+    }
+
+    public function getData()
+    {
+        $query = \App\Models\JadwalKegiatanPimpinan::with('user')
+            ->orderByDesc('created_at');
 
         if (auth()->user()->id != 1) {
-            $jadwal_kegiatan_pimpinan = \App\Models\JadwalKegiatanPimpinan::where('userid', auth()->user()->id)->orderBy('created_at', 'desc')->get();
-        } else {
-            $jadwal_kegiatan_pimpinan = \App\Models\JadwalKegiatanPimpinan::orderBy('created_at', 'desc')->get();
+            $query->where('userid', auth()->user()->id);
         }
 
-        return view('jadwal-kegiatan-pimpinan.index', compact('jadwal_kegiatan_pimpinan'));
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('tanggal_mulai_acara', function ($row) {
+                return $row->tanggal_mulai_acara ? \Carbon\Carbon::parse($row->tanggal_mulai_acara)->translatedFormat('d F Y, H:i') . ' WIB' : '-';
+            })
+            ->addColumn('tanggal_selesai_acara', function ($row) {
+                return $row->tanggal_selesai_acara ? \Carbon\Carbon::parse($row->tanggal_selesai_acara)->translatedFormat('d F Y, H:i') . ' WIB' : '-';
+            })
+            ->addColumn('keterangan', function ($row) {
+                return $row->keterangan ?: '-';
+            })
+            ->addColumn('action', function ($row) {
+                return view('components.button-control-data', [
+                    'item' => $row,
+                    'prefixRoute' => 'jadwal-kegiatan-pimpinan',
+                    'modalDeleteTarget' => '#modalDataDelete',
+                    'accessName' => 'manage-jadwal-kegiatan-pimpinan',
+                    'useDataAttribute' => true,
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     public function show(string $id)

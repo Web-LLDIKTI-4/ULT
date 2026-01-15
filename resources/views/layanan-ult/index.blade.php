@@ -133,7 +133,7 @@
         };
 
         window.showDeleteModal = function(id) {
-            const deleteUrl = '{{ url("ult") }}/' + id;
+            const deleteUrl = '{{ url("ult") }}/' + id + '/delete';
             $('#modalDataDeleteLayanan form').attr('action', deleteUrl);
             $('#modalDataDeleteLayanan').modal('show');
         };

@@ -30,9 +30,10 @@ class LayananULT extends Model
         'dokumen',
         'petugas_penerima',
         'nama_penerima_berkas',
-        'signature_otomatis',
-        'signature_menyerahkan',
-        'signature_penerima',
+        'signature_otomatis_tamu',
+        'signature_tamu',
+        'signature_otomatis_petugas',
+        'signature_petugas',
     ];
 
     protected $casts = [

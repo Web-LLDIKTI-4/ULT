@@ -131,7 +131,7 @@
     <script>
         // Define modal functions globally IMMEDIATELY (not in push)
         window.showDeleteModal = function(id) {
-            const deleteUrl = '{{ url("pengaduan") }}/' + id;
+            const deleteUrl = '{{ url("pengaduan") }}/' + id + '/delete';
             $('#modalDataDeleteLayanan form').attr('action', deleteUrl);
             $('#modalDataDeleteLayanan').modal('show');
         };

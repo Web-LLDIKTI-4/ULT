@@ -317,9 +317,9 @@
                 <tr>
                     <td class="left">
                         <div class="sign-box sign-box-left signature-font">
-                            @if(!empty($tanda_terima->layananULT->signature_menyerahkan) && $tanda_terima->layananULT->signature_otomatis !== 'YA')
+                            @if(!empty($tanda_terima->layananULT->signature_tamu) && $tanda_terima->layananULT->signature_otomatis_tamu !== 'YA')
                                 @php
-                                    $signature = $tanda_terima->layananULT->signature_menyerahkan;
+                                    $signature = $tanda_terima->layananULT->signature_tamu;
                                     $isSquare = false;
                                     
                                     // Cek apakah base64 atau path file
@@ -368,9 +368,9 @@
                             @if(!empty($stempelImage))
                                 <img class="sign-stamp sign-stamp-right" src="{{ $stempelImage }}" alt="Cap">
                             @endif
-                            @if(!empty($tanda_terima->layananULT->signature_penerima) && $tanda_terima->layananULT->signature_otomatis !== 'YA')
+                            @if(!empty($tanda_terima->layananULT->signature_petugas) && $tanda_terima->layananULT->signature_otomatis_petugas !== 'YA')
                                 @php
-                                    $signature2 = $tanda_terima->layananULT->signature_penerima;
+                                    $signature2 = $tanda_terima->layananULT->signature_petugas;
                                     $isSquare2 = false;
                                     
                                     // Cek apakah base64 atau path file

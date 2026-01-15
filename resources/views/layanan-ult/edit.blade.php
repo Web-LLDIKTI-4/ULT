@@ -330,24 +330,44 @@
                     </div>
                     
                     {{-- Tanda Tangan --}}
-                    <div class="form-check mb-3">
-                        <input class="form-check-input" name="signature_otomatis" type="checkbox" value="YA" id="ttd" {{ old('signature_otomatis', $layananULT->signature_otomatis) == 'YA' ? 'checked' : '' }}>
-                        <label class="form-check-label fw-bold" for="ttd">
-                            <i class="ti ti-signature me-1"></i> Tanda Tangan Otomatis
-                        </label>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" name="signature_otomatis_tamu" type="checkbox" value="YA" id="ttd_tamu" {{ old('signature_otomatis_tamu', $layananULT->signature_otomatis_tamu) == 'YA' ? 'checked' : '' }}>
+                                <label class="form-check-label fw-bold" for="ttd_tamu">
+                                    <i class="ti ti-signature me-1"></i> Tanda Tangan Otomatis Untuk Tamu
+                                </label>
+                            </div>
+                            <div class="alert alert-info d-flex align-items-center mt-2" role="alert">
+                                <i class="ti ti-info-circle align-self-center fs-5 me-2"></i>
+                                <small>Jika Di Cek Maka Tanda Tangan Akan Terisi Otomatis Dengan Data Dari Sistem.</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-check">
+                                <input class="form-check-input" name="signature_otomatis_petugas" type="checkbox" value="YA" id="ttd_petugas" {{ old('signature_otomatis_petugas', $layananULT->signature_otomatis_petugas) == 'YA' ? 'checked' : '' }}>
+                                <label class="form-check-label fw-bold" for="ttd_petugas">
+                                    <i class="ti ti-signature me-1"></i> Tanda Tangan Otomatis Untuk Petugas
+                                </label>
+                            </div>
+                            <div class="alert alert-info d-flex align-items-center mt-2" role="alert">
+                                <i class="ti ti-info-circle align-self-center fs-5 me-2"></i>
+                                <small>Jika Di Cek Maka Tanda Tangan Akan Terisi Otomatis Dengan Data Dari Sistem.</small>
+                            </div>
+                        </div>
                     </div>
                     <div class="row g-3" id="signature-row">
-                        <div class="col-md-6">
+                        <div class="col-md-6" id="signature-tamu-container">
                             <div class="border rounded p-3">
                                 <label for="signature-menyerahkan" class="form-label">Tanda Tangan Tamu <span class="text-danger">*</span></label>
                                 @error('signature-menyerahkan')
                                     <div class="text-danger small">{{ $message }}</div>
                                 @enderror
                                 
-                                @if($layananULT->signature_menyerahkan && $layananULT->signature_otomatis != 'YA')
+                                @if($layananULT->signature_tamu && $layananULT->signature_otomatis_tamu != 'YA')
                                     <div class="mb-2 p-2 border rounded bg-light" id="preview-signature-menyerahkan">
                                         <small class="text-muted d-block mb-1"><i class="ti ti-info-circle me-1"></i>Tanda tangan sebelumnya:</small>
-                                        <img src="{{ $layananULT->signature_menyerahkan }}" alt="Signature" style="max-width: 200px; max-height: 100px; border: 1px solid #ddd; border-radius: 4px;">
+                                        <img src="{{ $layananULT->signature_tamu }}" alt="Signature" style="max-width: 200px; max-height: 100px; border: 1px solid #ddd; border-radius: 4px;">
                                         <div class="mt-1">
                                             <small class="text-muted">Gambar ulang jika ingin mengubah</small>
                                         </div>
@@ -356,24 +376,24 @@
                                 
                                 <div style="border:2px solid #ddd; border-radius:8px; width:100%; height:300px; background:#f8f9fa; position:relative; cursor:crosshair;">
                                     <canvas id="signature-pad-menyerahkan" width="300" height="300" style="width:100%;height:100%; border-radius:6px; display:block; touch-action: none; cursor:crosshair; position:absolute; top:0; left:0;"></canvas>
-                                    <input type="hidden" name="signature-menyerahkan" id="signature-menyerahkan" value="{{ old('signature-menyerahkan', $layananULT->signature_menyerahkan) }}">
+                                    <input type="hidden" name="signature-tamu" id="signature-menyerahkan" value="{{ old('signature-tamu', $layananULT->signature_tamu) }}">
                                 </div>
                                 <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
                                     <i class="ti ti-refresh me-1"></i>Tanda Tangan Ulang
                                 </button>
                             </div>
                         </div>
-                        <div class="col-md-6">
+                        <div class="col-md-6" id="signature-petugas-container">
                             <div class="border rounded p-3">
                                 <label for="signature-penerima" class="form-label">Tanda Tangan Petugas <span class="text-danger">*</span></label>
-                                @error('signature-penerima')
+                                @error('signature-petugas')
                                     <div class="text-danger small">{{ $message }}</div>
                                 @enderror
                                 
-                                @if($layananULT->signature_penerima && $layananULT->signature_otomatis != 'YA')
+                                @if($layananULT->signature_petugas && $layananULT->signature_otomatis_petugas != 'YA')
                                     <div class="mb-2 p-2 border rounded bg-light" id="preview-signature-penerima">
                                         <small class="text-muted d-block mb-1"><i class="ti ti-info-circle me-1"></i>Tanda tangan sebelumnya:</small>
-                                        <img src="{{ $layananULT->signature_penerima }}" alt="Signature" style="max-width: 200px; max-height: 100px; border: 1px solid #ddd; border-radius: 4px;">
+                                        <img src="{{ $layananULT->signature_petugas }}" alt="Signature" style="max-width: 200px; max-height: 100px; border: 1px solid #ddd; border-radius: 4px;">
                                         <div class="mt-1">
                                             <small class="text-muted">Gambar ulang jika ingin mengubah</small>
                                         </div>
@@ -382,7 +402,7 @@
                                 
                                 <div style="border:2px solid #ddd; border-radius:8px; width:100%; height:300px; background:#f8f9fa; position:relative; cursor:crosshair;">
                                     <canvas id="signature-pad-penerima" width="300" height="300" style="width:100%;height:100%; border-radius:6px; display:block; touch-action: none; cursor:crosshair; position:absolute; top:0; left:0;"></canvas>
-                                    <input type="hidden" name="signature-penerima" id="signature-penerima" value="{{ old('signature-penerima', $layananULT->signature_penerima) }}">
+                                    <input type="hidden" name="signature-petugas" id="signature-penerima" value="{{ old('signature-petugas', $layananULT->signature_petugas) }}">
                                 </div>
                                 <button type="button" class="btn btn-outline-secondary btn-sm mt-2 clear-signature">
                                     <i class="ti ti-refresh me-1"></i>Tanda Tangan Ulang
@@ -436,8 +456,8 @@
             const inputPenerima = document.getElementById('signature-penerima');
 
             // Load existing signatures if available
-            const existingSignatureMenyerahkan = @json($layananULT->signature_menyerahkan ?? null);
-            const existingSignaturePenerima = @json($layananULT->signature_penerima ?? null);
+            const existingSignatureMenyerahkan = @json($layananULT->signature_tamu ?? null);
+            const existingSignaturePenerima = @json($layananULT->signature_petugas ?? null);
 
             // Initialize signature pad for "menyerahkan" if not already initialized
             if (canvasMenyerahkan && !padMenyerahkan) {
@@ -605,60 +625,160 @@
             // ============================================
             // TANDA TANGAN OTOMATIS HANDLER
             // ============================================
-            const ttdOtomatisCheckbox = document.getElementById('ttd');
-            const signatureRow = document.getElementById('signature-row');
+            const ttdTamuCheckbox = document.getElementById('ttd_tamu');
+            const ttdPetugasCheckbox = document.getElementById('ttd_petugas');
+            const signatureTamuContainer = document.getElementById('signature-tamu-container');
+            const signaturePetugasContainer = document.getElementById('signature-petugas-container');
 
-            // Function to toggle signature row visibility
-            function toggleSignatureRow() {
-                if (ttdOtomatisCheckbox && ttdOtomatisCheckbox.checked) {
-                    // Hide signature row
-                    if (signatureRow) {
-                        signatureRow.style.display = 'none';
+            // Function to toggle signature tamu visibility
+            function toggleSignatureTamu() {
+                if (ttdTamuCheckbox && ttdTamuCheckbox.checked) {
+                    // Hide signature tamu container
+                    if (signatureTamuContainer) {
+                        signatureTamuContainer.style.display = 'none';
                     }
                     
-                    // Clear signature pads and reset values
+                    // Clear signature pad and reset value
                     if (padMenyerahkan) {
                         padMenyerahkan.clear();
                         const inputMenyerahkan = document.getElementById('signature-menyerahkan');
                         if (inputMenyerahkan) inputMenyerahkan.value = '';
                     }
+                } else {
+                    // Show signature tamu container
+                    if (signatureTamuContainer) {
+                        signatureTamuContainer.style.display = '';
+                    }
+                    
+                    // Force destroy and reinitialize signature pad tamu
+                    if (padMenyerahkan) {
+                        padMenyerahkan.off();
+                        padMenyerahkan = null;
+                    }
+                    window.padMenyerahkan = null;
+                    
+                    // Reinitialize after a short delay
+                    setTimeout(() => {
+                        const canvasMenyerahkan = document.getElementById('signature-pad-menyerahkan');
+                        const inputMenyerahkan = document.getElementById('signature-menyerahkan');
+                        
+                        if (canvasMenyerahkan) {
+                            console.log('Reinitializing signature pad tamu...');
+                            
+                            // Force canvas dimensions
+                            canvasMenyerahkan.style.width = '100%';
+                            canvasMenyerahkan.style.height = '300px';
+                            canvasMenyerahkan.width = 300;
+                            canvasMenyerahkan.height = 300;
+                            
+                            padMenyerahkan = new SignaturePad(canvasMenyerahkan, {
+                                backgroundColor: 'rgba(255, 255, 255, 0)',
+                                penColor: 'rgb(0, 0, 0)',
+                                minWidth: 0.5,
+                                maxWidth: 2.5,
+                                throttle: 16,
+                                minDistance: 5
+                            });
+                            
+                            setTimeout(() => {
+                                if (padMenyerahkan) {
+                                    resizeCanvas(canvasMenyerahkan, padMenyerahkan);
+                                    console.log('Signature pad tamu ready');
+                                }
+                            }, 50);
+                            
+                            padMenyerahkan.addEventListener('endStroke', function() {
+                                if (inputMenyerahkan && !padMenyerahkan.isEmpty()) {
+                                    inputMenyerahkan.value = padMenyerahkan.toDataURL('image/png');
+                                    console.log('Signature tamu captured');
+                                }
+                            });
+                            
+                            window.padMenyerahkan = padMenyerahkan;
+                        }
+                    }, 150);
+                }
+            }
+
+            // Function to toggle signature petugas visibility
+            function toggleSignaturePetugas() {
+                if (ttdPetugasCheckbox && ttdPetugasCheckbox.checked) {
+                    // Hide signature petugas container
+                    if (signaturePetugasContainer) {
+                        signaturePetugasContainer.style.display = 'none';
+                    }
+                    
+                    // Clear signature pad and reset value
                     if (padPenerima) {
                         padPenerima.clear();
                         const inputPenerima = document.getElementById('signature-penerima');
                         if (inputPenerima) inputPenerima.value = '';
                     }
                 } else {
-                    // Show signature row
-                    if (signatureRow) {
-                        signatureRow.style.display = '';
+                    // Show signature petugas container
+                    if (signaturePetugasContainer) {
+                        signaturePetugasContainer.style.display = '';
                     }
                     
-                    // Force destroy and reinitialize signature pads
-                    padMenyerahkan = null;
-                    padPenerima = null;
-                    window.padMenyerahkan = null;
+                    // Force destroy and reinitialize signature pad petugas
+                    if (padPenerima) {
+                        padPenerima.off();
+                        padPenerima = null;
+                    }
                     window.padPenerima = null;
                     
-                    // Reinitialize signature pads when showing the row
+                    // Reinitialize after a short delay
                     setTimeout(() => {
-                        initializeSignaturePads();
+                        const canvasPenerima = document.getElementById('signature-pad-penerima');
+                        const inputPenerima = document.getElementById('signature-penerima');
                         
-                        // Force resize after initialization
-                        setTimeout(() => {
-                            if (window.signaturePads && typeof window.signaturePads.resize === 'function') {
-                                window.signaturePads.resize();
-                            }
-                        }, 100);
+                        if (canvasPenerima) {
+                            console.log('Reinitializing signature pad petugas...');
+                            
+                            // Force canvas dimensions
+                            canvasPenerima.style.width = '100%';
+                            canvasPenerima.style.height = '300px';
+                            canvasPenerima.width = 300;
+                            canvasPenerima.height = 300;
+                            
+                            padPenerima = new SignaturePad(canvasPenerima, {
+                                backgroundColor: 'rgba(255, 255, 255, 0)',
+                                penColor: 'rgb(0, 0, 0)',
+                                minWidth: 0.5,
+                                maxWidth: 2.5,
+                                throttle: 16,
+                                minDistance: 5
+                            });
+                            
+                            setTimeout(() => {
+                                if (padPenerima) {
+                                    resizeCanvas(canvasPenerima, padPenerima);
+                                    console.log('Signature pad petugas ready');
+                                }
+                            }, 50);
+                            
+                            padPenerima.addEventListener('endStroke', function() {
+                                if (inputPenerima && !padPenerima.isEmpty()) {
+                                    inputPenerima.value = padPenerima.toDataURL('image/png');
+                                    console.log('Signature petugas captured');
+                                }
+                            });
+                            
+                            window.padPenerima = padPenerima;
+                        }
                     }, 150);
                 }
             }
 
             // Initialize on page load
-            if (ttdOtomatisCheckbox) {
-                toggleSignatureRow();
-                
-                // Add event listener for checkbox change
-                ttdOtomatisCheckbox.addEventListener('change', toggleSignatureRow);
+            if (ttdTamuCheckbox) {
+                toggleSignatureTamu();
+                ttdTamuCheckbox.addEventListener('change', toggleSignatureTamu);
+            }
+
+            if (ttdPetugasCheckbox) {
+                toggleSignaturePetugas();
+                ttdPetugasCheckbox.addEventListener('change', toggleSignaturePetugas);
             }
 
             // Form submit handler
