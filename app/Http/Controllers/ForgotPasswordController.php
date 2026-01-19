@@ -6,6 +6,7 @@ use App\Models\Settings;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Password;
+use Illuminate\Support\Facades\Auth;
 
 class ForgotPasswordController extends Controller
 {
@@ -15,14 +16,6 @@ class ForgotPasswordController extends Controller
     public function index()
     {
         return view('auth.forgot-password');
-    }
-
-    /**
-     * Show the form for creating a new resource.
-     */
-    public function create()
-    {
-        //
     }
 
     /**
@@ -44,8 +37,28 @@ class ForgotPasswordController extends Controller
         );
 
         if ($status === Password::RESET_LINK_SENT) {
+            // Log Pengguna
+            \App\Models\LogPengguna::create([
+                'userid' => Auth::id(),
+                'aktivitas' => 'Berhasil Mengirim Link Reset Password!',
+                'ip_address' => $request->ip(),
+                'lokasi' => get_location_from_ip($request->ip()),
+                'user_agent' => $request->userAgent(),
+                'keterangan' => 'Mencoba mengirim link reset password ke email: '.$request->email.' dan berhasil.',
+            ]);
+
             return back()->with('success', 'Link reset password telah dikirim ke email Anda.');
         }
+
+        // Log Pengguna
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Gagal Mengirim Link Reset Password!',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Mencoba mengirim link reset password ke email: '.$request->email.', tetapi gagal.',
+        ]);
 
         return back()->withErrors(['email' => 'Email tidak ditemukan atau gagal mengirim link.']);
     }
@@ -57,14 +70,6 @@ class ForgotPasswordController extends Controller
         $token = $id;
         $email = request('email');
         return view('auth.reset-password', compact('token', 'email'));
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
-    {
-        //
     }
 
     /**
@@ -99,21 +104,43 @@ class ForgotPasswordController extends Controller
         );
 
         if ($status === Password::PASSWORD_RESET) {
+            // Log Pengguna
+            \App\Models\LogPengguna::create([
+                'userid' => Auth::id(),
+                'aktivitas' => 'Berhasil Mengubah Password',
+                'ip_address' => $request->ip(),
+                'lokasi' => get_location_from_ip($request->ip()),
+                'user_agent' => $request->userAgent(),
+                'keterangan' => 'Berhasil Mengubah Password untuk email: '.$request->email.' dan berhasil.',
+            ]);
+
             return redirect()->route('login')->with('success', 'Password berhasil diubah.');
         }
 
         // Tampilkan error pada field email jika user tidak ditemukan
         if ($status === Password::INVALID_USER) {
+            // Log Pengguna
+            \App\Models\LogPengguna::create([
+                'userid' => Auth::id(),
+                'aktivitas' => 'Gagal Mengubah Password',
+                'ip_address' => $request->ip(),
+                'lokasi' => get_location_from_ip($request->ip()),
+                'user_agent' => $request->userAgent(),
+                'keterangan' => 'Gagal Mengubah Password untuk email: '.$request->email.' karena email tidak ditemukan.',
+            ]);
             return back()->withErrors(['email' => 'Email tidak ditemukan.']);
         }
-        return back()->withErrors(['password' => __($status)]);
-    }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
-    {
-        //
+        // Log Pengguna
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Gagal Mengubah Password',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Gagal Mengubah Password untuk email: '.$request->email.' karena token tidak valid.',
+        ]);
+
+        return back()->withErrors(['password' => __($status)]);
     }
 }

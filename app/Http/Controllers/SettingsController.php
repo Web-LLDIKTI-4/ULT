@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Settings;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class SettingsController extends Controller
 {
@@ -48,8 +49,28 @@ class SettingsController extends Controller
             ]);
 
             if ($updated) {
+                // Log Pengguna
+                \App\Models\LogPengguna::create([
+                    'userid' => Auth::id(),
+                    'aktivitas' => 'Memperbarui Nama Aplikasi dan Instansi',
+                    'ip_address' => $request->ip(),
+                    'lokasi' => get_location_from_ip($request->ip()),
+                    'user_agent' => $request->userAgent(),
+                    'keterangan' => 'Memperbarui Nama Aplikasi dan Instansi menjadi: '.$request->app_name.' / '.$request->instansi,
+                ]);
+
                 return back()->with('success', 'Nama aplikasi berhasil diperbarui.');
             } else {
+                // Log Pengguna
+                \App\Models\LogPengguna::create([
+                    'userid' => Auth::id(),
+                    'aktivitas' => 'Gagal Memperbarui Pengaturan Nama Aplikasi dan Instansi!',
+                    'ip_address' => $request->ip(),
+                    'lokasi' => get_location_from_ip($request->ip()),
+                    'user_agent' => $request->userAgent(),
+                    'keterangan' => 'Gagal Memperbarui Pengaturan Nama Aplikasi dan Instansi, Karena Pengaturan Tidak Ditemukan.',
+                ]);
+
                 return back()->with('error', 'Pengaturan tidak ditemukan atau gagal diperbarui.');
             }
         }
@@ -69,8 +90,28 @@ class SettingsController extends Controller
             $updated = Settings::where('settingsid', $id)->update($data);
 
             if ($updated) {
+                // Log Pengguna
+                \App\Models\LogPengguna::create([
+                    'userid' => Auth::id(),
+                    'aktivitas' => 'Memperbarui Pengaturan Tampilan',
+                    'ip_address' => $request->ip(),
+                    'lokasi' => get_location_from_ip($request->ip()),
+                    'user_agent' => $request->userAgent(),
+                    'keterangan' => 'Memperbarui Pengaturan Tampilan dengan warna tema: '.$data['theme_color'],
+                ]);
+
                 return back()->with('success', 'Pengaturan tampilan berhasil diperbarui.');
             } else {
+                // Log Pengguna
+                \App\Models\LogPengguna::create([
+                    'userid' => Auth::id(),
+                    'aktivitas' => 'Gagal Memperbarui Pengaturan Warna Tema!',
+                    'ip_address' => $request->ip(),
+                    'lokasi' => get_location_from_ip($request->ip()),
+                    'user_agent' => $request->userAgent(),
+                    'keterangan' => 'Gagal Memperbarui Pengaturan Warna Tema, Karena Pengaturan Tidak Ditemukan.',
+                ]);
+
                 return back()->with('error', 'Pengaturan tidak ditemukan atau gagal diperbarui.');
             }
         }
@@ -150,20 +191,76 @@ class SettingsController extends Controller
                 $updated = Settings::where('settingsid', $id)->update($data);
 
                 if ($updated) {
+                    // Log Pengguna
+                    \App\Models\LogPengguna::create([
+                        'userid' => Auth::id(),
+                        'aktivitas' => 'Berhasil Memperbarui Pengaturan Tampilan Gambar!',
+                        'ip_address' => $request->ip(),
+                        'lokasi' => get_location_from_ip($request->ip()),
+                        'user_agent' => $request->userAgent(),
+                        'keterangan' => 'Berhasil Memperbarui Pengaturan Tampilan Gambar.',
+                    ]);
+
                     return back()->with('success', 'Pengaturan gambar berhasil diperbarui.');
                 } else {
+                    // Log Pengguna
+                    \App\Models\LogPengguna::create([
+                        'userid' => Auth::id(),
+                        'aktivitas' => 'Gagal Memperbarui Pengaturan Tampilan Gambar!',
+                        'ip_address' => $request->ip(),
+                        'lokasi' => get_location_from_ip($request->ip()),
+                        'user_agent' => $request->userAgent(),
+                        'keterangan' => 'Gagal Memperbarui Pengaturan Tampilan Gambar, Karena Pengaturan Tidak Ditemukan.',
+                    ]);
+
                     return back()->with('error', 'Pengaturan tidak ditemukan atau gagal diperbarui.');
                 }
             }
         }
 
         if ($request->form_type === 'sosmed') {
+            // Ambil data lama untuk membandingkan perubahan
+            $setting = Settings::where('settingsid', $id)->first();
+
             $updated = Settings::where('settingsid', $id)->update([
                 'link_tiktok' => $request->link_tiktok,
                 'link_x' => $request->link_x,
                 'link_instagram' => $request->link_instagram,
                 'link_facebook' => $request->link_facebook,
                 'link_youtube' => $request->link_youtube,
+            ]);
+
+            // Cek field mana saja yang berubah
+            $changedFields = [];
+
+            if ($setting->link_tiktok !== $request->link_tiktok) {
+                $changedFields[] = 'TikTok: '.($request->link_tiktok ?: '(dihapus)');
+            }
+            if ($setting->link_x !== $request->link_x) {
+                $changedFields[] = 'X (Twitter): '.($request->link_x ?: '(dihapus)');
+            }
+            if ($setting->link_instagram !== $request->link_instagram) {
+                $changedFields[] = 'Instagram: '.($request->link_instagram ?: '(dihapus)');
+            }
+            if ($setting->link_facebook !== $request->link_facebook) {
+                $changedFields[] = 'Facebook: '.($request->link_facebook ?: '(dihapus)');
+            }
+            if ($setting->link_youtube !== $request->link_youtube) {
+                $changedFields[] = 'YouTube: '.($request->link_youtube ?: '(dihapus)');
+            }
+
+            // Buat keterangan detail
+            $keterangan = count($changedFields) > 0
+                ? 'Memperbarui link sosial media: '.implode(', ', $changedFields)
+                : 'Tidak ada perubahan pada pengaturan sosial media.';
+
+            \App\Models\LogPengguna::create([
+                'userid' => Auth::id(),
+                'aktivitas' => 'Berhasil Memperbarui Pengaturan Sosial Media!',
+                'ip_address' => $request->ip(),
+                'lokasi' => get_location_from_ip($request->ip()),
+                'user_agent' => $request->userAgent(),
+                'keterangan' => $keterangan,
             ]);
 
             return back()->with('success', 'Nama aplikasi berhasil diperbarui.');
@@ -195,8 +292,28 @@ class SettingsController extends Controller
                 $updated = Settings::where('settingsid', $id)->update($data);
 
                 if ($updated) {
+                    // Log Pengguna
+                    \App\Models\LogPengguna::create([
+                        'userid' => Auth::id(),
+                        'aktivitas' => 'Memperbarui Pengaturan Tampilan Stempel',
+                        'ip_address' => $request->ip(),
+                        'lokasi' => get_location_from_ip($request->ip()),
+                        'user_agent' => $request->userAgent(),
+                        'keterangan' => 'Memperbarui Pengaturan Tampilan Stempel.',
+                    ]);
+
                     return back()->with('success', 'Pengaturan berhasil diperbarui.');
                 } else {
+                    // Log Pengguna
+                    \App\Models\LogPengguna::create([
+                        'userid' => Auth::id(),
+                        'aktivitas' => 'Gagal Memperbarui Pengaturan Tampilan Stempel!',
+                        'ip_address' => $request->ip(),
+                        'lokasi' => get_location_from_ip($request->ip()),
+                        'user_agent' => $request->userAgent(),
+                        'keterangan' => 'Gagal Memperbarui Pengaturan Tampilan Stempel, Karena Pengaturan Tidak Ditemukan.',
+                    ]);
+
                     return back()->with('error', 'Pengaturan tidak ditemukan atau gagal diperbarui.');
                 }
             }

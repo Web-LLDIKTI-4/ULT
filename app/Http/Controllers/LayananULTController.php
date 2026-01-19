@@ -8,6 +8,7 @@ use Illuminate\Support\Str; // added for ZIP import
 use Illuminate\Validation\Rule;
 use Yajra\DataTables\Facades\DataTables;
 use ZipArchive;
+use Illuminate\Support\Facades\Auth;
 
 class LayananULTController extends Controller
 {
@@ -429,6 +430,15 @@ class LayananULTController extends Controller
             }
         }
 
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Berhasil Menambahkan Layanan ULT',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Berhasil Menambahkan Layanan ULT: ID '.$layananULT->id.', Nama: '.$layananULT->nama,
+        ]);
+
         return redirect()->route('ult.index')->with('success', 'Layanan ULT berhasil ditambahkan.');
     }
 
@@ -677,6 +687,15 @@ class LayananULTController extends Controller
             }
         }
 
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Berhasil Memperbarui Layanan ULT',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Berhasil Memperbarui Layanan ULT: ID '.$layananULT->id.', Nama: '.$layananULT->nama,
+        ]);
+
         return redirect()->route('ult.index')->with('success', 'Layanan ULT berhasil diperbarui.');
     }
 
@@ -717,6 +736,16 @@ class LayananULTController extends Controller
         }
 
         $layananULT->delete();
+
+        // Log Pengguna
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Berhasil Menghapus Layanan ULT',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Berhasil Menghapus Layanan ULT: ID '.$layananULT->id.', Nama: '.$layananULT->nama,
+        ]);
 
         return back()->with('success', 'Layanan ULT berhasil dihapus.');
     }
@@ -873,6 +902,16 @@ class LayananULTController extends Controller
         try {
             $filters = $request->only(['jenislayananid', 'klasifikasilayananid', 'search', 'range', 'query', 'ids']);
             $filename = 'ult_'.date('d-m-Y-His').'.xlsx';
+
+            // Log Pengguna
+            \App\Models\LogPengguna::create([
+                'userid' => Auth::id(),
+                'aktivitas' => 'Berhasil Meng Export Layanan ULT',
+                'ip_address' => $request->ip(),
+                'lokasi' => get_location_from_ip($request->ip()),
+                'user_agent' => $request->userAgent(),
+                'keterangan' => 'Berhasil Meng Export Layanan ULT.',
+            ]);
 
             return \Maatwebsite\Excel\Facades\Excel::download(
                 new \App\Exports\layananULTExport(auth()->user(), $filters),

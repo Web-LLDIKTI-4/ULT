@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Facades\Excel; // added for ZIP import
 use ZipArchive; // added for temp dir naming
+use Illuminate\Support\Facades\Auth;
 
 class PengaduanController extends Controller
 {
@@ -310,6 +311,16 @@ class PengaduanController extends Controller
             'description' => 'Layanan Informasi dibuat oleh '.auth()->user()->name.'.',
         ]);
 
+        // Log Pengguna
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Berhasil Menambahkan Layanan Informasi',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Berhasil Menambahkan Layanan Informasi: ID '.$pengaduan->id.', Nama: '.$pengaduan->nama,
+        ]);
+
         return redirect()->route('pengaduan.index')->with('success', 'Layanan Informasi berhasil dibuat.');
     }
 
@@ -512,10 +523,21 @@ class PengaduanController extends Controller
             }
         }
 
+        // Log Pengaduan
         LogPengaduan::create([
             'pengaduanid' => $pengaduan->id,
             'activity' => 'updated',
             'description' => 'Layanan Informasi diubah oleh '.auth()->user()->name.'.',
+        ]);
+
+        // Log Pengguna
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Berhasil Memperbarui Layanan Informasi',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Berhasil Memperbarui Layanan Informasi: ID '.$pengaduan->id.', Nama: '.$pengaduan->nama,
         ]);
 
         return redirect()->route('pengaduan.index')->with('success', 'Layanan Informasi berhasil diubah.');
@@ -562,6 +584,16 @@ class PengaduanController extends Controller
         $pengaduan->tim_kerja()->detach();
 
         $pengaduan->delete();
+
+        // Log Pengguna
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Berhasil Menghapus Layanan Informasi',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Berhasil Menghapus Layanan Informasi: ID '.$pengaduan->id.', Nama: '.$pengaduan->nama,
+        ]);
 
         return back()->with('success', 'Layanan Informasi dan file terkait berhasil dihapus.');
     }
@@ -764,6 +796,16 @@ class PengaduanController extends Controller
             $filters = $request->only(['platformid', 'statuspengaduanid', 'statustindaklanjutid', 'klasifikasilayananid', 'query', 'ids']);
 
             $filename = 'layanan_informasi_'.date('d-m-Y-His').'.xlsx';
+
+            // Log Pengguna
+            \App\Models\LogPengguna::create([
+                'userid' => Auth::id(),
+                'aktivitas' => 'Berhasil Meng Export Layanan Informasi',
+                'ip_address' => $request->ip(),
+                'lokasi' => get_location_from_ip($request->ip()),
+                'user_agent' => $request->userAgent(),
+                'keterangan' => 'Berhasil Meng Export Layanan Informasi.',
+            ]);
 
             return \Maatwebsite\Excel\Facades\Excel::download(
                 new \App\Exports\PengaduanExport(auth()->user(), $filters),
