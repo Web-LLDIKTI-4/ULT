@@ -22,7 +22,7 @@ class KategoriInformasiController extends Controller
                     'item' => $item,
                     'prefixRoute' => 'kategori-informasi',
                     'accessName' => 'manage-kategori-informasi',
-                    'useDataAttribute' => true
+                    'useDataAttribute' => true,
                 ])->render();
             })
             ->rawColumns(['action'])
@@ -77,9 +77,21 @@ class KategoriInformasiController extends Controller
 
     public function destroy($id)
     {
-        $kategori_informasi = \App\Models\KategoriInformasi::findOrFail($id);
-        $kategori_informasi->delete();
+        try {
+            $kategori_informasi = \App\Models\KategoriInformasi::findOrFail($id);
 
-        return redirect()->route('kategori-informasi.index')->with('success', 'Kategori Informasi berhasil dihapus.');
+            // Check if kategori informasi is being used by pengaduan
+            if ($kategori_informasi->buku_register()->exists()) {
+                return back()->with('error', 'Kategori informasi tidak dapat dihapus karena masih digunakan oleh data buku register pelayanan publik.');
+            }
+
+            $kategori_informasi->delete();
+
+            return redirect()->route('kategori-informasi.index')->with('success', 'Kategori Informasi berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            return redirect()->route('kategori-informasi.index')->with('error', 'Kategori Informasi tidak dapat dihapus karena masih memiliki data terkait.');
+        } catch (\Exception $e) {
+            return redirect()->route('kategori-informasi.index')->with('error', 'Terjadi kesalahan saat menghapus Kategori Informasi.');
+        }
     }
 }

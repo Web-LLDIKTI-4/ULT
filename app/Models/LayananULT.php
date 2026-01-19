@@ -9,7 +9,9 @@ class LayananULT extends Model
 {
     /** @use HasFactory<\Database\Factories\LayananULTFactory> */
     use HasFactory;
+
     protected $table = 'layanan_ult';
+
     protected $fillable = [
         'userid',
         'jenislayananid',
@@ -29,7 +31,7 @@ class LayananULT extends Model
         'tanggal_diterima_pegawai',
         'dokumen',
         'petugas_penerima',
-        'nama_penerima_berkas',
+        'namapenerimaid',
         'signature_otomatis_tamu',
         'signature_tamu',
         'signature_otomatis_petugas',
@@ -41,7 +43,7 @@ class LayananULT extends Model
         'tanggal_penyelesaian_pengaduan' => 'date',
         'tanggal_diterima' => 'datetime',
         'tanggal_diterima_pegawai' => 'datetime',
-    ];  
+    ];
 
     public function user()
     {
@@ -94,12 +96,18 @@ class LayananULT extends Model
         return $this->hasMany(LogLayananULT::class, 'layananultid');
     }
 
-    public function tanda_terima() {
+    public function tanda_terima()
+    {
         return $this->hasOne(TandaTerima::class, 'layananultid');
     }
 
     public function tujuan_penerima_berkas()
     {
         return $this->belongsTo(TujuanPenerimaBerkas::class, 'petugas_penerima');
+    }
+
+    public function nama_penerima_berkas()
+    {
+        return $this->belongsTo(TujuanPenerimaBerkas::class, 'namapenerimaid');
     }
 }

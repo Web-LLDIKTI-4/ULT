@@ -67,9 +67,19 @@ class PlatformPengaduanController extends Controller
     }
 
     public function destroy($id) {
-        $platform_pengaduan = \App\Models\PlatformPengaduan::findOrFail($id);
-        $platform_pengaduan->delete();
+        try {
+            $platform_pengaduan = \App\Models\PlatformPengaduan::findOrFail($id);
 
-        return back()->with('success', 'Platform Pengaduan berhasil dihapus.');
+            if ($platform_pengaduan->pengaduan()->exists()) {
+                return redirect()->route('platform-pengaduan.index')->with('error', 'Platform Pengaduan tidak dapat dihapus karena masih digunakan oleh data layanan informasi.');
+            }
+
+            $platform_pengaduan->delete();
+            return redirect()->route('platform-pengaduan.index')->with('success', 'Platform Pengaduan berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            return redirect()->route('platform-pengaduan.index')->with('error', 'Platform Pengaduan tidak dapat dihapus karena masih memiliki data terkait.');
+        } catch (\Exception $e) {
+            return redirect()->route('platform-pengaduan.index')->with('error', 'Terjadi kesalahan saat menghapus Platform Pengaduan.');
+        }
     }
 }

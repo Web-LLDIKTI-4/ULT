@@ -17,8 +17,13 @@ class TujuanPenerimaBerkas extends Model
         return $this->hasMany(PenerimaanBerkasNonULT::class, 'tujuanpenerimaid');
     }
 
-    public function layananULT()
+    public function layanan_ult()
     {
         return $this->hasMany(LayananULT::class, 'petugas_penerima');
+    }
+
+    public function layanan_ult_penerima()
+    {
+        return $this->hasMany(LayananULT::class, 'namapenerimaid');
     }
 }

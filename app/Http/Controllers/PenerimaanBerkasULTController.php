@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\JenisLayanan;
 use App\Models\LayananULT;
 use App\Models\LogLayananULT;
 use App\Models\TujuanPenerimaBerkas;
@@ -22,6 +21,7 @@ class PenerimaanBerkasULTController extends Controller
     {
         $tujuanPenerimaBerkas = TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
         $setting = \App\Models\Settings::first();
+
         return view('penerimaan-berkas-ult.index', compact('tujuanPenerimaBerkas', 'setting'));
     }
 
@@ -34,7 +34,7 @@ class PenerimaanBerkasULTController extends Controller
 
         // Order by created_at descending (newest first) by default
         $query->orderByDesc('created_at');
-        
+
         return DataTables::eloquent($query)
             ->addIndexColumn()
             ->editColumn('nama', function ($row) {
@@ -47,6 +47,7 @@ class PenerimaanBerkasULTController extends Controller
                 if ($row->klasifikasi_layanan && $row->klasifikasi_layanan->count() > 0) {
                     return $row->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
                 }
+
                 return '-';
             })
             ->editColumn('tanggal', function ($row) {
@@ -85,6 +86,7 @@ class PenerimaanBerkasULTController extends Controller
                     $html .= '<b><i>Diterima Pegawai YBS : </i></b> <br />';
                     $html .= \Carbon\Carbon::parse($row->tanggal_diterima_pegawai)->translatedFormat('d F Y, H:i').' WIB';
                 }
+
                 return $html;
             })
             ->addColumn('action', function ($row) {
@@ -268,7 +270,7 @@ class PenerimaanBerkasULTController extends Controller
 
         $berkasULT = LayananULT::findOrFail($id);
         $berkasULT->update([
-            'nama_penerima_berkas' => $request->nama_penerima_berkas,
+            'namapenerimaid' => $request->nama_penerima_berkas,
             'tanda_tangan_pegawai' => $request->tanda_tangan_pegawai,
             'tanggal_diterima_pegawai' => now('Asia/Jakarta'),
         ]);

@@ -81,9 +81,20 @@ class NamaPenerimaBerkasController extends Controller
 
     public function destroy($id)
     {
-        $namaPenerimaBerkas = \App\Models\NamaPenerimaBerkas::findOrFail($id);
-        $namaPenerimaBerkas->delete();
+        try {
+            $namaPenerimaBerkas = \App\Models\NamaPenerimaBerkas::findOrFail($id);
 
-        return redirect()->route('nama-penerima-berkas.index')->with('success', 'Nama penerima berkas berhasil dihapus.');
+            // Check related berkas non ULT
+            if ($namaPenerimaBerkas->penerimaanBerkasNonULT()->exists()) {
+                return back()->with('error', 'Nama Penerima Berkas tidak dapat dihapus karena masih digunakan oleh data berkas non ULT.');
+            }
+
+            $namaPenerimaBerkas->delete();
+            return back()->with('success', 'Nama Penerima Berkas berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            return back()->with('error', 'Nama Penerima Berkas tidak dapat dihapus karena masih memiliki data terkait.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Terjadi kesalahan saat menghapus Nama Penerima Berkas.');
+        }
     }
 }

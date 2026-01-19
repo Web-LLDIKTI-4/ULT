@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         echo "Persiapan Seeding Data ke Database Sistem Penerima Layanan Tamu... \n";
+        
         $this->call([
             SettingSeeder::class,
             PermissionsSeeder::class,
@@ -24,13 +25,15 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             StatusTindaklanjutSeeder::class,
             StatusPengaduanSeeder::class,
+            KategoriInformasiSeeder::class,
             KategoriTamuSeeder::class,
             PlatformPengaduanSeeder::class,
             KlasifikasiLayananSeeder::class,
             JenisLayananSeeder::class,
             PICTimKerjaSeeder::class,
+            PenanggungJawabKegiatanSeeder::class,
         ]);
-
+        
         echo "Seeding Data Berhasil...! \n";
     }
 }

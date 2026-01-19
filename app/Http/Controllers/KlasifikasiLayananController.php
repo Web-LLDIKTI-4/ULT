@@ -103,10 +103,27 @@ class KlasifikasiLayananController extends Controller
      */
     public function destroy(string $id)
     {
-        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::findOrFail($id);
-        $klasifikasi_layanan->delete();
+        try {
+            $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::findOrFail($id);
+            
+            // Check related pengaduan
+            if ($klasifikasi_layanan->pengaduan()->exists()) {
+                return back()->with('error', 'Klasifikasi Layanan tidak dapat dihapus karena masih digunakan oleh data layanan informasi.');
+            }
 
-        return back()->with('success', 'Klasifikasi layanan berhasil dihapus.');
+            // Check related layanan ULT (many-to-many)
+            if ($klasifikasi_layanan->layanan_ult()->exists()) {
+                return back()->with('error', 'Klasifikasi Layanan tidak dapat dihapus karena masih digunakan oleh data layanan ULT.');
+            }
+
+            $klasifikasi_layanan->delete();
+
+            return back()->with('success', 'Klasifikasi Layanan berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            return back()->with('error', 'Klasifikasi Layanan tidak dapat dihapus karena masih memiliki data terkait.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Terjadi kesalahan saat menghapus Klasifikasi Layanan.');
+        }
     }
 
     public function import(Request $request)

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Layanan;
 use App\Models\LayananULT;
+use App\Models\Pengaduan;
 
 use Illuminate\Database\Eloquent\Model;
 
@@ -16,7 +17,7 @@ class TimKerja extends Model
     ];
 
     public function pengaduan() {
-        return $this->hasMany(Pengaduan::class, 'timkerjaid');
+        return $this->belongsToMany(Pengaduan::class, 'pengaduan_tim_kerja', 'timkerjaid', 'pengaduanid');
     }
 
     public function layanan_ult() {

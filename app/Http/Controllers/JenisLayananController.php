@@ -98,13 +98,21 @@ class JenisLayananController extends Controller
      */
     public function destroy(string $id)
     {
-        $jenis_layanan = \App\Models\JenisLayanan::findOrFail($id);
+        try {
+            $jenis_layanan = \App\Models\JenisLayanan::findOrFail($id);
 
-        if ($jenis_layanan->id == 1) {
-            return back()->with('error', 'Jenis layanan ini tidak dapat dihapus.');
+            // Check related layanan ULT
+            if ($jenis_layanan->layanan_ult()->exists()) {
+                return back()->with('error', 'Jenis Layanan tidak dapat dihapus karena masih digunakan oleh data layanan ULT.');
+            }
+
+            $jenis_layanan->delete();
+
+            return back()->with('success', 'Jenis Layanan berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            return back()->with('error', 'Jenis Layanan tidak dapat dihapus karena masih memiliki data terkait.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Terjadi kesalahan saat menghapus Jenis Layanan.');
         }
-        $jenis_layanan->delete();
-
-        return back()->with('success', 'Jenis layanan berhasil dihapus.');
     }
 }

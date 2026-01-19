@@ -28,7 +28,7 @@ class TimKerjaController extends Controller
                     'item' => $item,
                     'prefixRoute' => 'tim-kerja',
                     'accessName' => 'manage-tim-kerja',
-                    'useDataAttribute' => true
+                    'useDataAttribute' => true,
                 ])->render();
             })
             ->rawColumns(['action'])
@@ -40,7 +40,7 @@ class TimKerjaController extends Controller
      */
     public function create()
     {
-       return view('tim-kerja.create');
+        return view('tim-kerja.create');
     }
 
     /**
@@ -75,6 +75,7 @@ class TimKerjaController extends Controller
     public function edit(string $id)
     {
         $tim_kerja = \App\Models\TimKerja::findOrFail($id);
+
         return view('tim-kerja.edit', compact('tim_kerja'));
     }
 
@@ -102,9 +103,26 @@ class TimKerjaController extends Controller
      */
     public function destroy(string $id)
     {
-        $tim_kerja = \App\Models\TimKerja::findOrFail($id);
-        $tim_kerja->delete();
+        try {
+            $tim_kerja = \App\Models\TimKerja::findOrFail($id);
 
-        return back()->with('success', 'Tim kerja berhasil dihapus.');
-    }  
+            // Check related layanan informasi (many-to-many)
+            if ($tim_kerja->pengaduan()->exists()) {
+                return back()->with('error', 'Tim Kerja tidak dapat dihapus karena masih digunakan oleh data layanan informasi.');
+            }
+
+            // Check related layanan ULT (many-to-many)
+            if ($tim_kerja->layanan_ult()->exists()) {
+                return back()->with('error', 'Tim Kerja tidak dapat dihapus karena masih digunakan oleh data layanan ULT.');
+            }
+
+            $tim_kerja->delete();
+
+            return back()->with('success', 'Tim Kerja berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            return back()->with('error', 'Tim Kerja tidak dapat dihapus karena masih memiliki data terkait.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Terjadi kesalahan saat menghapus Tim Kerja.');
+        }
+    }
 }

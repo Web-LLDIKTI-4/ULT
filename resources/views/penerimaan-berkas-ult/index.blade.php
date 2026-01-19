@@ -74,7 +74,7 @@
                     required>
                 <option value="">- Pilih Nama Penerima Berkas -</option>
                 @foreach($tujuanPenerimaBerkas as $tujuan)
-                    <option value="{{ $tujuan->tujuan_penerima }}">
+                    <option value="{{ $tujuan->id }}">
                         {{ $tujuan->tujuan_penerima }}
                     </option>
                 @endforeach

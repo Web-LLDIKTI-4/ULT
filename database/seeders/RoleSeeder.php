@@ -22,18 +22,34 @@ class RoleSeeder extends Seeder
             'SUPERADMIN' => [
                 'can_sign_pegawai' => true,
                 'full_access' => [
-                    'manage-roles', 'manage-users', 'manage-settings', 'view-permissions',
-                    'manage-klasifikasi-layanan', 'manage-jenis-layanan', 'manage-kategori-tamu',
-                    'manage-platform-pengaduan', 'manage-status-tindaklanjut', 'manage-status-pengaduan',
-                    'manage-tim-kerja', 'manage-penanggung-jawab-kegiatan', 'manage-panduan',
+                    'manage-roles',
+                    'manage-users',
+                    'manage-settings',
+                    'view-permissions',
+                    'manage-klasifikasi-layanan',
+                    'manage-jenis-layanan',
+                    'manage-kategori-tamu',
+                    'manage-platform-pengaduan',
+                    'manage-status-tindaklanjut',
+                    'manage-status-pengaduan',
+                    'manage-tim-kerja',
+                    'manage-penanggung-jawab-kegiatan',
+                    'manage-panduan',
+                    'manage-kategori-informasi',
+                    'manage-nama-penerima-berkas',
+                    'manage-tujuan-penerima-berkas',
+                    'manage-history-hapus-layanan',
+                    'manage-antrian',
                 ],
                 'read_only' => [
-                    'manage-pengaduan', 'manage-pengajuan', 'manage-ult', 'manage-antrian',
-                    'manage-jadwal-kegiatan', 'manage-buku-register-pelayanan-informasi-publik',
-                    'manage-rekapitulasi-audiensi', 'manage-jadwal-kegiatan-pimpinan',
-                    'manage-kategori-informasi', 'manage-penerimaan-berkas-ult',
-                    'manage-penerimaan-berkas-non-ult', 'manage-nama-penerima-berkas',
-                    'manage-tujuan-penerima-berkas', 'manage-history-hapus-layanan',
+                    'manage-pengaduan',
+                    'manage-ult',
+                    'manage-penerimaan-berkas-ult',
+                    'manage-penerimaan-berkas-non-ult',
+                    'manage-jadwal-kegiatan',
+                    'manage-jadwal-kegiatan-pimpinan',
+                    'manage-buku-register-pelayanan-informasi-publik',
+                    'manage-rekapitulasi-audiensi',
                 ],
             ],
             'SEKRETARIS' => [
@@ -48,7 +64,7 @@ class RoleSeeder extends Seeder
                 'can_sign_pegawai' => false,
                 'full_access' => [
                     'manage-pengaduan',
-                ]
+                ],
             ],
             'OPERATOR ULT' => [
                 'can_sign_pegawai' => false,
@@ -59,7 +75,7 @@ class RoleSeeder extends Seeder
             'KABAG' => [
                 'can_sign_pegawai' => false,
                 'read_only' => [
-                    'manage-pengaduan', 
+                    'manage-pengaduan',
                     'manage-ult',
                     'manage-penerimaan-berkas-ult',
                     'manage-penerimaan-berkas-non-ult',
@@ -88,7 +104,7 @@ class RoleSeeder extends Seeder
                 ],
             ],
             'OPERATOR PERSURATAN ULT' => [
-                'can_sign_pegawai' => false,
+                'can_sign_pegawai' => true,
                 'full_access' => [
                     'manage-penerimaan-berkas-ult',
                 ],

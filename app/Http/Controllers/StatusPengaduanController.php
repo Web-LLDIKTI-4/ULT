@@ -77,9 +77,21 @@ class StatusPengaduanController extends Controller
 
     public function destroy($id)
     {
-        $status_pengaduan = \App\Models\StatusPengaduan::findOrFail($id);
-        $status_pengaduan->delete();
+        try {
+            $status_pengaduan = \App\Models\StatusPengaduan::findOrFail($id);
 
-        return back()->with('success', 'Status Pengaduan berhasil dihapus.');
+            // Check related layanan ULT
+            if ($status_pengaduan->pengaduan()->exists()) {
+                return back()->with('error', 'Status Pengaduan tidak dapat dihapus karena masih digunakan oleh data layanan informasi.');
+            }
+
+            $status_pengaduan->delete();
+
+            return back()->with('success', 'Status Pengaduan berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            return back()->with('error', 'Status Pengaduan tidak dapat dihapus karena masih memiliki data terkait.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Terjadi kesalahan saat menghapus Status Pengaduan.');
+        }
     }
 }

@@ -25,7 +25,7 @@ class TujuanPenerimaBerkasController extends Controller
                     'item' => $item,
                     'prefixRoute' => 'tujuan-penerima-berkas',
                     'accessName' => 'manage-tujuan-penerima-berkas',
-                    'useDataAttribute' => true
+                    'useDataAttribute' => true,
                 ])->render();
             })
             ->rawColumns(['action'])
@@ -81,9 +81,31 @@ class TujuanPenerimaBerkasController extends Controller
 
     public function destroy($id)
     {
-        $tujuanPenerimaBerkas = \App\Models\TujuanPenerimaBerkas::findOrFail($id);
-        $tujuanPenerimaBerkas->delete();
+        try {
+            $tujuanPenerimaBerkas = \App\Models\TujuanPenerimaBerkas::findOrFail($id);
 
-        return redirect()->route('tujuan-penerima-berkas.index')->with('success', 'Tujuan Penerima Berkas berhasil dihapus.');
+            // Check related berkas ULT (petugas_penerima)
+            if ($tujuanPenerimaBerkas->layanan_ult()->exists()) {
+                return back()->with('error', 'Tujuan Penerima Berkas tidak dapat dihapus karena masih digunakan oleh data berkas ULT (petugas penerima).');
+            }
+
+            // Check related berkas ULT (namapenerimaid)
+            if ($tujuanPenerimaBerkas->layanan_ult_penerima()->exists()) {
+                return back()->with('error', 'Tujuan Penerima Berkas tidak dapat dihapus karena masih digunakan oleh data berkas ULT (nama penerima berkas).');
+            }
+
+            // Check related berkas non ULT
+            if ($tujuanPenerimaBerkas->penerimaanBerkasNonULT()->exists()) {
+                return back()->with('error', 'Tujuan Penerima Berkas tidak dapat dihapus karena masih digunakan oleh data berkas non ULT.');
+            }
+
+            $tujuanPenerimaBerkas->delete();
+
+            return back()->with('success', 'Tujuan Penerima Berkas berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            return back()->with('error', 'Tujuan Penerima Berkas tidak dapat dihapus karena masih memiliki data terkait.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Terjadi kesalahan saat menghapus Tujuan Penerima Berkas.');
+        }
     }
 }

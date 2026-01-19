@@ -258,7 +258,15 @@
                                     <div class="step-badge badge bg-success mb-2">
                                         <i class="ti ti-check"></i> Selesai
                                     </div>
-                                    <h6 class="fw-bold mb-2">Diterima dan Ditandatangani Oleh <br /> {{ $penerimaanBerkasULT->nama_penerima_berkas ?? '-' }}</h6>
+                                    <h6 class="fw-bold mb-2">Diterima dan Ditandatangani Oleh <br /> 
+                                        @if (!empty($penerimaanBerkasULT->nama_penerima_berkas->tujuan_penerima))
+                                            {{ $penerimaanBerkasULT->nama_penerima_berkas->tujuan_penerima }}
+                                        @elseif ($penerimaanBerkasULT->namapenerimaid)
+                                            {{ $penerimaanBerkasULT->namapenerimaid }}
+                                        @else
+                                            -
+                                        @endif
+                                    </h6>
                                     @if($penerimaanBerkasULT->tanggal_diterima_pegawai)
                                         <small class="text-muted d-block">
                                             <i class="ti ti-calendar me-1"></i>
@@ -555,7 +563,15 @@
                     <tr>
                         <td class="fw-bold" style="width: 300px;">Nama Penerima Berkas</td>
                         <td style="width: 10px;">:</td>
-                        <td>{{ $penerimaanBerkasULT->nama_penerima_berkas ?? '-' }}</td>
+                        <td>
+                            @if (!empty($penerimaanBerkasULT->nama_penerima_berkas->tujuan_penerima))
+                                {{ $penerimaanBerkasULT->nama_penerima_berkas->tujuan_penerima }}
+                            @elseif ($penerimaanBerkasULT->namapenerimaid)
+                                {{ $penerimaanBerkasULT->namapenerimaid }}
+                            @else
+                                -
+                            @endif
+                        </td>
                     </tr>
                     <tr>
                         <td class="fw-bold" style="width: 300px;">Jumlah Berkas</td>

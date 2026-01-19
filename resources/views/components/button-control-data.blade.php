@@ -45,7 +45,7 @@
                 <x-button 
                     type="button" 
                     class="btn-secondary" 
-                    onclick="showSignatureModal({{ $itemId }}, '{{ $item->nama_penerima_berkas ?? '' }}', '{{ $item->tanda_tangan_pegawai ?? '' }}')"
+                    onclick="showSignatureModal({{ $itemId }}, '{{ $item->namapenerimaid ?? '' }}', '{{ $item->tanda_tangan_pegawai ?? '' }}')"
                     data-bs-toggle="tooltip"
                     data-bs-placement="top"
                     title="Tanda Tangan Pegawai"
@@ -121,7 +121,7 @@
         
         // Special logic for surat-ult role: hide edit button if nama_berkas is already filled
         $isSuratUlt = auth()->user()->hasPermission('manage-penerimaan-berkas-ult') && auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult');
-        $shouldHideForSuratUlt = $isSuratUlt && !empty($item->nama_berkas) && !empty($item->nama_penerima_berkas) && !empty($item->tanda_tangan_pegawai);
+        $shouldHideForSuratUlt = $isSuratUlt && !empty($item->nama_berkas) && !empty($item->namapenerimaid) && !empty($item->tanda_tangan_pegawai);
         
         $showEditButton = $canEditBase && !$shouldHideForSuratUlt;
     @endphp

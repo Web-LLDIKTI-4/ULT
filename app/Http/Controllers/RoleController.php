@@ -72,20 +72,20 @@ class RoleController extends Controller
             // Save permission accesses (now with roleid for role-specific access)
             // Loop through all selected permissions
             foreach ($request->permissions as $permissionId) {
-                $accesses = $request->input('permission_accesses.' . $permissionId, []);
-                
+                $accesses = $request->input('permission_accesses.'.$permissionId, []);
+
                 \App\Models\PermissionAccess::updateOrCreate(
                     [
                         'roleid' => $role->id,
-                        'permissionsid' => $permissionId
+                        'permissionsid' => $permissionId,
                     ],
                     [
-                        'can_create' => !empty($accesses['can_create']),
-                        'can_show' => !empty($accesses['can_show']),
-                        'can_update' => !empty($accesses['can_update']),
-                        'can_delete' => !empty($accesses['can_delete']),
-                        'can_update_status_penerimaan_berkas' => !empty($accesses['can_update_status_penerimaan_berkas']),
-                        'can_sign_pegawai' => !empty($accesses['can_sign_pegawai']),
+                        'can_create' => ! empty($accesses['can_create']),
+                        'can_show' => ! empty($accesses['can_show']),
+                        'can_update' => ! empty($accesses['can_update']),
+                        'can_delete' => ! empty($accesses['can_delete']),
+                        'can_update_status_penerimaan_berkas' => ! empty($accesses['can_update_status_penerimaan_berkas']),
+                        'can_sign_pegawai' => ! empty($accesses['can_sign_pegawai']),
                     ]
                 );
             }
@@ -96,10 +96,12 @@ class RoleController extends Controller
                 ->delete();
 
             \DB::commit();
+
             return redirect()->route('roles.index')->with('success', 'Role berhasil ditambahkan.');
         } catch (\Exception $e) {
             \DB::rollBack();
-            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+
+            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: '.$e->getMessage());
         }
     }
 
@@ -109,7 +111,7 @@ class RoleController extends Controller
     public function show(string $id)
     {
         $role = \App\Models\Role::with('permissions')->findOrFail($id);
-        
+
         // Get permission accesses for this role
         $permissionAccesses = \App\Models\PermissionAccess::where('roleid', $role->id)
             ->with('permission')
@@ -145,7 +147,7 @@ class RoleController extends Controller
             'permission_accesses.*.can_update' => 'nullable|boolean',
             'permission_accesses.*.can_delete' => 'nullable|boolean',
             'permission_accesses.*.can_update_status_penerimaan_berkas' => 'nullable|boolean',
-            'permission_accesses.*.can_sign_pegawai' => 'nullable|boolean',         
+            'permission_accesses.*.can_sign_pegawai' => 'nullable|boolean',
         ], [
             'jenis_role.required' => 'Jenis role harus diisi.',
             'jenis_role.unique' => 'Jenis role sudah ada.',
@@ -161,20 +163,20 @@ class RoleController extends Controller
             // Update permission accesses (now with roleid for role-specific access)
             // Loop through all selected permissions
             foreach ($request->permissions as $permissionId) {
-                $accesses = $request->input('permission_accesses.' . $permissionId, []);
-                
+                $accesses = $request->input('permission_accesses.'.$permissionId, []);
+
                 \App\Models\PermissionAccess::updateOrCreate(
                     [
                         'roleid' => $role->id,
-                        'permissionsid' => $permissionId
+                        'permissionsid' => $permissionId,
                     ],
                     [
-                        'can_create' => !empty($accesses['can_create']),
-                        'can_show' => !empty($accesses['can_show']),
-                        'can_update' => !empty($accesses['can_update']),
-                        'can_delete' => !empty($accesses['can_delete']),
-                        'can_update_status_penerimaan_berkas' => !empty($accesses['can_update_status_penerimaan_berkas']),
-                        'can_sign_pegawai' => !empty($accesses['can_sign_pegawai']),
+                        'can_create' => ! empty($accesses['can_create']),
+                        'can_show' => ! empty($accesses['can_show']),
+                        'can_update' => ! empty($accesses['can_update']),
+                        'can_delete' => ! empty($accesses['can_delete']),
+                        'can_update_status_penerimaan_berkas' => ! empty($accesses['can_update_status_penerimaan_berkas']),
+                        'can_sign_pegawai' => ! empty($accesses['can_sign_pegawai']),
                     ]
                 );
             }
@@ -185,10 +187,12 @@ class RoleController extends Controller
                 ->delete();
 
             \DB::commit();
+
             return redirect()->route('roles.index')->with('success', 'Role berhasil diperbarui.');
         } catch (\Exception $e) {
             \DB::rollBack();
-            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
+
+            return redirect()->back()->withInput()->with('error', 'Terjadi kesalahan: '.$e->getMessage());
         }
     }
 
@@ -197,15 +201,32 @@ class RoleController extends Controller
      */
     public function destroy(string $id)
     {
-        $role = \App\Models\Role::findOrFail($id);
+        try {
+            $role = \App\Models\Role::findOrFail($id);
 
-        if ($role->id == 1) {
-            return redirect()->route('roles.index')->with('error', 'Role Administrator tidak dapat dihapus.');
+            // Prevent deletion of Administrator role
+            if ($role->id == 1) {
+                return back()->with('error', 'Role Administrator tidak dapat dihapus.');
+            }
+
+            // Check related pengguna
+            if ($role->user()->exists()) {
+                return back()->with('error', 'Role tidak dapat dihapus karena masih digunakan oleh data pengguna.');
+            }
+
+            // Detach permissions before deleting
+            $role->permissions()->detach();
+            
+            // Delete permission accesses
+            \App\Models\PermissionAccess::where('roleid', $role->id)->delete();
+            
+            $role->delete();
+
+            return back()->with('success', 'Role berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            return back()->with('error', 'Role tidak dapat dihapus karena masih memiliki data terkait.');
+        } catch (\Exception $e) {
+            return back()->with('error', 'Terjadi kesalahan saat menghapus Role.');
         }
-
-        $role->delete();
-        $role->permissions()->detach();
-
-        return redirect()->route('roles.index')->with('success', 'Role berhasil dihapus.');
     }
 }

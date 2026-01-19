@@ -99,9 +99,20 @@ class PJKegiatanController extends Controller
      */
     public function destroy(string $id)
     {
-        $pj_kegiatan = \App\Models\PJKegiatan::findOrFail($id);
-        $pj_kegiatan->delete();
+        try {
+            $pj_kegiatan = \App\Models\PJKegiatan::findOrFail($id);
 
-        return back()->with('success', 'Penanggung jawab kegiatan berhasil dihapus.');
+            // Check related jadwal kegiatan
+            if ($pj_kegiatan->jadwal_kegiatan()->exists()) {
+                return redirect()->route('penanggung-jawab-kegiatan.index')->with('error', 'Penanggung Jawab Kegiatan tidak dapat dihapus karena masih digunakan oleh data jadwal kegiatan.');
+            }
+
+            $pj_kegiatan->delete();
+            return redirect()->route('penanggung-jawab-kegiatan.index')->with('success', 'Penanggung Jawab Kegiatan berhasil dihapus.');
+        } catch (\Illuminate\Database\QueryException $e) {
+            return redirect()->route('penanggung-jawab-kegiatan.index')->with('error', 'Penanggung Jawab Kegiatan tidak dapat dihapus karena masih memiliki data terkait.');
+        } catch (\Exception $e) {
+            return redirect()->route('penanggung-jawab-kegiatan.index')->with('error', 'Terjadi kesalahan saat menghapus Penanggung Jawab Kegiatan.');
+        }
     }  
 }
