@@ -86,6 +86,15 @@ class AuthController extends Controller
                             session(['captcha_fallback' => true]);
                         }
 
+                        \App\Models\LogPengguna::create([
+                            'userid' => null,
+                            'aktivitas' => 'Recaptcha Error',
+                            'ip_address' => $request->ip(),
+                            'lokasi' => get_location_from_ip($request->ip()),
+                            'user_agent' => $request->userAgent(),
+                            'keterangan' => 'Gagal masuk saat verifikasi reCAPTCHA: '.$e->getMessage(),
+                        ]);
+
                         return back()->with('error', 'Verifikasi CAPTCHA gagal.')->withInput($backInput);
                     }
                     $data = $resp->json();
@@ -133,16 +142,35 @@ class AuthController extends Controller
                             }
                         }
 
+                        \App\Models\LogPengguna::create([
+                            'userid' => null,
+                            'aktivitas' => 'Recaptcha Error',
+                            'ip_address' => $request->ip(),
+                            'lokasi' => get_location_from_ip($request->ip()),
+                            'user_agent' => $request->userAgent(),
+                            'keterangan' => 'Gagal masuk saat verifikasi reCAPTCHA: '.$e->getMessage(),
+                        ]);
+
                         return back()->with('error', $errorMsg)->withInput($backInput);
                     }
                 } catch (\Throwable $e) {
                     if ($debug) {
                         Log::error('reCAPTCHA exception', ['message' => $e->getMessage()]);
                     }
+
                     session(['recaptcha_fail_count' => session('recaptcha_fail_count', 0) + 1]);
                     if (session('recaptcha_fail_count') >= 2) {
                         session(['captcha_fallback' => true]);
                     }
+
+                    \App\Models\LogPengguna::create([
+                        'userid' => null,
+                        'aktivitas' => 'Recaptcha Error',
+                        'ip_address' => $request->ip(),
+                        'lokasi' => get_location_from_ip($request->ip()),
+                        'user_agent' => $request->userAgent(),
+                        'keterangan' => 'Gagal masuk saat verifikasi reCAPTCHA: '.$e->getMessage(),
+                    ]);
 
                     return back()->with('error', 'Gagal memverifikasi CAPTCHA.')->withInput($backInput);
                 }
@@ -157,14 +185,26 @@ class AuthController extends Controller
         // }
 
         // Proses autentikasi
-        if (Auth::attempt($request->only('username', 'password'))) {
+        $remember = $request->filled('remember'); // Cek apakah checkbox "Ingat Saya" dicentang
+
+        if (Auth::attempt($request->only('username', 'password'), $remember)) {
             $request->session()->regenerate();
+
             // reset counters on success
             session()->forget(['recaptcha_fail_count', 'captcha_fallback']);
             $user = Auth::user();
 
             // Jika user memiliki role
             if ($user->roles && $user->roleid) {
+                \App\Models\LogPengguna::create([
+                    'userid' => $user->id,
+                    'aktivitas' => 'Berhasil Masuk',
+                    'ip_address' => $request->ip(),
+                    'lokasi' => get_location_from_ip($request->ip()),
+                    'user_agent' => $request->userAgent(),
+                    'keterangan' => 'Berhasil masuk ke dashboard.',
+                ]);
+
                 return redirect()->route('dashboard.index');
                 // switch ($user->roleid) {
                 //     case 1: // SUPERADMIN
@@ -184,10 +224,28 @@ class AuthController extends Controller
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
+            \App\Models\LogPengguna::create([
+                'userid' => null,
+                'aktivitas' => 'Gagal Masuk',
+                'ip_address' => $request->ip(),
+                'lokasi' => get_location_from_ip($request->ip()),
+                'user_agent' => $request->userAgent(),
+                'keterangan' => 'Gagal masuk ke dashboard karena tidak memiliki akses role.',
+            ]);
+
             return back()->with('error', 'Anda tidak memiliki akses ke dashboard.');
         }
 
         // jika login gagal
+        \App\Models\LogPengguna::create([
+            'userid' => null,
+            'aktivitas' => 'Gagal Masuk',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Gagal masuk ke dashboard, Email atau Password salah.',
+        ]);
+
         return back()->with('error', 'Email atau Password salah. Cek kembali Email dan Password Anda.');
     }
 
@@ -196,6 +254,15 @@ class AuthController extends Controller
      */
     public function logout(Request $request): RedirectResponse
     {
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Keluar',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Berhasil keluar dari sistem.',
+        ]);
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

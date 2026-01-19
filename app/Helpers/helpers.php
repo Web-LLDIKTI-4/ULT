@@ -108,3 +108,47 @@ if (! function_exists('signature')) {
         return $result;
     }
 }
+
+if (! function_exists('get_location_from_ip')) {
+    /**
+     * Get location information from IP address using ip-api.com (free, no API key needed)
+     * Returns string like: "Jakarta, Indonesia" or "-" if failed
+     */
+    function get_location_from_ip($ip)
+    {
+        // For testing in development, use a real IP (uncomment to test)
+        // $ip = '8.8.8.8'; // Google DNS - will show Mountain View, California, United States
+        
+        // Skip for localhost/private IPs
+        if (in_array($ip, ['127.0.0.1', '::1', 'localhost']) || empty($ip)) {
+            return 'Localhost';
+        }
+
+        try {
+            // Use ip-api.com free service (limit: 45 requests per minute)
+            $response = \Illuminate\Support\Facades\Http::timeout(3)->get("http://ip-api.com/json/{$ip}");
+            
+            if ($response->successful()) {
+                $data = $response->json();
+                
+                if ($data['status'] === 'success') {
+                    $city = $data['city'] ?? '';
+                    $region = $data['regionName'] ?? '';
+                    $country = $data['country'] ?? '';
+                    
+                    // Format: City, Region, Country or City, Country
+                    $location = [];
+                    if ($city) $location[] = $city;
+                    if ($region && $region !== $city) $location[] = $region;
+                    if ($country) $location[] = $country;
+                    
+                    return !empty($location) ? implode(', ', $location) : '-';
+                }
+            }
+        } catch (\Exception $e) {
+            // Silent fail, return dash
+        }
+        
+        return '-';
+    }
+}

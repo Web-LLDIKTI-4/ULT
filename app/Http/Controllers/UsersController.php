@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Auth;
 
 class UsersController extends Controller
 {
@@ -108,6 +109,15 @@ class UsersController extends Controller
             'status_account' => null,
         ]);
 
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Berhasil menambahkan pengguna baru.',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Berhasil menambahkan pengguna baru: '.$user->name,
+        ]);
+
         return redirect()->route('users.index')->with('success', 'User berhasil ditambahkan.');
     }
 
@@ -209,6 +219,15 @@ class UsersController extends Controller
 
         $user->update($updateData);
 
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Berhasil memperbarui pengguna.',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Berhasil memperbarui pengguna: '.$user->name,
+        ]);
+
         return redirect()->route('users.index')->with('success', 'User berhasil diperbarui.');
     }
 
@@ -220,6 +239,15 @@ class UsersController extends Controller
         $user = \App\Models\User::findOrFail($id);
         $user->status_account = $request->status;
         $user->save();
+
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Berhasil memperbarui status pengguna.',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Berhasil memperbarui status pengguna: '.$user->name.' menjadi '.$request->status,
+        ]);
 
         return back()->with('success', 'Status akun berhasil diperbarui.');
     }
@@ -240,6 +268,15 @@ class UsersController extends Controller
         }
 
         $user->delete();
+
+        \App\Models\LogPengguna::create([
+            'userid' => Auth::id(),
+            'aktivitas' => 'Berhasil menghapus pengguna.',
+            'ip_address' => $request->ip(),
+            'lokasi' => get_location_from_ip($request->ip()),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => 'Berhasil menghapus pengguna: '.$user->name,
+        ]);
 
         return back()->with('success', 'User berhasil dihapus.');
     }

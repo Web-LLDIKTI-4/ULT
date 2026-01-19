@@ -112,4 +112,17 @@ return [
 
     'password_timeout' => env('AUTH_PASSWORD_TIMEOUT', 10800),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Remember Me Token Lifetime
+    |--------------------------------------------------------------------------
+    |
+    | Here you may specify the number of minutes that you wish the "remember me"
+    | token to remain valid. This defaults to 1440 minutes (1 day).
+    | You can adjust this value as needed.
+    |
+    */
+
+    'remember_token_lifetime' => env('AUTH_REMEMBER_TOKEN_LIFETIME', 1440), // 1440 menit = 1 hari
+
 ];

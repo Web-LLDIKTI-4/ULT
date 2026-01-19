@@ -41,6 +41,7 @@ class PermissionsSeeder extends Seeder
             ['permission_name' => 'Manajemen Nama Penerima Berkas', 'group_name' => 'manage-nama-penerima-berkas'],
             ['permission_name' => 'Manajemen Tujuan Penerima Berkas', 'group_name' => 'manage-tujuan-penerima-berkas'],
             ['permission_name' => 'Manajemen History Hapus Layanan', 'group_name' => 'manage-history-hapus-layanan'],
+            ['permission_name' => 'Manajemen Log Pengguna', 'group_name' => 'manage-log-pengguna'],
         ];
 
         foreach ($permissions as $permission) {

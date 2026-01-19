@@ -293,6 +293,13 @@ return [
         'icon' => 'ti ti-recycle',
         'permission' => 'manage-history-hapus-layanan', // optional
     ],
+    [
+        'type' => 'section',
+        'title' => 'Aktivitas Pengguna',
+        'route' => 'log-pengguna.index',
+        'icon' => 'ti ti-user-cog',
+        'permission' => 'manage-log-pengguna', // optional
+    ],
     // [
     //     'section' => 'Panduan Pengguna',
     //     'permission' => ['manage-panduan'], // optional

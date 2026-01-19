@@ -456,6 +456,13 @@ Route::middleware('auth')->group(function () {
         Route::get('history-hapus-layanan/{id}/show', [\App\Http\Controllers\HistoryHapusLayananController::class, 'show'])->name('history-hapus-layanan.show');
         Route::delete('history-hapus-layanan/{id}/delete', [\App\Http\Controllers\HistoryHapusLayananController::class, 'destroy'])->name('history-hapus-layanan.destroy');
     });
+
+    // Manajemen Log Pengguna
+    Route::middleware('permissions:manage-log-pengguna')->group(function () {
+        Route::get('log-pengguna', [\App\Http\Controllers\LogPenggunaController::class, 'index'])->name('log-pengguna.index');
+        Route::get('log-pengguna/get-data', [\App\Http\Controllers\LogPenggunaController::class, 'getData'])->name('log-pengguna.getData');
+        Route::get('log-pengguna/{id}/show', [\App\Http\Controllers\LogPenggunaController::class, 'show'])->name('log-pengguna.show');
+    });
 });
 
 // Route untuk me-reload captcha (Mews\Captcha)

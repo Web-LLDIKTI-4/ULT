@@ -80,10 +80,36 @@ class ProfileController extends Controller
             }
         }
 
-        $user->name = $request->name;
-        $user->email = $request->email;
-        $user->username = $request->username;
-        $user->phone = $request->phone;
+        // Simpan data original untuk tracking perubahan
+        $changes = [];
+        $originalData = [
+            'name' => $user->name,
+            'email' => $user->email,
+            'username' => $user->username,
+            'phone' => $user->phone,
+            'foto' => $user->foto,
+        ];
+
+        // Update data dan catat perubahan
+        if ($user->name !== $request->name) {
+            $changes[] = "Mengubah Nama dari '{$user->name}' menjadi '{$request->name}'";
+            $user->name = $request->name;
+        }
+
+        if ($user->email !== $request->email) {
+            $changes[] = "Mengubah Email dari '{$user->email}' menjadi '{$request->email}'";
+            $user->email = $request->email;
+        }
+
+        if ($user->username !== $request->username) {
+            $changes[] = "Mengubah Username dari '{$user->username}' menjadi '{$request->username}'";
+            $user->username = $request->username;
+        }
+
+        if ($user->phone !== $request->phone) {
+            $changes[] = "Mengubah No. Telepon dari '{$user->phone}' menjadi '{$request->phone}'";
+            $user->phone = $request->phone;
+        }
 
         // Upload dan hapus foto lama jika ada
         if ($request->hasFile('foto')) {
@@ -97,9 +123,27 @@ class ProfileController extends Controller
             $fileName = time().'_'.$foto->getClientOriginalName();
             $foto->storeAs('foto_profiles', $fileName, 'public');
             $user->foto = $fileName; // Simpan hanya nama file
+            
+            $changes[] = $originalData['foto'] 
+                ? "Mengganti foto profil dari '{$originalData['foto']}' menjadi '{$fileName}'"
+                : "Mengunggah foto profil baru: '{$fileName}'";
         }
 
         $user->save();
+
+        // Catat log hanya jika ada perubahan
+        if (!empty($changes)) {
+            $keterangan = "Memperbarui profil pengguna:\n" . implode("\n", $changes);
+            
+            \App\Models\LogPengguna::create([
+                'userid' => \Illuminate\Support\Facades\Auth::id(),
+                'aktivitas' => 'Memperbarui Profil',
+                'ip_address' => $request->ip(),
+                'lokasi' => get_location_from_ip($request->ip()),
+                'user_agent' => $request->userAgent(),
+                'keterangan' => $keterangan,
+            ]);
+        }
 
         return redirect()->route('profile.index')->with('success', 'Profil berhasil diperbarui.');
     }
