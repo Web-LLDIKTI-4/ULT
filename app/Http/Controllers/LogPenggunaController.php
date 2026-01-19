@@ -17,12 +17,21 @@ class LogPenggunaController extends Controller
      */
     public function getData()
     {
-        $query = LogPengguna::with('user')->orderByDesc('created_at');
+        $query = LogPengguna::with('user')->select('log_pengguna.*')->orderByDesc('log_pengguna.created_at');
 
         return DataTables::eloquent($query)
             ->addIndexColumn()
             ->editColumn('nama_pengguna', function ($row) {
                 return $row->user->name ?? 'Anonymous';
+            })
+            ->filterColumn('nama_pengguna', function ($query, $keyword) {
+                $query->whereHas('user', function ($q) use ($keyword) {
+                    $q->where('name', 'like', "%{$keyword}%");
+                });
+            })
+            ->orderColumn('nama_pengguna', function ($query, $order) {
+                $query->leftJoin('users', 'log_pengguna.userid', '=', 'users.id')
+                      ->orderBy('users.name', $order);
             })
             ->editColumn('aktivitas', function ($row) {
                 return $row->aktivitas ?? '-';

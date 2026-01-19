@@ -20,7 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permissions' => PermissionsMiddleware::class,
             'remember.lifetime' => SetRememberMeCookieLifetime::class,
         ]);
-        
+
         // Add to web middleware group
         $middleware->web(append: [
             SetRememberMeCookieLifetime::class,

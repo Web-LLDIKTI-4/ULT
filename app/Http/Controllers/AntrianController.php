@@ -47,9 +47,6 @@ class AntrianController extends Controller
             }
         }
 
-        // Order by created_at descending (newest first) by default
-        $query->orderByDesc('created_at');
-
         return DataTables::eloquent($queues)
             ->addIndexColumn()
             ->editColumn('number', function ($row) {
