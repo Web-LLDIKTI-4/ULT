@@ -1,4 +1,4 @@
-<link rel="stylesheet" href="{{ asset('/css/datatable.css') }}">
+<link rel="stylesheet" href={{ asset('/css/datatable.css') }} />
 
 @props([
     // Basic Configuration
@@ -343,12 +343,21 @@ $(function() {
                 if (isset($column['searchable']) && $column['searchable'] === false) {
                     $colDef[] = '"searchable": false';
                 }
-                if (isset($column['className'])) {
+                
+                // Auto-set className to 'text-center' if column name is 'DT_RowIndex' and className not already set
+                if (isset($column['name']) && $column['name'] === 'DT_RowIndex' && !isset($column['className'])) {
+                    $colDef[] = '"className": "text-center"';
+                } elseif (isset($column['className'])) {
                     $colDef[] = '"className": "' . $column['className'] . '"';
                 }
-                if (isset($column['width'])) {
+                
+                // Auto-set width to 5% if column name is 'action' or 'DT_RowIndex' and width not already set
+                if (isset($column['name']) && (strtolower($column['name']) === 'action' || $column['name'] === 'DT_RowIndex') && !isset($column['width'])) {
+                    $colDef[] = '"width": "5%"';
+                } elseif (isset($column['width'])) {
                     $colDef[] = '"width": "' . $column['width'] . '"';
                 }
+                
                 if (isset($column['priority'])) {
                     $colDef[] = '"responsivePriority": ' . (int)$column['priority'];
                 }

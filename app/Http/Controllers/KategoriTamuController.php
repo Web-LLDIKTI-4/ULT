@@ -11,8 +11,28 @@ class KategoriTamuController extends Controller
      */
     public function index()
     {
-        $kategori_tamu = \App\Models\KategoriTamu::orderBy('nama_kategori')->get();
-        return view('kategori-tamu.index', compact('kategori_tamu'));
+        return view('kategori-tamu.index');
+    }
+
+    /**
+     * Get data for DataTables
+     */
+    public function getData()
+    {
+        $query = \App\Models\KategoriTamu::query()->orderBy('nama_kategori');
+
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('action', function ($item) {
+                return view('components.button-control-data', [
+                    'item' => $item,
+                    'prefixRoute' => 'kategori-tamu',
+                    'accessName' => 'manage-kategori-tamu',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     /**

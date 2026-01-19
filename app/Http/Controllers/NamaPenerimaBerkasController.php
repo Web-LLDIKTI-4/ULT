@@ -8,8 +8,28 @@ class NamaPenerimaBerkasController extends Controller
 {
     public function index()
     {
-        $namaPenerimaBerkas = \App\Models\NamaPenerimaBerkas::orderBy('nama_penerima')->get();
-        return view('nama-penerima-berkas.index', compact('namaPenerimaBerkas'));
+        return view('nama-penerima-berkas.index');
+    }
+
+    /**
+     * Get data for DataTables
+     */
+    public function getData()
+    {
+        $query = \App\Models\NamaPenerimaBerkas::query()->orderBy('nama_penerima');
+
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('action', function ($item) {
+                return view('components.button-control-data', [
+                    'item' => $item,
+                    'prefixRoute' => 'nama-penerima-berkas',
+                    'accessName' => 'manage-nama-penerima-berkas',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     public function create()

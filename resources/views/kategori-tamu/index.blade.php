@@ -11,50 +11,44 @@
         />
 
         {{-- Datatable --}}
+        @php
+            $columns = [
+                ['data' => 'DT_RowIndex', 'name' => 'DT_RowIndex', 'title' => 'No', 'orderable' => false, 'searchable' => false, 'width' => '5%'],
+                ['data' => 'nama_kategori', 'name' => 'nama_kategori', 'title' => 'Nama Kategori'],
+                ['data' => 'action', 'name' => 'action', 'title' => 'Aksi', 'orderable' => false, 'searchable' => false],
+            ];
+        @endphp
+
         <x-datatable 
             id="tableKategoriTamu"
-            :data="$kategori_tamu"
+            :columns="$columns" 
+            :ajax="route('kategori-tamu.getData')" 
+            :server-side="true"
             :custom-search="true"
             :custom-length="true"
             :length-options="[5, 10, 25, 50, 100]"
-            paging="true"
+            :paging="true"
             themeColor="{{ $setting->theme_color }}"
-            :columns="[
-                ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Kategori', 'priority' => 1],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
-                ['title' => '', 'style' => 'width: 30px;', 'orderable' => false, 'searchable' => false],
-            ]"
+            :columns="$columns"
             :ordering="true"
             :responsive="true"
-        >
-            <x-slot:body>
-                @foreach ($kategori_tamu as $item)
-                    <tr>
-                        <td class="text-center">{{ $loop->iteration }}</td>
-                        <td>{{ $item->nama_kategori }}</td>
-                        <td>
-                            <x-button-control-data 
-                                :item="$item"
-                                prefixRoute="kategori-tamu"
-                                modalDeleteTarget="#modalDataDelete{{ $item->id }}"
-                                accessName="manage-kategori-tamu"
-                            />
-                        </td>
-                        <td></td> {{-- Empty cell for responsive control --}}
-                    </tr>
-                @endforeach
-            </x-slot:body>
-        </x-datatable>
+        />
     </div>
 
-    {{-- Modal Array --}}
-    @foreach ($kategori_tamu as $item)
-        <x-modal 
-            id="modalDataDelete{{ $item->id }}" 
-            action="{{ route('kategori-tamu.destroy', $item->id) }}" 
-            :isDelete="true"
-            method="DELETE"
-        />
-    @endforeach
+    {{-- Single Modal --}}
+    <x-modal 
+        id="modalDataDelete" 
+        action="" 
+        :isDelete="true"
+        method="DELETE"
+    />
+
+    <script>
+        function showDeleteModal(id) {
+            const modal = $('#modalDataDelete');
+            const form = modal.find('form');
+            form.attr('action', '/kategori-tamu/' + id + '/delete');
+            modal.modal('show');
+        }
+    </script>
 </x-app>

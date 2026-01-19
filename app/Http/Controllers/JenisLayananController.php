@@ -8,9 +8,28 @@ class JenisLayananController extends Controller
 {
     public function index()
     {
-        $jenis_layanan = \App\Models\JenisLayanan::orderBy('nama_layanan')->get();
+        return view('jenis-layanan.index');
+    }
 
-        return view('jenis-layanan.index', compact('jenis_layanan'));
+    /**
+     * Get data for DataTables
+     */
+    public function getData()
+    {
+        $query = \App\Models\JenisLayanan::query()->orderBy('nama_layanan');
+
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('action', function ($item) {
+                return view('components.button-control-data', [
+                    'item' => $item,
+                    'prefixRoute' => 'jenis-layanan',
+                    'accessName' => 'manage-jenis-layanan',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     /**

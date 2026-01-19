@@ -8,8 +8,28 @@ class PJKegiatanController extends Controller
 {
     public function index()
     {
-        $pj_kegiatan = \App\Models\PJKegiatan::orderBy('nama_pj')->get();
-        return view('pj-kegiatan.index', compact('pj_kegiatan'));
+        return view('pj-kegiatan.index');
+    }
+
+    /**
+     * Get data for DataTables
+     */
+    public function getData()
+    {
+        $query = \App\Models\PJKegiatan::query()->orderBy('nama_pj');
+
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('action', function ($item) {
+                return view('components.button-control-data', [
+                    'item' => $item,
+                    'prefixRoute' => 'penanggung-jawab-kegiatan',
+                    'accessName' => 'manage-penanggung-jawab-kegiatan',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
      /**

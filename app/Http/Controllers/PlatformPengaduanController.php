@@ -7,8 +7,28 @@ use Illuminate\Http\Request;
 class PlatformPengaduanController extends Controller
 {
     public function index(Request $request) {
-        $platform_pengaduan = \App\Models\PlatformPengaduan::orderBy('nama_platform')->get();
-        return view('platform-pengaduan.index', compact('platform_pengaduan'));
+        return view('platform-pengaduan.index');
+    }
+
+    /**
+     * Get data for DataTables
+     */
+    public function getData()
+    {
+        $query = \App\Models\PlatformPengaduan::query()->orderBy('nama_platform');
+
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('action', function ($item) {
+                return view('components.button-control-data', [
+                    'item' => $item,
+                    'prefixRoute' => 'platform-pengaduan',
+                    'accessName' => 'manage-platform-pengaduan',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     public function create() {

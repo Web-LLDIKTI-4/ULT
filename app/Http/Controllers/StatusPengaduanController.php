@@ -8,8 +8,28 @@ class StatusPengaduanController extends Controller
 {
     public function index(Request $request)
     {
-        $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
-        return view('status-pengaduan.index', compact('status_pengaduan'));
+        return view('status-pengaduan.index');
+    }
+
+    /**
+     * Get data for DataTables
+     */
+    public function getData()
+    {
+        $query = \App\Models\StatusPengaduan::query()->orderBy('nama_status_pengaduan');
+
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('action', function ($item) {
+                return view('components.button-control-data', [
+                    'item' => $item,
+                    'prefixRoute' => 'status-pengaduan',
+                    'accessName' => 'manage-status-pengaduan',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     public function create()

@@ -4,12 +4,6 @@
     <x-alert />
 
     <div class="card p-3">
-        <x-header-button-data 
-            :create_route="'history-hapus-layanan.create'" 
-            table_id="tableHistory"
-            accessName="manage-history-hapus-layanan"
-        />
-        
         {{-- Datatables Server-Side dengan Yajra --}}
         @php
             $columns = [
@@ -59,7 +53,7 @@
     <script>
         // Define modal functions globally IMMEDIATELY
         window.showDeleteModal = function(id) {
-            const deleteUrl = '{{ url("history-hapus-layanan") }}/' + id;
+            const deleteUrl = '{{ url("history-hapus-layanan") }}/' + id + '/delete';
             $('#modalDataDelete form').attr('action', deleteUrl);
             $('#modalDataDelete').modal('show');
         };

@@ -11,8 +11,28 @@ class StatusTindakLanjutController extends Controller
      */
     public function index()
     {
-        $status_tindak_lanjut = \App\Models\StatusTindakLanjut::orderBy('nama_status_tindaklanjut')->get();
-        return view('status-tindaklanjut.index', compact('status_tindak_lanjut'));
+        return view('status-tindaklanjut.index');
+    }
+
+    /**
+     * Get data for DataTables
+     */
+    public function getData()
+    {
+        $query = \App\Models\StatusTindakLanjut::query()->orderBy('nama_status_tindaklanjut');
+
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('action', function ($item) {
+                return view('components.button-control-data', [
+                    'item' => $item,
+                    'prefixRoute' => 'status-tindaklanjut',
+                    'accessName' => 'manage-status-tindaklanjut',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     /**

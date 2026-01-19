@@ -8,9 +8,28 @@ class TujuanPenerimaBerkasController extends Controller
 {
     public function index()
     {
-        $tujuanPenerimaBerkas = \App\Models\TujuanPenerimaBerkas::orderBy('created_at', 'desc')->get();
+        return view('tujuan-penerima-berkas.index');
+    }
 
-        return view('tujuan-penerima-berkas.index', compact('tujuanPenerimaBerkas'));
+    /**
+     * Get data for DataTables
+     */
+    public function getData()
+    {
+        $query = \App\Models\TujuanPenerimaBerkas::query()->orderByDesc('created_at');
+
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('action', function ($item) {
+                return view('components.button-control-data', [
+                    'item' => $item,
+                    'prefixRoute' => 'tujuan-penerima-berkas',
+                    'accessName' => 'manage-tujuan-penerima-berkas',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     public function create()

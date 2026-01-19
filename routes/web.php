@@ -194,6 +194,7 @@ Route::middleware('auth')->group(function () {
     // Penanggung Jawab Kegiatan Management
     Route::middleware('permissions:manage-penanggung-jawab-kegiatan')->group(function () {
         Route::get('penanggung-jawab-kegiatan', [\App\Http\Controllers\PJKegiatanController::class, 'index'])->name('penanggung-jawab-kegiatan.index');
+        Route::get('penanggung-jawab-kegiatan/get-data', [\App\Http\Controllers\PJKegiatanController::class, 'getData'])->name('penanggung-jawab-kegiatan.getData');
         Route::get('penanggung-jawab-kegiatan/create', [\App\Http\Controllers\PJKegiatanController::class, 'create'])->name('penanggung-jawab-kegiatan.create');
         Route::post('penanggung-jawab-kegiatan/store', [\App\Http\Controllers\PJKegiatanController::class, 'store'])->name('penanggung-jawab-kegiatan.store');
         Route::get('penanggung-jawab-kegiatan/{id}/edit', [\App\Http\Controllers\PJKegiatanController::class, 'edit'])->name('penanggung-jawab-kegiatan.edit');
@@ -214,6 +215,7 @@ Route::middleware('auth')->group(function () {
     // Kategori Tamu Management
     Route::middleware('permissions:manage-kategori-tamu')->group(function () {
         Route::get('kategori-tamu', [\App\Http\Controllers\KategoriTamuController::class, 'index'])->name('kategori-tamu.index');
+        Route::get('kategori-tamu/get-data', [\App\Http\Controllers\KategoriTamuController::class, 'getData'])->name('kategori-tamu.getData');
         Route::get('kategori-tamu/create', [\App\Http\Controllers\KategoriTamuController::class, 'create'])->name('kategori-tamu.create');
         Route::post('kategori-tamu/store', [\App\Http\Controllers\KategoriTamuController::class, 'store'])->name('kategori-tamu.store');
         Route::get('kategori-tamu/{id}/edit', [\App\Http\Controllers\KategoriTamuController::class, 'edit'])->name('kategori-tamu.edit');
@@ -235,6 +237,7 @@ Route::middleware('auth')->group(function () {
     // Platform Pengaduan Management
     Route::middleware('permissions:manage-platform-pengaduan')->group(function () {
         Route::get('platform-pengaduan', [\App\Http\Controllers\PlatformPengaduanController::class, 'index'])->name('platform-pengaduan.index');
+        Route::get('platform-pengaduan/get-data', [\App\Http\Controllers\PlatformPengaduanController::class, 'getData'])->name('platform-pengaduan.getData');
         Route::get('platform-pengaduan/create', [\App\Http\Controllers\PlatformPengaduanController::class, 'create'])->name('platform-pengaduan.create');
         Route::post('platform-pengaduan/store', [\App\Http\Controllers\PlatformPengaduanController::class, 'store'])->name('platform-pengaduan.store');
         Route::get('platform-pengaduan/{id}/edit', [\App\Http\Controllers\PlatformPengaduanController::class, 'edit'])->name('platform-pengaduan.edit');
@@ -245,6 +248,7 @@ Route::middleware('auth')->group(function () {
     // Klasifikasi Layanan Management
     Route::middleware('permissions:manage-klasifikasi-layanan')->group(function () {
         Route::get('klasifikasi-layanan', [\App\Http\Controllers\KlasifikasiLayananController::class, 'index'])->name('klasifikasi-layanan.index');
+        Route::get('klasifikasi-layanan/get-data', [\App\Http\Controllers\KlasifikasiLayananController::class, 'getData'])->name('klasifikasi-layanan.getData');
         Route::get('klasifikasi-layanan/create', [\App\Http\Controllers\KlasifikasiLayananController::class, 'create'])->name('klasifikasi-layanan.create');
         Route::post('klasifikasi-layanan/store', [\App\Http\Controllers\KlasifikasiLayananController::class, 'store'])->name('klasifikasi-layanan.store');
         Route::get('klasifikasi-layanan/{id}/edit', [\App\Http\Controllers\KlasifikasiLayananController::class, 'edit'])->name('klasifikasi-layanan.edit');
@@ -255,6 +259,7 @@ Route::middleware('auth')->group(function () {
     // Jenis Layanan Management
     Route::middleware('permissions:manage-jenis-layanan')->group(function () {
         Route::get('jenis-layanan', [\App\Http\Controllers\JenisLayananController::class, 'index'])->name('jenis-layanan.index');
+        Route::get('jenis-layanan/get-data', [\App\Http\Controllers\JenisLayananController::class, 'getData'])->name('jenis-layanan.getData');
         Route::get('jenis-layanan/create', [\App\Http\Controllers\JenisLayananController::class, 'create'])->name('jenis-layanan.create');
         Route::post('jenis-layanan/store', [\App\Http\Controllers\JenisLayananController::class, 'store'])->name('jenis-layanan.store');
         Route::get('jenis-layanan/{id}/edit', [\App\Http\Controllers\JenisLayananController::class, 'edit'])->name('jenis-layanan.edit');
@@ -265,6 +270,7 @@ Route::middleware('auth')->group(function () {
     // Status Tindak Lanjut Management
     Route::middleware('permissions:manage-status-tindaklanjut')->group(function () {
         Route::get('status-tindaklanjut', [\App\Http\Controllers\StatusTindakLanjutController::class, 'index'])->name('status-tindaklanjut.index');
+        Route::get('status-tindaklanjut/get-data', [\App\Http\Controllers\StatusTindakLanjutController::class, 'getData'])->name('status-tindaklanjut.getData');
         Route::get('status-tindaklanjut/create', [\App\Http\Controllers\StatusTindakLanjutController::class, 'create'])->name('status-tindaklanjut.create');
         Route::post('status-tindaklanjut/store', [\App\Http\Controllers\StatusTindakLanjutController::class, 'store'])->name('status-tindaklanjut.store');
         Route::get('status-tindaklanjut/{id}/edit', [\App\Http\Controllers\StatusTindakLanjutController::class, 'edit'])->name('status-tindaklanjut.edit');
@@ -277,6 +283,7 @@ Route::middleware('auth')->group(function () {
     // Status Pengaduan Management
     Route::middleware('permissions:manage-status-pengaduan')->group(function () {
         Route::get('status-pengaduan', [\App\Http\Controllers\StatusPengaduanController::class, 'index'])->name('status-pengaduan.index');
+        Route::get('status-pengaduan/get-data', [\App\Http\Controllers\StatusPengaduanController::class, 'getData'])->name('status-pengaduan.getData');
         Route::get('status-pengaduan/create', [\App\Http\Controllers\StatusPengaduanController::class, 'create'])->name('status-pengaduan.create');
         Route::post('status-pengaduan/store', [\App\Http\Controllers\StatusPengaduanController::class, 'store'])->name('status-pengaduan.store');
         Route::get('status-pengaduan/{id}/edit', [\App\Http\Controllers\StatusPengaduanController::class, 'edit'])->name('status-pengaduan.edit');
@@ -289,6 +296,7 @@ Route::middleware('auth')->group(function () {
     // Tim Kerja Management
     Route::middleware('permissions:manage-tim-kerja')->group(function () {
         Route::get('tim-kerja', [\App\Http\Controllers\TimKerjaController::class, 'index'])->name('tim-kerja.index');
+        Route::get('tim-kerja/get-data', [\App\Http\Controllers\TimKerjaController::class, 'getData'])->name('tim-kerja.getData');
         Route::get('tim-kerja/create', [\App\Http\Controllers\TimKerjaController::class, 'create'])->name('tim-kerja.create');
         Route::post('tim-kerja/store', [\App\Http\Controllers\TimKerjaController::class, 'store'])->name('tim-kerja.store');
         Route::get('tim-kerja/{id}/edit', [\App\Http\Controllers\TimKerjaController::class, 'edit'])->name('tim-kerja.edit');
@@ -422,6 +430,7 @@ Route::middleware('auth')->group(function () {
     // Nama Penerima Berkas Management
     Route::middleware('permissions:manage-nama-penerima-berkas')->group(function () {
         Route::get('nama-penerima-berkas', [\App\Http\Controllers\NamaPenerimaBerkasController::class, 'index'])->name('nama-penerima-berkas.index');
+        Route::get('nama-penerima-berkas/get-data', [\App\Http\Controllers\NamaPenerimaBerkasController::class, 'getData'])->name('nama-penerima-berkas.getData');
         Route::get('nama-penerima-berkas/create', [\App\Http\Controllers\NamaPenerimaBerkasController::class, 'create'])->name('nama-penerima-berkas.create');
         Route::post('nama-penerima-berkas/store', [\App\Http\Controllers\NamaPenerimaBerkasController::class, 'store'])->name('nama-penerima-berkas.store');
         Route::get('nama-penerima-berkas/{id}/edit', [\App\Http\Controllers\NamaPenerimaBerkasController::class, 'edit'])->name('nama-penerima-berkas.edit');
@@ -432,6 +441,7 @@ Route::middleware('auth')->group(function () {
     // Tujuan Penerima Berkas Management
     Route::middleware('permissions:manage-tujuan-penerima-berkas')->group(function () {
         Route::get('tujuan-penerima-berkas', [\App\Http\Controllers\TujuanPenerimaBerkasController::class, 'index'])->name('tujuan-penerima-berkas.index');
+        Route::get('tujuan-penerima-berkas/get-data', [\App\Http\Controllers\TujuanPenerimaBerkasController::class, 'getData'])->name('tujuan-penerima-berkas.getData');
         Route::get('tujuan-penerima-berkas/create', [\App\Http\Controllers\TujuanPenerimaBerkasController::class, 'create'])->name('tujuan-penerima-berkas.create');
         Route::post('tujuan-penerima-berkas/store', [\App\Http\Controllers\TujuanPenerimaBerkasController::class, 'store'])->name('tujuan-penerima-berkas.store');
         Route::get('tujuan-penerima-berkas/{id}/edit', [\App\Http\Controllers\TujuanPenerimaBerkasController::class, 'edit'])->name('tujuan-penerima-berkas.edit');

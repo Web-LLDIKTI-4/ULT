@@ -11,50 +11,44 @@
         />
 
         {{-- Datatable --}}
+        @php
+            $columns = [
+                ['data' => 'DT_RowIndex', 'name' => 'DT_RowIndex', 'title' => 'No', 'orderable' => false, 'searchable' => false, 'width' => '5%'],
+                ['data' => 'nama_status_pengaduan', 'name' => 'nama_status_pengaduan', 'title' => 'Nama Status Pengaduan'],
+                ['data' => 'action', 'name' => 'action', 'title' => 'Aksi', 'orderable' => false, 'searchable' => false],
+            ];
+        @endphp
+
         <x-datatable 
             id="tableStatusPengaduan"
-            :data="$status_pengaduan"
+            :columns="$columns" 
+            :ajax="route('status-pengaduan.getData')" 
+            :server-side="true"
             :custom-search="true"
             :custom-length="true"
             :length-options="[5, 10, 25, 50, 100]"
-            paging="true"
+            :paging="true"
             themeColor="{{ $setting->theme_color }}"
-            :columns="[
-                ['title' => 'No', 'orderable' => false, 'searchable' => false],
-                ['title' => 'Nama Status Pengaduan', 'priority' => 1],
-                ['title' => 'Aksi', 'orderable' => false, 'searchable' => false],
-                ['title' => '', 'orderable' => false, 'searchable' => false],
-            ]"
+            :columns="$columns"
             :ordering="true"
             :responsive="true"
-        >
-            <x-slot:body>
-                @foreach ($status_pengaduan as $item)
-                    <tr>
-                        <td class="text-center">{{ $loop->iteration }}</td>
-                        <td>{{ $item->nama_status_pengaduan }}</td>
-                        <td>
-                            <x-button-control-data 
-                                :item="$item"
-                                prefixRoute="status-pengaduan"
-                                modalDeleteTarget="#modalDataDelete{{ $item->id }}"
-                                accessName="manage-status-pengaduan"
-                            />
-                        </td>
-                        <td></td> {{-- Empty cell for responsive control --}}
-                    </tr>
-                @endforeach
-            </x-slot:body>
-        </x-datatable>
+        />
     </div>
 
-    {{-- Modal Array --}}
-    @foreach ($status_pengaduan as $item)
-        <x-modal
-            id="modalDataDelete{{ $item->id }}" 
-            action="{{ route('status-pengaduan.destroy', $item->id) }}" 
-            :isDelete="true"
-            method="DELETE"
-        />
-    @endforeach
+    {{-- Single Modal --}}
+    <x-modal 
+        id="modalDataDelete" 
+        action="" 
+        :isDelete="true"
+        method="DELETE"
+    />
+
+    <script>
+        function showDeleteModal(id) {
+            const modal = $('#modalDataDelete');
+            const form = modal.find('form');
+            form.attr('action', '/status-pengaduan/' + id + '/delete');
+            modal.modal('show');
+        }
+    </script>
 </x-app>

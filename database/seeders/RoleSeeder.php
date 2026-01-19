@@ -2,10 +2,9 @@
 
 namespace Database\Seeders;
 
-use App\Models\Role;
+use App\Models\PermissionAccess;
 use App\Models\Permissions;
-
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
+use App\Models\Role;
 use Illuminate\Database\Seeder;
 
 class RoleSeeder extends Seeder
@@ -15,105 +14,129 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        // Define permissions
-        $allPermissions = [
-            'manage-settings',
-            'manage-users',
-            'view-permissions',
-            'manage-roles',
-            'manage-klasifikasi-layanan',
-            'manage-jenis-layanan',
-            'manage-kategori-tamu',
-            'manage-platform-pengaduan',
-            'manage-status-tindaklanjut',
-            'manage-status-pengaduan',
-            'manage-tim-kerja',
-            'manage-penanggung-jawab-kegiatan',
-            'manage-panduan',
-            'manage-pengaduan',
-            'manage-pengajuan',
-            'manage-ult',
-            'manage-antrian',
-            'manage-jadwal-kegiatan',
-            'manage-buku-register-pelayanan-informasi-publik',
-            'manage-rekapitulasi-audiensi',
-            'manage-jadwal-kegiatan-pimpinan',
-            'manage-kategori-informasi',
-            'manage-penerimaan-berkas-ult',
-            'manage-penerimaan-berkas-non-ult',
-            'manage-nama-penerima-berkas',
-            'manage-tujuan-penerima-berkas',
-            'manage-history-hapus-layanan',
-        ];
+        // Get all permissions once
+        $permissionIds = Permissions::pluck('id', 'group_name')->toArray();
 
-        $superadminPermissionIds = Permissions::whereIn('group_name', $allPermissions)->pluck('id', 'group_name')->toArray();
-
-        // Only manage-ult and manage-antrian for ANTRIAN role
-        $antrianPermissions = ['manage-ult', 'manage-antrian'];
-        $antrianPermissionIds = Permissions::whereIn('group_name', $antrianPermissions)->pluck('id', 'group_name')->toArray();
-
-        // Roles to create
-        $roles = [
-            ['jenis_role' => 'SUPERADMIN', 'can_sign_pegawai' => true],
-            ['jenis_role' => 'KABAG', 'can_sign_pegawai' => false],
-            ['jenis_role' => 'OPERATOR LAYANAN INFORMASI', 'can_sign_pegawai' => true],
-            ['jenis_role' => 'OPERATOR ULT', 'can_sign_pegawai' => true],
-        ];
-
-        foreach ($roles as $roleData) {
-            $role = Role::firstOrCreate(['jenis_role' => $roleData['jenis_role']]);
-
-            if ($roleData['jenis_role'] === 'SUPERADMIN') {
-            $role->permissions()->syncWithoutDetaching(array_values($superadminPermissionIds));
-            foreach ($superadminPermissionIds as $permissionId) {
-                \App\Models\PermissionAccess::updateOrCreate(
-                [
-                    'roleid' => $role->id,
-                    'permissionsid' => $permissionId,
+        // Define role configurations
+        $roleConfigs = [
+            'SUPERADMIN' => [
+                'can_sign_pegawai' => true,
+                'full_access' => [
+                    'manage-roles', 'manage-users', 'manage-settings', 'view-permissions',
+                    'manage-klasifikasi-layanan', 'manage-jenis-layanan', 'manage-kategori-tamu',
+                    'manage-platform-pengaduan', 'manage-status-tindaklanjut', 'manage-status-pengaduan',
+                    'manage-tim-kerja', 'manage-penanggung-jawab-kegiatan', 'manage-panduan',
                 ],
-                [
-                    'can_create' => true,
-                    'can_show' => true,
-                    'can_update' => true,
-                    'can_delete' => true,
-                    'can_sign_pegawai' => $roleData['can_sign_pegawai'],
+                'read_only' => [
+                    'manage-pengaduan', 'manage-pengajuan', 'manage-ult', 'manage-antrian',
+                    'manage-jadwal-kegiatan', 'manage-buku-register-pelayanan-informasi-publik',
+                    'manage-rekapitulasi-audiensi', 'manage-jadwal-kegiatan-pimpinan',
+                    'manage-kategori-informasi', 'manage-penerimaan-berkas-ult',
+                    'manage-penerimaan-berkas-non-ult', 'manage-nama-penerima-berkas',
+                    'manage-tujuan-penerima-berkas', 'manage-history-hapus-layanan',
+                ],
+            ],
+            'SEKRETARIS' => [
+                'can_sign_pegawai' => false,
+                'full_access' => [
+                    'manage-rekapitulasi-audiensi',
+                    'manage-jadwal-kegiatan-pimpinan',
+                ],
+                'read_only' => [],
+            ],
+            'OPERATOR LAYANAN INFORMASI' => [
+                'can_sign_pegawai' => false,
+                'full_access' => [
+                    'manage-pengaduan',
                 ]
-                );
-            }
-            } elseif ($roleData['jenis_role'] === 'OPERATOR ULT') {
-            $role->permissions()->syncWithoutDetaching(array_values($antrianPermissionIds));
-                foreach ($antrianPermissionIds as $groupName => $permissionId) {
-                    // Only read for manage-antrian, full for manage-ult
-                    if ($groupName === 'manage-antrian') {
-                    \App\Models\PermissionAccess::updateOrCreate(
+            ],
+            'OPERATOR ULT' => [
+                'can_sign_pegawai' => false,
+                'full_access' => [
+                    'manage-ult',
+                ],
+            ],
+            'KABAG' => [
+                'can_sign_pegawai' => false,
+                'read_only' => [
+                    'manage-pengaduan', 
+                    'manage-ult',
+                    'manage-penerimaan-berkas-ult',
+                    'manage-penerimaan-berkas-non-ult',
+                    'manage-jadwal-kegiatan',
+                    'manage-jadwal-kegiatan-pimpinan',
+                    'manage-buku-register-pelayanan-informasi-publik',
+                ],
+            ],
+            'PENGUSUL' => ['can_sign_pegawai' => false],
+            'ADMIN PENGADUAN DAN ULT' => [
+                'can_sign_pegawai' => true,
+                'full_access' => [
+                    'manage-pengaduan',
+                    'manage-ult',
+                    'manage-buku-register-pelayanan-informasi-publik',
+                ],
+                'read_only' => [
+                    'manage-penerimaan-berkas-ult',
+                    'manage-penerimaan-berkas-non-ult',
+                ],
+            ],
+            'OPERATOR REGISTER PP' => [
+                'can_sign_pegawai' => false,
+                'full_access' => [
+                    'manage-buku-register-pelayanan-informasi-publik',
+                ],
+            ],
+            'OPERATOR PERSURATAN ULT' => [
+                'can_sign_pegawai' => false,
+                'full_access' => [
+                    'manage-penerimaan-berkas-ult',
+                ],
+            ],
+            'OPERATOR PERSURATAN NON ULT' => [
+                'can_sign_pegawai' => false,
+                'full_access' => [
+                    'manage-penerimaan-berkas-non-ult',
+                ],
+            ],
+            'OPERATOR KEGIATAN' => [
+                'can_sign_pegawai' => false,
+                'full_access' => [
+                    'manage-jadwal-kegiatan',
+                ],
+            ],
+        ];
+
+        foreach ($roleConfigs as $roleName => $config) {
+            $role = Role::firstOrCreate(['jenis_role' => $roleName]);
+
+            // Attach permissions if defined
+            $fullAccess = $config['full_access'] ?? [];
+            $readOnly = $config['read_only'] ?? [];
+            $allRolePermissions = array_merge($fullAccess, $readOnly);
+
+            if (! empty($allRolePermissions)) {
+                $rolePermissionIds = array_intersect_key($permissionIds, array_flip($allRolePermissions));
+                $role->permissions()->syncWithoutDetaching(array_values($rolePermissionIds));
+
+                // Create permission access records
+                foreach ($rolePermissionIds as $permName => $permId) {
+                    $isFullAccess = in_array($permName, $fullAccess);
+
+                    PermissionAccess::updateOrCreate(
                         [
-                        'roleid' => $role->id,
-                        'permissionsid' => $permissionId,
+                            'roleid' => $role->id,
+                            'permissionsid' => $permId,
                         ],
                         [
-                        'can_create' => false,
-                        'can_show' => true,
-                        'can_update' => false,
-                        'can_delete' => false,
-                        'can_sign_pegawai' => $roleData['can_sign_pegawai'],
-                        ]
-                    );
-                } else {
-                    \App\Models\PermissionAccess::updateOrCreate(
-                        [
-                        'roleid' => $role->id,
-                        'permissionsid' => $permissionId,
-                        ],
-                        [
-                        'can_create' => true,
-                        'can_show' => true,
-                        'can_update' => true,
-                        'can_delete' => true,
-                        'can_sign_pegawai' => $roleData['can_sign_pegawai'],
+                            'can_create' => $isFullAccess,
+                            'can_show' => true,
+                            'can_update' => $isFullAccess,
+                            'can_delete' => $isFullAccess,
+                            'can_sign_pegawai' => $config['can_sign_pegawai'],
                         ]
                     );
                 }
-            }
             }
         }
     }

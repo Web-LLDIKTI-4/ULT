@@ -23,7 +23,7 @@
                     'className' => 'text-center'
                 ],
                 ['title' => 'Nama Jabatan', 'data' => 'jenis_role', 'name' => 'jenis_role', 'priority' => 2, 'defaultContent' => ''],
-                ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
+                ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false],
             ];
         @endphp
         

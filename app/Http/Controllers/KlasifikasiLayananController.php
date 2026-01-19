@@ -11,9 +11,28 @@ class KlasifikasiLayananController extends Controller
      */
     public function index()
     {
-        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
+        return view('klasifikasi-layanan.index');
+    }
 
-        return view('klasifikasi-layanan.index', compact('klasifikasi_layanan'));
+    /**
+     * Get data for DataTables
+     */
+    public function getData()
+    {
+        $query = \App\Models\KlasifikasiLayanan::query()->orderBy('nama_klasifikasi');
+
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('action', function ($item) {
+                return view('components.button-control-data', [
+                    'item' => $item,
+                    'prefixRoute' => 'klasifikasi-layanan',
+                    'accessName' => 'manage-klasifikasi-layanan',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     /**

@@ -11,8 +11,28 @@ class TimKerjaController extends Controller
      */
     public function index()
     {
-        $tim_kerja = \App\Models\TimKerja::orderBy('nama_tim')->get();
-        return view('tim-kerja.index', compact('tim_kerja'));
+        return view('tim-kerja.index');
+    }
+
+    /**
+     * Get data for DataTables
+     */
+    public function getData()
+    {
+        $query = \App\Models\TimKerja::query()->orderBy('nama_tim');
+
+        return datatables()->eloquent($query)
+            ->addIndexColumn()
+            ->addColumn('action', function ($item) {
+                return view('components.button-control-data', [
+                    'item' => $item,
+                    'prefixRoute' => 'tim-kerja',
+                    'accessName' => 'manage-tim-kerja',
+                    'useDataAttribute' => true
+                ])->render();
+            })
+            ->rawColumns(['action'])
+            ->make(true);
     }
 
     /**
