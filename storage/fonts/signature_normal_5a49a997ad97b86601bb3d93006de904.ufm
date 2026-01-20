@@ -1,0 +1,321 @@
+StartFontMetrics 4.1
+Notice Converted by PHP-font-lib
+Comment https://github.com/dompdf/php-font-lib
+EncodingScheme FontSpecific
+Copyright ©NihStudio
+FontName Signaturex Demo
+FontSubfamily Regular
+UniqueID 1.001;SignaturexDemoRegular
+FullName Signaturex Demo
+Version Version 1.001;Fontself Maker 3.5.2
+PostScriptName SignaturexDemoRegular
+Trademark NihStudio™
+Manufacturer NihStudio
+Designer Widiyanti & Suci Anita
+Description Made with love in Indonesia - 2020
+FontDesignerURL https://www.NihStudio.com
+LicenseDescription PERSONAL License - Non Commercial
+LicenseURL https://www.NihStudio.com/license Email : hello@nihstudio.com
+PreferredFamily Signaturex Demo
+PreferredSubfamily Regular
+Weight Medium
+ItalicAngle 0
+IsFixedPitch false
+UnderlineThickness 50
+UnderlinePosition -125
+FontHeightOffset 0
+Ascender 950
+Descender -2040
+FontBBox -1563 -1274 7058 1673
+StartCharMetrics 235
+U 0 ; WX 0 ; N .null ; G 1
+U 10 ; WX 0 ; N LF ; G 3
+U 13 ; WX 0 ; N controlCR ; G 4
+U 32 ; WX 513 ; N space ; G 5
+U 65 ; WX 2067 ; N A ; G 6
+U 66 ; WX 1978 ; N B ; G 7
+U 67 ; WX 1617 ; N C ; G 8
+U 68 ; WX 2298 ; N D ; G 9
+U 69 ; WX 1652 ; N E ; G 10
+U 70 ; WX 1170 ; N F ; G 11
+U 71 ; WX 2564 ; N G ; G 12
+U 72 ; WX 2322 ; N H ; G 13
+U 73 ; WX 1432 ; N I ; G 14
+U 74 ; WX 1760 ; N J ; G 15
+U 75 ; WX 2296 ; N K ; G 16
+U 76 ; WX 1851 ; N L ; G 17
+U 77 ; WX 2510 ; N M ; G 18
+U 78 ; WX 2236 ; N N ; G 19
+U 79 ; WX 2070 ; N O ; G 20
+U 80 ; WX 1988 ; N P ; G 21
+U 81 ; WX 2070 ; N Q ; G 22
+U 82 ; WX 2106 ; N R ; G 23
+U 83 ; WX 2139 ; N S ; G 24
+U 84 ; WX 913 ; N T ; G 25
+U 85 ; WX 1494 ; N U ; G 26
+U 86 ; WX 1260 ; N V ; G 27
+U 87 ; WX 2132 ; N W ; G 28
+U 88 ; WX 1779 ; N X ; G 29
+U 89 ; WX 1871 ; N Y ; G 30
+U 90 ; WX 1662 ; N Z ; G 31
+U 97 ; WX 621 ; N a ; G 32
+U 98 ; WX 533 ; N b ; G 33
+U 99 ; WX 423 ; N c ; G 34
+U 100 ; WX 665 ; N d ; G 35
+U 101 ; WX 388 ; N e ; G 36
+U 102 ; WX 423 ; N f ; G 37
+U 103 ; WX 916 ; N g ; G 38
+U 104 ; WX 692 ; N h ; G 39
+U 105 ; WX 469 ; N i ; G 40
+U 106 ; WX 434 ; N j ; G 41
+U 107 ; WX 542 ; N k ; G 42
+U 108 ; WX 391 ; N l ; G 43
+U 109 ; WX 930 ; N m ; G 44
+U 110 ; WX 685 ; N n ; G 45
+U 111 ; WX 386 ; N o ; G 46
+U 112 ; WX 505 ; N p ; G 47
+U 113 ; WX 729 ; N q ; G 48
+U 114 ; WX 296 ; N r ; G 49
+U 115 ; WX 187 ; N s ; G 50
+U 116 ; WX 116 ; N t ; G 51
+U 117 ; WX 628 ; N u ; G 52
+U 118 ; WX 398 ; N v ; G 53
+U 119 ; WX 766 ; N w ; G 54
+U 120 ; WX 465 ; N x ; G 55
+U 121 ; WX 831 ; N y ; G 56
+U 122 ; WX 625 ; N z ; G 57
+U 160 ; WX 513 ; N nbspace ; G 58
+U 173 ; WX 0 ; N softhyphen ; G 59
+U 192 ; WX 2067 ; N A ; G 6
+U 193 ; WX 2067 ; N A ; G 6
+U 194 ; WX 2067 ; N A ; G 6
+U 195 ; WX 2067 ; N A ; G 6
+U 196 ; WX 2067 ; N A ; G 6
+U 197 ; WX 2067 ; N A ; G 6
+U 199 ; WX 1617 ; N C ; G 8
+U 200 ; WX 1652 ; N E ; G 10
+U 201 ; WX 1652 ; N E ; G 10
+U 202 ; WX 1652 ; N E ; G 10
+U 203 ; WX 1652 ; N E ; G 10
+U 204 ; WX 1432 ; N I ; G 14
+U 205 ; WX 1432 ; N I ; G 14
+U 206 ; WX 1432 ; N I ; G 14
+U 207 ; WX 1432 ; N I ; G 14
+U 209 ; WX 2236 ; N N ; G 19
+U 210 ; WX 2070 ; N O ; G 20
+U 211 ; WX 2070 ; N O ; G 20
+U 212 ; WX 2070 ; N O ; G 20
+U 213 ; WX 2070 ; N O ; G 20
+U 214 ; WX 2070 ; N O ; G 20
+U 216 ; WX 2070 ; N O ; G 20
+U 217 ; WX 1494 ; N U ; G 26
+U 218 ; WX 1494 ; N U ; G 26
+U 219 ; WX 1494 ; N U ; G 26
+U 220 ; WX 1494 ; N U ; G 26
+U 221 ; WX 1871 ; N Y ; G 30
+U 224 ; WX 621 ; N a ; G 32
+U 225 ; WX 621 ; N a ; G 32
+U 226 ; WX 621 ; N a ; G 32
+U 227 ; WX 621 ; N a ; G 32
+U 228 ; WX 621 ; N a ; G 32
+U 229 ; WX 621 ; N a ; G 32
+U 231 ; WX 423 ; N c ; G 34
+U 232 ; WX 388 ; N e ; G 36
+U 233 ; WX 388 ; N e ; G 36
+U 234 ; WX 388 ; N e ; G 36
+U 235 ; WX 388 ; N e ; G 36
+U 236 ; WX 469 ; N i ; G 40
+U 237 ; WX 469 ; N i ; G 40
+U 238 ; WX 469 ; N i ; G 40
+U 239 ; WX 469 ; N i ; G 40
+U 241 ; WX 685 ; N n ; G 45
+U 242 ; WX 386 ; N o ; G 46
+U 243 ; WX 386 ; N o ; G 46
+U 244 ; WX 386 ; N o ; G 46
+U 245 ; WX 386 ; N o ; G 46
+U 246 ; WX 386 ; N o ; G 46
+U 248 ; WX 386 ; N o ; G 46
+U 249 ; WX 628 ; N u ; G 52
+U 250 ; WX 628 ; N u ; G 52
+U 251 ; WX 628 ; N u ; G 52
+U 252 ; WX 628 ; N u ; G 52
+U 253 ; WX 831 ; N y ; G 56
+U 255 ; WX 831 ; N y ; G 56
+U 376 ; WX 1871 ; N Y ; G 30
+U 61440 ; WX 939 ; N ar.liga ; G 60
+U 61441 ; WX 854 ; N br.liga ; G 61
+U 61442 ; WX 693 ; N cr.liga ; G 62
+U 61443 ; WX 996 ; N dr.liga ; G 63
+U 61444 ; WX 705 ; N er.liga ; G 64
+U 61445 ; WX 750 ; N fr.liga ; G 65
+U 61446 ; WX 1170 ; N gr.liga ; G 66
+U 61447 ; WX 1036 ; N hr.liga ; G 67
+U 61448 ; WX 681 ; N ir.liga ; G 68
+U 61449 ; WX 757 ; N jr.liga ; G 69
+U 61450 ; WX 859 ; N kr.liga ; G 70
+U 61451 ; WX 727 ; N lr.liga ; G 71
+U 61452 ; WX 1291 ; N mr.liga ; G 72
+U 61453 ; WX 1030 ; N nr.liga ; G 73
+U 61454 ; WX 706 ; N or.liga ; G 74
+U 61455 ; WX 859 ; N pr.liga ; G 75
+U 61456 ; WX 1050 ; N qr.liga ; G 76
+U 61457 ; WX 514 ; N rr.liga ; G 77
+U 61458 ; WX 577 ; N sr.liga ; G 78
+U 61459 ; WX 532 ; N tr.liga ; G 79
+U 61460 ; WX 998 ; N ur.liga ; G 80
+U 61461 ; WX 746 ; N vr.liga ; G 81
+U 61462 ; WX 1107 ; N wr.liga ; G 82
+U 61463 ; WX 822 ; N xr.liga ; G 83
+U 61464 ; WX 1095 ; N yr.liga ; G 84
+U 61465 ; WX 918 ; N zr.liga ; G 85
+U 61466 ; WX 713 ; N as.liga ; G 86
+U 61467 ; WX 670 ; N bs.liga ; G 87
+U 61468 ; WX 558 ; N cs.liga ; G 88
+U 61469 ; WX 885 ; N ds.liga ; G 89
+U 61470 ; WX 596 ; N es.liga ; G 90
+U 61471 ; WX 672 ; N fs.liga ; G 91
+U 61472 ; WX 1068 ; N gs.liga ; G 92
+U 61473 ; WX 959 ; N hs.liga ; G 93
+U 61474 ; WX 615 ; N is.liga ; G 94
+U 61475 ; WX 643 ; N js.liga ; G 95
+U 61476 ; WX 705 ; N ks.liga ; G 96
+U 61477 ; WX 616 ; N ls.liga ; G 97
+U 61478 ; WX 1083 ; N ms.liga ; G 98
+U 61479 ; WX 876 ; N ns.liga ; G 99
+U 61480 ; WX 592 ; N os.liga ; G 100
+U 61481 ; WX 718 ; N ps.liga ; G 101
+U 61482 ; WX 947 ; N qs.liga ; G 102
+U 61483 ; WX 521 ; N rs.liga ; G 103
+U 61484 ; WX 432 ; N ss.liga ; G 104
+U 61485 ; WX 471 ; N ts.liga ; G 105
+U 61486 ; WX 891 ; N us.liga ; G 106
+U 61487 ; WX 586 ; N vs.liga ; G 107
+U 61488 ; WX 904 ; N ws.liga ; G 108
+U 61489 ; WX 623 ; N xs.liga ; G 109
+U 61490 ; WX 939 ; N ys.liga ; G 110
+U 61491 ; WX 719 ; N zs.liga ; G 111
+U 61492 ; WX 1124 ; N ax.liga ; G 112
+U 61493 ; WX 1135 ; N bx.liga ; G 113
+U 61494 ; WX 1002 ; N cx.liga ; G 114
+U 61495 ; WX 1409 ; N dx.liga ; G 115
+U 61496 ; WX 1058 ; N ex.liga ; G 116
+U 61497 ; WX 1103 ; N fx.liga ; G 117
+U 61498 ; WX 1523 ; N gx.liga ; G 118
+U 61499 ; WX 1418 ; N hx.liga ; G 119
+U 61500 ; WX 1089 ; N ix.liga ; G 120
+U 61501 ; WX 1027 ; N jx.liga ; G 121
+U 61502 ; WX 1132 ; N kx.liga ; G 122
+U 61503 ; WX 1098 ; N lx.liga ; G 123
+U 61504 ; WX 1542 ; N mx.liga ; G 124
+U 61505 ; WX 1309 ; N nx.liga ; G 125
+U 61506 ; WX 1075 ; N ox.liga ; G 126
+U 61507 ; WX 1178 ; N px.liga ; G 127
+U 61508 ; WX 1419 ; N qx.liga ; G 128
+U 61509 ; WX 768 ; N rx.liga ; G 129
+U 61510 ; WX 772 ; N sx.liga ; G 130
+U 61511 ; WX 979 ; N tx.liga ; G 131
+U 61512 ; WX 1344 ; N ux.liga ; G 132
+U 61513 ; WX 1039 ; N vx.liga ; G 133
+U 61514 ; WX 1355 ; N wx.liga ; G 134
+U 61515 ; WX 1046 ; N xx.liga ; G 135
+U 61516 ; WX 1408 ; N yx.liga ; G 136
+U 61517 ; WX 1200 ; N zx.liga ; G 137
+U 61518 ; WX 1247 ; N az.liga ; G 138
+U 61519 ; WX 1142 ; N bz.liga ; G 139
+U 61520 ; WX 1068 ; N cz.liga ; G 140
+U 61521 ; WX 1412 ; N dz.liga ; G 141
+U 61522 ; WX 988 ; N ez.liga ; G 142
+U 61523 ; WX 1069 ; N fz.liga ; G 143
+U 61524 ; WX 1320 ; N gz.liga ; G 144
+U 61525 ; WX 1364 ; N hz.liga ; G 145
+U 61526 ; WX 1069 ; N iz.liga ; G 146
+U 61527 ; WX 1101 ; N jz.liga ; G 147
+U 61528 ; WX 1119 ; N kz.liga ; G 148
+U 61529 ; WX 1139 ; N lz.liga ; G 149
+U 61530 ; WX 1551 ; N mz.liga ; G 150
+U 61531 ; WX 1371 ; N nz.liga ; G 151
+U 61532 ; WX 1022 ; N oz.liga ; G 152
+U 61533 ; WX 1221 ; N pz.liga ; G 153
+U 61534 ; WX 1433 ; N qz.liga ; G 154
+U 61535 ; WX 853 ; N rz.liga ; G 155
+U 61536 ; WX 1687 ; N sz.liga ; G 156
+U 61537 ; WX 824 ; N tz.liga ; G 157
+U 61538 ; WX 1281 ; N uz.liga ; G 158
+U 61539 ; WX 1044 ; N vz.liga ; G 159
+U 61540 ; WX 1390 ; N wz.liga ; G 160
+U 61541 ; WX 1097 ; N xz.liga ; G 161
+U 61542 ; WX 1417 ; N yz.liga ; G 162
+U 61543 ; WX 1013 ; N zz.liga ; G 163
+U 61544 ; WX 1218 ; N ab.liga ; G 164
+U 61545 ; WX 1092 ; N af.liga ; G 165
+U 61546 ; WX 1351 ; N ah.liga ; G 166
+U 61547 ; WX 1249 ; N ak.liga ; G 167
+U 61548 ; WX 992 ; N cb.liga ; G 168
+U 61549 ; WX 800 ; N cf.liga ; G 169
+U 61550 ; WX 1129 ; N ch.liga ; G 170
+U 61551 ; WX 999 ; N ck.liga ; G 171
+U 61552 ; WX 968 ; N eb.liga ; G 172
+U 61553 ; WX 843 ; N ef.liga ; G 173
+U 61554 ; WX 1105 ; N eh.liga ; G 174
+U 61555 ; WX 996 ; N ek.liga ; G 175
+U 61556 ; WX 1012 ; N ib.liga ; G 176
+U 61557 ; WX 848 ; N if.liga ; G 177
+U 61558 ; WX 1141 ; N ih.liga ; G 178
+U 61559 ; WX 1039 ; N ik.liga ; G 179
+U 61560 ; WX 968 ; N ob.liga ; G 180
+U 61561 ; WX 843 ; N of.liga ; G 181
+U 61562 ; WX 1130 ; N oh.liga ; G 182
+U 61563 ; WX 1028 ; N ok.liga ; G 183
+U 61564 ; WX 918 ; N sb.liga ; G 184
+U 61565 ; WX 908 ; N sf.liga ; G 185
+U 61566 ; WX 1090 ; N sh.liga ; G 186
+U 61567 ; WX 991 ; N sk.liga ; G 187
+U 61568 ; WX 1231 ; N ub.liga ; G 188
+U 61569 ; WX 1109 ; N uf.liga ; G 189
+U 61570 ; WX 1369 ; N uh.liga ; G 190
+U 61571 ; WX 1263 ; N uk.liga ; G 191
+U 61572 ; WX 1107 ; N al.liga ; G 192
+U 61573 ; WX 1537 ; N am.liga ; G 193
+U 61574 ; WX 1330 ; N an.liga ; G 194
+U 61575 ; WX 797 ; N at.liga ; G 195
+U 61576 ; WX 867 ; N cl.liga ; G 196
+U 61577 ; WX 1256 ; N cm.liga ; G 197
+U 61578 ; WX 1055 ; N cn.liga ; G 198
+U 61579 ; WX 600 ; N ct.liga ; G 199
+U 61580 ; WX 890 ; N el.liga ; G 200
+U 61581 ; WX 1306 ; N em.liga ; G 201
+U 61582 ; WX 1090 ; N en.liga ; G 202
+U 61583 ; WX 578 ; N et.liga ; G 203
+U 61584 ; WX 886 ; N il.liga ; G 204
+U 61585 ; WX 1297 ; N im.liga ; G 205
+U 61586 ; WX 1101 ; N in.liga ; G 206
+U 61587 ; WX 606 ; N it.liga ; G 207
+U 61588 ; WX 669 ; N ll.liga ; G 208
+U 61589 ; WX 862 ; N ol.liga ; G 209
+U 61590 ; WX 1330 ; N om.liga ; G 210
+U 61591 ; WX 1102 ; N on.liga ; G 211
+U 61592 ; WX 580 ; N ot.liga ; G 212
+U 61593 ; WX 827 ; N sl.liga ; G 213
+U 61594 ; WX 1376 ; N sm.liga ; G 214
+U 61595 ; WX 1149 ; N sn.liga ; G 215
+U 61596 ; WX 115 ; N tt.liga ; G 216
+U 61597 ; WX 1125 ; N ul.liga ; G 217
+U 61598 ; WX 1570 ; N um.liga ; G 218
+U 61599 ; WX 1371 ; N un.liga ; G 219
+U 61600 ; WX 897 ; N ut.liga ; G 220
+U 61601 ; WX 3792 ; N a.alt1 ; G 221
+U 61602 ; WX 4323 ; N b.alt1 ; G 222
+U 61603 ; WX 5193 ; N c.alt1 ; G 223
+U 61604 ; WX 1834 ; N d.alt1 ; G 224
+U 61605 ; WX 3847 ; N e.alt1 ; G 225
+U 61606 ; WX 2823 ; N f.alt1 ; G 226
+U 61607 ; WX 2676 ; N g.alt1 ; G 227
+U 61608 ; WX 2639 ; N h.alt1 ; G 228
+U 61609 ; WX 2387 ; N i.alt1 ; G 229
+U 61610 ; WX 2313 ; N j.alt1 ; G 230
+U 61611 ; WX 7106 ; N SIGNATUREX.liga ; G 231
+U 61612 ; WX 7107 ; N Signaturex.liga ; G 232
+U 61613 ; WX 6976 ; N signaturex.liga ; G 233
+U 64262 ; WX 588 ; N st.liga ; G 234
+EndCharMetrics
+EndFontMetrics
