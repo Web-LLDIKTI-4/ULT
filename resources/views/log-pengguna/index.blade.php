@@ -32,6 +32,7 @@
             :custom-search="true"
             :custom-length="true"
             :length-options="[5, 10, 25, 50, 100]"
+            :page-length="10"
             :paging="true"
             themeColor="{{ $setting->theme_color }}"
             :columns="$columns"

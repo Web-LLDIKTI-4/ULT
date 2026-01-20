@@ -109,6 +109,44 @@ if (! function_exists('signature')) {
     }
 }
 
+if (! function_exists('get_real_ip')) {
+    /**
+     * Get real IP address from request, checking various headers
+     * This is useful when behind proxies, load balancers, or CDN
+     */
+    function get_real_ip()
+    {
+        $request = request();
+        
+        // Try to get IP from various headers in order of priority
+        $headers = [
+            'HTTP_CF_CONNECTING_IP',    // Cloudflare
+            'HTTP_X_REAL_IP',            // Nginx proxy
+            'HTTP_X_FORWARDED_FOR',      // Standard proxy header
+            'HTTP_CLIENT_IP',            // Proxy
+            'REMOTE_ADDR'                // Direct connection
+        ];
+        
+        foreach ($headers as $header) {
+            if ($ip = $request->server($header)) {
+                // X-Forwarded-For can contain multiple IPs, get the first one
+                if (strpos($ip, ',') !== false) {
+                    $ips = explode(',', $ip);
+                    $ip = trim($ips[0]);
+                }
+                
+                // Validate IP
+                if (filter_var($ip, FILTER_VALIDATE_IP)) {
+                    return $ip;
+                }
+            }
+        }
+        
+        // Fallback to Laravel's ip() method
+        return $request->ip();
+    }
+}
+
 if (! function_exists('get_location_from_ip')) {
     /**
      * Get location information from IP address using ip-api.com (free, no API key needed)
@@ -116,22 +154,25 @@ if (! function_exists('get_location_from_ip')) {
      */
     function get_location_from_ip($ip)
     {
-        // For testing in development, use a real IP (uncomment to test)
-        // $ip = '8.8.8.8'; // Google DNS - will show Mountain View, California, United States
-        
         // Skip for localhost/private IPs
         if (in_array($ip, ['127.0.0.1', '::1', 'localhost']) || empty($ip)) {
             return 'Localhost';
         }
 
+        // Check if it's a private IP range
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) {
+            return 'Private Network';
+        }
+
         try {
             // Use ip-api.com free service (limit: 45 requests per minute)
-            $response = \Illuminate\Support\Facades\Http::timeout(3)->get("http://ip-api.com/json/{$ip}");
+            // Added fields: city, regionName, country, timezone, isp
+            $response = \Illuminate\Support\Facades\Http::timeout(5)->get("http://ip-api.com/json/{$ip}?fields=status,message,country,regionName,city,timezone,isp");
             
             if ($response->successful()) {
                 $data = $response->json();
                 
-                if ($data['status'] === 'success') {
+                if (isset($data['status']) && $data['status'] === 'success') {
                     $city = $data['city'] ?? '';
                     $region = $data['regionName'] ?? '';
                     $country = $data['country'] ?? '';
@@ -144,9 +185,25 @@ if (! function_exists('get_location_from_ip')) {
                     
                     return !empty($location) ? implode(', ', $location) : '-';
                 }
+                
+                // Log error jika ada
+                if (isset($data['message'])) {
+                    \Illuminate\Support\Facades\Log::warning('IP Location API Error', [
+                        'ip' => $ip,
+                        'message' => $data['message']
+                    ]);
+                }
+            } else {
+                \Illuminate\Support\Facades\Log::warning('IP Location API Failed', [
+                    'ip' => $ip,
+                    'status' => $response->status()
+                ]);
             }
         } catch (\Exception $e) {
-            // Silent fail, return dash
+            \Illuminate\Support\Facades\Log::error('IP Location Exception', [
+                'ip' => $ip,
+                'error' => $e->getMessage()
+            ]);
         }
         
         return '-';
