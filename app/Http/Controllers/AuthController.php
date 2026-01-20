@@ -26,9 +26,6 @@ class AuthController extends Controller
      */
     public function authenticate(Request $request): RedirectResponse
     {
-        // Get real IP address once at the beginning
-        $ipAddress = get_real_ip();
-        
         // Validasi dasar kredensial
         $request->validate([
             'username' => 'required',
@@ -92,8 +89,8 @@ class AuthController extends Controller
                         \App\Models\LogPengguna::create([
                             'userid' => null,
                             'aktivitas' => 'Recaptcha Error',
-                            'ip_address' => $ipAddress,
-                            'lokasi' => get_location_from_ip($ipAddress),
+                            'ip_address' => $request->realIp(),
+                            'lokasi' => $request->ipLocation(),
                             'user_agent' => $request->userAgent(),
                             'keterangan' => 'Gagal masuk saat verifikasi reCAPTCHA.',
                         ]);
@@ -148,8 +145,8 @@ class AuthController extends Controller
                         \App\Models\LogPengguna::create([
                             'userid' => null,
                             'aktivitas' => 'Recaptcha Error',
-                            'ip_address' => $ipAddress,
-                            'lokasi' => get_location_from_ip($ipAddress),
+                            'ip_address' => $request->realIp(),
+                            'lokasi' => $request->ipLocation(),
                             'user_agent' => $request->userAgent(),
                             'keterangan' => 'Gagal masuk saat verifikasi reCAPTCHA: '.$errorMsg,
                         ]);
@@ -169,8 +166,8 @@ class AuthController extends Controller
                     \App\Models\LogPengguna::create([
                         'userid' => null,
                         'aktivitas' => 'Recaptcha Error',
-                        'ip_address' => $ipAddress,
-                        'lokasi' => get_location_from_ip($ipAddress),
+                        'ip_address' => $request->realIp(),
+                        'lokasi' => $request->ipLocation(),
                         'user_agent' => $request->userAgent(),
                         'keterangan' => 'Gagal masuk saat verifikasi reCAPTCHA: '.$e->getMessage(),
                     ]);
@@ -202,8 +199,8 @@ class AuthController extends Controller
                 \App\Models\LogPengguna::create([
                     'userid' => $user->id,
                     'aktivitas' => 'Berhasil Masuk',
-                    'ip_address' => $ipAddress,
-                    'lokasi' => get_location_from_ip($ipAddress),
+                    'ip_address' => $request->realIp(),
+                    'lokasi' => $request->ipLocation(),
                     'user_agent' => $request->userAgent(),
                     'keterangan' => 'Berhasil masuk ke dashboard.',
                 ]);
@@ -230,8 +227,8 @@ class AuthController extends Controller
             \App\Models\LogPengguna::create([
                 'userid' => null,
                 'aktivitas' => 'Gagal Masuk',
-                'ip_address' => $ipAddress,
-                'lokasi' => get_location_from_ip($ipAddress),
+                'ip_address' => $request->realIp(),
+                'lokasi' => $request->ipLocation(),
                 'user_agent' => $request->userAgent(),
                 'keterangan' => 'Gagal masuk ke dashboard karena tidak memiliki akses role.',
             ]);
@@ -243,8 +240,8 @@ class AuthController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => null,
             'aktivitas' => 'Gagal Masuk',
-            'ip_address' => $ipAddress,
-            'lokasi' => get_location_from_ip($ipAddress),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Gagal masuk ke dashboard, Email atau Password salah.',
         ]);
@@ -257,14 +254,11 @@ class AuthController extends Controller
      */
     public function logout(Request $request): RedirectResponse
     {
-        // Get real IP address
-        $ipAddress = get_real_ip();
-
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Keluar',
-            'ip_address' => $ipAddress,
-            'lokasi' => get_location_from_ip($ipAddress),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil keluar dari sistem.',
         ]);

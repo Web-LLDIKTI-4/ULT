@@ -138,8 +138,8 @@ class ProfileController extends Controller
             \App\Models\LogPengguna::create([
                 'userid' => \Illuminate\Support\Facades\Auth::id(),
                 'aktivitas' => 'Memperbarui Profil',
-                'ip_address' => $request->ip(),
-                'lokasi' => get_location_from_ip($request->ip()),
+                'ip_address' => $request->realIp(),
+                'lokasi' => $request->ipLocation(),
                 'user_agent' => $request->userAgent(),
                 'keterangan' => $keterangan,
             ]);

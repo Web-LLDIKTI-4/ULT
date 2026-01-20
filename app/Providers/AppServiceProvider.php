@@ -36,23 +36,15 @@ class AppServiceProvider extends ServiceProvider
         // Localization Carbon
         Carbon::setLocale(config('app.locale'));
 
-        // \Log::info('AppServiceProvider boot running...');
+        // Add custom Request macro for real IP address
+        \Illuminate\Http\Request::macro('realIp', function () {
+            return get_real_ip();
+        });
 
-        // if ($this->productionApi->isEnabled()) {
-        //     \Log::info('Production API enabled.');
-
-        //     View::composer('*', function ($view) {
-        //         $view->with('setting', $this->productionApi->getSetting());
-        //     });
-
-        //     \Log::info('Settings: ', (array) $this->productionApi->getSetting());
-        // } else {
-        //     \Log::info('Production API NOT enabled. Using local settings.');
-
-        //     View::composer('*', function ($view) {
-        //         $view->with('setting', \App\Models\Settings::first());
-        //     });
-        // }
+        // Add custom Request macro for location from IP
+        \Illuminate\Http\Request::macro('ipLocation', function () {
+            return get_location_from_ip($this->realIp());
+        });
 
         View::composer('*', function ($view) {
             $view->with('setting', \App\Models\Settings::first());

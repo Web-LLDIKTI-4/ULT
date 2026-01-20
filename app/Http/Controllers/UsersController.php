@@ -112,8 +112,8 @@ class UsersController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Berhasil menambahkan pengguna baru.',
-            'ip_address' => $request->ip(),
-            'lokasi' => get_location_from_ip($request->ip()),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil menambahkan pengguna baru: '.$user->name,
         ]);
@@ -222,8 +222,8 @@ class UsersController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Berhasil memperbarui pengguna.',
-            'ip_address' => $request->ip(),
-            'lokasi' => get_location_from_ip($request->ip()),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil memperbarui pengguna: '.$user->name,
         ]);
@@ -243,8 +243,8 @@ class UsersController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Berhasil memperbarui status pengguna.',
-            'ip_address' => $request->ip(),
-            'lokasi' => get_location_from_ip($request->ip()),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil memperbarui status pengguna: '.$user->name.' menjadi '.$request->status,
         ]);
@@ -272,8 +272,8 @@ class UsersController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Berhasil menghapus pengguna.',
-            'ip_address' => $request->ip(),
-            'lokasi' => get_location_from_ip($request->ip()),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil menghapus pengguna: '.$user->name,
         ]);

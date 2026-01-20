@@ -433,8 +433,8 @@ class LayananULTController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Berhasil Menambahkan Layanan ULT',
-            'ip_address' => $request->ip(),
-            'lokasi' => get_location_from_ip($request->ip()),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil Menambahkan Layanan ULT: ID '.$layananULT->id.', Nama: '.$layananULT->nama,
         ]);
@@ -690,8 +690,8 @@ class LayananULTController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Berhasil Memperbarui Layanan ULT',
-            'ip_address' => $request->ip(),
-            'lokasi' => get_location_from_ip($request->ip()),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil Memperbarui Layanan ULT: ID '.$layananULT->id.', Nama: '.$layananULT->nama,
         ]);
@@ -741,8 +741,8 @@ class LayananULTController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Berhasil Menghapus Layanan ULT',
-            'ip_address' => $request->ip(),
-            'lokasi' => get_location_from_ip($request->ip()),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil Menghapus Layanan ULT: ID '.$layananULT->id.', Nama: '.$layananULT->nama,
         ]);
@@ -907,8 +907,8 @@ class LayananULTController extends Controller
             \App\Models\LogPengguna::create([
                 'userid' => Auth::id(),
                 'aktivitas' => 'Berhasil Meng Export Layanan ULT',
-                'ip_address' => $request->ip(),
-                'lokasi' => get_location_from_ip($request->ip()),
+                'ip_address' => $request->realIp(),
+                'lokasi' => $request->ipLocation(),
                 'user_agent' => $request->userAgent(),
                 'keterangan' => 'Berhasil Meng Export Layanan ULT.',
             ]);

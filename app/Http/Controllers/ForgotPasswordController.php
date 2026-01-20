@@ -41,8 +41,8 @@ class ForgotPasswordController extends Controller
             \App\Models\LogPengguna::create([
                 'userid' => Auth::id(),
                 'aktivitas' => 'Berhasil Mengirim Link Reset Password!',
-                'ip_address' => $request->ip(),
-                'lokasi' => get_location_from_ip($request->ip()),
+                'ip_address' => $request->realIp(),
+                'lokasi' => $request->ipLocation(),
                 'user_agent' => $request->userAgent(),
                 'keterangan' => 'Mencoba mengirim link reset password ke email: '.$request->email.' dan berhasil.',
             ]);
@@ -54,8 +54,8 @@ class ForgotPasswordController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Gagal Mengirim Link Reset Password!',
-            'ip_address' => $request->ip(),
-            'lokasi' => get_location_from_ip($request->ip()),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Mencoba mengirim link reset password ke email: '.$request->email.', tetapi gagal.',
         ]);
@@ -108,8 +108,8 @@ class ForgotPasswordController extends Controller
             \App\Models\LogPengguna::create([
                 'userid' => Auth::id(),
                 'aktivitas' => 'Berhasil Mengubah Password',
-                'ip_address' => $request->ip(),
-                'lokasi' => get_location_from_ip($request->ip()),
+                'ip_address' => $request->realIp(),
+                'lokasi' => $request->ipLocation(),
                 'user_agent' => $request->userAgent(),
                 'keterangan' => 'Berhasil Mengubah Password untuk email: '.$request->email.' dan berhasil.',
             ]);
@@ -123,8 +123,8 @@ class ForgotPasswordController extends Controller
             \App\Models\LogPengguna::create([
                 'userid' => Auth::id(),
                 'aktivitas' => 'Gagal Mengubah Password',
-                'ip_address' => $request->ip(),
-                'lokasi' => get_location_from_ip($request->ip()),
+                'ip_address' => $request->realIp(),
+                'lokasi' => $request->ipLocation(),
                 'user_agent' => $request->userAgent(),
                 'keterangan' => 'Gagal Mengubah Password untuk email: '.$request->email.' karena email tidak ditemukan.',
             ]);
@@ -135,8 +135,8 @@ class ForgotPasswordController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Gagal Mengubah Password',
-            'ip_address' => $request->ip(),
-            'lokasi' => get_location_from_ip($request->ip()),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Gagal Mengubah Password untuk email: '.$request->email.' karena token tidak valid.',
         ]);

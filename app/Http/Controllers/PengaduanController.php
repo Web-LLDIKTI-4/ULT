@@ -315,8 +315,8 @@ class PengaduanController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Berhasil Menambahkan Layanan Informasi',
-            'ip_address' => $request->ip(),
-            'lokasi' => get_location_from_ip($request->ip()),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil Menambahkan Layanan Informasi: ID '.$pengaduan->id.', Nama: '.$pengaduan->nama,
         ]);
@@ -534,8 +534,8 @@ class PengaduanController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Berhasil Memperbarui Layanan Informasi',
-            'ip_address' => $request->ip(),
-            'lokasi' => get_location_from_ip($request->ip()),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil Memperbarui Layanan Informasi: ID '.$pengaduan->id.', Nama: '.$pengaduan->nama,
         ]);
@@ -589,8 +589,8 @@ class PengaduanController extends Controller
         \App\Models\LogPengguna::create([
             'userid' => Auth::id(),
             'aktivitas' => 'Berhasil Menghapus Layanan Informasi',
-            'ip_address' => $request->ip(),
-            'lokasi' => get_location_from_ip($request->ip()),
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil Menghapus Layanan Informasi: ID '.$pengaduan->id.', Nama: '.$pengaduan->nama,
         ]);
@@ -801,8 +801,8 @@ class PengaduanController extends Controller
             \App\Models\LogPengguna::create([
                 'userid' => Auth::id(),
                 'aktivitas' => 'Berhasil Meng Export Layanan Informasi',
-                'ip_address' => $request->ip(),
-                'lokasi' => get_location_from_ip($request->ip()),
+                'ip_address' => $request->realIp(),
+                'lokasi' => $request->ipLocation(),
                 'user_agent' => $request->userAgent(),
                 'keterangan' => 'Berhasil Meng Export Layanan Informasi.',
             ]);

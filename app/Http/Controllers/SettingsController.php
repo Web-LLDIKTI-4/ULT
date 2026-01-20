@@ -53,8 +53,8 @@ class SettingsController extends Controller
                 \App\Models\LogPengguna::create([
                     'userid' => Auth::id(),
                     'aktivitas' => 'Memperbarui Nama Aplikasi dan Instansi',
-                    'ip_address' => $request->ip(),
-                    'lokasi' => get_location_from_ip($request->ip()),
+                    'ip_address' => $request->realIp(),
+                    'lokasi' => $request->ipLocation(),
                     'user_agent' => $request->userAgent(),
                     'keterangan' => 'Memperbarui Nama Aplikasi dan Instansi menjadi: '.$request->app_name.' / '.$request->instansi,
                 ]);
@@ -65,8 +65,8 @@ class SettingsController extends Controller
                 \App\Models\LogPengguna::create([
                     'userid' => Auth::id(),
                     'aktivitas' => 'Gagal Memperbarui Pengaturan Nama Aplikasi dan Instansi!',
-                    'ip_address' => $request->ip(),
-                    'lokasi' => get_location_from_ip($request->ip()),
+                    'ip_address' => $request->realIp(),
+                    'lokasi' => $request->ipLocation(),
                     'user_agent' => $request->userAgent(),
                     'keterangan' => 'Gagal Memperbarui Pengaturan Nama Aplikasi dan Instansi, Karena Pengaturan Tidak Ditemukan.',
                 ]);
@@ -94,8 +94,8 @@ class SettingsController extends Controller
                 \App\Models\LogPengguna::create([
                     'userid' => Auth::id(),
                     'aktivitas' => 'Memperbarui Pengaturan Tampilan',
-                    'ip_address' => $request->ip(),
-                    'lokasi' => get_location_from_ip($request->ip()),
+                    'ip_address' => $request->realIp(),
+                    'lokasi' => $request->ipLocation(),
                     'user_agent' => $request->userAgent(),
                     'keterangan' => 'Memperbarui Pengaturan Tampilan dengan warna tema: '.$data['theme_color'],
                 ]);
@@ -106,8 +106,8 @@ class SettingsController extends Controller
                 \App\Models\LogPengguna::create([
                     'userid' => Auth::id(),
                     'aktivitas' => 'Gagal Memperbarui Pengaturan Warna Tema!',
-                    'ip_address' => $request->ip(),
-                    'lokasi' => get_location_from_ip($request->ip()),
+                    'ip_address' => $request->realIp(),
+                    'lokasi' => $request->ipLocation(),
                     'user_agent' => $request->userAgent(),
                     'keterangan' => 'Gagal Memperbarui Pengaturan Warna Tema, Karena Pengaturan Tidak Ditemukan.',
                 ]);
@@ -195,8 +195,8 @@ class SettingsController extends Controller
                     \App\Models\LogPengguna::create([
                         'userid' => Auth::id(),
                         'aktivitas' => 'Berhasil Memperbarui Pengaturan Tampilan Gambar!',
-                        'ip_address' => $request->ip(),
-                        'lokasi' => get_location_from_ip($request->ip()),
+                        'ip_address' => $request->realIp(),
+                        'lokasi' => $request->ipLocation(),
                         'user_agent' => $request->userAgent(),
                         'keterangan' => 'Berhasil Memperbarui Pengaturan Tampilan Gambar.',
                     ]);
@@ -207,8 +207,8 @@ class SettingsController extends Controller
                     \App\Models\LogPengguna::create([
                         'userid' => Auth::id(),
                         'aktivitas' => 'Gagal Memperbarui Pengaturan Tampilan Gambar!',
-                        'ip_address' => $request->ip(),
-                        'lokasi' => get_location_from_ip($request->ip()),
+                        'ip_address' => $request->realIp(),
+                        'lokasi' => $request->ipLocation(),
                         'user_agent' => $request->userAgent(),
                         'keterangan' => 'Gagal Memperbarui Pengaturan Tampilan Gambar, Karena Pengaturan Tidak Ditemukan.',
                     ]);
@@ -257,8 +257,8 @@ class SettingsController extends Controller
             \App\Models\LogPengguna::create([
                 'userid' => Auth::id(),
                 'aktivitas' => 'Berhasil Memperbarui Pengaturan Sosial Media!',
-                'ip_address' => $request->ip(),
-                'lokasi' => get_location_from_ip($request->ip()),
+                'ip_address' => $request->realIp(),
+                'lokasi' => $request->ipLocation(),
                 'user_agent' => $request->userAgent(),
                 'keterangan' => $keterangan,
             ]);
@@ -296,8 +296,8 @@ class SettingsController extends Controller
                     \App\Models\LogPengguna::create([
                         'userid' => Auth::id(),
                         'aktivitas' => 'Memperbarui Pengaturan Tampilan Stempel',
-                        'ip_address' => $request->ip(),
-                        'lokasi' => get_location_from_ip($request->ip()),
+                        'ip_address' => $request->realIp(),
+                        'lokasi' => $request->ipLocation(),
                         'user_agent' => $request->userAgent(),
                         'keterangan' => 'Memperbarui Pengaturan Tampilan Stempel.',
                     ]);
@@ -308,8 +308,8 @@ class SettingsController extends Controller
                     \App\Models\LogPengguna::create([
                         'userid' => Auth::id(),
                         'aktivitas' => 'Gagal Memperbarui Pengaturan Tampilan Stempel!',
-                        'ip_address' => $request->ip(),
-                        'lokasi' => get_location_from_ip($request->ip()),
+                        'ip_address' => $request->realIp(),
+                        'lokasi' => $request->ipLocation(),
                         'user_agent' => $request->userAgent(),
                         'keterangan' => 'Gagal Memperbarui Pengaturan Tampilan Stempel, Karena Pengaturan Tidak Ditemukan.',
                     ]);
