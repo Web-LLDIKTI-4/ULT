@@ -24,6 +24,7 @@
             --bg-light: #f8fafc;
             --border-color: #e2e8f0;
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            --font-size-table: 15pt;
         }
 
         * {
@@ -180,7 +181,7 @@
             padding: 1rem;
             text-align: left;
             font-weight: 600;
-            font-size: 25pt;
+            font-size: var(--font-size-table);
             text-transform: uppercase;
             letter-spacing: 0.5px;
         }
@@ -217,19 +218,28 @@
             text-align: center;
             font-weight: 600;
             color: var(--text-dark);
-            font-size: 25pt;
+            font-size: var(--font-size-table);
+            width: 5%;
+        }
+
+        .table-nama-kegiatan {
+            width: 47.5%;
+        }
+
+        .table-lokasi {
+            width: 47.5%;
         }
 
         .kegiatan-title {
             font-weight: 600;
             color: var(--text-dark);
-            font-size: 25pt;
+            font-size: var(--font-size-table);
             margin-bottom: 0.25rem;
         }
 
         .kegiatan-detail {
             color: var(--text-muted);
-            font-size: 25pt;
+            font-size: var(--font-size-table);
             line-height: 1.6;
         }
 
@@ -329,8 +339,8 @@
                 <thead>
                     <tr>
                         <th>No</th>
-                        <th>Nama Kegiatan</th>
-                        <th>Lokasi & Waktu</th>
+                        <th class="table-nama-kegiatan">Nama Kegiatan</th>
+                        <th class="table-lokasi">Lokasi & Waktu</th>
                     </tr>
                 </thead>
                 <tbody>
