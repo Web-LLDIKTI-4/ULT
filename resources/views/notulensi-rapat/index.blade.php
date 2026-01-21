@@ -1,5 +1,5 @@
 <x-app>
-    <x-slot:title>Kategori Tamu</x-slot:title>
+    <x-slot:title>Data Notulensi Rapat</x-slot:title>
 
     <x-alert />
     
