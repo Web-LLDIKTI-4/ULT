@@ -160,4 +160,8 @@ class User extends Authenticatable
     public function history_hapus_layanan() {
         return $this->hasMany(HistoryHapusLayanan::class, 'userid');
     }
+
+    public function notulensi_rapat() {
+        return $this->hasMany(NotulensiRapat::class, 'user_id');
+    }
 }

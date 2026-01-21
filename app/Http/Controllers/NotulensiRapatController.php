@@ -17,7 +17,14 @@ class NotulensiRapatController extends Controller
 
     public function getData(Request $request)
     {
-        $query = \App\Models\NotulensiRapat::query()->orderBy('created_at');
+        $query = \App\Models\NotulensiRapat::query();
+
+        // Jika role_id bukan 1, filter berdasarkan user_id
+        if (auth()->user()->roleid != 1) {
+            $query->where('user_id', auth()->id());
+        }
+
+        $query->orderBy('created_at');
 
         return datatables()->eloquent($query)
             ->addIndexColumn()
@@ -76,7 +83,7 @@ class NotulensiRapatController extends Controller
             'file_rapat_list.*.max' => 'Ukuran file rapat tidak boleh lebih dari 50MB.',
         ]);
 
-        $notulensi = NotulensiRapat::create($validated);
+        $notulensi = NotulensiRapat::create(['user_id' => auth()->id()] + $validated);
 
         // Handle multiple file dokumentasi
         if ($request->hasFile('file_dokumentasi_list')) {

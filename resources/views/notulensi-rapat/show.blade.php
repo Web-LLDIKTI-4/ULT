@@ -122,7 +122,7 @@
                                             $isPdf = $fileExtension === 'pdf';
                                         @endphp
                                         
-                                        <div class="col-md-6">
+                                        <div class="col-md-3">
                                             <div class="card border shadow-sm">
                                                 @if($isPdf)
                                                     <div class="position-relative" style="height: 300px; background: #f8f9fa;">
@@ -139,7 +139,7 @@
                                                             <small class="text-muted">Loading PDF preview...</small>
                                                         </div>
                                                         {{-- Preview placeholder dengan icon PDF besar --}}
-                                                        <div class="pdf-placeholder position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); cursor: pointer;" onclick="openPdfModal('{{ asset('storage/file_rapat/'.$file->nama_file) }}', '{{ $file->nama_file }}')">
+                                                        <div class="pdf-placeholder position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center" style="background: {{ $setting->theme_color }}; cursor: pointer;" onclick="openPdfModal('{{ asset('storage/file_rapat/'.$file->nama_file) }}', '{{ $file->nama_file }}')">
                                                             <i class="ti ti-file-text" style="font-size: 80px; color: white; opacity: 0.9;"></i>
                                                             <span class="text-white mt-2 fw-bold">PDF Document</span>
                                                             <small class="text-white opacity-75">Click to view</small>

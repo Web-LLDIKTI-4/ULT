@@ -13,6 +13,7 @@ return new class extends Migration
     {
         Schema::create('notulensi_rapat', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->string('nama_rapat');
             $table->datetime('tanggal_rapat');
             $table->string('nama_pemimpin_rapat');
