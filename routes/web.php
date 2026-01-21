@@ -463,6 +463,20 @@ Route::middleware('auth')->group(function () {
         Route::get('log-pengguna/get-data', [\App\Http\Controllers\LogPenggunaController::class, 'getData'])->name('log-pengguna.getData');
         Route::get('log-pengguna/{id}/show', [\App\Http\Controllers\LogPenggunaController::class, 'show'])->name('log-pengguna.show');
     });
+
+    // Manajemen Notulensi Rapat
+    Route::middleware('permissions:manage-notulensi-rapat')->group(function () {
+        Route::get('notulensi-rapat', [\App\Http\Controllers\NotulensiRapatController::class, 'index'])->name('notulensi-rapat.index');
+        Route::get('notulensi-rapat/get-data', [\App\Http\Controllers\NotulensiRapatController::class, 'getData'])->name('notulensi-rapat.getData');
+        Route::get('notulensi-rapat/create', [\App\Http\Controllers\NotulensiRapatController::class, 'create'])->name('notulensi-rapat.create');
+        Route::post('notulensi-rapat/store', [\App\Http\Controllers\NotulensiRapatController::class, 'store'])->name('notulensi-rapat.store');
+        Route::get('notulensi-rapat/{id}/edit', [\App\Http\Controllers\NotulensiRapatController::class, 'edit'])->name('notulensi-rapat.edit');
+        Route::put('notulensi-rapat/{id}/update', [\App\Http\Controllers\NotulensiRapatController::class, 'update'])->name('notulensi-rapat.update');
+        Route::get('notulensi-rapat/{id}/show', [\App\Http\Controllers\NotulensiRapatController::class, 'show'])->name('notulensi-rapat.show');
+        Route::delete('notulensi-rapat/{id}/delete', [\App\Http\Controllers\NotulensiRapatController::class, 'destroy'])->name('notulensi-rapat.destroy');
+        Route::delete('notulensi-rapat/delete-file-dokumentasi/{id}', [\App\Http\Controllers\NotulensiRapatController::class, 'deleteFileDokumentasi'])->name('notulensi-rapat.deleteFileDokumentasi');
+        Route::delete('notulensi-rapat/delete-file-rapat/{id}', [\App\Http\Controllers\NotulensiRapatController::class, 'deleteFileRapat'])->name('notulensi-rapat.deleteFileRapat');
+    });
 });
 
 // Route untuk me-reload captcha (Mews\Captcha)

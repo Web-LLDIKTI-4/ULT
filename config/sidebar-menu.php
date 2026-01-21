@@ -87,6 +87,20 @@ return [
         'permission' => 'manage-rekapitulasi-audiensi', // optional
     ],
     [
+        'type' => 'section',
+        'section' => 'Rapat',
+        'permission' => ['manage-notulensi-rapat'], // optional
+        'icon' => 'ti ti-users-group',
+    ],
+    [
+        'type' => 'section',
+        'title' => 'Data Notulensi Rapat',
+        'route' => 'notulensi-rapat.index',
+        'icon' => 'ti ti-report',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-notulensi-rapat', // optional
+    ],
+    [
         'section' => 'Jadwal Kegiatan',
         'permission' => ['manage-jadwal-kegiatan', 'manage-jadwal-kegiatan-pimpinan'], // optional
         'icon' => 'ti ti-calendar-event',
