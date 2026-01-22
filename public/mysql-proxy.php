@@ -18,32 +18,33 @@
  */
 
 // Load environment variables (jika menggunakan .env file)
-if (file_exists(__DIR__ . '/../.env')) {
-    $lines = file(__DIR__ . '/../.env', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+if (file_exists(__DIR__.'/../.env')) {
+    $lines = file(__DIR__.'/../.env', FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
         if (strpos(trim($line), '#') === 0) {
             continue;
         }
-        
-        list($name, $value) = explode('=', $line, 2);
+
+        [$name, $value] = explode('=', $line, 2);
         $name = trim($name);
         $value = trim($value);
-        
+
         // Remove quotes from value
         if (preg_match('/^"(.*)"$/', $value, $matches)) {
             $value = $matches[1];
         } elseif (preg_match("/^'(.*)'$/", $value, $matches)) {
             $value = $matches[1];
         }
-        
-        if (!array_key_exists($name, $_ENV)) {
+
+        if (! array_key_exists($name, $_ENV)) {
             $_ENV[$name] = $value;
         }
     }
 }
 
 // Helper function untuk get environment variable
-function env($key, $default = null) {
+function env($key, $default = null)
+{
     return $_ENV[$key] ?? getenv($key) ?: $default;
 }
 
