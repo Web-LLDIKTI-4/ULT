@@ -48,50 +48,45 @@ class PrintAntrianController extends Controller
             // Generate queue number dengan query yang lebih efisien
             $today = now()->format('Y-m-d');
 
-            // LOGIC PENTING:
-            // Jika sync to production ENABLED -> ambil dari production SAJA
-            // Jika sync to production DISABLED -> ambil dari lokal SAJA
+            // PENTING: Halaman print ini untuk lokal tapi write ke PRODUCTION LANGSUNG
+            // Tidak write ke database lokal, hanya sebagai media printer
             $lastNumber = 0;
 
-            if ($this->productionApi->isEnabled()) {
-                // Sync enabled: Ambil dari PRODUCTION saja (ignore local)
-                try {
-                    $lastQueueNumberProduction = $this->productionApi->getLastQueueNumber('ULT');
-                    if ($lastQueueNumberProduction) {
-                        $lastNumber = (int) substr($lastQueueNumberProduction, 3);
-                    }
-                } catch (\Exception $e) {
-                    // Fallback ke local jika production gagal
-                    Log::warning('Production API failed, using local', ['error' => $e->getMessage()]);
-                    $lastQueueLocal = Queue::whereDate('created_at', $today)
-                        ->orderByDesc('id')
-                        ->value('number');
-                    $lastNumber = $lastQueueLocal ? (int) substr($lastQueueLocal, 3) : 0;
+            if (!$this->productionApi->isEnabled()) {
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Production API tidak aktif. Silakan cek konfigurasi SYNC_TO_PRODUCTION, PRODUCTION_API_URL, dan PRODUCTION_API_TOKEN di file .env',
+                ], 500);
+            }
+
+            // Ambil nomor antrian terakhir dari PRODUCTION
+            try {
+                $lastQueueNumberProduction = $this->productionApi->getLastQueueNumber('ULT');
+                if ($lastQueueNumberProduction) {
+                    $lastNumber = (int) substr($lastQueueNumberProduction, 3);
                 }
-            } else {
-                // Sync disabled: Ambil dari LOCAL saja
-                $lastQueueLocal = Queue::whereDate('created_at', $today)
-                    ->orderByDesc('id')
-                    ->value('number');
-                $lastNumber = $lastQueueLocal ? (int) substr($lastQueueLocal, 3) : 0;
+            } catch (\Exception $e) {
+                Log::error('Gagal mengambil nomor antrian dari production', ['error' => $e->getMessage()]);
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Gagal terhubung ke database production: ' . $e->getMessage(),
+                ], 500);
             }
 
             // Generate nomor baru
             $nextNumber = $lastNumber + 1;
             $queueNumber = 'ULT'.str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
 
-            // ANTI-DUPLIKAT: Cek dan hapus/skip nomor yang sudah ada
-            // Cari nomor yang belum dipakai (baik di local maupun yang akan di-sync ke production)
+            // ANTI-DUPLIKAT: Cek nomor yang sudah ada di production
             $maxAttempts = 100; // Prevent infinite loop
             $attempts = 0;
 
             while ($attempts < $maxAttempts) {
-                $existingQueue = Queue::where('number', $queueNumber)
-                    ->whereDate('created_at', $today)
-                    ->first();
-
-                if ($existingQueue) {
-                    // Nomor sudah ada di local, increment dan coba lagi
+                // Cek di production apakah nomor sudah ada
+                $existingInProduction = $this->productionApi->checkQueueExists($queueNumber, $today);
+                
+                if ($existingInProduction) {
+                    // Nomor sudah ada di production, increment dan coba lagi
                     $nextNumber++;
                     $queueNumber = 'ULT'.str_pad($nextNumber, 3, '0', STR_PAD_LEFT);
                     $attempts++;
@@ -105,33 +100,26 @@ class PrintAntrianController extends Controller
                 throw new \Exception('Tidak dapat menemukan nomor antrian yang tersedia');
             }
 
-            // Create queue
-            $queue = Queue::create([
+            // WRITE LANGSUNG KE PRODUCTION (tidak ke local database)
+            $queueData = [
                 'number' => $queueNumber,
+                'counterid' => null,
                 'status' => 'waiting',
-            ]);
+                'called_at' => null,
+                'finished_at' => null,
+            ];
 
-            // Sync ke production (async - tidak block print)
-            // Jalankan setelah response dikirim
-            register_shutdown_function(function () use ($queue) {
-                try {
-                    if ($this->productionApi->isEnabled()) {
-                        $this->productionApi->syncQueue([
-                            'number' => $queue->number,
-                            'counterid' => $queue->counterid,
-                            'status' => $queue->status,
-                            'called_at' => $queue->called_at,
-                            'finished_at' => $queue->finished_at,
-                        ]);
-                    }
-                } catch (\Exception $e) {
-                    // Log only critical errors
-                    Log::error('Sync queue failed', [
-                        'number' => $queue->number,
-                        'error' => $e->getMessage(),
-                    ]);
-                }
-            });
+            $syncSuccess = $this->productionApi->syncQueue($queueData);
+
+            if (!$syncSuccess) {
+                Log::error('Gagal menyimpan antrian ke production', ['queue' => $queueNumber]);
+                return response()->json([
+                    'status' => 'error',
+                    'message' => 'Gagal menyimpan antrian ke database production',
+                ], 500);
+            }
+
+            Log::info('✅ Antrian berhasil disimpan ke production', ['queue' => $queueNumber]);
 
             // Print struk
             try {
@@ -155,7 +143,7 @@ class PrintAntrianController extends Controller
                 $printer->setEmphasis(true);
                 $printer->text("NOMOR ANTRIAN\n");
                 $printer->setTextSize(2, 2);
-                $printer->text($queue->number."\n");
+                $printer->text($queueNumber."\n");
                 $printer->setTextSize(1, 1);
                 $printer->setEmphasis(false);
                 $printer->text(now()->format('d-m-Y H:i')."\n");
@@ -169,29 +157,29 @@ class PrintAntrianController extends Controller
 
                 return response()->json([
                     'status' => 'success',
-                    'message' => 'Struk berhasil dicetak',
-                    'queue_number' => $queue->number,
+                    'message' => 'Struk berhasil dicetak dan data tersimpan di production',
+                    'queue_number' => $queueNumber,
                 ]);
 
             } catch (\Exception $e) {
-                // Print error - tetap buat queue tapi gagal print
+                // Print error - antrian sudah tersimpan di production tapi gagal print
                 Log::error('Print failed', [
-                    'queue' => $queue->number,
+                    'queue' => $queueNumber,
                     'error' => $e->getMessage(),
-                    'printer_ip' => $this->printerIp,
+                    'printer_id' => $this->printerID,
                     'printer_port' => $this->printerPort,
                 ]);
 
                 // Return error tapi dengan status yang lebih informatif
                 return response()->json([
-                    'status' => 'error',
-                    'message' => 'Gagal mencetak struk: '.$e->getMessage(),
-                    'queue_number' => $queue->number,
-                    'detail' => 'Queue sudah dibuat, tapi printer gagal terkoneksi',
-                ], 500);
+                    'status' => 'warning',
+                    'message' => 'Data tersimpan di production, tapi gagal mencetak: '.$e->getMessage(),
+                    'queue_number' => $queueNumber,
+                    'detail' => 'Antrian sudah dibuat di database production, tapi printer gagal terkoneksi',
+                ], 200); // Tetap 200 karena queue sudah tersimpan
             }
         } catch (\Exception $e) {
-            // General error (database, dll)
+            // General error
             Log::error('Queue creation failed', [
                 'error' => $e->getMessage(),
                 'trace' => $e->getTraceAsString(),

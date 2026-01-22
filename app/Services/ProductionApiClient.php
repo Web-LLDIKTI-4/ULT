@@ -376,6 +376,46 @@ class ProductionApiClient
         }
     }
 
+    /**
+     * Check if queue number exists in production for specific date
+     */
+    public function checkQueueExists(string $queueNumber, string $date): bool
+    {
+        if (!$this->isEnabled()) {
+            return false;
+        }
+
+        try {
+            $response = Http::timeout(10)
+                ->withHeaders([
+                    'Authorization' => 'Bearer ' . $this->apiToken,
+                    'Accept' => 'application/json',
+                ])
+                ->post($this->apiUrl, [
+                    'action' => 'query',
+                    'sql' => 'SELECT COUNT(*) as count FROM queues WHERE number = ? AND DATE(created_at) = ?',
+                    'params' => [$queueNumber, $date]
+                ]);
+
+            if ($response->successful()) {
+                $data = $response->json();
+                if (!empty($data['data']) && isset($data['data'][0]['count'])) {
+                    return $data['data'][0]['count'] > 0;
+                }
+            }
+
+            return false;
+
+        } catch (\Exception $e) {
+            Log::error('Failed to check queue exists in production', [
+                'error' => $e->getMessage(),
+                'queue_number' => $queueNumber,
+                'date' => $date
+            ]);
+            return false;
+        }
+    }
+
     // Setting
     // public function getSetting(string $key): ?string
     // {
