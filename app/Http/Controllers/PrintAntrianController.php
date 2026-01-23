@@ -7,7 +7,6 @@ use App\Models\Settings;
 use App\Services\ProductionApiClient;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Log;
 use Mike42\Escpos\EscposImage;
 use Mike42\Escpos\PrintConnectors\WindowsPrintConnector;
 use Mike42\Escpos\Printer;
@@ -66,7 +65,6 @@ class PrintAntrianController extends Controller
                     $lastNumber = (int) substr($lastQueueNumberProduction, 3);
                 }
             } catch (\Exception $e) {
-                Log::error('Gagal mengambil nomor antrian dari production', ['error' => $e->getMessage()]);
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Gagal terhubung ke database production: ' . $e->getMessage(),
@@ -112,14 +110,11 @@ class PrintAntrianController extends Controller
             $syncSuccess = $this->productionApi->syncQueue($queueData);
 
             if (!$syncSuccess) {
-                Log::error('Gagal menyimpan antrian ke production', ['queue' => $queueNumber]);
                 return response()->json([
                     'status' => 'error',
                     'message' => 'Gagal menyimpan antrian ke database production',
                 ], 500);
             }
-
-            Log::info('✅ Antrian berhasil disimpan ke production', ['queue' => $queueNumber]);
 
             // Print struk
             try {
@@ -163,13 +158,6 @@ class PrintAntrianController extends Controller
 
             } catch (\Exception $e) {
                 // Print error - antrian sudah tersimpan di production tapi gagal print
-                Log::error('Print failed', [
-                    'queue' => $queueNumber,
-                    'error' => $e->getMessage(),
-                    'printer_id' => $this->printerID,
-                    'printer_port' => $this->printerPort,
-                ]);
-
                 // Return error tapi dengan status yang lebih informatif
                 return response()->json([
                     'status' => 'warning',
@@ -180,11 +168,6 @@ class PrintAntrianController extends Controller
             }
         } catch (\Exception $e) {
             // General error
-            Log::error('Queue creation failed', [
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);
-
             return response()->json([
                 'status' => 'error',
                 'message' => 'Gagal membuat antrian: '.$e->getMessage(),
@@ -227,7 +210,6 @@ class PrintAntrianController extends Controller
             }
         } catch (\Exception $e) {
             // Silent fail - continue without logo
-            Log::warning('Logo print failed', ['error' => $e->getMessage()]);
         }
     }
 
@@ -320,8 +302,6 @@ class PrintAntrianController extends Controller
             return $cachedFile;
 
         } catch (\Exception $e) {
-            Log::error('Image optimization failed', ['error' => $e->getMessage()]);
-
             return null;
         }
     }

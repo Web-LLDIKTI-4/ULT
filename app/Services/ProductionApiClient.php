@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Http;
-use Illuminate\Support\Facades\Log;
 
 class ProductionApiClient
 {
@@ -62,11 +61,6 @@ class ProductionApiClient
             ];
 
         } catch (\Exception $e) {
-            Log::error('Production API connection failed', [
-                'error' => $e->getMessage(),
-                'url' => $this->apiUrl
-            ]);
-
             return [
                 'success' => false,
                 'message' => $e->getMessage()
@@ -101,9 +95,6 @@ class ProductionApiClient
             return [];
 
         } catch (\Exception $e) {
-            Log::error('Failed to fetch counters from production', [
-                'error' => $e->getMessage()
-            ]);
             return [];
         }
     }
@@ -136,9 +127,6 @@ class ProductionApiClient
             return [];
 
         } catch (\Exception $e) {
-            Log::error('Failed to fetch queues from production', [
-                'error' => $e->getMessage()
-            ]);
             return [];
         }
     }
@@ -171,10 +159,6 @@ class ProductionApiClient
             return $response->successful();
 
         } catch (\Exception $e) {
-            Log::error('Failed to sync counter to production', [
-                'error' => $e->getMessage(),
-                'data' => $counterData
-            ]);
             return false;
         }
     }
@@ -218,26 +202,12 @@ class ProductionApiClient
                 ]);
 
             if ($response->successful()) {
-                $result = $response->json();
-                Log::info('✅ Queue synced to production', [
-                    'number' => $queueData['number'],
-                    'result' => $result
-                ]);
                 return true;
             }
 
-            Log::error('❌ Failed to sync queue - HTTP Error', [
-                'status' => $response->status(),
-                'body' => $response->body(),
-                'data' => $queueData
-            ]);
             return false;
 
         } catch (\Exception $e) {
-            Log::error('Failed to sync queue to production', [
-                'error' => $e->getMessage(),
-                'data' => $queueData
-            ]);
             return false;
         }
     }
@@ -280,28 +250,12 @@ class ProductionApiClient
                 ]);
 
             if ($response->successful()) {
-                $result = $response->json();
-                Log::info('✅ Queue status updated in production', [
-                    'number' => $number,
-                    'status' => $status,
-                    'result' => $result
-                ]);
                 return true;
             }
 
-            Log::error('❌ Failed to update queue status - HTTP Error', [
-                'status' => $response->status(),
-                'body' => $response->body(),
-                'number' => $number
-            ]);
             return false;
 
         } catch (\Exception $e) {
-            Log::error('Failed to update queue status in production', [
-                'error' => $e->getMessage(),
-                'number' => $number,
-                'status' => $status
-            ]);
             return false;
         }
     }
@@ -330,10 +284,6 @@ class ProductionApiClient
             return $response->successful();
 
         } catch (\Exception $e) {
-            Log::error('Failed to delete counter from production', [
-                'error' => $e->getMessage(),
-                'id' => $id
-            ]);
             return false;
         }
     }
@@ -369,9 +319,6 @@ class ProductionApiClient
             return null;
 
         } catch (\Exception $e) {
-            Log::error('Failed to get last queue number from production', [
-                'error' => $e->getMessage()
-            ]);
             return null;
         }
     }
@@ -407,11 +354,6 @@ class ProductionApiClient
             return false;
 
         } catch (\Exception $e) {
-            Log::error('Failed to check queue exists in production', [
-                'error' => $e->getMessage(),
-                'queue_number' => $queueNumber,
-                'date' => $date
-            ]);
             return false;
         }
     }
