@@ -51,7 +51,7 @@ function env($key, $default = null)
 // ============================================
 // SECURITY SETTINGS
 // ============================================
-define('API_TOKEN', env('MYSQL_PROXY_API_TOKEN')); // ⚠️ Token HARUS sama dengan .env!
+define('API_TOKEN', env('API_TOKEN')); // ⚠️ Token HARUS sama dengan .env!
 
 // ============================================
 // DATABASE SETTINGS (Server Production)

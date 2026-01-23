@@ -13,7 +13,7 @@ class ProductionApiClient
     public function __construct()
     {
         $this->apiUrl = env('PRODUCTION_API_URL');
-        $this->apiToken = env('PRODUCTION_API_TOKEN');
+        $this->apiToken = env('API_TOKEN');
         $this->enabled = env('SYNC_TO_PRODUCTION', false);
     }
 

@@ -17,7 +17,7 @@ class PrintAntrianController extends Controller
 
     protected $setting;
 
-    protected $printerIp;
+    protected $printerID;
 
     protected $printerPort;
 
@@ -54,7 +54,7 @@ class PrintAntrianController extends Controller
             if (!$this->productionApi->isEnabled()) {
                 return response()->json([
                     'status' => 'error',
-                    'message' => 'Production API tidak aktif. Silakan cek konfigurasi SYNC_TO_PRODUCTION, PRODUCTION_API_URL, dan PRODUCTION_API_TOKEN di file .env',
+                    'message' => 'Production API tidak aktif. Silakan cek konfigurasi SYNC_TO_PRODUCTION, PRODUCTION_API_URL, dan API_TOKEN di file .env',
                 ], 500);
             }
 
