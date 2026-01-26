@@ -24,7 +24,7 @@
             --bg-light: #f8fafc;
             --border-color: #e2e8f0;
             --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            --font-size-table: 15pt;
+            --font-size-table: 17pt;
         }
 
         * {
@@ -217,7 +217,7 @@
             background: var(--bg-light);
             color: var(--text-dark);
             padding: 1rem;
-            text-align: left;
+            text-align: center;
             font-weight: 600;
             font-size: var(--font-size-table);
             text-transform: uppercase;
@@ -226,7 +226,6 @@
 
         .table-custom thead th:first-child {
             border-top-left-radius: 12px;
-            text-align: center;
             width: 80px;
         }
 
@@ -415,7 +414,7 @@
                         <tr>
                             <td class="table-no">{{ $loop->iteration }}</td>
                             <td>
-                                <div class="kegiatan-title">{{ $item->nama_kegiatan }}</div>
+                                <div >{{ $item->nama_kegiatan }}</div>
                             </td>
                             <td>
                                 <div class="kegiatan-detail">

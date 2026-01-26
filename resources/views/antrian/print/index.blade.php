@@ -215,11 +215,11 @@
             padding: 3rem;
             text-align: center;
             width: 100%;
-            max-width: 500px;
+            max-width: 800px;
         }
 
         .print-card img {
-            width: 150px;
+            width: 500px;
             height: auto;
             margin-bottom: 2rem;
         }
@@ -229,7 +229,7 @@
             border: none;
             border-radius: 12px;
             padding: 1rem 2rem;
-            font-size: 1rem;
+            font-size: 3rem;
             font-weight: 600;
             color: white;
             cursor: pointer;
@@ -344,7 +344,7 @@
                     <i class="ti ti-printer"></i>
                 </div>
                 <div class="header-title">
-                    <h1>Cetak Nomor Antrian</h1>
+                    <h1>Antrian</h1>
                     <p>Unit Layanan Terpadu {{ $setting->instansi_singkatan }}</p>
                 </div>
             </div>
