@@ -37,12 +37,49 @@
             font-family: 'Inter', sans-serif;
             background: var(--primary-color);
             min-height: 100vh;
-            padding: 1.5rem;
+            padding: 0;
+            position: relative;
+            overflow-x: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-image: url('{{ safe_image_url($setting->background_image, "images", "/images/default/bg-image.jpg") }}');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            filter: blur(10px);
+            z-index: -2;
+        }
+
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: {{ $setting->theme_color }}cc;
+            z-index: -1;
         }
 
         .container-fluid {
             max-width: 1400px;
             margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+            padding: 1.5rem;
         }
 
         /* Header */
@@ -146,8 +183,9 @@
             border-radius: 16px;
             padding: 2rem;
             box-shadow: var(--shadow);
-            max-height: calc(100vh - 180px);
+            flex: 1;
             overflow: auto;
+            margin-bottom: 1.5rem;
         }
 
         .content-section::-webkit-scrollbar {
@@ -264,10 +302,30 @@
             font-size: 0.875rem;
         }
 
+        /* Footer */
+        .footer-section {
+            background: var(--bg-white);
+            border-radius: 16px;
+            padding: 1.5rem 2rem;
+            box-shadow: var(--shadow);
+            text-align: center;
+            margin-top: auto;
+        }
+
+        .footer-section p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.875rem;
+        }
+
+        .footer-section strong {
+            color: var(--text-dark);
+        }
+
         /* Responsive */
         @media (max-width: 768px) {
             body {
-                padding: 1rem;
+                padding: 0;
             }
 
             .header-section {
@@ -295,6 +353,15 @@
 
             .content-section {
                 padding: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .footer-section {
+                padding: 1rem 1.5rem;
+            }
+
+            .footer-section p {
+                font-size: 0.8rem;
             }
 
             .table-custom {
@@ -374,6 +441,12 @@
                     @endforelse
                 </tbody>
             </table>
+        </div>
+
+        {{-- Footer --}}
+        <div class="footer-section">
+            <p><strong>{{ $setting->instansi }}</strong> - {{ $setting->instansi_singkatan }}</p>
+            <p>© {{ date('Y') }} Jadwal Kegiatan. All rights reserved.</p>
         </div>
     </div>
 
