@@ -3,7 +3,7 @@
 /**
  * MySQL Proxy API untuk Web-SPLT
  *
- * File ini harus di-upload ke server production: https://ult.lldikti4.id/api/mysql-proxy.php
+ * File ini harus di-upload ke server production
  *
  * Fungsi:
  * - Jembatan antara aplikasi lokal dengan database production
