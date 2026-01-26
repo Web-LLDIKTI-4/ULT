@@ -22,7 +22,7 @@
                 >
                     <i class="ti ti-file-import"></i> Import
                 </x-button>
-                <x-modal-file-import 
+                <x-modal 
                         action="{{ route('pengajuan.import') }}" 
                         id="modalFileImport" 
                         title="Import Data Pengajuan" 
