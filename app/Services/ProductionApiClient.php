@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\Http;
 class ProductionApiClient
 {
     protected $apiUrl;
+
     protected $apiToken;
+
     protected $enabled;
 
     public function __construct()
@@ -18,11 +20,32 @@ class ProductionApiClient
     }
 
     /**
+     * Get API URL from env (always fresh)
+     */
+    private function getApiUrl(): string
+    {
+        return env('PRODUCTION_API_URL', '');
+    }
+
+    /**
+     * Get API Token from env (always fresh)
+     */
+    private function getApiToken(): string
+    {
+        return env('API_TOKEN', '');
+    }
+
+    /**
      * Check if production sync is enabled and configured
      */
     public function isEnabled(): bool
     {
-        return $this->enabled && !empty($this->apiUrl) && !empty($this->apiToken);
+        // Baca langsung dari env setiap kali, bukan dari cached property
+        $syncEnabled = env('SYNC_TO_PRODUCTION', false);
+        $apiUrl = $this->getApiUrl();
+        $apiToken = $this->getApiToken();
+
+        return $syncEnabled && ! empty($apiUrl) && ! empty($apiToken);
     }
 
     /**
@@ -30,40 +53,40 @@ class ProductionApiClient
      */
     public function testConnection(): array
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return [
                 'success' => false,
-                'message' => 'Production sync is disabled or not configured'
+                'message' => 'Production sync is disabled or not configured',
             ];
         }
 
         try {
             $response = Http::timeout(10)
                 ->withHeaders([
-                    'Authorization' => 'Bearer ' . $this->apiToken,
+                    'Authorization' => 'Bearer '.$this->getApiToken(),
                     'Accept' => 'application/json',
                 ])
-                ->post($this->apiUrl, [
-                    'action' => 'test'
+                ->post($this->getApiUrl(), [
+                    'action' => 'test',
                 ]);
 
             if ($response->successful()) {
                 return [
                     'success' => true,
                     'message' => 'Connection successful',
-                    'data' => $response->json()
+                    'data' => $response->json(),
                 ];
             }
 
             return [
                 'success' => false,
-                'message' => 'API returned error: ' . $response->status()
+                'message' => 'API returned error: '.$response->status(),
             ];
 
         } catch (\Exception $e) {
             return [
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ];
         }
     }
@@ -73,22 +96,23 @@ class ProductionApiClient
      */
     public function getCounters(): array
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return [];
         }
 
         try {
             $response = Http::timeout(10)
                 ->withHeaders([
-                    'Authorization' => 'Bearer ' . $this->apiToken,
+                    'Authorization' => 'Bearer '.$this->getApiToken(),
                     'Accept' => 'application/json',
                 ])
-                ->post($this->apiUrl, [
-                    'action' => 'counters'
+                ->post($this->getApiUrl(), [
+                    'action' => 'counters',
                 ]);
 
             if ($response->successful()) {
                 $data = $response->json();
+
                 return $data['data'] ?? [];
             }
 
@@ -104,23 +128,24 @@ class ProductionApiClient
      */
     public function getQueues(?string $date = null): array
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return [];
         }
 
         try {
             $response = Http::timeout(10)
                 ->withHeaders([
-                    'Authorization' => 'Bearer ' . $this->apiToken,
+                    'Authorization' => 'Bearer '.$this->getApiToken(),
                     'Accept' => 'application/json',
                 ])
-                ->post($this->apiUrl, [
+                ->post($this->getApiUrl(), [
                     'action' => 'queues',
-                    'date' => $date ?? date('Y-m-d')
+                    'date' => $date ?? date('Y-m-d'),
                 ]);
 
             if ($response->successful()) {
                 $data = $response->json();
+
                 return $data['data'] ?? [];
             }
 
@@ -136,24 +161,24 @@ class ProductionApiClient
      */
     public function syncCounter(array $counterData): bool
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return false;
         }
 
         try {
             $response = Http::timeout(10)
                 ->withHeaders([
-                    'Authorization' => 'Bearer ' . $this->apiToken,
+                    'Authorization' => 'Bearer '.$this->getApiToken(),
                     'Accept' => 'application/json',
                 ])
-                ->post($this->apiUrl, [
+                ->post($this->getApiUrl(), [
                     'action' => 'query',
                     'sql' => 'INSERT INTO counters (name, code, is_active, created_at, updated_at) VALUES (?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE name=VALUES(name), is_active=VALUES(is_active), updated_at=NOW()',
                     'params' => [
                         $counterData['name'],
                         $counterData['code'],
                         $counterData['is_active'] ?? 1,
-                    ]
+                    ],
                 ]);
 
             return $response->successful();
@@ -168,7 +193,7 @@ class ProductionApiClient
      */
     public function syncQueue(array $queueData): bool
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return false;
         }
 
@@ -178,7 +203,7 @@ class ProductionApiClient
             if ($calledAt && ($calledAt instanceof \Carbon\Carbon || $calledAt instanceof \Illuminate\Support\Carbon)) {
                 $calledAt = $calledAt->format('Y-m-d H:i:s');
             }
-            
+
             $finishedAt = $queueData['finished_at'] ?? null;
             if ($finishedAt && ($finishedAt instanceof \Carbon\Carbon || $finishedAt instanceof \Illuminate\Support\Carbon)) {
                 $finishedAt = $finishedAt->format('Y-m-d H:i:s');
@@ -186,10 +211,10 @@ class ProductionApiClient
 
             $response = Http::timeout(10)
                 ->withHeaders([
-                    'Authorization' => 'Bearer ' . $this->apiToken,
+                    'Authorization' => 'Bearer '.$this->getApiToken(),
                     'Accept' => 'application/json',
                 ])
-                ->post($this->apiUrl, [
+                ->post($this->getApiUrl(), [
                     'action' => 'query',
                     'sql' => 'INSERT INTO queues (number, counterid, status, called_at, finished_at, created_at, updated_at) VALUES (?, ?, ?, ?, ?, NOW(), NOW()) ON DUPLICATE KEY UPDATE status=VALUES(status), called_at=VALUES(called_at), finished_at=VALUES(finished_at), updated_at=NOW()',
                     'params' => [
@@ -198,7 +223,7 @@ class ProductionApiClient
                         $queueData['status'] ?? 'waiting',
                         $calledAt,
                         $finishedAt,
-                    ]
+                    ],
                 ]);
 
             if ($response->successful()) {
@@ -217,7 +242,7 @@ class ProductionApiClient
      */
     public function updateQueueStatus(string $number, string $status, ?string $calledAt = null, ?string $finishedAt = null): bool
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return false;
         }
 
@@ -240,13 +265,13 @@ class ProductionApiClient
 
             $response = Http::timeout(10)
                 ->withHeaders([
-                    'Authorization' => 'Bearer ' . $this->apiToken,
+                    'Authorization' => 'Bearer '.$this->getApiToken(),
                     'Accept' => 'application/json',
                 ])
-                ->post($this->apiUrl, [
+                ->post($this->getApiUrl(), [
                     'action' => 'query',
                     'sql' => $sql,
-                    'params' => $params
+                    'params' => $params,
                 ]);
 
             if ($response->successful()) {
@@ -265,20 +290,20 @@ class ProductionApiClient
      */
     public function deleteCounter(int $id): bool
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return false;
         }
 
         try {
             $response = Http::timeout(10)
                 ->withHeaders([
-                    'Authorization' => 'Bearer ' . $this->apiToken,
+                    'Authorization' => 'Bearer '.$this->getApiToken(),
                     'Accept' => 'application/json',
                 ])
-                ->post($this->apiUrl, [
+                ->post($this->getApiUrl(), [
                     'action' => 'query',
                     'sql' => 'DELETE FROM counters WHERE id = ?',
-                    'params' => [$id]
+                    'params' => [$id],
                 ]);
 
             return $response->successful();
@@ -293,25 +318,25 @@ class ProductionApiClient
      */
     public function getLastQueueNumber(string $prefix): ?string
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return null;
         }
 
         try {
             $response = Http::timeout(10)
                 ->withHeaders([
-                    'Authorization' => 'Bearer ' . $this->apiToken,
+                    'Authorization' => 'Bearer '.$this->getApiToken(),
                     'Accept' => 'application/json',
                 ])
-                ->post($this->apiUrl, [
+                ->post($this->getApiUrl(), [
                     'action' => 'query',
                     'sql' => 'SELECT number FROM queues WHERE DATE(created_at) = CURDATE() AND number LIKE ? ORDER BY id DESC LIMIT 1',
-                    'params' => [$prefix . '%']
+                    'params' => [$prefix.'%'],
                 ]);
 
             if ($response->successful()) {
                 $data = $response->json();
-                if (!empty($data['data']) && isset($data['data'][0]['number'])) {
+                if (! empty($data['data']) && isset($data['data'][0]['number'])) {
                     return $data['data'][0]['number'];
                 }
             }
@@ -328,25 +353,25 @@ class ProductionApiClient
      */
     public function checkQueueExists(string $queueNumber, string $date): bool
     {
-        if (!$this->isEnabled()) {
+        if (! $this->isEnabled()) {
             return false;
         }
 
         try {
             $response = Http::timeout(10)
                 ->withHeaders([
-                    'Authorization' => 'Bearer ' . $this->apiToken,
+                    'Authorization' => 'Bearer '.$this->getApiToken(),
                     'Accept' => 'application/json',
                 ])
-                ->post($this->apiUrl, [
+                ->post($this->getApiUrl(), [
                     'action' => 'query',
                     'sql' => 'SELECT COUNT(*) as count FROM queues WHERE number = ? AND DATE(created_at) = ?',
-                    'params' => [$queueNumber, $date]
+                    'params' => [$queueNumber, $date],
                 ]);
 
             if ($response->successful()) {
                 $data = $response->json();
-                if (!empty($data['data']) && isset($data['data'][0]['count'])) {
+                if (! empty($data['data']) && isset($data['data'][0]['count'])) {
                     return $data['data'][0]['count'] > 0;
                 }
             }
