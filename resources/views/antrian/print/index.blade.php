@@ -249,6 +249,50 @@
             transform: translateY(0);
         }
 
+        /* Alert Styles */
+        .alert-container {
+            margin-bottom: 1.5rem;
+            width: 100%;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: linear-gradient(135deg, #d1fae5, #a7f3d0);
+            color: #065f46;
+            border: 1px solid #6ee7b7;
+        }
+
+        .alert-danger {
+            background: linear-gradient(135deg, #fee2e2, #fecaca);
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        .alert i {
+            font-size: 1.25rem;
+        }
+
         .print-button:disabled {
             opacity: 0.7;
             cursor: not-allowed;
@@ -364,6 +408,7 @@
             <div class="print-card">
                 <img src="{{ safe_image_url($setting->logo, 'images', 'images/default/logo.png') }}" alt="Logo">
 
+                <div id="alertContainer" class="alert-container" style="display: none;"></div>
                 <form action="{{ route('antrian.print.struk') }}" method="POST" id="cetakForm">
                     @csrf
                     <button type="submit" id="cetakButton" class="print-button">
@@ -415,9 +460,31 @@
             }
         });
 
+        // Show Alert Function
+        function showAlert(type, message) {
+            const alertContainer = document.getElementById('alertContainer');
+            const iconClass = type === 'success' ? 'ti-circle-check' : 'ti-alert-circle';
+            
+            alertContainer.innerHTML = `
+                <div class="alert alert-${type}">
+                    <i class="ti ${iconClass}"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            alertContainer.style.display = 'block';
+            
+            // Auto hide after 5 seconds
+            setTimeout(() => {
+                alertContainer.style.display = 'none';
+            }, 7000);
+        }
+
         // Print form handling
         document.getElementById('cetakForm').addEventListener('submit', function (e) {
             e.preventDefault();
+            
+            // Hide previous alert
+            document.getElementById('alertContainer').style.display = 'none';
             
             console.log('🖨️ Starting print request...');
             
@@ -456,18 +523,14 @@
                 console.log('✅ Response data:', data);
                 
                 if (data.status === 'success') {
-                    // Success feedback
-                    cetakButton.innerHTML = '<i class="ti ti-check"></i>Berhasil! ' + data.queue_number;
-                    cetakButton.style.background = '#28a745';
+                    // Success feedback via alert
+                    showAlert('success', 'Berhasil! Nomor antrian: ' + data.queue_number);
                     
                     console.log('✅ Print success:', data.queue_number);
                     
-                    // Reset after 2 seconds
-                    setTimeout(() => {
-                        cetakButton.innerHTML = '<i class="ti ti-printer"></i>Cetak Nomor Antrian';
-                        cetakButton.style.background = '';
-                        cetakButton.disabled = false;
-                    }, 2000);
+                    // Reset button
+                    cetakButton.innerHTML = '<i class="ti ti-printer"></i>Cetak Nomor Antrian';
+                    cetakButton.disabled = false;
                 } else {
                     // Error dari server
                     console.error('❌ Server error:', data.message);
@@ -477,17 +540,13 @@
             .catch(error => {
                 console.error('❌ Fetch error:', error);
                 
-                // Error feedback dengan detail
+                // Error feedback via alert
                 let errorMsg = error.message || 'Network error';
-                cetakButton.innerHTML = '<i class="ti ti-x"></i>' + errorMsg.substring(0, 50);
-                cetakButton.style.background = '#dc3545';
+                showAlert('danger', errorMsg);
                 
-                // Reset after 3 seconds
-                setTimeout(() => {
-                    cetakButton.innerHTML = '<i class="ti ti-printer"></i>Cetak Nomor Antrian';
-                    cetakButton.style.background = '';
-                    cetakButton.disabled = false;
-                }, 3000);
+                // Reset button
+                cetakButton.innerHTML = '<i class="ti ti-printer"></i>Cetak Nomor Antrian';
+                cetakButton.disabled = false;
             });
         });
 
