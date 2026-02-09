@@ -182,7 +182,7 @@
         
         // Define modal functions globally IMMEDIATELY
         window.showDeleteModal = function(id) {
-            const deleteUrl = '{{ url("penerimaan-berkas-non-ult") }}/' + id;
+            const deleteUrl = '{{ url("penerimaan-berkas-non-ult") }}/' + id + '/delete';
             $('#modalDataDelete form').attr('action', deleteUrl);
             $('#modalDataDelete').modal('show');
         };
