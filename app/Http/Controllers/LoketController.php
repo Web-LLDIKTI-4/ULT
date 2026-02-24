@@ -77,7 +77,17 @@ class LoketController extends Controller
                 
                 if ($row->is_active && auth()->user()->roleid != 1) {
                     if (!$servingQueue) {
-                        $html .= '<button type="button" class="btn btn-success btn-sm ms-2 text-white" onclick="window.location.href=\'' . route('antrian.loket.called', $row->id) . '\'">Panggil Antrian</button>';
+                        // Cek apakah ada antrian yang menunggu hari ini
+                        $hasWaitingQueue = \App\Models\Queue::whereNull('counterid')
+                            ->where('status', 'waiting')
+                            ->whereDate('created_at', now()->toDateString())
+                            ->exists();
+                        
+                        if ($hasWaitingQueue) {
+                            $html .= '<button type="button" class="btn btn-success btn-sm ms-2 text-white" onclick="window.location.href=\'' . route('antrian.loket.called', $row->id) . '\'">Panggil Antrian</button>';
+                        } else {
+                            $html .= '<button type="button" class="btn btn-success btn-sm ms-2 text-white" disabled>Panggil Antrian</button>';
+                        }
                     } else {
                         $html .= '<button type="button" class="btn btn-primary btn-sm ms-2 text-white" onclick="window.location.href=\'' . route('antrian.loket.finished', $row->id) . '\'">Selesai Melayani</button>';
                     }
