@@ -77,7 +77,7 @@ class LoketController extends Controller
                 
                 if ($row->is_active && auth()->user()->roleid != 1) {
                     if (!$servingQueue) {
-                        $html .= '<button type="button" class="btn btn-success btn-sm ms-2 text-white" onclick="window.location.href=\'' . route('antrian.loket.called', $row->id) . '\'">Panggil Antrian Berikutnya</button>';
+                        $html .= '<button type="button" class="btn btn-success btn-sm ms-2 text-white" onclick="window.location.href=\'' . route('antrian.loket.called', $row->id) . '\'">Panggil Antrian</button>';
                     } else {
                         $html .= '<button type="button" class="btn btn-primary btn-sm ms-2 text-white" onclick="window.location.href=\'' . route('antrian.loket.finished', $row->id) . '\'">Selesai Melayani</button>';
                     }
