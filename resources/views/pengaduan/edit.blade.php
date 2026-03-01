@@ -165,11 +165,11 @@
                             <i class="ti ti-info-circle me-1"></i>Jika harus sama dengan PDDIKTI tidak boleh disingkat!
                         </small>
                         <input type="text" 
-                               class="form-control @error('nama_instansi') is-invalid @enderror" 
-                               id="nama_instansi" 
-                               name="nama_instansi" 
-                               placeholder="Masukkan Asal Pelapor" 
-                               value="{{ old('nama_instansi', $pengaduan->nama_instansi) }}">
+                                class="form-control @error('nama_instansi') is-invalid @enderror" 
+                                id="nama_instansi" 
+                                name="nama_instansi" 
+                                placeholder="Masukkan Asal Pelapor" 
+                                value="{{ old('nama_instansi', $pengaduan->nama_instansi) ?? '-' }}">
                         @error('nama_instansi')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror

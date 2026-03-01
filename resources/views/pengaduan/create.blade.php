@@ -163,11 +163,11 @@
                             <i class="ti ti-info-circle me-1"></i>Jika harus sama dengan PDDIKTI tidak boleh disingkat!
                         </small>
                         <input type="text" 
-                               class="form-control @error('nama_instansi') is-invalid @enderror" 
-                               id="nama_instansi" 
-                               name="nama_instansi" 
-                               placeholder="Masukkan Asal Pelapor" 
-                               value="{{ old('nama_instansi') }}">
+                                class="form-control @error('nama_instansi') is-invalid @enderror" 
+                                id="nama_instansi" 
+                                name="nama_instansi" 
+                                placeholder="Masukkan Asal Pelapor" 
+                                value="{{ old('nama_instansi') ?? '-' }}">
                         @error('nama_instansi')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
@@ -324,10 +324,10 @@
                                 <i class="ti ti-calendar-check me-1"></i>Tanggal Penyelesaian Layanan Informasi <span class="text-danger">*</span>
                             </label>
                             <input type="date" 
-                                   class="form-control @error('tanggal_penyelesaian_pengaduan') is-invalid @enderror" 
-                                   id="tanggal_penyelesaian_pengaduan" 
-                                   name="tanggal_penyelesaian_pengaduan" 
-                                   value="{{ old('tanggal_penyelesaian_pengaduan') }}">
+                                    class="form-control @error('tanggal_penyelesaian_pengaduan') is-invalid @enderror" 
+                                    id="tanggal_penyelesaian_pengaduan" 
+                                    name="tanggal_penyelesaian_pengaduan" 
+                                    value="{{ old('tanggal_penyelesaian_pengaduan') }}">
                             @error('tanggal_penyelesaian_pengaduan')
                                 <div class="invalid-feedback">{{ $message }}</div>
                             @enderror

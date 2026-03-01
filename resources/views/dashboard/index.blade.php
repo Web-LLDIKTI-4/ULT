@@ -9,264 +9,275 @@
 
     {{-- DATA LAYANAN TAMU SECTION --}}
     @if (auth()->user()->hasPermission('manage-ult'))
-        <div class="section-divider">
-            <span class="section-divider-label">Data Layanan Tamu</span>
-        </div>
+        <x-chart 
+            sectionTitle="Data Layanan Tamu"
+            id="chart-area-total-layanan-per-bulan"
+            title="Jumlah Total Layanan Per Bulan Tahun {{ date('Y') }}"
+            icon="ti-calendar-stats"
+            type="area"
+            :data="$dataPerBulan ?? []"
+            :colors="'#32cf37'"
+            seriesName="Jumlah Layanan"
+        />
 
-        <div class="chart-card">
-            <div class="chart-card-title">
-                <i class="ti ti-calendar-stats"></i>
-                <span>Jumlah Total Layanan Per Bulan Tahun {{ date('Y') }}</span>
-            </div>
-            <div id="chart-line-total-layanan-per-bulan" class="chart-container"></div>
-        </div>
-
-        <div class="chart-card">
-            <div class="chart-card-title">
-                <i class="ti ti-category"></i>
-                <span>Klasifikasi Layanan dari Data Layanan Tamu</span>
-            </div>
-            <div id="chart-bar-klasifikasi-layanan-ult" class="chart-container"></div>
-        </div>
+        @php
+            $filteredKlasifikasiUlt = collect($klasifikasi_layanan_ult ?? [])->filter(function($item) {
+                $nama = is_array($item) ? ($item['nama_klasifikasi'] ?? null) : ($item->nama_klasifikasi ?? null);
+                return !empty($nama);
+            });
+            $klasifikasiUltData = $filteredKlasifikasiUlt->map(fn($item) => is_array($item) ? ($item['jumlah'] ?? 0) : ($item->jumlah ?? 0))->values()->toArray();
+            $klasifikasiUltCategories = $filteredKlasifikasiUlt->map(fn($item) => is_array($item) ? ($item['nama_klasifikasi'] ?? '') : ($item->nama_klasifikasi ?? ''))->values()->toArray();
+        @endphp
+        <x-chart 
+            id="chart-bar-klasifikasi-layanan-ult"
+            title="Klasifikasi Layanan dari Data Layanan Tamu"
+            icon="ti-category"
+            type="bar"
+            :horizontal="true"
+            :height="400"
+            :data="$klasifikasiUltData"
+            :categories="$klasifikasiUltCategories"
+            tooltipSuffix="layanan"
+        />
 
         <div class="row g-3 mb-4">
             <div class="col-12 col-md-6">
-                <div class="chart-card h-100">
-                    <div class="chart-card-title">
-                        <i class="ti ti-list"></i>
-                        <span>5 Jenis Layanan Terbanyak</span>
-                    </div>
-                    <div id="chart-bar-top-jenis-layanan" class="chart-container"></div>
-                </div>
+                @php
+                    $filteredTopKlasifikasi = collect($topKlasifikasi ?? [])->filter(function($item) {
+                        if (is_array($item)) {
+                            return !empty($item['klasifikasi_layanan']['nama_klasifikasi'] ?? null);
+                        }
+                        return !empty($item->klasifikasi_layanan->nama_klasifikasi ?? null);
+                    });
+                    $topKlasifikasiData = $filteredTopKlasifikasi->map(function($item) {
+                        return is_array($item) ? ($item['total'] ?? 0) : ($item->total ?? 0);
+                    })->values()->toArray();
+                    $topKlasifikasiCategories = $filteredTopKlasifikasi->map(function($item) {
+                        if (is_array($item)) {
+                            return $item['klasifikasi_layanan']['nama_klasifikasi'] ?? '';
+                        }
+                        return $item->klasifikasi_layanan->nama_klasifikasi ?? '';
+                    })->values()->toArray();
+                @endphp
+                <x-chart 
+                    id="chart-bar-top-jenis-layanan"
+                    title="5 Jenis Layanan Terbanyak"
+                    icon="ti-list"
+                    type="bar"
+                    :fullWidth="false"
+                    :data="$topKlasifikasiData"
+                    :categories="$topKlasifikasiCategories"
+                    :rotateLabels="-45"
+                />
             </div>
             <div class="col-12 col-md-6">
-                <div class="chart-card h-100">
-                    <div class="chart-card-title">
-                        <i class="ti ti-users-group"></i>
-                        <span>Total Layanan Berdasarkan Tim Kerja</span>
-                    </div>
-                    <div id="chart-bar-timkerja" class="chart-container"></div>
-                </div>
+                @php
+                    $filteredTimkerja = collect($timkerja_chart ?? [])->filter(function($item) {
+                        $nama = is_array($item) ? ($item['nama_tim'] ?? null) : ($item->nama_tim ?? null);
+                        return !empty($nama);
+                    });
+                    $timkerjaData = $filteredTimkerja->map(fn($item) => is_array($item) ? ($item['jumlah'] ?? 0) : ($item->jumlah ?? 0))->values()->toArray();
+                    $timkerjaCategories = $filteredTimkerja->map(fn($item) => is_array($item) ? ($item['nama_tim'] ?? '') : ($item->nama_tim ?? ''))->values()->toArray();
+                @endphp
+                <x-chart 
+                    id="chart-bar-timkerja"
+                    title="Total Layanan Berdasarkan Tim Kerja"
+                    icon="ti-users-group"
+                    type="bar"
+                    :horizontal="true"
+                    :fullWidth="false"
+                    :data="$timkerjaData"
+                    :categories="$timkerjaCategories"
+                />
             </div>
         </div>
     @endif
 
     {{-- DATA PENGADUAN SECTION --}}
     @if (auth()->user()->hasPermission('manage-pengaduan'))
-        <div class="section-divider">
-            <span class="section-divider-label">Data Layanan Informasi</span>
-        </div>
+        <x-chart 
+            sectionTitle="Data Layanan Informasi"
+            id="chart-area-total-pengaduan"
+            title="Total Data Layanan Informasi Per Bulan {{ date('F Y') }}"
+            icon="ti-trending-up"
+            type="area"
+            :data="$pengaduan_bulanan ?? []"
+            :categories="['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']"
+            :colors="'#0d6dfc'"
+            seriesName="Jumlah Pengaduan"
+            :rotateLabels="-45"
+        />
 
-        <div class="chart-card">
-            <div class="chart-card-title">
-                <i class="ti ti-trending-up"></i>
-                <span>Total Data Layanan Informasi Per Bulan {{ date('F Y') }}</span>
-            </div>
-            <div id="chart-line-total-pengaduan" class="chart-container"></div>
-        </div>
-
-        <div class="chart-card">
-            <div class="chart-card-title">
-                <i class="ti ti-device-analytics"></i>
-                <span>Total Data Layanan Informasi Per Platform Bulan {{ date('F Y') }}</span>
-            </div>
-            <div id="chart-line-total-pengaduan-per-platform" class="chart-container"></div>
-        </div>
+        <x-chart 
+            id="chart-area-total-pengaduan-per-platform"
+            title="Total Data Layanan Informasi Per Platform Bulan {{ date('F Y') }}"
+            icon="ti-device-analytics"
+            type="area"
+            :series="collect($pengaduan_per_jenis_bulanan ?? [])->map(fn($item) => ['name' => $item['jenis'] ?? 'Unknown', 'data' => $item['data'] ?? array_fill(0, 12, 0)])->toArray()"
+            :categories="['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember']"
+            :gradient="false"
+            :rotateLabels="-45"
+        />
 
         <div class="row g-3 mb-4">
             <div class="col-12 col-md-6">
-                <div class="chart-card h-100">
-                    <div class="chart-card-title">
-                        <i class="ti ti-chart-pie"></i>
-                        <span>Total Status Layanan Informasi</span>
-                    </div>
-                    <div id="chart-pie-status-pengaduan" class="chart-container"></div>
-                </div>
+                <x-chart 
+                    id="chart-pie-status-pengaduan"
+                    title="Total Status Layanan Informasi"
+                    icon="ti-chart-pie"
+                    type="donut"
+                    :height="300"
+                    :fullWidth="false"
+                    :data="$status_tindaklanjut_data['values'] ?? []"
+                    :labels="$status_tindaklanjut_data['labels'] ?? []"
+                    :colors="$status_tindaklanjut_data['colors'] ?? []"
+                />
             </div>
             <div class="col-12 col-md-6">
-                <div class="chart-card h-100">
-                    <div class="chart-card-title">
-                        <i class="ti ti-checklist"></i>
-                        <span>Status Tindaklanjut</span>
-                    </div>
-                    <div id="chart-pie-status-tindaklanjut" class="chart-container"></div>
-                </div>
+                <x-chart 
+                    id="chart-pie-status-tindaklanjut"
+                    title="Status Tindaklanjut"
+                    icon="ti-checklist"
+                    type="donut"
+                    :height="300"
+                    :fullWidth="false"
+                    :data="$status_tindaklanjut_chart['values'] ?? []"
+                    :labels="$status_tindaklanjut_chart['labels'] ?? []"
+                />
             </div>
         </div>
 
-        <div class="chart-card">
-            <div class="chart-card-title">
-                <i class="ti ti-category"></i>
-                <span>Klasifikasi Layanan dari Data Layanan Informasi</span>
-            </div>
-            <div id="chart-bar-klasifikasi-layanan-pengaduan" class="chart-container"></div>
-        </div>
+        @php
+            $filteredKlasifikasiPengaduan = collect($klasifikasi_layanan_pengaduan ?? [])->filter(function($item) {
+                $nama = is_array($item) ? ($item['nama_klasifikasi'] ?? null) : ($item->nama_klasifikasi ?? null);
+                return !empty($nama);
+            });
+            $klasifikasiPengaduanData = $filteredKlasifikasiPengaduan->map(fn($item) => is_array($item) ? ($item['jumlah'] ?? 0) : ($item->jumlah ?? 0))->values()->toArray();
+            $klasifikasiPengaduanCategories = $filteredKlasifikasiPengaduan->map(fn($item) => is_array($item) ? ($item['nama_klasifikasi'] ?? '') : ($item->nama_klasifikasi ?? ''))->values()->toArray();
+        @endphp
+        <x-chart 
+            id="chart-bar-klasifikasi-layanan-pengaduan"
+            title="Klasifikasi Layanan dari Data Layanan Informasi"
+            icon="ti-category"
+            type="bar"
+            :horizontal="true"
+            :height="400"
+            :data="$klasifikasiPengaduanData"
+            :categories="$klasifikasiPengaduanCategories"
+            tooltipSuffix="layanan"
+        />
     @endif
 
     {{-- DATA REKAPITULASI AUDIENSI SECTION --}}
     @if (auth()->user()->hasPermission('manage-rekapitulasi-audiensi'))
-        <div class="section-divider">
-            <span class="section-divider-label">Data Rekapitulasi Audiensi</span>
-        </div>
-
-        <div class="chart-card">
-            <div class="chart-card-title">
-                <i class="ti ti-report-analytics"></i>
-                <span>Total Rekapitulasi Audiensi Tiap Bulan Tahun {{ date('Y') }}</span>
-            </div>
-            <div id="chart-line-total-rekap-audiensi-every-month-this-year" class="chart-container"></div>
-        </div>
+        <x-chart 
+            sectionTitle="Data Rekapitulasi Audiensi"
+            id="chart-area-total-rekap-audiensi-every-month-this-year"
+            title="Total Rekapitulasi Audiensi Tiap Bulan Tahun {{ date('Y') }}"
+            icon="ti-report-analytics"
+            type="area"
+            :data="$rekapAudiensi ?? []"
+            :colors="'#4299e1'"
+            seriesName="Total Rekapitulasi Audiensi"
+        />
     @endif
 
     {{-- DATA BUKU REGISTER PELAYANAN INFORMASI PUBLIK SECTION --}}
     @if (auth()->user()->hasPermission('manage-buku-register-pelayanan-informasi-publik'))
-        <div class="section-divider">
-            <span class="section-divider-label">Data Buku Register Pelayanan Informasi Publik</span>
-        </div>
-
-        <div class="chart-card">
-            <div class="chart-card-title">
-                <i class="ti ti-report-analytics"></i>
-                <span>Total Buku Register Pelayanan Informasi Publik Tiap Bulan Tahun {{ date('Y') }}</span>
-            </div>
-            <div id="chart-line-total-buku-register-every-month-this-year" class="chart-container"></div>
-        </div>
+        <x-chart 
+            sectionTitle="Data Buku Register Pelayanan Informasi Publik"
+            id="chart-area-total-buku-register-every-month-this-year"
+            title="Total Buku Register Pelayanan Informasi Publik Tiap Bulan Tahun {{ date('Y') }}"
+            icon="ti-report-analytics"
+            type="area"
+            :data="$bukuRegister ?? []"
+            :colors="'#4299e1'"
+            seriesName="Total Buku Register"
+        />
 
         <div class="d-flex flex-column flex-md-row gap-3 mb-4">
-            <div class="chart-card">
-                <div class="chart-card-title">
-                    <i class="ti ti-chart-pie"></i>
-                    <span>Status Permohonan</span>
-                </div>
-                <div id="chart-pie-status-permohonan-buku-register" class="chart-container"></div>
-            </div>
+            <x-chart 
+                id="chart-pie-status-permohonan-buku-register"
+                title="Status Permohonan"
+                icon="ti-chart-pie"
+                type="donut"
+                :height="300"
+                :data="$statusPermohonanBukuRegister['values'] ?? []"
+                :labels="$statusPermohonanBukuRegister['labels'] ?? []"
+                :colors="$statusPermohonanBukuRegister['colors'] ?? []"
+                tooltipSuffix="permohonan"
+            />
 
-            <div class="chart-card col">
-                <div class="chart-card-title">
-                    <i class="ti ti-chart-bar"></i>
-                    <span>10 Kategori Informasi Terbanyak</span>
-                </div>
-                <div id="chart-bar-top-kategori-informasi" class="chart-container"></div>
-            </div>
+            <x-chart 
+                id="chart-bar-top-kategori-informasi"
+                title="10 Kategori Informasi Terbanyak"
+                icon="ti-chart-bar"
+                type="bar"
+                cardClass="col"
+                :horizontal="true"
+                :height="400"
+                :data="$topKategoriInformasi['values'] ?? []"
+                :categories="$topKategoriInformasi['labels'] ?? []"
+                tooltipSuffix="dokumen"
+            />
         </div>
     @endif
 
     {{-- DATA PENERIMAAN BERKAS ULT --}}
     @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
-        <div class="section-divider">
-            <span class="section-divider-label">Data Penerimaan Berkas ULT</span>
-        </div>
-
-        <div class="chart-card">
-            <div class="chart-card-title">
-                <i class="ti ti-report-analytics"></i>
-                <span>Total Penerimaan Berkas ULT Tiap Bulan Tahun {{ date('Y') }}</span>
-            </div>
-            <div id="chart-line-total-penerimaan-berkas-ult-every-month-this-year" class="chart-container"></div>
-        </div>
+        <x-chart 
+            sectionTitle="Data Penerimaan Berkas ULT"
+            id="chart-area-total-penerimaan-berkas-ult-every-month-this-year"
+            title="Total Penerimaan Berkas ULT Tiap Bulan Tahun {{ date('Y') }}"
+            icon="ti-report-analytics"
+            type="area"
+            :data="$penerimaanBerkasULT ?? []"
+            :colors="'#a259ec'"
+            seriesName="Jumlah Penerimaan Berkas ULT"
+            tooltipSuffix="berkas"
+        />
     @endif
 
     {{-- DATA PENERIMAAN BERKAS NON ULT --}}
     @if (auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult'))
-        <div class="section-divider">
-            <span class="section-divider-label">Data Penerimaan Berkas NON ULT</span>
-        </div>
-
-        <div class="chart-card">
-            <div class="chart-card-title">
-                <i class="ti ti-report-analytics"></i>
-                <span>Total Penerimaan Berkas NON ULT Tiap Bulan Tahun {{ date('Y') }}</span>
-            </div>
-            <div id="chart-line-total-penerimaan-berkas-non-ult-every-month-this-year" class="chart-container"></div>
-        </div>
+        <x-chart 
+            sectionTitle="Data Penerimaan Berkas NON ULT"
+            id="chart-area-total-penerimaan-berkas-non-ult-every-month-this-year"
+            title="Total Penerimaan Berkas NON ULT Tiap Bulan Tahun {{ date('Y') }}"
+            icon="ti-report-analytics"
+            type="area"
+            :data="$penerimaanBerkasNonULT ?? []"
+            :colors="'#f672a7'"
+            seriesName="Jumlah Penerimaan Berkas NON-ULT"
+            tooltipSuffix="berkas"
+        />
     @endif
 
     {{-- DATA JADWAL KEGIATAN LLDIKTI --}}
     @if (auth()->user()->hasPermission('manage-jadwal-kegiatan'))
-        <div class="section-divider">
-            <span class="section-divider-label">Data Jadwal Kegiatan LLDIKTI</span>
-        </div>
+        <x-chart 
+            sectionTitle="Data Jadwal Kegiatan LLDIKTI"
+            id="chart-area-total-jadwal-kegiatan-every-month-this-year"
+            title="Total Jadwal Kegiatan LLDIKTI Tiap Bulan Tahun {{ date('Y') }}"
+            icon="ti-report-analytics"
+            type="area"
+            :data="$jadwalKegiatan ?? []"
+            :colors="'#f672a7'"
+            seriesName="Jumlah Jadwal Kegiatan"
+            tooltipSuffix="kegiatan"
+        />
 
-        <div class="chart-card">
-            <div class="chart-card-title">
-                <i class="ti ti-report-analytics"></i>
-                <span>Total Jadwal Kegiatan LLDIKTI Tiap Bulan Tahun {{ date('Y') }}</span>
-            </div>
-            <div id="chart-line-total-jadwal-kegiatan-every-month-this-year" class="chart-container"></div>
-        </div>
-
-        <div class="chart-card col">
-            <div class="chart-card-title">
-                <i class="ti ti-chart-bar"></i>
-                <span>Jadwal Kegiatan By PJ Kegiatan</span>
-            </div>
-            <div id="chart-bar-jadwal-kegiatan-by-pj" class="chart-container"></div>
-        </div>
+        <x-chart 
+            id="chart-bar-jadwal-kegiatan-by-pj"
+            title="Jadwal Kegiatan By PJ Kegiatan"
+            icon="ti-chart-bar"
+            type="bar"
+            :horizontal="true"
+            :height="400"
+            :data="$jadwalKegiatanPj['values'] ?? []"
+            :categories="$jadwalKegiatanPj['labels'] ?? []"
+            tooltipSuffix="kegiatan"
+        />
     @endif
-
-    {{-- Load Dashboard Charts JS --}}
-    <script src="{{ asset('js/dashboard-charts.js') }}?v={{ filemtime(public_path('js/dashboard-charts.js')) }}"></script>
-
-    {{-- Initialize Charts --}}
-    <script>
-        document.addEventListener("DOMContentLoaded", function () {
-            // Data Pengaduan Charts
-            @if (auth()->user()->hasPermission('manage-pengaduan'))
-                DashboardCharts.renderPengaduanBulanan(@json($pengaduan_bulanan ?? []));
-                DashboardCharts.renderPengaduanPerPlatform(@json($pengaduan_per_jenis_bulanan ?? []));
-                DashboardCharts.renderKlasifikasiLayananPengaduan(@json($klasifikasi_layanan_pengaduan ?? []));
-                DashboardCharts.renderStatusPengaduan(@json($status_tindaklanjut_data ?? []));
-                DashboardCharts.renderStatusTindakLanjut(@json($status_tindaklanjut_chart ?? []));
-            @endif
-
-            // Data Layanan ULT Charts
-            @if (auth()->user()->hasPermission('manage-ult'))
-                DashboardCharts.renderLayananBulanan(@json($dataPerBulan ?? []));
-                DashboardCharts.renderKlasifikasiLayananULT(@json($klasifikasi_layanan_ult ?? []));
-                DashboardCharts.renderTopJenisLayanan(@json($topKlasifikasi ?? []));
-                DashboardCharts.renderTimKerja(@json($timkerja_chart ?? []));
-            @endif
-
-            // Data Pengajuan Audiensi Charts (Commented out in original)
-            // DashboardCharts.renderPengajuanPerStatus(@json($pengajuan ?? []));
-            // DashboardCharts.renderPengajuanBulanIni(@json($pengajuan ?? []));
-            // DashboardCharts.renderTotalPengajuan(@json($pengajuan ?? []), @json($customMonthLabels ?? []), @json($totalPengajuanLabel ?? 'Total Pengajuan'));
-
-            // Data Rekapitulasi Audiensi Charts
-            @if (auth()->user()->hasPermission('manage-rekapitulasi-audiensi'))
-                DashboardCharts.renderRekapAudiensi(
-                    @json($rekapAudiensi ?? []),
-                    @json($customMonthLabels ?? []),
-                    @json($totalrekapAudiensiLabel ?? 'Total Rekapitulasi Audiensi')
-                );
-            @endif
-
-            // Data Buku Register Pelayanan Informasi Publik Charts
-            @if (auth()->user()->hasPermission('manage-buku-register-pelayanan-informasi-publik'))
-                DashboardCharts.renderBukuRegisterPelayananInformasiPublik(
-                    @json($bukuRegister ?? []),
-                    @json($customMonthLabels ?? []),
-                    @json($totalBukuRegisterPelayananInformasiPublikLabel ?? 'Total Buku Register Pelayanan Informasi Publik')
-                );
-                DashboardCharts.renderStatusPermohonanBukuRegister(@json($statusPermohonanBukuRegister ?? []));
-                DashboardCharts.renderTopKategoriInformasi(@json($topKategoriInformasi ?? []));
-            @endif
-
-            // Data Penerimaan Berkas ULT Charts
-            @if (auth()->user()->hasPermission('manage-penerimaan-berkas-ult'))
-                DashboardCharts.renderPenerimaanBerkasULT(@json($penerimaanBerkasULT ?? []));
-            @endif
-
-            // Data Penerimaan Berkas NON-ULT Charts
-            @if (auth()->user()->hasPermission('manage-penerimaan-berkas-non-ult'))
-                DashboardCharts.renderPenerimaanBerkasNonULT(@json($penerimaanBerkasNonULT ?? []));
-            @endif
-
-            // Data Jadwal Kegiatan LLDIKTI Charts
-            @if (auth()->user()->hasPermission('manage-jadwal-kegiatan'))
-                DashboardCharts.renderJadwalKegiatan(@json($jadwalKegiatan ?? []));
-                DashboardCharts.renderJadwalKegiatanByPj(@json($jadwalKegiatanPj ?? []));
-            @endif
-        });
-    </script>
 </x-app>
+

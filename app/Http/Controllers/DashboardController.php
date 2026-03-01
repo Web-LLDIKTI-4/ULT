@@ -2,373 +2,458 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\BukuRegisterPelayananInformasiPublik;
+use App\Models\JadwalKegiatan;
+use App\Models\KategoriInformasi;
+use App\Models\KategoriTamu;
+use App\Models\KlasifikasiLayanan;
+use App\Models\LayananULT;
+use App\Models\PenerimaanBerkasNonULT;
+use App\Models\Pengaduan;
+use App\Models\PengaduanKlasifikasiLayanan;
+use App\Models\PengajuanAudiensi;
+use App\Models\PJKegiatan;
+use App\Models\PlatformPengaduan;
+use App\Models\RekapitulasiAudiensi;
+use App\Models\StatusPengaduan;
+use App\Models\StatusTindakLanjut;
+use App\Models\TimKerja;
+
 class DashboardController extends Controller
 {
+    private $currentUser;
+
+    private $currentYear;
+
     public function index()
     {
-        $currentUser = auth()->user();
+        $this->currentUser = auth()->user();
+        $this->currentYear = date('Y');
 
-        // Helper function: Cek apakah user punya data, jika tidak ada tampilkan semua data
-        $shouldFilterByUser = function ($model, $userColumn = 'userid') use ($currentUser) {
-            $hasUserData = $model::where($userColumn, $currentUser->id)->exists();
+        return view('dashboard.index', [
+            // Layanan ULT
+            'dataPerBulan' => $this->getLayananULTPerBulan(),
+            'klasifikasi_layanan_ult' => $this->getKlasifikasiLayananULT(),
+            'topKlasifikasi' => $this->getTopKlasifikasiULT(),
+            'timkerja_chart' => $this->getTimKerjaChart(),
 
-            return $hasUserData;
-        };
+            // Pengaduan / Layanan Informasi
+            'pengaduan_bulanan' => $this->getPengaduanBulanan(),
+            'pengaduan_per_jenis_bulanan' => $this->getPengaduanPerPlatform(),
+            'kategori_tamu' => $this->getKategoriTamu(),
+            'klasifikasi_layanan_pengaduan' => $this->getKlasifikasiLayananPengaduan(),
+            'status_tindaklanjut_data' => $this->getStatusPengaduan(),
+            'status_tindaklanjut_chart' => $this->getStatusTindakLanjut(),
 
-        // Data pengaduan bulanan (line chart)
-        $hasUserPengaduan = $shouldFilterByUser(\App\Models\Pengaduan::class);
-        $pengaduanQuery = \App\Models\Pengaduan::selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
-            ->whereYear('created_at', date('Y'));
+            // Rekapitulasi Audiensi
+            'rekapAudiensi' => $this->getRekapAudiensiPerBulan(),
 
-        if ($hasUserPengaduan) {
-            $pengaduanQuery->where('userid', $currentUser->id);
-        }
+            // Buku Register
+            'bukuRegister' => $this->getBukuRegisterPerBulan(),
+            'statusPermohonanBukuRegister' => $this->getStatusPermohonanBukuRegister(),
+            'topKategoriInformasi' => $this->getTopKategoriInformasi(),
 
-        $pengaduan_bulanan = $pengaduanQuery->groupBy('bulan')
-            ->orderBy('bulan')
-            ->pluck('jumlah', 'bulan')
-            ->toArray();
-        $layanan_bulanan = [];
+            // Penerimaan Berkas
+            'penerimaanBerkasULT' => $this->getPenerimaanBerkasULT(),
+            'penerimaanBerkasNonULT' => $this->getPenerimaanBerkasNonULT(),
+
+            // Jadwal Kegiatan
+            'jadwalKegiatan' => $this->getJadwalKegiatanPerBulan(),
+            'jadwalKegiatanPj' => $this->getJadwalKegiatanByPJ(),
+        ]);
+    }
+
+    // =============================================
+    // HELPER METHODS
+    // =============================================
+
+    private function shouldFilterByUser($model)
+    {
+        return $model::where('userid', $this->currentUser->id)->exists();
+    }
+
+    private function toMonthlyArray($data)
+    {
+        $result = [];
         for ($i = 1; $i <= 12; $i++) {
-            $layanan_bulanan[] = $pengaduan_bulanan[$i] ?? 0;
+            $result[] = $data[$i] ?? 0;
         }
 
-        // Data pengaduan per platform per bulan (line chart)
-        $platformList = \App\Models\PlatformPengaduan::all();
-        $layanan_per_jenis_bulanan = [];
-        foreach ($platformList as $platform) {
-            $platformQuery = \App\Models\Pengaduan::where('platformid', $platform->id)
-                ->whereYear('created_at', date('Y'));
+        return $result;
+    }
 
-            if ($hasUserPengaduan) {
-                $platformQuery->where('userid', $currentUser->id);
-            }
-
-            $data = $platformQuery->selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
-                ->groupBy('bulan')
-                ->pluck('jumlah', 'bulan')
-                ->toArray();
-            $layanan_per_jenis_bulanan[] = [
-                'jenis' => $platform->nama_platform,
-                'data' => array_map(fn ($i) => $data[$i] ?? 0, range(1, 12)),
-            ];
-        }
-
-        // Top 5 kategori tamu (bar chart)
-        $kategoriQuery = \App\Models\KategoriTamu::withCount(['pengaduan' => function ($query) use ($hasUserPengaduan, $currentUser) {
-            if ($hasUserPengaduan) {
-                $query->where('userid', $currentUser->id);
-            }
-        }]);
-
-        $kategori_tamu = $kategoriQuery->orderByDesc('pengaduan_count')
-            ->limit(5)
-            ->get()
-            ->map(fn ($item) => [
-                'nama_kategori' => $item->nama_kategori,
-                'jumlah' => $item->pengaduan_count,
-            ])
-            ->toArray();
-
-        // Klasifikasi Layanan Pengaduan (horizontal bar chart) - menggunakan many-to-many relationship
-        $klasifikasiLayananPengaduanData = [];
-
-        // Get all klasifikasi layanan
-        $klasifikasiLayananList = \App\Models\KlasifikasiLayanan::all();
-
-        foreach ($klasifikasiLayananList as $klasifikasi) {
-            // Count pengaduan through pivot table
-            $query = \App\Models\PengaduanKlasifikasiLayanan::where('klasifikasilayananid', $klasifikasi->id);
-
-            if ($hasUserPengaduan) {
-                // Join with pengaduan table to filter by userid
-                $query->whereHas('pengaduan', function ($q) use ($currentUser) {
-                    $q->where('userid', $currentUser->id);
-                });
-            }
-
-            $count = $query->count();
-
-            if ($count > 0) {
-                $klasifikasiLayananPengaduanData[] = [
-                    'nama_klasifikasi' => $klasifikasi->nama_klasifikasi,
-                    'jumlah' => $count,
-                ];
-            }
-        }
-
-        // Sort by jumlah descending
-        usort($klasifikasiLayananPengaduanData, function ($a, $b) {
-            return $b['jumlah'] - $a['jumlah'];
-        });
-
-        // Pie chart status pengaduan (status_pengaduan)
-        $status_layanan_data = \App\Models\StatusPengaduan::withCount(['pengaduan' => function ($query) use ($hasUserPengaduan, $currentUser) {
-            if ($hasUserPengaduan) {
-                $query->where('userid', $currentUser->id);
-            }
-        }])
-            ->get()
-            ->map(fn ($item) => [
-                'status' => $item->nama_status_pengaduan,
-                'jumlah' => $item->pengaduan_count,
-            ])
-            ->toArray();
-
-        // Pie chart status tindaklanjut
-        $status_tindaklanjut_chart = \App\Models\StatusTindakLanjut::withCount(['pengaduan' => function ($query) use ($hasUserPengaduan, $currentUser) {
-            if ($hasUserPengaduan) {
-                $query->where('userid', $currentUser->id);
-            }
-        }])
-            ->get()
-            ->map(fn ($item) => [
-                'status' => $item->nama_status_tindaklanjut ?? $item->nama_status ?? $item->status ?? '-',
-                'jumlah' => $item->pengaduan_count,
-            ])
-            ->toArray();
-
-        // Data layanan ULT per bulan (line chart)
-        $hasUserLayananULT = $shouldFilterByUser(\App\Models\LayananULT::class);
-        $layananULTQuery = \App\Models\LayananULT::selectRaw('MONTH(tanggal) as bulan, COUNT(*) as jumlah')
-            ->whereYear('tanggal', date('Y'));
-
-        if ($hasUserLayananULT) {
-            $layananULTQuery->where('userid', $currentUser->id);
-        }
-
-        $dataPerBulan = $layananULTQuery->groupBy('bulan')
-            ->orderBy('bulan')
-            ->pluck('jumlah', 'bulan')
-            ->toArray();
-        $dataPerBulanArr = [];
+    private function countPerMonth($collection, $dateField = 'created_at')
+    {
+        $result = [];
         for ($i = 1; $i <= 12; $i++) {
-            $dataPerBulanArr[] = $dataPerBulan[$i] ?? 0;
+            $result[] = $collection->filter(fn ($item) => $item->$dateField && $item->$dateField->month == $i
+            )->count();
         }
 
-        // Klasifikasi Layanan ULT (horizontal bar chart) - semua klasifikasi
-        $klasifikasiLayananULTData = [];
-        $klasifikasiLayanan = \App\Models\KlasifikasiLayanan::with(['layanan_ult' => function ($query) use ($hasUserLayananULT, $currentUser) {
-            if ($hasUserLayananULT) {
-                $query->where('userid', $currentUser->id);
+        return $result;
+    }
+
+    private function mapStatusColors($labels, $colorMap)
+    {
+        return collect($labels)->map(fn ($s) => $colorMap[$s] ?? '#6c757d')->toArray();
+    }
+
+    // =============================================
+    // LAYANAN ULT
+    // =============================================
+
+    private function getLayananULTPerBulan()
+    {
+        $filter = $this->shouldFilterByUser(LayananULT::class);
+
+        $query = LayananULT::selectRaw('MONTH(tanggal) as bulan, COUNT(*) as jumlah')
+            ->whereYear('tanggal', $this->currentYear);
+
+        if ($filter) {
+            $query->where('userid', $this->currentUser->id);
+        }
+
+        return $this->toMonthlyArray($query->groupBy('bulan')->pluck('jumlah', 'bulan')->toArray());
+    }
+
+    private function getKlasifikasiLayananULT()
+    {
+        $filter = $this->shouldFilterByUser(LayananULT::class);
+        $result = [];
+
+        $klasifikasi = KlasifikasiLayanan::with(['layanan_ult' => function ($q) use ($filter) {
+            if ($filter) {
+                $q->where('userid', $this->currentUser->id);
             }
         }])->get();
 
-        foreach ($klasifikasiLayanan as $klasifikasi) {
-            $count = $klasifikasi->layanan_ult->count();
-            if ($count > 0) {
-                $klasifikasiLayananULTData[] = [
-                    'nama_klasifikasi' => $klasifikasi->nama_klasifikasi,
-                    'jumlah' => $count,
-                ];
+        foreach ($klasifikasi as $item) {
+            $count = $item->layanan_ult->count();
+            $nama = trim($item->nama_klasifikasi ?? '');
+            if ($count > 0 && $nama !== '') {
+                $result[] = ['nama_klasifikasi' => $nama, 'jumlah' => $count];
             }
         }
 
-        // Sort by jumlah descending
-        usort($klasifikasiLayananULTData, function ($a, $b) {
-            return $b['jumlah'] - $a['jumlah'];
-        });
+        usort($result, fn ($a, $b) => $b['jumlah'] - $a['jumlah']);
 
-        // Top 5 jenis layanan (bar chart) - menggunakan relasi many-to-many
-        $topKlasifikasiData = [];
-        foreach ($klasifikasiLayanan as $klasifikasi) {
-            $count = $klasifikasi->layanan_ult->count();
-            if ($count > 0) {
-                $topKlasifikasiData[] = (object) [
-                    'klasifikasi_layanan' => (object) [
-                        'nama_klasifikasi' => $klasifikasi->nama_klasifikasi,
-                    ],
-                    'total' => $count,
-                ];
-            }
-        }
+        return $result;
+    }
 
-        // Sort by total dan ambil top 5
-        usort($topKlasifikasiData, function ($a, $b) {
-            return $b->total - $a->total;
-        });
-        $topKlasifikasi = array_slice($topKlasifikasiData, 0, 5);
+    private function getTopKlasifikasiULT()
+    {
+        $data = $this->getKlasifikasiLayananULT();
 
-        // Bar chart layanan per tim kerja - menggunakan relasi many-to-many
-        $timkerjaData = [];
-        $timKerja = \App\Models\TimKerja::with(['layanan_ult' => function ($query) use ($hasUserLayananULT, $currentUser) {
-            if ($hasUserLayananULT) {
-                $query->where('userid', $currentUser->id);
+        // Filter out items with empty nama_klasifikasi
+        $filtered = array_filter($data, fn ($item) => ! empty(trim($item['nama_klasifikasi'] ?? '')));
+
+        return array_slice(array_map(fn ($item) => (object) [
+            'klasifikasi_layanan' => (object) ['nama_klasifikasi' => $item['nama_klasifikasi']],
+            'total' => $item['jumlah'],
+        ], $filtered), 0, 5);
+    }
+
+    private function getTimKerjaChart()
+    {
+        $filter = $this->shouldFilterByUser(LayananULT::class);
+        $result = [];
+
+        $timKerja = TimKerja::with(['layanan_ult' => function ($q) use ($filter) {
+            if ($filter) {
+                $q->where('userid', $this->currentUser->id);
             }
         }])->get();
 
         foreach ($timKerja as $tim) {
             $count = $tim->layanan_ult->count();
-            if ($count > 0) {
-                $timkerjaData[] = [
-                    'nama_tim' => $tim->nama_tim,
-                    'jumlah' => $count,
-                ];
+            $nama = trim($tim->nama_tim ?? '');
+            if ($count > 0 && $nama !== '') {
+                $result[] = ['nama_tim' => $nama, 'jumlah' => $count];
             }
         }
 
-        $timkerja_chart = $timkerjaData;
+        return $result;
+    }
 
-        // Data pengajuan audiensi (untuk chart pengajuan)
-        $hasUserPengajuan = $shouldFilterByUser(\App\Models\PengajuanAudiensi::class);
-        $pengajuanQuery = \App\Models\PengajuanAudiensi::select('status', 'created_at')
-            ->where('status', '!=', 'draft')
-            ->whereYear('created_at', date('Y'));
+    // =============================================
+    // PENGADUAN / LAYANAN INFORMASI
+    // =============================================
 
-        if ($hasUserPengajuan) {
-            $pengajuanQuery->where('userid', $currentUser->id);
+    private function getPengaduanBulanan()
+    {
+        $filter = $this->shouldFilterByUser(Pengaduan::class);
+
+        $query = Pengaduan::selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
+            ->whereYear('created_at', $this->currentYear);
+
+        if ($filter) {
+            $query->where('userid', $this->currentUser->id);
         }
 
-        $pengajuan = $pengajuanQuery->get();
+        return $this->toMonthlyArray($query->groupBy('bulan')->pluck('jumlah', 'bulan')->toArray());
+    }
 
-        // Data rekapitulasi audiensi (untuk chart)
-        $hasUserRekapAudiensi = $shouldFilterByUser(\App\Models\RekapitulasiAudiensi::class);
-        $rekapAudiensiQuery = \App\Models\RekapitulasiAudiensi::whereYear('created_at', date('Y'));
+    private function getPengaduanPerPlatform()
+    {
+        $filter = $this->shouldFilterByUser(Pengaduan::class);
+        $result = [];
 
-        if ($hasUserRekapAudiensi) {
-            $rekapAudiensiQuery->where('userid', $currentUser->id);
-        }
+        foreach (PlatformPengaduan::all() as $platform) {
+            $query = Pengaduan::where('platformid', $platform->id)
+                ->whereYear('created_at', $this->currentYear);
 
-        $rekapAudiensi = $rekapAudiensiQuery->get();
-
-        // Data buku register pelayanan informasi publik (untuk chart)
-        $hasUserBukuRegister = $shouldFilterByUser(\App\Models\BukuRegisterPelayananInformasiPublik::class);
-        $bukuRegisterQuery = \App\Models\BukuRegisterPelayananInformasiPublik::whereYear('created_at', date('Y'));
-
-        if ($hasUserBukuRegister) {
-            $bukuRegisterQuery->where('userid', $currentUser->id);
-        }
-
-        $bukuRegister = $bukuRegisterQuery->get();
-
-        // Top 10 kategori informasi terbanyak (horizontal bar chart)
-        $topKategoriInformasiQuery = \App\Models\KategoriInformasi::withCount(['buku_register' => function ($query) use ($hasUserBukuRegister, $currentUser) {
-            if ($hasUserBukuRegister) {
-                $query->where('userid', $currentUser->id);
+            if ($filter) {
+                $query->where('userid', $this->currentUser->id);
             }
-        }]);
 
-        $topKategoriInformasi = $topKategoriInformasiQuery->having('buku_register_count', '>', 0)
+            $data = $query->selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
+                ->groupBy('bulan')
+                ->pluck('jumlah', 'bulan')
+                ->toArray();
+
+            $result[] = ['jenis' => $platform->nama_platform, 'data' => $this->toMonthlyArray($data)];
+        }
+
+        return $result;
+    }
+
+    private function getKategoriTamu()
+    {
+        $filter = $this->shouldFilterByUser(Pengaduan::class);
+
+        return KategoriTamu::withCount(['pengaduan' => function ($q) use ($filter) {
+            if ($filter) {
+                $q->where('userid', $this->currentUser->id);
+            }
+        }])
+            ->orderByDesc('pengaduan_count')
+            ->limit(5)
+            ->get()
+            ->filter(fn ($item) => ! empty($item->nama_kategori))
+            ->map(fn ($item) => ['nama_kategori' => $item->nama_kategori ?? 'Tidak Diketahui', 'jumlah' => $item->pengaduan_count])
+            ->values()
+            ->toArray();
+    }
+
+    private function getKlasifikasiLayananPengaduan()
+    {
+        $filter = $this->shouldFilterByUser(Pengaduan::class);
+        $result = [];
+
+        foreach (KlasifikasiLayanan::all() as $klasifikasi) {
+            $query = PengaduanKlasifikasiLayanan::where('klasifikasilayananid', $klasifikasi->id);
+
+            if ($filter) {
+                $query->whereHas('pengaduan', fn ($q) => $q->where('userid', $this->currentUser->id));
+            }
+
+            $count = $query->count();
+            $nama = trim($klasifikasi->nama_klasifikasi ?? '');
+            if ($count > 0 && $nama !== '') {
+                $result[] = ['nama_klasifikasi' => $nama, 'jumlah' => $count];
+            }
+        }
+
+        usort($result, fn ($a, $b) => $b['jumlah'] - $a['jumlah']);
+
+        return $result;
+    }
+
+    private function getStatusPengaduan()
+    {
+        $filter = $this->shouldFilterByUser(Pengaduan::class);
+
+        $data = StatusPengaduan::withCount(['pengaduan' => function ($q) use ($filter) {
+            if ($filter) {
+                $q->where('userid', $this->currentUser->id);
+            }
+        }])->get();
+
+        $labels = $data->pluck('nama_status_pengaduan')->toArray();
+        $values = $data->pluck('pengaduan_count')->toArray();
+        $colors = $this->mapStatusColors($labels, [
+            'Tutup' => '#dc3545',
+            'Buka' => '#32cf37',
+        ]);
+
+        return ['labels' => $labels, 'values' => $values, 'colors' => $colors];
+    }
+
+    private function getStatusTindakLanjut()
+    {
+        $filter = $this->shouldFilterByUser(Pengaduan::class);
+
+        $data = StatusTindakLanjut::withCount(['pengaduan' => function ($q) use ($filter) {
+            if ($filter) {
+                $q->where('userid', $this->currentUser->id);
+            }
+        }])->get();
+
+        return [
+            'labels' => $data->pluck('nama_status_tindaklanjut')->toArray(),
+            'values' => $data->pluck('pengaduan_count')->toArray(),
+        ];
+    }
+
+    // =============================================
+    // REKAPITULASI AUDIENSI
+    // =============================================
+
+    private function getRekapAudiensiPerBulan()
+    {
+        $filter = $this->shouldFilterByUser(RekapitulasiAudiensi::class);
+
+        $query = RekapitulasiAudiensi::whereYear('created_at', $this->currentYear);
+        if ($filter) {
+            $query->where('userid', $this->currentUser->id);
+        }
+
+        return $this->countPerMonth($query->get());
+    }
+
+    // =============================================
+    // BUKU REGISTER
+    // =============================================
+
+    private function getBukuRegisterPerBulan()
+    {
+        $filter = $this->shouldFilterByUser(BukuRegisterPelayananInformasiPublik::class);
+
+        $query = BukuRegisterPelayananInformasiPublik::whereYear('created_at', $this->currentYear);
+        if ($filter) {
+            $query->where('userid', $this->currentUser->id);
+        }
+
+        return $this->countPerMonth($query->get());
+    }
+
+    private function getStatusPermohonanBukuRegister()
+    {
+        $filter = $this->shouldFilterByUser(BukuRegisterPelayananInformasiPublik::class);
+
+        $query = BukuRegisterPelayananInformasiPublik::selectRaw('status_permohonan, COUNT(*) as jumlah')
+            ->whereNotNull('status_permohonan');
+
+        if ($filter) {
+            $query->where('userid', $this->currentUser->id);
+        }
+
+        $data = $query->groupBy('status_permohonan')->get();
+
+        $labels = $data->pluck('status_permohonan')->toArray();
+        $values = $data->pluck('jumlah')->toArray();
+        $colors = $this->mapStatusColors($labels, [
+            'Disetujui' => '#32cf37',
+            'Ditolak' => '#dc3545',
+        ]);
+
+        return ['labels' => $labels, 'values' => $values, 'colors' => $colors];
+    }
+
+    private function getTopKategoriInformasi()
+    {
+        $filter = $this->shouldFilterByUser(BukuRegisterPelayananInformasiPublik::class);
+
+        $data = KategoriInformasi::withCount(['buku_register' => function ($q) use ($filter) {
+            if ($filter) {
+                $q->where('userid', $this->currentUser->id);
+            }
+        }])
+            ->having('buku_register_count', '>', 0)
             ->orderByDesc('buku_register_count')
             ->limit(10)
             ->get()
-            ->map(fn ($item) => [
-                'nama_kategori' => $item->nama_kategori_informasi,
-                'jumlah' => $item->buku_register_count,
-            ])
-            ->toArray();
+            ->filter(fn ($item) => ! empty(trim($item->nama_kategori_informasi ?? '')));
 
-        // Pie chart status permohonan buku register
-        $statusPermohonanBukuRegisterQuery = \App\Models\BukuRegisterPelayananInformasiPublik::selectRaw('status_permohonan, COUNT(*) as jumlah')
-            ->whereNotNull('status_permohonan');
+        return [
+            'labels' => $data->pluck('nama_kategori_informasi')->values()->toArray(),
+            'values' => $data->pluck('buku_register_count')->values()->toArray(),
+        ];
+    }
 
-        if ($hasUserBukuRegister) {
-            $statusPermohonanBukuRegisterQuery->where('userid', $currentUser->id);
-        }
+    // =============================================
+    // PENERIMAAN BERKAS
+    // =============================================
 
-        $statusPermohonanBukuRegister = $statusPermohonanBukuRegisterQuery->groupBy('status_permohonan')
-            ->get()
-            ->map(fn ($item) => [
-                'status' => $item->status_permohonan,
-                'jumlah' => $item->jumlah,
-            ])
-            ->toArray();
-
-        // Data penerimaan berkas ULT per bulan (line chart)
-        $hasUserPenerimaanBerkasULT = \App\Models\LayananULT::whereNotNull('status_penerimaan_berkas')
+    private function getPenerimaanBerkasULT()
+    {
+        $filter = LayananULT::whereNotNull('status_penerimaan_berkas')
             ->where('status_penerimaan_berkas', 'Sudah Diterima')
-            ->where('userid', $currentUser->id)
+            ->where('userid', $this->currentUser->id)
             ->exists();
 
-        $penerimaanBerkasULTQuery = \App\Models\LayananULT::whereNotNull('status_penerimaan_berkas')
+        $query = LayananULT::whereNotNull('status_penerimaan_berkas')
             ->where('status_penerimaan_berkas', 'Sudah Diterima')
-            ->whereYear('created_at', date('Y'));
+            ->whereYear('created_at', $this->currentYear);
 
-        if ($hasUserPenerimaanBerkasULT) {
-            $penerimaanBerkasULTQuery->where('userid', $currentUser->id);
+        if ($filter) {
+            $query->where('userid', $this->currentUser->id);
         }
 
-        $penerimaanBerkasULT = $penerimaanBerkasULTQuery->selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
-            ->groupBy('bulan')
-            ->orderBy('bulan')
-            ->pluck('jumlah', 'bulan')
-            ->toArray();
+        return $this->toMonthlyArray(
+            $query->selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
+                ->groupBy('bulan')
+                ->pluck('jumlah', 'bulan')
+                ->toArray()
+        );
+    }
 
-        $penerimaanBerkasULTArr = [];
-        for ($i = 1; $i <= 12; $i++) {
-            $penerimaanBerkasULTArr[] = $penerimaanBerkasULT[$i] ?? 0;
-        }
-
-        // Data penerimaan berkas Non-ULT per bulan (line chart)
-        $hasUserPenerimaanBerkasNonULT = \App\Models\PenerimaanBerkasNonULT::where('status_penerimaan_berkas', 'Sudah Diterima')
-            ->where('userid', $currentUser->id)
+    private function getPenerimaanBerkasNonULT()
+    {
+        $filter = PenerimaanBerkasNonULT::where('status_penerimaan_berkas', 'Sudah Diterima')
+            ->where('userid', $this->currentUser->id)
             ->exists();
 
-        $penerimaanBerkasNonULTQuery = \App\Models\PenerimaanBerkasNonULT::where('status_penerimaan_berkas', 'Sudah Diterima')
-            ->whereYear('created_at', date('Y'));
+        $query = PenerimaanBerkasNonULT::where('status_penerimaan_berkas', 'Sudah Diterima')
+            ->whereYear('created_at', $this->currentYear);
 
-        if ($hasUserPenerimaanBerkasNonULT) {
-            $penerimaanBerkasNonULTQuery->where('userid', $currentUser->id);
+        if ($filter) {
+            $query->where('userid', $this->currentUser->id);
         }
 
-        $penerimaanBerkasNonULT = $penerimaanBerkasNonULTQuery->selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
-            ->groupBy('bulan')
-            ->orderBy('bulan')
-            ->pluck('jumlah', 'bulan')
-            ->toArray();
+        return $this->toMonthlyArray(
+            $query->selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
+                ->groupBy('bulan')
+                ->pluck('jumlah', 'bulan')
+                ->toArray()
+        );
+    }
 
-        $penerimaanBerkasNonULTArr = [];
-        for ($i = 1; $i <= 12; $i++) {
-            $penerimaanBerkasNonULTArr[] = $penerimaanBerkasNonULT[$i] ?? 0;
-        }
+    // =============================================
+    // JADWAL KEGIATAN
+    // =============================================
 
-        // Jadwal Kegiatan
-        $jadwalKegiatanQuery = \App\Models\JadwalKegiatan::whereYear('created_at', date('Y'));
-        $jadwalKegiatan = $jadwalKegiatanQuery->selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
-            ->groupBy('bulan')
-            ->orderBy('bulan')
-            ->pluck('jumlah', 'bulan')
-            ->toArray();
+    private function getJadwalKegiatanPerBulan()
+    {
+        return $this->toMonthlyArray(
+            JadwalKegiatan::whereYear('created_at', $this->currentYear)
+                ->selectRaw('MONTH(created_at) as bulan, COUNT(*) as jumlah')
+                ->groupBy('bulan')
+                ->pluck('jumlah', 'bulan')
+                ->toArray()
+        );
+    }
 
-        $jadwalKegiatanArr = [];
-        for ($i = 1; $i <= 12; $i++) {
-            $jadwalKegiatanArr[] = $jadwalKegiatan[$i] ?? 0;
-        }
+    private function getJadwalKegiatanByPJ()
+    {
+        $result = ['labels' => [], 'values' => []];
 
-        // Jadwal Kegiatan Barchart by pj kegiatan
-        $jadwalKegiatanPj = [];
-        $pjkegiatanlist = \App\Models\PJKegiatan::all();
+        foreach (PJKegiatan::all() as $pj) {
+            $nama = trim($pj->nama_pj ?? '');
+            if (empty($nama)) {
+                continue;
+            }
 
-        foreach ($pjkegiatanlist as $pj) {
-            $count = \App\Models\JadwalKegiatan::where('pjkegiatanid', $pj->id)
-                ->whereYear('created_at', date('Y'))
+            $count = JadwalKegiatan::where('pjkegiatanid', $pj->id)
+                ->whereYear('created_at', $this->currentYear)
                 ->count();
 
             if ($count > 0) {
-                $jadwalKegiatanPj[$pj->nama_pj] = $count;
+                $result['labels'][] = $nama;
+                $result['values'][] = $count;
             }
         }
 
-        return view('dashboard.index', [
-            'pengaduan_bulanan' => $layanan_bulanan,
-            'pengaduan_per_jenis_bulanan' => $layanan_per_jenis_bulanan,
-            'kategori_tamu' => $kategori_tamu,
-            'klasifikasi_layanan_pengaduan' => $klasifikasiLayananPengaduanData,
-            'status_tindaklanjut_data' => $status_layanan_data,
-            'status_tindaklanjut_chart' => $status_tindaklanjut_chart,
-            'dataPerBulan' => $dataPerBulanArr,
-            'klasifikasi_layanan_ult' => $klasifikasiLayananULTData,
-            'topKlasifikasi' => $topKlasifikasi,
-            'timkerja_chart' => $timkerja_chart,
-            'pengajuan' => $pengajuan,
-            'rekapAudiensi' => $rekapAudiensi,
-            'bukuRegister' => $bukuRegister,
-            'statusPermohonanBukuRegister' => $statusPermohonanBukuRegister,
-            'topKategoriInformasi' => $topKategoriInformasi,
-            'penerimaanBerkasULT' => $penerimaanBerkasULTArr,
-            'penerimaanBerkasNonULT' => $penerimaanBerkasNonULTArr,
-            'jadwalKegiatan' => $jadwalKegiatanArr,
-            'jadwalKegiatanPj' => $jadwalKegiatanPj,
-        ]);
+        return $result;
     }
 }

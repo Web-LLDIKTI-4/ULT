@@ -40,27 +40,6 @@
         />
 
         {{-- Datatables Server-Side dengan Yajra --}}
-        @php
-            $columns = [
-                [
-                    'title' => 'No.', 
-                    'data' => 'DT_RowIndex', 
-                    'name' => 'DT_RowIndex',
-                    'priority' => 1,
-                    'orderable' => false, 
-                    'searchable' => false, 
-                    'className' => 'text-center'
-                ],
-                ['title' => 'Identitas Pelapor', 'data' => 'identitas_pelapor', 'name' => 'identitas_pelapor', 'priority' => 2, 'defaultContent' => ''],
-                ['title' => 'Asal Pelapor', 'data' => 'nama_instansi', 'name' => 'nama_instansi', 'priority' => 3, 'defaultContent' => ''],
-                ['title' => 'Tanggal Layanan Informasi', 'data' => 'tanggal_pengaduan', 'name' => 'tanggal_pengaduan', 'defaultContent' => ''],
-                ['title' => 'Platform Layanan Informasi', 'data' => 'platform_pengaduan', 'name' => 'platform_pengaduan.nama_platform', 'defaultContent' => '-'],
-                ['title' => 'Klasifikasi Layanan', 'data' => 'klasifikasi_layanan', 'name' => 'klasifikasi_layanan.nama_klasifikasi', 'defaultContent' => '-'],
-                ['title' => 'Status', 'data' => 'status', 'name' => 'statuspengaduanid', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
-                ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
-            ];
-        @endphp
-        
         <x-datatable
             id="pengaduanTable"
             :ajax="route('pengaduan.getData')"
@@ -102,7 +81,24 @@
                     })->toArray()
                 ]
             ]" --}}
-            :columns="$columns"
+            :columns="[
+                [
+                    'title' => 'No.', 
+                    'data' => 'DT_RowIndex', 
+                    'name' => 'DT_RowIndex',
+                    'priority' => 1,
+                    'orderable' => false, 
+                    'searchable' => false, 
+                    'className' => 'text-center'
+                ],
+                ['title' => 'Identitas Pelapor', 'data' => 'identitas_pelapor', 'name' => 'identitas_pelapor', 'priority' => 2, 'defaultContent' => ''],
+                ['title' => 'Asal Pelapor', 'data' => 'nama_instansi', 'name' => 'nama_instansi', 'priority' => 3, 'defaultContent' => ''],
+                ['title' => 'Tanggal Layanan Informasi', 'data' => 'tanggal_pengaduan', 'name' => 'tanggal_pengaduan', 'defaultContent' => '', 'className' => 'text-center'],
+                ['title' => 'Platform Layanan Informasi', 'data' => 'platform_pengaduan', 'name' => 'platform_pengaduan.nama_platform', 'defaultContent' => '-', 'className' => 'text-center'],
+                ['title' => 'Klasifikasi Layanan', 'data' => 'klasifikasi_layanan', 'name' => 'klasifikasi_layanan.nama_klasifikasi', 'defaultContent' => '-'],
+                ['title' => 'Status', 'data' => 'status', 'name' => 'statuspengaduanid', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
+                ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
+            ]"
             :ordering="true"
             :responsive="true"
         />
