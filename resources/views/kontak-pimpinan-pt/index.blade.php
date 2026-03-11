@@ -27,6 +27,7 @@
                 ['title' => 'Nama PT', 'data' => 'nama_pt','name' => 'nama_pt', 'priority' => 2],
                 ['title' => 'Nama Pimpinan', 'data' => 'nama_pimpinan', 'name' => 'nama_pimpinan', 'priority' => 3],
                 ['title' => 'Kontak', 'data' => 'kontak', 'name' => 'kontak'],
+                ['title' => 'Kontak (PIC / Humas PT)', 'data' => 'kontak_humas_pic', 'name' => 'kontak_humas_pic'],
                 ['title' => 'Sudah Digroup', 'data' => 'sudah_di_group', 'name' => 'sudah_di_group', 'className' => 'text-center'],
                 ['title' => 'Status Update', 'data' => 'status_update', 'name' => 'status_update'],
                 ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false],

@@ -16,7 +16,10 @@ class KontakPimpinanPTController extends Controller
     }
 
     public function getData () {
-        $kontakPimpinanPT = KontakPimpinanPT::with('perguruanTinggi')->orderBy('nama_pimpinan');
+        $kontakPimpinanPT = KontakPimpinanPT::with('perguruanTinggi')
+            ->join('perguruan_tinggi', 'kontak_pimpinan_pt.perguruantinggiid', '=', 'perguruan_tinggi.id')
+            ->select('kontak_pimpinan_pt.*', 'perguruan_tinggi.nama_pt')
+            ->orderBy('perguruan_tinggi.nama_pt', 'asc');
         return datatables()->of($kontakPimpinanPT)
             ->addIndexColumn()
             ->addColumn('nama_pt', function ($row) {
@@ -27,6 +30,9 @@ class KontakPimpinanPTController extends Controller
             })
             ->addColumn('kontak', function ($row) {
                 return $row->kontak ?? '-';
+            })
+            ->addColumn('kontak_humas_pic', function ($row) {
+                return $row->kontak_humas_pic ?? '-';
             })
             ->addColumn('sudah_di_group', function ($row) {
                 if ($row->sudah_di_group == 'Sudah') {

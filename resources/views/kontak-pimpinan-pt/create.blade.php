@@ -43,6 +43,15 @@
                 @endif
             </div>
             <div class="mb-3">
+                <label for="kontak_humas_pic" class="form-label">Kontak (PIC / Humas PT)</label>
+                <input type="text" class="form-control @if($errors->has('kontak_humas_pic')) is-invalid @endif" id="kontak_humas_pic" name="kontak_humas_pic" value="{{ old('kontak_humas_pic') }}">
+                @if($errors->has('kontak_humas_pic'))
+                    <div class="invalid-feedback">
+                        {{ $errors->first('kontak_humas_pic') }}
+                    </div>
+                @endif
+            </div>
+            <div class="mb-3">
                 <label for="sudah_di_group" class="form-label">Sudah Digroup ?</label>
                 <br />
                 <input type="radio" class="form-check-input @if($errors->has('sudah_di_group')) is-invalid @endif" id="sudah_di_group_belum" name="sudah_di_group" value="Belum" {{ old('sudah_di_group') == 'Belum' ? 'checked' : '' }}>
@@ -57,7 +66,7 @@
             </div>
             <div class="mb-3">
                 <label for="status_update" class="form-label">Status Update</label>
-                <input type="text" class="form-control @if($errors->has('status_update')) is-invalid @endif" id="status_update" name="status_update" rows="3">{{ old('status_update') }}</textarea>
+                <input type="date" class="form-control @if($errors->has('status_update')) is-invalid @endif" id="status_update" name="status_update" rows="3">{{ old('status_update') }}</textarea>
                 @if($errors->has('status_update'))
                     <div class="invalid-feedback">
                         {{ $errors->first('status_update') }}
