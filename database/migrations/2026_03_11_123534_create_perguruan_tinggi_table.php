@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('perguruan_tinggi', function (Blueprint $table) {
             $table->id();
-            $table->string('kode_pt', 20)->unique();
+            $table->string('kode_pt', 20)->nullable();
             $table->string('nama_pt');
             $table->string('apt')->nullable();
             $table->text('alamat_pt')->nullable();

@@ -16,8 +16,9 @@ return new class extends Migration
             $table->foreignId('perguruantinggiid')->constrained('perguruan_tinggi')->onDelete('cascade');
             $table->string('nama_pimpinan')->nullable();
             $table->string('kontak')->nullable();
+            $table->string('kontak_humas_pic')->nullable();
             $table->string('sudah_di_group')->default('Belum');
-            $table->string('status_update')->nullable();
+            $table->date('status_update')->nullable();
             $table->timestamps();
         });
     }

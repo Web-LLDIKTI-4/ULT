@@ -24,6 +24,7 @@
         <form action="{{ $action }}" method="POST" enctype="multipart/form-data" class="ps-2">
             @csrf
             @method($method)
+            
             <div class="modal-content">
                 <div class="modal-header d-flex justify-content-between align-items-center">
                     <h1 class="modal-title fs-5 d-flex align-items-center" id="{{ $id }}Label">

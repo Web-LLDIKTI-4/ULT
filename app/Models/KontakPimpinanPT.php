@@ -12,6 +12,7 @@ class KontakPimpinanPT extends Model
         'perguruantinggiid',
         'nama_pimpinan',
         'kontak',
+        'kontak_humas_pic',
         'sudah_di_group',
         'status_update',
     ];

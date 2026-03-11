@@ -19,9 +19,9 @@
 @if (session('error'))
     <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start mb-4" role="alert">
         <i class="ti ti-circle-x fs-5 me-2 mt-1"></i>
-        <div class="flex-grow-1">
+        <div class="flex-grow-1" style="white-space: pre-line; max-height: 400px; overflow-y: auto;">
             <strong>Gagal!</strong> {{ session('error') }}
         </div>
-        <i class="ti ti-x fs-5 ms-auto align-self-start" data-bs-dismiss="alert" aria-label="Close"></i>
+        <i class="ti ti-x fs-5 ms-auto align-self-start" data-bs-dismiss="alert" aria-label="Close" style="cursor: pointer;"></i>
     </div>
 @endif

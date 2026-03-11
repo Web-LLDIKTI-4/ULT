@@ -5,7 +5,10 @@
 
     <div class="card p-3 rounded">
         <x-header-button-data 
-            :create_route="'kontak-pimpinan-pt.create'" 
+            :is_import="true"
+            :import_route="'kontak-pimpinan-pt.import'"
+            :create_route="'kontak-pimpinan-pt.create'"
+            template="template-kontak-pimpinan-pt.xlsx"
             table_id="tableKontakPimpinanPT"
             accessName="manage-kontak-pimpinan-pt"
         />

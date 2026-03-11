@@ -511,7 +511,19 @@ abstract class BaseImport implements SkipsEmptyRows, ToCollection, WithHeadingRo
      */
     protected function formatErrors(): string
     {
-        return "Terjadi kesalahan import:\n".implode("\n", $this->errors);
+        $totalErrors = count($this->errors);
+        $maxDisplay = 20;
+        
+        if ($totalErrors <= $maxDisplay) {
+            return "Terjadi kesalahan import:\n".implode("\n", $this->errors);
+        }
+        
+        $displayedErrors = array_slice($this->errors, 0, $maxDisplay);
+        $remaining = $totalErrors - $maxDisplay;
+        
+        return "Terjadi kesalahan import (menampilkan {$maxDisplay} dari {$totalErrors} error):\n"
+            . implode("\n", $displayedErrors)
+            . "\n... dan {$remaining} error lainnya.";
     }
 
     /**

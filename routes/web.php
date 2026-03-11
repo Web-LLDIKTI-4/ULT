@@ -494,6 +494,7 @@ Route::middleware('auth')->group(function () {
         Route::post('kontak-pimpinan-pt/store', [\App\Http\Controllers\KontakPimpinanPTController::class, 'store'])->name('kontak-pimpinan-pt.store');
         Route::get('kontak-pimpinan-pt/{id}/edit', [\App\Http\Controllers\KontakPimpinanPTController::class, 'edit'])->name('kontak-pimpinan-pt.edit');
         Route::put('kontak-pimpinan-pt/{id}/update', [\App\Http\Controllers\KontakPimpinanPTController::class, 'update'])->name('kontak-pimpinan-pt.update');
+        Route::post('kontak-pimpinan-pt/import', [\App\Http\Controllers\KontakPimpinanPTController::class, 'import'])->name('kontak-pimpinan-pt.import');
         Route::delete('kontak-pimpinan-pt/{id}/delete', [\App\Http\Controllers\KontakPimpinanPTController::class, 'destroy'])->name('kontak-pimpinan-pt.destroy');
     });
 });
