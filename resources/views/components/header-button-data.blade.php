@@ -73,11 +73,12 @@
                                     <i class="ti ti-file-download me-2"></i>
                                     Download ZIP
                                 </a>
+                            @elseif ($template)
+                                <a href="{{ asset('templates/' . $template) }}" class="btn btn-outline-primary p-2 mt-3" download>
+                                    <i class="ti ti-file-download me-2"></i>
+                                    Download Format Excel
+                                </a>
                             @endif
-                            <a href="{{ asset('templates/' . $template) }}" class="btn btn-outline-primary p-2 mt-3" download>
-                                <i class="ti ti-file-download me-2"></i>
-                                Download Format Excel
-                            </a>
                         </span>
                     </div>
                 </x-modal>

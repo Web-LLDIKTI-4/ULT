@@ -8,7 +8,6 @@
             :is_import="true"
             :import_route="'kontak-pimpinan-pt.import'"
             :create_route="'kontak-pimpinan-pt.create'"
-            template="template-kontak-pimpinan-pt.xlsx"
             table_id="tableKontakPimpinanPT"
             accessName="manage-kontak-pimpinan-pt"
         />
