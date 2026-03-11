@@ -20,7 +20,7 @@
 ])
 
 <div class="modal fade" id="{{ $id }}" data-bs-backdrop="{{ $backdrop }}" data-bs-keyboard="false" tabindex="-1" aria-labelledby="{{ $id }}Label" aria-hidden="true">
-    <div class="modal-dialog">
+    <div class="modal-dialog modal-dialog-centered">
         <form action="{{ $action }}" method="POST" enctype="multipart/form-data" class="ps-2">
             @csrf
             @method($method)

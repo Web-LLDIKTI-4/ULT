@@ -477,6 +477,25 @@ Route::middleware('auth')->group(function () {
         Route::delete('notulensi-rapat/delete-file-dokumentasi/{id}', [\App\Http\Controllers\NotulensiRapatController::class, 'deleteFileDokumentasi'])->name('notulensi-rapat.deleteFileDokumentasi');
         Route::delete('notulensi-rapat/delete-file-rapat/{id}', [\App\Http\Controllers\NotulensiRapatController::class, 'deleteFileRapat'])->name('notulensi-rapat.deleteFileRapat');
     });
+
+    // Manajemen Perguruan Tinggi
+    Route::middleware('permissions:manage-perguruan-tinggi')->group(function () {
+        Route::get('perguruan-tinggi', [\App\Http\Controllers\PerguruanTinggiController::class, 'index'])->name('perguruan-tinggi.index');
+        Route::get('perguruan-tinggi/get-data', [\App\Http\Controllers\PerguruanTinggiController::class, 'getData'])->name('perguruan-tinggi.getData');
+        Route::post('perguruan-tinggi/sync', [\App\Http\Controllers\PerguruanTinggiController::class, 'sync'])->name('perguruan-tinggi.sync');
+        Route::post('perguruan-tinggi/sync-json', [\App\Http\Controllers\PerguruanTinggiController::class, 'syncFromJson'])->name('perguruan-tinggi.sync-json');
+    });
+
+    // Manajemen Kontak Pimpinan PT
+    Route::middleware('permissions:manage-kontak-pimpinan-pt')->group(function () {
+        Route::get('kontak-pimpinan-pt', [\App\Http\Controllers\KontakPimpinanPTController::class, 'index'])->name('kontak-pimpinan-pt.index');
+        Route::get('kontak-pimpinan-pt/get-data', [\App\Http\Controllers\KontakPimpinanPTController::class, 'getData'])->name('kontak-pimpinan-pt.getData');
+        Route::get('kontak-pimpinan-pt/create', [\App\Http\Controllers\KontakPimpinanPTController::class, 'create'])->name('kontak-pimpinan-pt.create');
+        Route::post('kontak-pimpinan-pt/store', [\App\Http\Controllers\KontakPimpinanPTController::class, 'store'])->name('kontak-pimpinan-pt.store');
+        Route::get('kontak-pimpinan-pt/{id}/edit', [\App\Http\Controllers\KontakPimpinanPTController::class, 'edit'])->name('kontak-pimpinan-pt.edit');
+        Route::put('kontak-pimpinan-pt/{id}/update', [\App\Http\Controllers\KontakPimpinanPTController::class, 'update'])->name('kontak-pimpinan-pt.update');
+        Route::delete('kontak-pimpinan-pt/{id}/delete', [\App\Http\Controllers\KontakPimpinanPTController::class, 'destroy'])->name('kontak-pimpinan-pt.destroy');
+    });
 });
 
 // Route untuk me-reload captcha (Mews\Captcha)

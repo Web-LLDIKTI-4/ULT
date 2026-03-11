@@ -122,6 +122,19 @@ return [
         'permission' => 'manage-jadwal-kegiatan-pimpinan', // optional
     ],
     [
+        'section' => 'Kontak',
+        'permission' => ['manage-kontak-pimpinan-pt'], // optional
+        'icon' => 'ti ti-school',
+    ],
+    [
+        'type' => 'section',
+        'title' => 'Kontak Pimpinan PT',
+        'route' => 'kontak-pimpinan-pt.index',
+        'icon' => 'ti ti-briefcase',
+        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
+        'permission' => 'manage-kontak-pimpinan-pt', // optional
+    ],
+    [
         'section' => 'Buku Register Pelayanan Informasi Publik',
         'permission' => [
             'manage-kategori-informasi',
@@ -158,6 +171,7 @@ return [
             'manage-penanggung-jawab-kegiatan',
             'manage-nama-penerima-berkas',
             'manage-tujuan-penerima-berkas',
+            'manage-perguruan-tinggi',
         ], // optional
         'icon' => 'ti ti-database',
     ],
@@ -240,6 +254,14 @@ return [
         'icon' => 'ti ti-file-info',
         // 'roles' => [1], // optional
         'permission' => 'manage-tujuan-penerima-berkas', // optional
+    ],
+    [
+        'type' => 'section',
+        'title' => 'Perguruan Tinggi',
+        'route' => 'perguruan-tinggi.index',
+        'icon' => 'ti ti-building',
+        // 'roles' => [1], // optional
+        'permission' => 'manage-perguruan-tinggi', // optional
     ],
     [
         'section' => 'Manajemen Pengguna',
