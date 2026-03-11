@@ -80,10 +80,25 @@ class PerguruanTinggiController extends Controller
                     // Parse jumlah program studi
                     $jumlahProgramStudi = is_numeric($jumlahPS) ? intval($jumlahPS) : 0;
 
-                    // Create or update record
-                    $perguruanTinggi = PerguruanTinggi::updateOrCreate(
-                        ['kode_pt' => $kode],
-                        [
+                    // Check if PT with same name already exists
+                    $perguruanTinggi = PerguruanTinggi::where('nama_pt', $nama)->first();
+                    
+                    if ($perguruanTinggi) {
+                        // Update existing record
+                        $perguruanTinggi->update([
+                            'kode_pt' => $kode,
+                            'apt' => $apt === '-' ? null : $apt,
+                            'alamat_pt' => empty($alamat) ? null : $alamat,
+                            'jenis_pt' => $jenis,
+                            'jumlah_program_studi' => $jumlahProgramStudi,
+                            'domisili' => $domisili,
+                            'provinsi' => $provinsi,
+                        ]);
+                        $updated++;
+                    } else {
+                        // Create new record
+                        PerguruanTinggi::create([
+                            'kode_pt' => $kode,
                             'nama_pt' => $nama,
                             'apt' => $apt === '-' ? null : $apt,
                             'alamat_pt' => empty($alamat) ? null : $alamat,
@@ -91,13 +106,8 @@ class PerguruanTinggiController extends Controller
                             'jumlah_program_studi' => $jumlahProgramStudi,
                             'domisili' => $domisili,
                             'provinsi' => $provinsi,
-                        ]
-                    );
-
-                    if ($perguruanTinggi->wasRecentlyCreated) {
+                        ]);
                         $created++;
-                    } else {
-                        $updated++;
                     }
                     
                     $count++;
@@ -115,41 +125,6 @@ class PerguruanTinggiController extends Controller
 
         } catch (\Exception $e) {
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
-        }
-    }
-
-    public function syncFromJson () {
-        // Backup method: sync from JSON file if web scraping fails
-        try {
-            $jsonData = Storage::get('public/data/perguruan-tinggi.json');
-            $perguruanTinggiData = json_decode($jsonData, true);
-
-            $count = 0;
-            foreach ($perguruanTinggiData as $data) {
-                PerguruanTinggi::updateOrCreate(
-                    ['kode_pt' => $data['kode_pt']],
-                    [
-                        'nama_pt' => $data['nama_pt'],
-                        'apt' => $data['apt'],
-                        'alamat_pt' => $data['alamat_pt'],
-                        'jenis_pt' => $data['jenis_pt'],
-                        'jumlah_program_studi' => $data['jumlah_program_studi'],
-                        'domisili' => $data['domisili'],
-                        'provinsi' => $data['provinsi'],
-                    ]
-                );
-                $count++;
-            }
-
-            return response()->json([
-                'success' => true,
-                'message' => "Data berhasil disinkronisasi dari JSON. Total: {$count} data"
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Gagal membaca file JSON: ' . $e->getMessage()
-            ], 500);
         }
     }
 }

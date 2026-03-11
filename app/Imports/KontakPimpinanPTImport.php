@@ -48,22 +48,24 @@ class KontakPimpinanPTImport extends BaseImport
         //     'kontak' => 'Kontak',
         // ]);
 
-        // Find Perguruan Tinggi
-        $perguruanTinggi = PergururanTinggi::where('nama_pt', $namaPT)->firstOrCreate([
-            'nama_pt' => $namaPT,
-        ], [
-            'kode_pt' => '-',
-            'alamat_pt' => '-',
-            'jenis_pt' => 'Tidak Diketahui',
-            'jumlah_program_studi' => 0,
-            'domisili' => '-',
-            'provinsi' => '-',
-        ]);
-
-        \Log::debug('Perguruan Tinggi found or created', ['id' => $perguruanTinggi->id, 'nama_pt' => $perguruanTinggi->nama_pt]);
-
-        if (!$perguruanTinggi) {
-            throw new \Exception("Perguruan Tinggi dengan nama '{$namaPT}' tidak ditemukan. Pastikan data PT sudah ada di database.");
+        // Find or create Perguruan Tinggi
+        $perguruanTinggi = PergururanTinggi::where('nama_pt', $namaPT)->first();
+        
+        if ($perguruanTinggi) {
+            // Update existing record if needed
+            \Log::debug('Perguruan Tinggi found', ['id' => $perguruanTinggi->id, 'nama_pt' => $perguruanTinggi->nama_pt]);
+        } else {
+            // Create new record
+            $perguruanTinggi = PergururanTinggi::create([
+                'nama_pt' => $namaPT,
+                'kode_pt' => '-',
+                'alamat_pt' => '-',
+                'jenis_pt' => 'Tidak Diketahui',
+                'jumlah_program_studi' => 0,
+                'domisili' => '-',
+                'provinsi' => '-',
+            ]);
+            \Log::debug('Perguruan Tinggi created', ['id' => $perguruanTinggi->id, 'nama_pt' => $perguruanTinggi->nama_pt]);
         }
 
         // Normalize 'Sudah Digroup' value
