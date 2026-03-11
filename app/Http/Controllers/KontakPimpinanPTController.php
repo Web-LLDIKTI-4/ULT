@@ -29,10 +29,10 @@ class KontakPimpinanPTController extends Controller
                 return $row->nama_pimpinan ?? '-';
             })
             ->addColumn('kontak', function ($row) {
-                return $row->kontak ?? '-';
+                return $row->kontak ? '<a href="https://wa.me/' . $row->kontak . '" target="_blank" class="text-decoration-underline text-info">' . $row->kontak . '</a>' : '-';
             })
             ->addColumn('kontak_humas_pic', function ($row) {
-                return $row->kontak_humas_pic ?? '-';
+                return $row->kontak_humas_pic ? '<a href="https://wa.me/' . $row->kontak_humas_pic . '" target="_blank" class="text-decoration-underline text-info">' . $row->kontak_humas_pic . '</a>' : '-';
             })
             ->addColumn('sudah_di_group', function ($row) {
                 if ($row->sudah_di_group == 'Sudah') {
@@ -57,7 +57,7 @@ class KontakPimpinanPTController extends Controller
                     $q->where('nama_pt', 'like', "%{$keyword}%");
                 });
             })
-            ->rawColumns(['sudah_di_group', 'action'])
+            ->rawColumns(['kontak', 'kontak_humas_pic', 'sudah_di_group', 'action'])
             ->make(true);
     }
 
