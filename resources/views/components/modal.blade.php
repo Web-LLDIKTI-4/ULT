@@ -140,7 +140,17 @@
                         progressBar.style.width = '100%';
                         progressBar.textContent = '100%';
                         if (xhr.status >= 200 && xhr.status < 300) {
-                            // Berhasil: reload untuk tampilkan flash message
+                            // Berhasil: simpan message dan reload
+                            try {
+                                const json = JSON.parse(xhr.responseText);
+                                if (json.success && json.message) {
+                                    // Simpan success message ke sessionStorage
+                                    sessionStorage.setItem('flash_success', json.message);
+                                }
+                            } catch(e) {
+                                // Jika bukan JSON, anggap sukses
+                                sessionStorage.setItem('flash_success', 'Data berhasil diproses');
+                            }
                             window.location.reload();
                         } else {
                             let msg = 'Upload gagal.';

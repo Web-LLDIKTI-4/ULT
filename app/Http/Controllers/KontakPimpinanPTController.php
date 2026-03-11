@@ -134,6 +134,9 @@ class KontakPimpinanPTController extends Controller
     {
         $request->validate([
             'file' => 'required|mimes:xlsx,xls,csv'
+        ], [
+            'file.required' => 'File wajib diupload.',
+            'file.mimes' => 'File harus berformat Excel (xlsx, xls) atau CSV.'
         ]);
 
         try {
@@ -152,29 +155,74 @@ class KontakPimpinanPTController extends Controller
                 \Log::warning('No data imported', [
                     'errors' => $import->getErrors()
                 ]);
-                return redirect()->back()->with('error', 
-                    'Tidak ada data yang berhasil diimpor. Pastikan file Excel memiliki data dan sesuai format.');
+                
+                $errorMessage = 'Tidak ada data yang berhasil diimpor. Pastikan file Excel memiliki data dan sesuai format yang benar.';
+                
+                // Return JSON for AJAX request
+                if ($request->ajax() || $request->wantsJson()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => $errorMessage
+                    ], 422);
+                }
+                
+                return redirect()->back()->with('error', $errorMessage);
             }
             
             \Log::info('Import successful', [
                 'imported_count' => $import->getImportedCount()
             ]);
             
-            return redirect()->back()->with('success', 
-                "Data berhasil diimpor. Total: {$import->getImportedCount()} baris.");
+            // Adjust count - exclude header row
+            $actualCount = $import->getImportedCount() - 1;
+            
+            $successMessage = "Data Kontak Pimpinan PT berhasil diimpor! Total: {$actualCount} baris data.";
+            
+            // Return JSON for AJAX request
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => true,
+                    'message' => $successMessage,
+                    'count' => $actualCount
+                ], 200);
+            }
+            
+            return redirect()->back()->with('success', $successMessage);
                 
         } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
             \Log::error('Import validation error', ['errors' => $e->failures()]);
             $failures = collect($e->failures())->map(function($failure) {
                 return "Baris {$failure->row()}: " . implode(', ', $failure->errors());
             })->implode("\n");
-            return redirect()->back()->with('error', "Validasi gagal:\n" . $failures);
+            
+            $errorMessage = "Gagal validasi data:\n" . $failures;
+            
+            // Return JSON for AJAX request
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $errorMessage
+                ], 422);
+            }
+            
+            return redirect()->back()->with('error', $errorMessage);
         } catch (\Exception $e) {
             \Log::error('Import error', [
                 'message' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return redirect()->back()->with('error', $e->getMessage());
+            
+            $errorMessage = 'Terjadi kesalahan saat import data: ' . $e->getMessage();
+            
+            // Return JSON for AJAX request
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $errorMessage
+                ], 500);
+            }
+            
+            return redirect()->back()->with('error', $errorMessage);
         }
     }
 
