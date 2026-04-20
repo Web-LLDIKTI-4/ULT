@@ -73,6 +73,7 @@ class SimpleExportManager {
                 
                 // If no mapping found, use default column parameter
                 if (!mapped) {
+                    params.append(`filter_col_${column}`, value);
                     params.append(`column_${column}`, value);
                 }
             }
@@ -84,14 +85,15 @@ class SimpleExportManager {
             const data = this.data();
             // Try to get ID from data-id attribute or data object
             const rowNode = this.node();
-            const id = $(rowNode).data('id') || data.id || data.DT_RowId;
+            const id = $(rowNode).data('id') || (data ? (data.id || data.DT_RowId) : null);
             if (id) {
                 visibleIds.push(id);
             }
         });
 
-        // If we have visible IDs and filters are active, send only those IDs
-        if (hasFilters && visibleIds.length > 0) {
+        // If we have visible IDs and filters are active, and it's NOT server-side
+        const isServerSide = table.settings()[0].oFeatures.bServerSide;
+        if (hasFilters && visibleIds.length > 0 && !isServerSide) {
             params.append('ids', visibleIds.join(','));
         }
 

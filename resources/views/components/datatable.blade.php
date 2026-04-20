@@ -108,7 +108,9 @@
                         <select class="form-select form-select-sm column-filter select2-single" 
                                 data-column="{{ $filter['column'] }}" 
                                 data-type="select">
-                            <option value="">{{ $filter['placeholder'] ?? 'Semua' }}</option>
+                            @if(!isset($filter['placeholder']) || $filter['placeholder'] !== false)
+                                <option value="">{{ $filter['placeholder'] ?? 'Semua' }}</option>
+                            @endif
                             @if(isset($filter['options']))
                                 @foreach($filter['options'] as $key => $option)
                                     @if(is_array($option))
@@ -309,7 +311,19 @@ $(function() {
         
         @if($ajax)
         // AJAX Configuration
-        ajax: {!! json_encode($ajax) !!},
+        ajax: {
+            url: {!! json_encode($ajax) !!},
+            data: function(d) {
+                // Collect custom column filters dynamically
+                $('.column-filter').each(function() {
+                    const column = $(this).data('column');
+                    const value = $(this).val();
+                    if (value) {
+                        d['filter_col_' + column] = value;
+                    }
+                });
+            }
+        },
         @endif
         
         // Language Configuration

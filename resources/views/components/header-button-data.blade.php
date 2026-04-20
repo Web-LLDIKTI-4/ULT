@@ -5,7 +5,7 @@
     'import_route' => 'dashboard.index',
     'title' => 'Data',
     'accept' => '.xlsx,.zip',
-    'template' => '',
+    'template' => null,
     'template_zip' => null,
     'export_route' => 'dashboard.index',
     'table_id' => 'dataTable',
@@ -73,7 +73,9 @@
                                     <i class="ti ti-file-download me-2"></i>
                                     Download ZIP
                                 </a>
-                            @elseif ($template)
+                            @endif
+                            
+                            @if ($template)
                                 <a href="{{ asset('templates/' . $template) }}" class="btn btn-outline-primary p-2 mt-3" download>
                                     <i class="ti ti-file-download me-2"></i>
                                     Download Format Excel

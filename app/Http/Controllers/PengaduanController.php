@@ -19,6 +19,24 @@ class PengaduanController extends Controller
     public function index(\Illuminate\Http\Request $request)
     {
         $userid = auth()->user()->id;
+        $currentYear = now()->year;
+
+        $oldestYear = (int) (Pengaduan::query()
+            ->whereNotNull('tanggal_pengaduan')
+            ->selectRaw('MIN(YEAR(tanggal_pengaduan)) as oldest_year')
+            ->value('oldest_year') ?? $currentYear);
+
+        if ($oldestYear < 1 || $oldestYear > $currentYear) {
+            $oldestYear = $currentYear;
+        }
+
+        $tahun_options = collect(range($oldestYear, $currentYear))->mapWithKeys(function ($year) {
+            return [$year => [
+                'display' => (string) $year,
+                'value' => (string) $year,
+            ]];
+        })->toArray();
+
         $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
         $platform_pengaduan = \App\Models\PlatformPengaduan::orderBy('nama_platform')->get();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
@@ -48,7 +66,7 @@ class PengaduanController extends Controller
 
         $setting = \App\Models\Settings::first();
 
-        return view('pengaduan.index', compact('platform_pengaduan', 'status_pengaduan', 'klasifikasi_layanan', 'pengaduan', 'setting'));
+        return view('pengaduan.index', compact('platform_pengaduan', 'status_pengaduan', 'klasifikasi_layanan', 'pengaduan', 'setting', 'tahun_options', 'currentYear'));
     }
 
     /**
@@ -56,11 +74,18 @@ class PengaduanController extends Controller
      */
     public function getData(Request $request)
     {
+        $selectedYear = $request->input('filter_col_3') ?? $request->tahun;
+        if (! is_numeric($selectedYear) || (int)$selectedYear <= 0) {
+            $selectedYear = now()->year;
+        }
+
         $query = \App\Models\Pengaduan::with([
             'platform_pengaduan:id,nama_platform',
             'klasifikasi_layanan',
             'status_pengaduan:id,nama_status_pengaduan',
-        ])->select('pengaduan.*');
+        ])
+        ->whereYear('tanggal_pengaduan', (int) $selectedYear)
+        ->select('pengaduan.*');
 
         // Filter berdasarkan role
         if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
@@ -96,6 +121,9 @@ class PengaduanController extends Controller
             })
             ->editColumn('platform_pengaduan', function ($row) {
                 return $row->platform_pengaduan->nama_platform ?? '-';
+            })
+            ->editColumn('kategori_layanan_informasi', function ($row) {
+                return $row->kategori_layanan_informasi ?? '-';
             })
             ->editColumn('klasifikasi_layanan', function ($row) {
                 if ($row->klasifikasi_layanan && $row->klasifikasi_layanan->count() > 0) {
@@ -158,6 +186,7 @@ class PengaduanController extends Controller
     {
         // Validation disesuaikan untuk struktur baru
         $request->validate([
+            'kategori_layanan_informasi' => 'required',
             'platformid' => 'required',
             'kategoritamuid' => 'required',
             'klasifikasi_layanan' => 'required',
@@ -187,6 +216,7 @@ class PengaduanController extends Controller
             'file_penyelesaian_list.0' => 'nullable|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip',
             'file_penyelesaian_list.*' => 'nullable|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip',
         ], [
+            'kategori_layanan_informasi.required' => 'Kategori layanan informasi harus diisi.',
             'platformid.required' => 'Platform harus dipilih.',
             'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
             'klasifikasi_layanan.required' => 'Klasifikasi layanan harus dipilih.',
@@ -232,6 +262,7 @@ class PengaduanController extends Controller
 
         // Create pengaduan record
         $pengaduan = Pengaduan::create([
+            'kategori_layanan_informasi' => $request->kategori_layanan_informasi,
             'userid' => auth()->id(),
             'platformid' => $request->platformid,
             'kategoritamuid' => $request->kategoritamuid,
@@ -368,6 +399,7 @@ class PengaduanController extends Controller
 
         // Validasi disesuaikan dengan create: tanggal_tindaklanjut required, deskripsi_tindaklanjut required
         $request->validate([
+            'kategori_layanan_informasi' => 'required',
             'platformid' => 'required',
             'kategoritamuid' => 'required',
             'klasifikasi_layanan' => 'required',
@@ -397,6 +429,7 @@ class PengaduanController extends Controller
             'file_penyelesaian_list.0' => 'nullable|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip',
             'file_penyelesaian_list.*' => 'nullable|max:10240|mimes:jpg,jpeg,png,pdf,doc,docx,mp3,mp4,xlsx,zip',
         ], [
+            'kategori_layanan_informasi.required' => 'Kategori layanan informasi harus diisi.',
             'platformid.required' => 'Platform harus dipilih.',
             'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
             'klasifikasi_layanan.required' => 'Klasifikasi layanan harus dipilih.',
@@ -441,6 +474,7 @@ class PengaduanController extends Controller
         $identitas = $identitasMap[$request->platformid] ?? $request->identitas_pelapor_lainnya;
 
         $pengaduan->update([
+            'kategori_layanan_informasi' => $request->kategori_layanan_informasi,
             'platformid' => $request->platformid,
             'kategoritamuid' => $request->kategoritamuid,
             'identitas_pelapor' => $identitas,
@@ -793,7 +827,7 @@ class PengaduanController extends Controller
     public function export(\Illuminate\Http\Request $request)
     {
         try {
-            $filters = $request->only(['platformid', 'statuspengaduanid', 'statustindaklanjutid', 'klasifikasilayananid', 'query', 'ids']);
+            $filters = $request->only(['platformid', 'statuspengaduanid', 'statustindaklanjutid', 'klasifikasilayananid', 'query', 'ids', 'filter_col_3', 'filter_col_4', 'filter_col_5', 'filter_col_6']);
 
             $filename = 'layanan_informasi_'.date('d-m-Y-His').'.xlsx';
 

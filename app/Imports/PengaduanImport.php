@@ -44,12 +44,13 @@ class PengaduanImport extends BaseImport
     protected function processRow(Collection $row): void
     {
         // Extract basic data with flexible column name matching
-        $pegawaiName = $this->colString($row, ['nama_pegawai', 'nama-pegawai', 'Nama Pegawai', 'pegawai']);
+        // $pegawaiName = $this->colString($row, ['nama_pegawai', 'nama-pegawai', 'Nama Pegawai', 'pegawai']);
         $platformName = $this->colString($row, ['platform', 'Platform']);
         $kategoriName = $this->colString($row, ['kategori_tamu', 'kategori-tamu', 'Kategori Tamu']);
         $klasifikasiName = $this->colString($row, ['klasifikasi_layanan', 'klasifikasi-layanan', 'Klasifikasi Layanan']);
         $statusPengName = $this->colString($row, ['status_layanan_informasi', 'status-layanan-informasi', 'Status Layanan Informasi']);
         $statusTLName = $this->colString($row, ['status_tindak_lanjut', 'status-tindak-lanjut', 'Status Tindak Lanjut']);
+        $kategoriLayananInformasi = $this->colString($row, ['kategori_layanan_informasi', 'kategori-layanan-informasi', 'Kategori Layanan Informasi']);
         $timKerjaName = $this->colString($row, ['pic_tim_kerja', 'pic-tim-kerja', 'PIC Tim Kerja', 'pic_tim_kerja']);
 
         $identitasPelapor = $this->colString($row, ['identitas_pelapor', 'identitas-pelapor', 'Identitas Pelapor']);
@@ -78,6 +79,7 @@ class PengaduanImport extends BaseImport
             'klasifikasi_layanan' => $klasifikasiName,
             'status_pengaduan' => $statusPengName,
             'status_tindak_lanjut' => $statusTLName,
+            'kategori_layanan_informasi' => $kategoriLayananInformasi,
             'pic_tim_kerja' => $timKerjaName,
             'deskripsi_pengaduan' => $deskripsiPeng,
         ], [
@@ -86,19 +88,20 @@ class PengaduanImport extends BaseImport
             'klasifikasi_layanan' => 'Klasifikasi Layanan',
             'status_pengaduan' => 'Status Layanan Informasi',
             'status_tindak_lanjut' => 'Status Tindak Lanjut',
+            'kategori_layanan_informasi' => 'Kategori Layanan Informasi',
             'pic_tim_kerja' => 'PIC Tim Kerja',
             'deskripsi_pengaduan' => 'Deskripsi Layanan Informasi',
         ]);
 
         // Resolve or create related records
-        $userId = $this->currentUserId;
-        if ($pegawaiName !== '') {
-            $user = User::where('name', $pegawaiName)->first();
-            if (! $user) {
-                throw new \Exception("Nama Pegawai '{$pegawaiName}' tidak ditemukan");
-            }
-            $userId = $user->id;
-        }
+        // $userId = $this->currentUserId;
+        // if ($pegawaiName !== '') {
+        //     $user = User::where('name', $pegawaiName)->first();
+        //     if (! $user) {
+        //         throw new \Exception("Nama Pegawai '{$pegawaiName}' tidak ditemukan");
+        //     }
+        //     $userId = $user->id;
+        // }
 
         $platform = PlatformPengaduan::firstOrCreate(['nama_platform' => $platformName]);
         $kategori = KategoriTamu::firstOrCreate(['nama_kategori' => $kategoriName]);
@@ -123,7 +126,7 @@ class PengaduanImport extends BaseImport
 
         // Create pengaduan record
         $pengaduan = Pengaduan::create([
-            'userid' => $userId,
+            'userid' => auth()->id(),
             'platformid' => $platform->id,
             'kategoritamuid' => $kategori->id,
             'statuspengaduanid' => $statusPeng->id,
@@ -137,6 +140,7 @@ class PengaduanImport extends BaseImport
             'bukti_dokumen_tindaklanjut' => 'TIDAK', // Feature removed
             'deskripsi_tindaklanjut' => $deskripsiTL ?: null,
             'deskripsi_pengaduan' => $deskripsiPeng,
+            'kategori_layanan_informasi' => $kategoriLayananInformasi ?: null,
         ]);
 
         // Attach many-to-many relationships

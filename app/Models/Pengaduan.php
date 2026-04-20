@@ -18,6 +18,7 @@ class Pengaduan extends Model
         'kategoritamuid',
         'statuspengaduanid',
         'statustindaklanjutid',
+        'kategori_layanan_informasi',
         'identitas_pelapor',
         'nama_instansi',
         'nomor_agenda',

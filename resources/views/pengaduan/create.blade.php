@@ -2,7 +2,7 @@
     <x-slot:title>Tambah Data</x-slot:title>
 
     <x-alert />
-    @if ($errors->any())
+    {{-- @if ($errors->any())
         <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
             <i class="ti ti-circle-x align-self-center fs-5 me-2"></i>
             <div>
@@ -15,7 +15,7 @@
             </div>
             <i class="ti ti-x fs-5 ms-auto align-self-center" data-bs-dismiss="alert" aria-label="Close"></i>
         </div>
-    @endif
+    @endif --}}
 
     <div class="card p-3">
         <form action="{{ route('pengaduan.store') }}" method="POST" enctype="multipart/form-data" novalidate class="d-flex flex-column gap-3">
@@ -23,6 +23,17 @@
             
             {{-- Platform Pengaduan Section --}}
             <div class="d-flex flex-column gap-3">
+                <div>
+                    <label for="kategori_layanan_informasi" class="form-label"> Kategori Layanan Informasi <span class="text-danger">*</span></label>
+                    <select class="form-select @error('kategori_layanan_informasi') is-invalid @enderror" id="kategori_layanan_informasi" name="kategori_layanan_informasi">
+                        <option value="">- Pilih Kategori Layanan Informasi -</option>
+                        <option value="Pengaduan" {{ old('kategori_layanan_informasi') == 'Pengaduan' ? 'selected' : '' }}>Pengaduan</option>
+                        <option value="Konsultasi" {{ old('kategori_layanan_informasi') == 'Konsultasi' ? 'selected' : '' }}>Konsultasi</option>
+                    </select>
+                    @error('kategori_layanan_informasi')
+                        <div class="invalid-feedback">{{ $message }}</div>
+                    @enderror
+                </div>
                 <div class="">
                     <label for="platformid" class="form-label">Platform Layanan Informasi <span class="text-danger">*</span></label>
                     <select class="form-select @error('platformid') is-invalid @enderror" id="platformid" name="platformid">

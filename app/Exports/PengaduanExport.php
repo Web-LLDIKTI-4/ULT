@@ -37,7 +37,13 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
             return '';
         }
 
+        // Jika diawali karakter formula Excel
         if (in_array($text[0], ['=', '+', '-', '@'], true)) {
+            return "'{$text}";
+        }
+
+        // Jika hanya angka dan panjang > 8 digit (misal nomor telepon)
+        if (preg_match('/^\d{9,}$/', $text)) {
             return "'{$text}";
         }
 
@@ -91,6 +97,13 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
                 : $this->filters['ids'];
             $query->whereIn('id', $ids);
         } else {
+            // Include dynamic column filters
+            $selectedYear = $this->filters['filter_col_3'] ?? ($this->filters['column_3'] ?? now()->year);
+            if (! is_numeric($selectedYear) || (int)$selectedYear <= 0) {
+                $selectedYear = now()->year;
+            }
+            $query->whereYear('tanggal_pengaduan', $selectedYear);
+
             // Apply individual filters
             if (! empty($this->filters['platformid'])) {
                 $query->where('platformid', $this->filters['platformid']);
@@ -118,6 +131,7 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
     {
         return [
             'No',
+            'Kategori Layanan Informasi',
             'Nama Pegawai',
             'Platform',
             'Identitas Pelapor',
@@ -161,6 +175,7 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
 
         return [
             $this->rowNumber,
+            $this->asPlainExcelText($row->kategori_layanan_informasi),
             $this->asPlainExcelText(optional($row->user)->name),
             $this->asPlainExcelText(optional($row->platform_pengaduan)->nama_platform),
             $this->asPlainExcelText($row->identitas_pelapor),

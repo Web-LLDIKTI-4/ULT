@@ -16,26 +16,6 @@
             template_zip="template_layanan-informasi-publik.zip" 
             table_id="pengaduanTable"   
             export_route="pengaduan.export" 
-            {{-- :mapping_data="[
-                'platform' => [
-                    'collection' => $platform_pengaduan,
-                    'keyField' => 'id',
-                    'nameField' => 'nama_platform',
-                    'paramName' => 'platformid'
-                ],
-                'status' => [
-                    'collection' => $status_pengaduan,
-                    'keyField' => 'id',
-                    'nameField' => 'nama_status_pengaduan',
-                    'paramName' => 'statuspengaduanid'
-                ],
-                'klasifikasi' => [
-                    'collection' => $klasifikasi_layanan,
-                    'keyField' => 'id',
-                    'nameField' => 'nama_klasifikasi',
-                    'paramName' => 'klasifikasilayananid'
-                ]
-            ]" --}}
             accessName="manage-pengaduan"
         />
 
@@ -49,8 +29,16 @@
             :length-options="[5, 10, 25, 50, 100]"
             :paging="true"
             themeColor="{{ $setting->theme_color }}"
-            {{-- :columnFilters="[
+            :columnFilters="[
                 [
+                    'column' => 3,
+                    'label' => 'Tanggal Pelayanan',
+                    'type' => 'select',
+                    'width' => '2',
+                    'placeholder' => 'Pilih Tahun',
+                    'options' => $tahun_options
+                ],
+                {{-- [
                     'column' => 4,
                     'label' => 'Platform Layanan Informasi',
                     'type' => 'select',
@@ -79,8 +67,8 @@
                     'options' => collect($status_pengaduan)->mapWithKeys(function($item) {
                         return [$item->id => ['display' => $item->nama_status_pengaduan, 'value' => $item->id]];
                     })->toArray()
-                ]
-            ]" --}}
+                ] --}}
+            ]"
             :columns="[
                 [
                     'title' => 'No.', 
@@ -92,9 +80,10 @@
                     'className' => 'text-center'
                 ],
                 ['title' => 'Identitas Pelapor', 'data' => 'identitas_pelapor', 'name' => 'identitas_pelapor', 'priority' => 2, 'defaultContent' => ''],
-                ['title' => 'Asal Pelapor', 'data' => 'nama_instansi', 'name' => 'nama_instansi', 'priority' => 3, 'defaultContent' => ''],
+                ['title' => 'Asal Pelapor', 'data' => 'nama_instansi', 'name' => 'nama_instansi', 'priority' => 3],
                 ['title' => 'Tanggal Layanan Informasi', 'data' => 'tanggal_pengaduan', 'name' => 'tanggal_pengaduan', 'defaultContent' => '', 'className' => 'text-center'],
                 ['title' => 'Platform Layanan Informasi', 'data' => 'platform_pengaduan', 'name' => 'platform_pengaduan.nama_platform', 'defaultContent' => '-', 'className' => 'text-center'],
+                ['title' => 'Kategori Layanan Informasi', 'data' => 'kategori_layanan_informasi', 'name' => 'kategori_layanan_informasi', 'defaultContent' => '-', 'className' => 'text-center'],
                 ['title' => 'Klasifikasi Layanan', 'data' => 'klasifikasi_layanan', 'name' => 'klasifikasi_layanan.nama_klasifikasi', 'defaultContent' => '-'],
                 ['title' => 'Status', 'data' => 'status', 'name' => 'statuspengaduanid', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
                 ['title' => 'Aksi', 'data' => 'action', 'name' => 'action', 'orderable' => false, 'searchable' => false, 'className' => 'text-center'],
@@ -137,27 +126,10 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    // Get DataTable instance and modify ajax config
-    $('#pengaduanTable').on('init.dt', function() {
-        var table = $('#pengaduanTable').DataTable();
-        var settings = table.settings()[0];
-        var originalAjax = settings.ajax;
-        
-        // Override ajax with custom data function for filters
-        settings.ajax = {
-            url: typeof originalAjax === 'string' ? originalAjax : (originalAjax.url || originalAjax),
-            type: 'GET',
-            data: function(d) {
-                // Get filter values
-                d.platformid = $('select[data-column="4"]').val() || '';
-                d.klasifikasilayananid = $('select[data-column="5"]').val() || '';
-                d.statuspengaduanid = $('select[data-column="6"]').val() || '';
-                return d;
-            }
-        };
-    });
+    const currentYear = '{{ $currentYear }}';
+    const yearFilterSelector = 'select[data-column="3"]';
 
-    // Event delegation untuk buttons
+    // Event delegation untuk buttons action delete
     $(document).on('click', '[data-action="delete"]', function(e) {
         e.preventDefault();
         var id = $(this).data('id');
