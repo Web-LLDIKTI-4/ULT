@@ -31,10 +31,10 @@ class PengaduanController extends Controller
         }
 
         $tahun_options = collect(range($oldestYear, $currentYear))->mapWithKeys(function ($year) {
-            return [$year => [
-                'display' => (string) $year,
-                'value' => (string) $year,
-            ]];
+            if ($year == now()->year) {
+                return [$year => ['display' => $year.' (Tahun Ini)', 'value' => $year]];
+            }
+            return [$year => ['display' => $year, 'value' => $year]];
         })->toArray();
 
         $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();

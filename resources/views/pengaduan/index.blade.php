@@ -11,8 +11,7 @@
             import_route="pengaduan.import"
             title="Import Data Layanan Informasi"
             accept=".xlsx,.zip"
-            label="Pilih file Excel/ZIP" 
-            template="template_layanan-informasi-publik.xlsx" 
+            label="Pilih file Excel/ZIP"             template="template_layanan-informasi-publik.xlsx" 
             template_zip="template_layanan-informasi-publik.zip" 
             table_id="pengaduanTable"   
             export_route="pengaduan.export" 
@@ -35,7 +34,7 @@
                     'label' => 'Periode',
                     'type' => 'select',
                     'width' => '1',
-                    'placeholder' => $currentYear,
+                    'placeholder' => 'Tahun',
                     'options' => $tahun_options
                 ],
                 {{-- [
