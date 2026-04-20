@@ -22,6 +22,28 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
 
     protected int $rowNumber = 0; // counter for numbering
 
+    /**
+     * Force potentially dangerous formula-like user text to be treated as plain text in Excel.
+     */
+    private function asPlainExcelText($value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $text = trim((string) $value);
+
+        if ($text === '') {
+            return '';
+        }
+
+        if (in_array($text[0], ['=', '+', '-', '@'], true)) {
+            return "'{$text}";
+        }
+
+        return $text;
+    }
+
     public function __construct(Authenticatable $user, array $filters = [])
     {
         $this->user = $user;
@@ -139,22 +161,22 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
 
         return [
             $this->rowNumber,
-            optional($row->user)->name,
-            optional($row->platform_pengaduan)->nama_platform,
-            $row->identitas_pelapor,
-            $row->nomor_agenda,
-            $row->nama_instansi,
-            optional($row->kategori_tamu)->nama_kategori,
-            $klasifikasiLayanan,
+            $this->asPlainExcelText(optional($row->user)->name),
+            $this->asPlainExcelText(optional($row->platform_pengaduan)->nama_platform),
+            $this->asPlainExcelText($row->identitas_pelapor),
+            $this->asPlainExcelText($row->nomor_agenda),
+            $this->asPlainExcelText($row->nama_instansi),
+            $this->asPlainExcelText(optional($row->kategori_tamu)->nama_kategori),
+            $this->asPlainExcelText($klasifikasiLayanan),
             $tglPengaduan,
-            $picTimKerja,
-            optional($row->status_pengaduan)->nama_status_pengaduan,
-            $row->deskripsi_pengaduan,
+            $this->asPlainExcelText($picTimKerja),
+            $this->asPlainExcelText(optional($row->status_pengaduan)->nama_status_pengaduan),
+            $this->asPlainExcelText($row->deskripsi_pengaduan),
             $tglPenyelesaian,
-            optional($row->status_tindak_lanjut)->nama_status_tindaklanjut,
+            $this->asPlainExcelText(optional($row->status_tindak_lanjut)->nama_status_tindaklanjut),
             $tglTL,
-            $row->deskripsi_tindaklanjut,
-            $filePenyelesaian,
+            $this->asPlainExcelText($row->deskripsi_tindaklanjut),
+            $this->asPlainExcelText($filePenyelesaian),
         ];
     }
 

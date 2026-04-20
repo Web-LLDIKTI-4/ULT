@@ -29,7 +29,7 @@
                     <td class="fw-bold" style="width: 200px;">Keterangan</td>
                     <td style="width: 10px;">:</td>
                     <td>
-                        {!! format_text($jadwal_kegiatan->keterangan) !!}
+                        {!! format_text($jadwal_kegiatan->keterangan ?? '-') !!}
                     </td>
                 </tr>
             </table>

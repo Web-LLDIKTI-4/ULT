@@ -167,7 +167,7 @@
                                 id="nama_instansi" 
                                 name="nama_instansi" 
                                 placeholder="Masukkan Asal Pelapor" 
-                                value="{{ old('nama_instansi') ?? '-' }}">
+                                value="{{ old('nama_instansi') }}">
                         @error('nama_instansi')
                             <div class="invalid-feedback">{{ $message }}</div>
                         @enderror
