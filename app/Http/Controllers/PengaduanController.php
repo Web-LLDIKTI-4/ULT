@@ -149,11 +149,20 @@ class PengaduanController extends Controller
                 ])->render();
             })
             // Filter columns untuk pencarian global
-            ->filterColumn('platform_pengaduan', function ($query, $keyword) {
-                $query->whereHas('platform_pengaduan', function ($q) use ($keyword) {
-                    $q->where('nama_platform', 'like', "%{$keyword}%");
-                });
-            })
+            // ->filterColumn('identitas_pelapor', function ($query, $keyword) {
+            //     $query->where('identitas_pelapor', 'like', "%{$keyword}%");
+            // })
+            // ->filterColumn('nama_instansi', function ($query, $keyword) {
+            //     $query->where('nama_instansi', 'like', "%{$keyword}%");
+            // })
+            // ->filterColumn('deskripsi_pengaduan', function ($query, $keyword) {
+            //     $query->where('deskripsi_pengaduan', 'like', "%{$keyword}%");
+            // })
+            // ->filterColumn('platform_pengaduan', function ($query, $keyword) {
+            //     $query->whereHas('platform_pengaduan', function ($q) use ($keyword) {
+            //         $q->where('nama_platform', 'like', "%{$keyword}%");
+            //     });
+            // })
             ->filterColumn('klasifikasi_layanan', function ($query, $keyword) {
                 $query->whereHas('klasifikasi_layanan', function ($q) use ($keyword) {
                     $q->where('nama_klasifikasi', 'like', "%{$keyword}%");
