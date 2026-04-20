@@ -173,7 +173,7 @@ class PengaduanController extends Controller
             'nomor_agenda' => 'required_if:platformid,5|max:100',
             'identitas_pelapor_lainnya' => 'required_unless:platformid,1,2,3,4,5|max:100',
 
-            'nama_instansi' => 'required|max:100',
+            // 'nama_instansi' => 'required|max:100',
 
             'statustindaklanjutid' => 'required',
             'tanggal_tindaklanjut' => 'required',
@@ -204,7 +204,7 @@ class PengaduanController extends Controller
             'identitas_pelapor_lainnya.required_unless' => 'Identitas pelapor harus diisi.',
             'nomor_agenda.required_if' => 'Nomor agenda harus diisi untuk platform ini.',
 
-            'nama_instansi.required' => 'Nama instansi harus diisi.',
+            // 'nama_instansi.required' => 'Nama instansi harus diisi.',
 
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
             'tanggal_tindaklanjut.required' => 'Tanggal tindak lanjut harus diisi.',
@@ -237,7 +237,7 @@ class PengaduanController extends Controller
             'kategoritamuid' => $request->kategoritamuid,
             'identitas_pelapor' => $identitas,
             'nomor_agenda' => $request->platformid == 5 ? $request->nomor_agenda : null,
-            'nama_instansi' => $request->nama_instansi,
+            'nama_instansi' => $request->nama_instansi ?? '-',
             'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
             'statustindaklanjutid' => $request->statustindaklanjutid,
             'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut,
@@ -383,7 +383,7 @@ class PengaduanController extends Controller
             'nomor_agenda' => 'required_if:platformid,5|max:100',
             'identitas_pelapor_lainnya' => 'required_unless:platformid,1,2,3,4,5|max:100',
 
-            'nama_instansi' => 'required|max:100',
+            // 'nama_instansi' => 'required|max:100',
 
             'statustindaklanjutid' => 'required',
             'tanggal_tindaklanjut' => 'required',
@@ -414,7 +414,7 @@ class PengaduanController extends Controller
             'identitas_pelapor_lainnya.required_unless' => 'Identitas pelapor harus diisi.',
             'nomor_agenda.required_if' => 'Nomor agenda harus diisi untuk platform ini.',
 
-            'nama_instansi.required' => 'Nama instansi harus diisi.',
+            // 'nama_instansi.required' => 'Nama instansi harus diisi.',
 
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
             'tanggal_tindaklanjut.required' => 'Tanggal tindak lanjut harus diisi.',
@@ -445,7 +445,7 @@ class PengaduanController extends Controller
             'kategoritamuid' => $request->kategoritamuid,
             'identitas_pelapor' => $identitas,
             'nomor_agenda' => $request->platformid == 5 ? $request->nomor_agenda : null,
-            'nama_instansi' => $request->nama_instansi,
+            'nama_instansi' => $request->nama_instansi ?? '-',
             'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
             'statustindaklanjutid' => $request->statustindaklanjutid,
             'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut,
