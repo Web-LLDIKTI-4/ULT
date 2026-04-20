@@ -35,7 +35,7 @@
                     'label' => 'Periode',
                     'type' => 'select',
                     'width' => '1',
-                    'placeholder' => 'Tahun',
+                    'placeholder' => $currentYear,
                     'options' => $tahun_options
                 ],
                 {{-- [
