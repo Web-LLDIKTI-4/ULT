@@ -259,6 +259,7 @@ class PengaduanController extends Controller
             'file_penyelesaian_list.*.max' => 'Ukuran file maksimal 10MB.',
             'file_penyelesaian_list.*.mimes' => 'Format file tidak didukung, hanya jpg, jpeg, png, pdf, doc, docx, mp3, mp4, xlsx, zip.',
         ]);
+        
 
         $identitasMap = [
             '1' => $request->identitas_pelapor_instagram,
@@ -268,6 +269,25 @@ class PengaduanController extends Controller
             '5' => $request->identitas_pelapor_empat,
         ];
         $identitas = $identitasMap[$request->platformid] ?? $request->identitas_pelapor_lainnya;
+
+        // Create pengaduan record
+        $pengaduan = Pengaduan::create([
+            'kategori_layanan_informasi' => $request->kategori_layanan_informasi,
+            'userid' => auth()->id(),
+            'platformid' => $request->platformid,
+            'kategoritamuid' => $request->kategoritamuid,
+            'identitas_pelapor' => $identitas,
+            'nomor_agenda' => $request->platformid == 5 ? $request->nomor_agenda : null,
+            'nama_instansi' => $request->nama_instansi ?? '-',
+            'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
+            'statustindaklanjutid' => $request->statustindaklanjutid,
+            'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut,
+            'statuspengaduanid' => $request->statuspengaduanid,
+            'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
+            'tanggal_pengaduan' => $request->tanggal_pengaduan,
+            'tanggal_penyelesaian_pengaduan' => $request->statuspengaduanid == 2 ? $request->tanggal_penyelesaian_pengaduan : null,
+            // 'bukti_dokumen_tindaklanjut' => 'TIDAK', // Feature removed
+        ]);
 
         // Attach klasifikasi layanan (many-to-many)
         if ($request->has('klasifikasi_layanan')) {
@@ -340,25 +360,6 @@ class PengaduanController extends Controller
             'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil Menambahkan Layanan Informasi: ID '.$pengaduan->id.', Nama: '.$pengaduan->nama,
-        ]);
-
-        // Create pengaduan record
-        $pengaduan = Pengaduan::create([
-            'kategori_layanan_informasi' => $request->kategori_layanan_informasi,
-            'userid' => auth()->id(),
-            'platformid' => $request->platformid,
-            'kategoritamuid' => $request->kategoritamuid,
-            'identitas_pelapor' => $identitas,
-            'nomor_agenda' => $request->platformid == 5 ? $request->nomor_agenda : null,
-            'nama_instansi' => $request->nama_instansi ?? '-',
-            'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
-            'statustindaklanjutid' => $request->statustindaklanjutid,
-            'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut,
-            'statuspengaduanid' => $request->statuspengaduanid,
-            'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
-            'tanggal_pengaduan' => $request->tanggal_pengaduan,
-            'tanggal_penyelesaian_pengaduan' => $request->statuspengaduanid == 2 ? $request->tanggal_penyelesaian_pengaduan : null,
-            // 'bukti_dokumen_tindaklanjut' => 'TIDAK', // Feature removed
         ]);
 
         return redirect()->route('pengaduan.index')->with('success', 'Layanan Informasi berhasil dibuat.');
@@ -482,6 +483,23 @@ class PengaduanController extends Controller
         ];
         $identitas = $identitasMap[$request->platformid] ?? $request->identitas_pelapor_lainnya;
 
+        $pengaduan->update([
+            'kategori_layanan_informasi' => $request->kategori_layanan_informasi,
+            'platformid' => $request->platformid,
+            'kategoritamuid' => $request->kategoritamuid,
+            'identitas_pelapor' => $identitas,
+            'nomor_agenda' => $request->platformid == 5 ? $request->nomor_agenda : null,
+            'nama_instansi' => $request->nama_instansi ?? '-',
+            'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
+            'statustindaklanjutid' => $request->statustindaklanjutid,
+            'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut,
+            'statuspengaduanid' => $request->statuspengaduanid,
+            'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
+            'tanggal_pengaduan' => $request->tanggal_pengaduan,
+            'tanggal_penyelesaian_pengaduan' => $request->statuspengaduanid == 2 ? $request->tanggal_penyelesaian_pengaduan : null,
+            // 'bukti_dokumen_tindaklanjut' => 'TIDAK', // Feature removed
+        ]);
+
         // Update klasifikasi layanan (many-to-many)
         if ($request->has('klasifikasi_layanan')) {
             $pengaduan->klasifikasi_layanan()->sync($request->klasifikasi_layanan);
@@ -569,23 +587,6 @@ class PengaduanController extends Controller
             'lokasi' => $request->ipLocation(),
             'user_agent' => $request->userAgent(),
             'keterangan' => 'Berhasil Memperbarui Layanan Informasi: ID '.$pengaduan->id.', Nama: '.$pengaduan->nama,
-        ]);
-
-        $pengaduan->update([
-            'kategori_layanan_informasi' => $request->kategori_layanan_informasi,
-            'platformid' => $request->platformid,
-            'kategoritamuid' => $request->kategoritamuid,
-            'identitas_pelapor' => $identitas,
-            'nomor_agenda' => $request->platformid == 5 ? $request->nomor_agenda : null,
-            'nama_instansi' => $request->nama_instansi ?? '-',
-            'tanggal_tindaklanjut' => $request->tanggal_tindaklanjut,
-            'statustindaklanjutid' => $request->statustindaklanjutid,
-            'deskripsi_tindaklanjut' => $request->deskripsi_tindaklanjut,
-            'statuspengaduanid' => $request->statuspengaduanid,
-            'deskripsi_pengaduan' => $request->deskripsi_pengaduan,
-            'tanggal_pengaduan' => $request->tanggal_pengaduan,
-            'tanggal_penyelesaian_pengaduan' => $request->statuspengaduanid == 2 ? $request->tanggal_penyelesaian_pengaduan : null,
-            // 'bukti_dokumen_tindaklanjut' => 'TIDAK', // Feature removed
         ]);
 
         return redirect()->route('pengaduan.index')->with('success', 'Layanan Informasi berhasil diubah.');
