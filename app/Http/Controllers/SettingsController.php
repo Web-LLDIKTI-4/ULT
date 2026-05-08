@@ -50,27 +50,11 @@ class SettingsController extends Controller
 
             if ($updated) {
                 // Log Pengguna
-                \App\Models\LogPengguna::create([
-                    'userid' => Auth::id(),
-                    'aktivitas' => 'Memperbarui Nama Aplikasi dan Instansi',
-                    'ip_address' => $request->realIp(),
-                    'lokasi' => $request->ipLocation(),
-                    'user_agent' => $request->userAgent(),
-                    'keterangan' => 'Memperbarui Nama Aplikasi dan Instansi menjadi: '.$request->app_name.' / '.$request->instansi,
-                ]);
-
+                auth()->user()->logPengguna($request, 'Memperbarui Nama Aplikasi dan Instansi', 'Berhasil memperbarui Nama Aplikasi menjadi: '.$request->app_name.', Nama Aplikasi Singkatan menjadi: '.$request->app_name_singkatan.', Nama Instansi menjadi: '.$request->instansi.', Nama Instansi Singkatan menjadi: '.$request->instansi_singkatan);
                 return back()->with('success', 'Nama aplikasi berhasil diperbarui.');
             } else {
                 // Log Pengguna
-                \App\Models\LogPengguna::create([
-                    'userid' => Auth::id(),
-                    'aktivitas' => 'Gagal Memperbarui Pengaturan Nama Aplikasi dan Instansi!',
-                    'ip_address' => $request->realIp(),
-                    'lokasi' => $request->ipLocation(),
-                    'user_agent' => $request->userAgent(),
-                    'keterangan' => 'Gagal Memperbarui Pengaturan Nama Aplikasi dan Instansi, Karena Pengaturan Tidak Ditemukan.',
-                ]);
-
+                auth()->user()->logPengguna($request, 'Gagal Memperbarui Nama Aplikasi dan Instansi!', 'Gagal Memperbarui Nama Aplikasi dan Instansi, Karena Pengaturan Tidak Ditemukan.');
                 return back()->with('error', 'Pengaturan tidak ditemukan atau gagal diperbarui.');
             }
         }
@@ -91,27 +75,11 @@ class SettingsController extends Controller
 
             if ($updated) {
                 // Log Pengguna
-                \App\Models\LogPengguna::create([
-                    'userid' => Auth::id(),
-                    'aktivitas' => 'Memperbarui Pengaturan Tampilan',
-                    'ip_address' => $request->realIp(),
-                    'lokasi' => $request->ipLocation(),
-                    'user_agent' => $request->userAgent(),
-                    'keterangan' => 'Memperbarui Pengaturan Tampilan dengan warna tema: '.$data['theme_color'],
-                ]);
-
+                auth()->user()->logPengguna($request, 'Memperbarui Pengaturan Warna Tema', 'Berhasil memperbarui Pengaturan Warna Tema menjadi: '.$data['theme_color']);
                 return back()->with('success', 'Pengaturan tampilan berhasil diperbarui.');
             } else {
                 // Log Pengguna
-                \App\Models\LogPengguna::create([
-                    'userid' => Auth::id(),
-                    'aktivitas' => 'Gagal Memperbarui Pengaturan Warna Tema!',
-                    'ip_address' => $request->realIp(),
-                    'lokasi' => $request->ipLocation(),
-                    'user_agent' => $request->userAgent(),
-                    'keterangan' => 'Gagal Memperbarui Pengaturan Warna Tema, Karena Pengaturan Tidak Ditemukan.',
-                ]);
-
+                auth()->user()->logPengguna($request, 'Gagal Memperbarui Pengaturan Warna Tema!', 'Gagal Memperbarui Pengaturan Warna Tema, Karena Pengaturan Tidak Ditemukan.');
                 return back()->with('error', 'Pengaturan tidak ditemukan atau gagal diperbarui.');
             }
         }
@@ -192,27 +160,11 @@ class SettingsController extends Controller
 
                 if ($updated) {
                     // Log Pengguna
-                    \App\Models\LogPengguna::create([
-                        'userid' => Auth::id(),
-                        'aktivitas' => 'Berhasil Memperbarui Pengaturan Tampilan Gambar!',
-                        'ip_address' => $request->realIp(),
-                        'lokasi' => $request->ipLocation(),
-                        'user_agent' => $request->userAgent(),
-                        'keterangan' => 'Berhasil Memperbarui Pengaturan Tampilan Gambar.',
-                    ]);
-
+                    auth()->user()->logPengguna($request, 'Memperbarui Pengaturan Tampilan Gambar', 'Berhasil memperbarui Pengaturan Tampilan Gambar dengan data: '.json_encode($data));
                     return back()->with('success', 'Pengaturan gambar berhasil diperbarui.');
                 } else {
                     // Log Pengguna
-                    \App\Models\LogPengguna::create([
-                        'userid' => Auth::id(),
-                        'aktivitas' => 'Gagal Memperbarui Pengaturan Tampilan Gambar!',
-                        'ip_address' => $request->realIp(),
-                        'lokasi' => $request->ipLocation(),
-                        'user_agent' => $request->userAgent(),
-                        'keterangan' => 'Gagal Memperbarui Pengaturan Tampilan Gambar, Karena Pengaturan Tidak Ditemukan.',
-                    ]);
-
+                    auth()->user()->logPengguna($request, 'Gagal Memperbarui Pengaturan Tampilan Gambar', 'Gagal Memperbarui Pengaturan Tampilan Gambar, Karena Pengaturan Tidak Ditemukan.');
                     return back()->with('error', 'Pengaturan tidak ditemukan atau gagal diperbarui.');
                 }
             }
@@ -254,15 +206,7 @@ class SettingsController extends Controller
                 ? 'Memperbarui link sosial media: '.implode(', ', $changedFields)
                 : 'Tidak ada perubahan pada pengaturan sosial media.';
 
-            \App\Models\LogPengguna::create([
-                'userid' => Auth::id(),
-                'aktivitas' => 'Berhasil Memperbarui Pengaturan Sosial Media!',
-                'ip_address' => $request->realIp(),
-                'lokasi' => $request->ipLocation(),
-                'user_agent' => $request->userAgent(),
-                'keterangan' => $keterangan,
-            ]);
-
+            auth()->user()->logPengguna($request, 'Berhasil Memperbarui Pengaturan Sosial Media!', $keterangan);
             return back()->with('success', 'Nama aplikasi berhasil diperbarui.');
         }
 
@@ -293,32 +237,17 @@ class SettingsController extends Controller
 
                 if ($updated) {
                     // Log Pengguna
-                    \App\Models\LogPengguna::create([
-                        'userid' => Auth::id(),
-                        'aktivitas' => 'Memperbarui Pengaturan Tampilan Stempel',
-                        'ip_address' => $request->realIp(),
-                        'lokasi' => $request->ipLocation(),
-                        'user_agent' => $request->userAgent(),
-                        'keterangan' => 'Memperbarui Pengaturan Tampilan Stempel.',
-                    ]);
-
+                    auth()->user()->logPengguna($request, 'Memperbarui Pengaturan Tampilan Stempel', 'Berhasil memperbarui Pengaturan Tampilan Stempel dengan data: '.json_encode($data));
                     return back()->with('success', 'Pengaturan berhasil diperbarui.');
                 } else {
                     // Log Pengguna
-                    \App\Models\LogPengguna::create([
-                        'userid' => Auth::id(),
-                        'aktivitas' => 'Gagal Memperbarui Pengaturan Tampilan Stempel!',
-                        'ip_address' => $request->realIp(),
-                        'lokasi' => $request->ipLocation(),
-                        'user_agent' => $request->userAgent(),
-                        'keterangan' => 'Gagal Memperbarui Pengaturan Tampilan Stempel, Karena Pengaturan Tidak Ditemukan.',
-                    ]);
-
+                    auth()->user()->logPengguna($request, 'Gagal Memperbarui Pengaturan Tampilan Stempel', 'Gagal Memperbarui Pengaturan Tampilan Stempel, Karena Pengaturan Tidak Ditemukan.');
                     return back()->with('error', 'Pengaturan tidak ditemukan atau gagal diperbarui.');
                 }
             }
         }
 
+        auth()->user()->logPengguna($request, 'Gagal Memperbarui Pengaturan!', 'Gagal Memperbarui Pengaturan, Karena Form Tidak Dikenali.');
         return back()->with('error', 'Kesalahan saat memperbarui pengaturan. Silakan coba lagi.');
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\StatusTindakLanjut;
+
 use Illuminate\Http\Request;
 
 class StatusTindakLanjutController extends Controller
@@ -19,7 +21,7 @@ class StatusTindakLanjutController extends Controller
      */
     public function getData()
     {
-        $query = \App\Models\StatusTindakLanjut::query()->orderBy('nama_status_tindaklanjut');
+        $query = StatusTindakLanjut::query()->orderBy('nama_status_tindaklanjut');
 
         return datatables()->eloquent($query)
             ->addIndexColumn()
@@ -56,7 +58,9 @@ class StatusTindakLanjutController extends Controller
             'nama_status_tindaklanjut.unique' => 'Nama status Tindaklanjut sudah ada.',
         ]);
 
-        \App\Models\StatusTindakLanjut::create($request->all());
+        StatusTindakLanjut::create($request->all());
+
+        auth()->user()->logPengguna($request, 'Tambah Status Tindaklanjut', 'Menambahkan status tindaklanjut dengan nama: '.$request->nama_status_tindaklanjut);
 
         return back()->with('success', 'Status Tindaklanjut created successfully.');
     }
@@ -74,7 +78,7 @@ class StatusTindakLanjutController extends Controller
      */
     public function edit(string $id)
     {
-        $status_tindaklanjut = \App\Models\StatusTindakLanjut::findOrFail($id);
+        $status_tindaklanjut = StatusTindakLanjut::findOrFail($id);
 
         return view('status-tindaklanjut.edit', compact('status_tindaklanjut'));
     }
@@ -92,8 +96,10 @@ class StatusTindakLanjutController extends Controller
             'nama_status_tindaklanjut.unique' => 'Nama status Tindaklanjut sudah ada.',
         ]);
 
-        $status_tindaklanjut = \App\Models\StatusTindakLanjut::findOrFail($id);
+        $status_tindaklanjut = StatusTindakLanjut::findOrFail($id);
         $status_tindaklanjut->update($request->all());
+
+        auth()->user()->logPengguna($request, 'Update Status Tindaklanjut', 'Memperbarui status tindaklanjut dengan nama: '.$request->nama_status_tindaklanjut);
 
         return back()->with('success', 'Status Tindaklanjut updated successfully.');
     }
@@ -101,10 +107,10 @@ class StatusTindakLanjutController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         try {
-            $status_tindaklanjut = \App\Models\StatusTindakLanjut::findOrFail($id);
+            $status_tindaklanjut = StatusTindakLanjut::findOrFail($id);
 
             // Check related layanan ULT
             if ($status_tindaklanjut->pengaduan()->exists()) {
@@ -112,6 +118,7 @@ class StatusTindakLanjutController extends Controller
             }
 
             $status_tindaklanjut->delete();
+            auth()->user()->logPengguna($request, 'Hapus Status Tindaklanjut', 'Menghapus status tindaklanjut dengan nama: '.$status_tindaklanjut->nama_status_tindaklanjut);
 
             return back()->with('success', 'Status Tindaklanjut berhasil dihapus.');
         } catch (\Illuminate\Database\QueryException $e) {

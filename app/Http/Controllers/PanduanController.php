@@ -83,6 +83,8 @@ class PanduanController extends Controller
             'nama_file' => $originalName,
         ]);
 
+        auth()->user()->logPengguna($request, 'Tambah Panduan', 'Menambahkan panduan dengan judul: '.$request->judul);
+
         return redirect()->route('panduan.index')->with('success', 'Panduan berhasil ditambahkan.');
     }
 
@@ -164,13 +166,15 @@ class PanduanController extends Controller
 
         $panduan->update($dataToUpdate);
 
+        auth()->user()->logPengguna($request, 'Memperbarui Panduan', 'Memperbarui panduan dengan judul: '.$request->judul);
+
         return redirect()->route('panduan.index')->with('success', 'Panduan berhasil diperbarui.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         $panduan = Panduan::findOrFail($id);
 
@@ -184,6 +188,7 @@ class PanduanController extends Controller
         }
 
         $panduan->delete();
+        auth()->user()->logPengguna(request(), 'Hapus Panduan', 'Menghapus panduan dengan judul: '.$panduan->judul);
 
         return back()->with('success', 'Panduan berhasil dihapus.');
     }
@@ -226,6 +231,7 @@ class PanduanController extends Controller
                 ]);
             }
 
+            auth()->user()->logPengguna($request, 'Import Panduan', 'Mengimpor panduan dari file Excel. Total panduan yang diimpor: '.$import->getImportedCount());
             return back()->with('success', $message);
 
         } catch (\Exception $e) {
@@ -249,13 +255,15 @@ class PanduanController extends Controller
                     'errors' => $errors,
                 ], 422);
             }
-
+            
+            auth()->user()->logPengguna($request, 'Gagal Import Panduan', 'Gagal mengimpor panduan karena: '.$errorMessage);
             return back()->withInput()->with('errors', $errors)->with('error', 'Import gagal. Lihat detail error di bawah.');
         }
     }
 
     public function export()
     {
+        auth()->user()->logPengguna(request(), 'Export Panduan', 'Mengekspor data panduan ke Excel');
         return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\PanduanExport, 'panduan.xlsx');
     }
 }

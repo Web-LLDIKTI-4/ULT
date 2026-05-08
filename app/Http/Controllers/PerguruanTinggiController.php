@@ -26,7 +26,7 @@ class PerguruanTinggiController extends Controller
             ->make(true);
     }
 
-    public function sync () {
+    public function sync (Request $request) {
         try {
             $url = 'https://direktori.lldikti4.id/perguruantinggi/listsatuanpendidikan';
             
@@ -116,6 +116,7 @@ class PerguruanTinggiController extends Controller
                 }
             });
 
+            auth()->user()->logPengguna($request, 'Sinkronisasi Perguruan Tinggi', "Melakukan sinkronisasi data perguruan tinggi. Total data yang diproses: {$count} (Baru: {$created}, Diperbarui: {$updated})");
             return redirect()->back()->with('success', "Data berhasil disinkronisasi. Total: {$count} data (Baru: {$created}, Diperbarui: {$updated})");
             
             // response()->json([
@@ -124,6 +125,7 @@ class PerguruanTinggiController extends Controller
             // ]);
 
         } catch (\Exception $e) {
+            auth()->user()->logPengguna($request, 'Gagal Sinkronisasi Perguruan Tinggi', 'Gagal melakukan sinkronisasi data perguruan tinggi karena: ' . $e->getMessage());
             return redirect()->back()->with('error', 'Terjadi kesalahan: ' . $e->getMessage());
         }
     }

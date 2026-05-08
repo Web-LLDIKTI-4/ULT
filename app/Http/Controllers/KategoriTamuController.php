@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\KategoriTamu;
+
 use Illuminate\Http\Request;
 
 class KategoriTamuController extends Controller
@@ -19,7 +21,7 @@ class KategoriTamuController extends Controller
      */
     public function getData()
     {
-        $query = \App\Models\KategoriTamu::query()->orderBy('nama_kategori');
+        $query = KategoriTamu::query()->orderBy('nama_kategori');
 
         return datatables()->eloquent($query)
             ->addIndexColumn()
@@ -56,8 +58,8 @@ class KategoriTamuController extends Controller
             'nama_kategori.unique' => 'Nama kategori sudah ada.',
         ]);
 
-        \App\Models\KategoriTamu::create($validated);
-
+        KategoriTamu::create($validated);
+        auth()->user()->logPengguna($request, 'Tambah Kategori Tamu', 'Menambahkan kategori tamu dengan nama: '.$request->nama_kategori);
         return back()->with('success', 'Kategori tamu berhasil ditambahkan.');
     }
 
@@ -74,8 +76,7 @@ class KategoriTamuController extends Controller
      */
     public function edit(string $id)
     {
-        $kategori_tamu = \App\Models\KategoriTamu::findOrFail($id);
-
+        $kategori_tamu = KategoriTamu::findOrFail($id);
         return view('kategori-tamu.edit', compact('kategori_tamu'));
     }
 
@@ -92,64 +93,42 @@ class KategoriTamuController extends Controller
             'nama_kategori.unique' => 'Nama kategori sudah ada.',
         ]);
 
-        $kategori_tamu = \App\Models\KategoriTamu::findOrFail($id);
+        $kategori_tamu = KategoriTamu::findOrFail($id);
         $kategori_tamu->update($validated);
-
+        auth()->user()->logPengguna($request, 'Update Kategori Tamu', 'Memperbarui kategori tamu dengan nama: '.$request->nama_kategori);
         return back()->with('success', 'Kategori tamu berhasil diperbarui.');
     }
 
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         try {
-            $kategori_tamu = \App\Models\KategoriTamu::findOrFail($id);
+            $kategori_tamu = KategoriTamu::findOrFail($id);
             
             // Check if kategori tamu is being used by pengaduan
             if ($kategori_tamu->pengaduan()->exists()) {
+                auth()->user()->logPengguna($request, 'Gagal Hapus Kategori Tamu', 'Gagal menghapus kategori tamu dengan nama: '.$kategori_tamu->nama_kategori.' karena masih digunakan oleh data layanan informasi.');
                 return back()->with('error', 'Kategori tamu tidak dapat dihapus karena masih digunakan oleh data layanan informasi.');
             }
             
             // Check if kategori tamu is being used by layanan ULT
             if ($kategori_tamu->layanan_ult()->exists()) {
+                auth()->user()->logPengguna($request, 'Gagal Hapus Kategori Tamu', 'Gagal menghapus kategori tamu dengan nama: '.$kategori_tamu->nama_kategori.' karena masih digunakan oleh data layanan ULT.');
                 return back()->with('error', 'Kategori tamu tidak dapat dihapus karena masih digunakan oleh data layanan ULT.');
             }
             
+            auth()->user()->logPengguna($request, 'Hapus Kategori Tamu', 'Menghapus kategori tamu dengan nama: '.$kategori_tamu->nama_kategori);
             $kategori_tamu->delete();
 
             return back()->with('success', 'Kategori tamu berhasil dihapus.');
         } catch (\Illuminate\Database\QueryException $e) {
+            auth()->user()->logPengguna($request, 'Gagal Hapus Kategori Tamu', 'Gagal menghapus kategori tamu dengan nama: '.$kategori_tamu->nama_kategori.' karena masih memiliki data terkait.');
             return back()->with('error', 'Kategori tamu tidak dapat dihapus karena masih memiliki data terkait.');
         } catch (\Exception $e) {
+            auth()->user()->logPengguna($request, 'Gagal Hapus Kategori Tamu', 'Gagal menghapus kategori tamu dengan nama: '.$kategori_tamu->nama_kategori.' karena terjadi kesalahan.');
             return back()->with('error', 'Terjadi kesalahan saat menghapus data.');
         }
-    }
-
-    /**
-     * Import kategori tamu from an Excel file.
-     */
-    public function import(Request $request)
-    {
-        $request->validate([
-            'file' => 'required|file|mimes:xlsx,csv,xls',
-        ], [
-            'file.required' => 'File harus diunggah.',
-            'file.file' => 'File harus berupa file.',
-            'file.mimes' => 'File harus berformat xlsx, csv, atau xls.',
-        ]);
-
-        $file = $request->file('file');
-        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\KategoriTamuImport, $file);
-
-        return back()->with('success', 'File berhasil diimpor.');
-    }
-
-    /**
-     * Export kategori tamu to an Excel file.
-     */
-    public function export()
-    {
-        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\KategoriTamuExport, 'kategori-tamu.xlsx');
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\StatusPengaduan;
+
 use Illuminate\Http\Request;
 
 class StatusPengaduanController extends Controller
@@ -16,7 +18,7 @@ class StatusPengaduanController extends Controller
      */
     public function getData()
     {
-        $query = \App\Models\StatusPengaduan::query()->orderBy('nama_status_pengaduan');
+        $query = StatusPengaduan::query()->orderBy('nama_status_pengaduan');
 
         return datatables()->eloquent($query)
             ->addIndexColumn()
@@ -47,20 +49,22 @@ class StatusPengaduanController extends Controller
             'nama_status_pengaduan.unique' => 'Nama status Pengaduan sudah ada.',
         ]);
 
-        \App\Models\StatusPengaduan::create($validated);
+        StatusPengaduan::create($validated);
+
+        auth()->user()->logPengguna($request, 'Tambah Status Pengaduan', 'Menambahkan status pengaduan dengan nama: '.$request->nama_status_pengaduan);
 
         return back()->with('success', 'Status Pengaduan berhasil ditambahkan.');
     }
 
     public function edit($id)
     {
-        $status_pengaduan = \App\Models\StatusPengaduan::findOrFail($id);
+        $status_pengaduan = StatusPengaduan::findOrFail($id);
         return view('status-pengaduan.edit', compact('status_pengaduan'));
     }
 
     public function update(Request $request, $id)
     {
-        $status_pengaduan = \App\Models\StatusPengaduan::findOrFail($id);
+        $status_pengaduan = StatusPengaduan::findOrFail($id);
 
         $validated = $request->validate([
             'nama_status_pengaduan' => 'required|max:255|unique:status_pengaduan,nama_status_pengaduan,'.$id,
@@ -71,27 +75,33 @@ class StatusPengaduanController extends Controller
         ]);
 
         $status_pengaduan->update($validated);
+        auth()->user()->logPengguna($request, 'Update Status Pengaduan', 'Memperbarui status pengaduan dengan nama: '.$request->nama_status_pengaduan);
 
         return back()->with('success', 'Status Pengaduan berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, string $id)
     {
         try {
-            $status_pengaduan = \App\Models\StatusPengaduan::findOrFail($id);
+            $status_pengaduan = StatusPengaduan::findOrFail($id);
 
             // Check related layanan ULT
             if ($status_pengaduan->pengaduan()->exists()) {
-                return back()->with('error', 'Status Pengaduan tidak dapat dihapus karena masih digunakan oleh data layanan informasi.');
+                auth()->user()->logPengguna($request, 'Gagal Hapus Status Pengaduan', 'Gagal menghapus status pengaduan dengan nama: '.$status_pengaduan->nama_status_pengaduan.' karena masih digunakan oleh data pengaduan.');
+                return redirect()->route('status-pengaduan.index')->with('error', 'Status Pengaduan tidak dapat dihapus karena masih digunakan oleh data layanan informasi.');
             }
 
             $status_pengaduan->delete();
 
-            return back()->with('success', 'Status Pengaduan berhasil dihapus.');
+            auth()->user()->logPengguna($request, 'Hapus Status Pengaduan', 'Menghapus status pengaduan dengan nama: '.$status_pengaduan->nama_status_pengaduan);
+
+            return redirect()->route('status-pengaduan.index')->with('success', 'Status Pengaduan berhasil dihapus.');
         } catch (\Illuminate\Database\QueryException $e) {
-            return back()->with('error', 'Status Pengaduan tidak dapat dihapus karena masih memiliki data terkait.');
+            auth()->user()->logPengguna($request, 'Gagal Hapus Status Pengaduan', 'Gagal menghapus status pengaduan dengan nama: '.$status_pengaduan->nama_status_pengaduan.' karena masih memiliki data terkait.');
+            return redirect()->route('status-pengaduan.index')->with('error', 'Status Pengaduan tidak dapat dihapus karena masih memiliki data terkait.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Terjadi kesalahan saat menghapus Status Pengaduan.');
+            auth()->user()->logPengguna($request, 'Gagal Hapus Status Pengaduan', 'Gagal menghapus status pengaduan dengan nama: '.$status_pengaduan->nama_status_pengaduan.' karena terjadi kesalahan.');
+            return redirect()->route('status-pengaduan.index')->with('error', 'Terjadi kesalahan saat menghapus Status Pengaduan.');
         }
     }
 }

@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\TujuanPenerimaBerkas;
+
 use Illuminate\Http\Request;
 
 class TujuanPenerimaBerkasController extends Controller
@@ -16,7 +18,7 @@ class TujuanPenerimaBerkasController extends Controller
      */
     public function getData()
     {
-        $query = \App\Models\TujuanPenerimaBerkas::query()->orderByDesc('created_at');
+        $query = TujuanPenerimaBerkas::query()->orderByDesc('created_at');
 
         return datatables()->eloquent($query)
             ->addIndexColumn()
@@ -47,16 +49,18 @@ class TujuanPenerimaBerkasController extends Controller
             'tujuan_penerima.unique' => 'Nama Tujuan Penerima Berkas sudah ada.',
         ]);
 
-        \App\Models\TujuanPenerimaBerkas::create([
+        TujuanPenerimaBerkas::create([
             'tujuan_penerima' => $request->tujuan_penerima,
         ]);
+
+        auth()->user()->logPengguna($request, 'Tambah Tujuan Penerima Berkas', 'Menambahkan tujuan penerima berkas dengan nama: '.$request->tujuan_penerima);
 
         return redirect()->route('tujuan-penerima-berkas.index')->with('success', 'Tujuan Penerima Berkas berhasil ditambahkan.');
     }
 
     public function edit($id)
     {
-        $tujuanPenerimaBerkas = \App\Models\TujuanPenerimaBerkas::findOrFail($id);
+        $tujuanPenerimaBerkas = TujuanPenerimaBerkas::findOrFail($id);
 
         return view('tujuan-penerima-berkas.edit', compact('tujuanPenerimaBerkas'));
     }
@@ -71,18 +75,20 @@ class TujuanPenerimaBerkasController extends Controller
             'tujuan_penerima.unique' => 'Nama Tujuan Penerima Berkas sudah ada.',
         ]);
 
-        $tujuanPenerimaBerkas = \App\Models\TujuanPenerimaBerkas::findOrFail($id);
+        $tujuanPenerimaBerkas = TujuanPenerimaBerkas::findOrFail($id);
         $tujuanPenerimaBerkas->update([
             'tujuan_penerima' => $request->tujuan_penerima,
         ]);
 
+        auth()->user()->logPengguna($request, 'Update Tujuan Penerima Berkas', 'Memperbarui tujuan penerima berkas dengan nama: '.$request->tujuan_penerima);
+
         return redirect()->route('tujuan-penerima-berkas.index')->with('success', 'Tujuan Penerima Berkas berhasil diperbarui.');
     }
 
-    public function destroy($id)
+    public function destroy(Request $request, $id)
     {
         try {
-            $tujuanPenerimaBerkas = \App\Models\TujuanPenerimaBerkas::findOrFail($id);
+            $tujuanPenerimaBerkas = TujuanPenerimaBerkas::findOrFail($id);
 
             // Check related berkas ULT (petugas_penerima)
             if ($tujuanPenerimaBerkas->layanan_ult()->exists()) {
@@ -100,6 +106,8 @@ class TujuanPenerimaBerkasController extends Controller
             }
 
             $tujuanPenerimaBerkas->delete();
+
+            auth()->user()->logPengguna($request, 'Hapus Tujuan Penerima Berkas', 'Menghapus tujuan penerima berkas dengan nama: '.$tujuanPenerimaBerkas->tujuan_penerima);
 
             return back()->with('success', 'Tujuan Penerima Berkas berhasil dihapus.');
         } catch (\Illuminate\Database\QueryException $e) {

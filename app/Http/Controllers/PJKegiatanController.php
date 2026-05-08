@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PJKegiatan;
+
 use Illuminate\Http\Request;
 
 class PJKegiatanController extends Controller
@@ -16,7 +18,7 @@ class PJKegiatanController extends Controller
      */
     public function getData()
     {
-        $query = \App\Models\PJKegiatan::query()->orderBy('nama_pj');
+        $query = PJKegiatan::query()->orderBy('nama_pj');
 
         return datatables()->eloquent($query)
             ->addIndexColumn()
@@ -53,8 +55,9 @@ class PJKegiatanController extends Controller
             'nama_pj.unique' => 'Nama penanggung jawab sudah ada.',
         ]);
 
-        \App\Models\PJKegiatan::create($request->all());
+        PJKegiatan::create($request->all());
 
+        auth()->user()->logPengguna($request, 'Tambah Penanggung Jawab Kegiatan', 'Menambahkan penanggung jawab kegiatan dengan nama: '.$request->nama_pj);
         return back()->with('success', 'Penanggung jawab kegiatan berhasil ditambahkan.');
     }
 
@@ -71,7 +74,7 @@ class PJKegiatanController extends Controller
      */
     public function edit(string $id)
     {
-        $pj_kegiatan = \App\Models\PJKegiatan::findOrFail($id);
+        $pj_kegiatan = PJKegiatan::findOrFail($id);
         return view('pj-kegiatan.edit', compact('pj_kegiatan'));
     }
 
@@ -88,8 +91,9 @@ class PJKegiatanController extends Controller
             'nama_pj.unique' => 'Nama penanggung jawab sudah ada.',
         ]);
 
-        $pj_kegiatan = \App\Models\PJKegiatan::findOrFail($id);
+        $pj_kegiatan = PJKegiatan::findOrFail($id);
         $pj_kegiatan->update($request->all());
+        auth()->user()->logPengguna($request, 'Memperbarui Penanggung Jawab Kegiatan', 'Memperbarui penanggung jawab kegiatan dengan nama: '.$request->nama_pj);
 
         return back()->with('success', 'Penanggung jawab kegiatan berhasil diperbarui.');
     }
@@ -97,21 +101,25 @@ class PJKegiatanController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         try {
-            $pj_kegiatan = \App\Models\PJKegiatan::findOrFail($id);
+            $pj_kegiatan = PJKegiatan::findOrFail($id);
 
             // Check related jadwal kegiatan
             if ($pj_kegiatan->jadwal_kegiatan()->exists()) {
+                auth()->user()->logPengguna($request, 'Gagal Hapus Penanggung Jawab Kegiatan', 'Gagal menghapus penanggung jawab kegiatan dengan nama: '.$pj_kegiatan->nama_pj.' karena masih digunakan oleh data jadwal kegiatan.');
                 return redirect()->route('penanggung-jawab-kegiatan.index')->with('error', 'Penanggung Jawab Kegiatan tidak dapat dihapus karena masih digunakan oleh data jadwal kegiatan.');
             }
 
+            auth()->user()->logPengguna($request, 'Hapus Penanggung Jawab Kegiatan', 'Menghapus penanggung jawab kegiatan dengan nama: '.$pj_kegiatan->nama_pj);
             $pj_kegiatan->delete();
             return redirect()->route('penanggung-jawab-kegiatan.index')->with('success', 'Penanggung Jawab Kegiatan berhasil dihapus.');
         } catch (\Illuminate\Database\QueryException $e) {
+            auth()->user()->logPengguna($request, 'Gagal Hapus Penanggung Jawab Kegiatan', 'Gagal menghapus penanggung jawab kegiatan dengan nama: '.$pj_kegiatan->nama_pj.' karena masih memiliki data terkait.');
             return redirect()->route('penanggung-jawab-kegiatan.index')->with('error', 'Penanggung Jawab Kegiatan tidak dapat dihapus karena masih memiliki data terkait.');
         } catch (\Exception $e) {
+            auth()->user()->logPengguna($request, 'Gagal Hapus Penanggung Jawab Kegiatan', 'Gagal menghapus penanggung jawab kegiatan dengan nama: '.$pj_kegiatan->nama_pj.' karena terjadi kesalahan.');
             return redirect()->route('penanggung-jawab-kegiatan.index')->with('error', 'Terjadi kesalahan saat menghapus Penanggung Jawab Kegiatan.');
         }
     }  

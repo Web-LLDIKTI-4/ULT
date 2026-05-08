@@ -133,16 +133,8 @@ class ProfileController extends Controller
 
         // Catat log hanya jika ada perubahan
         if (!empty($changes)) {
-            $keterangan = "Memperbarui profil pengguna:\n" . implode("\n", $changes);
-            
-            \App\Models\LogPengguna::create([
-                'userid' => \Illuminate\Support\Facades\Auth::id(),
-                'aktivitas' => 'Memperbarui Profil',
-                'ip_address' => $request->realIp(),
-                'lokasi' => $request->ipLocation(),
-                'user_agent' => $request->userAgent(),
-                'keterangan' => $keterangan,
-            ]);
+            $keterangan = "Berhasil memperbarui profil pengguna:\n" . implode("\n", $changes);
+            auth()->user()->logPengguna($request, 'Update Profil', $keterangan);
         }
 
         return redirect()->route('profile.index')->with('success', 'Profil berhasil diperbarui.');

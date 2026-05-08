@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\KlasifikasiLayanan;
+
 use Illuminate\Http\Request;
 
 class KlasifikasiLayananController extends Controller
@@ -19,7 +21,7 @@ class KlasifikasiLayananController extends Controller
      */
     public function getData()
     {
-        $query = \App\Models\KlasifikasiLayanan::query()->orderBy('nama_klasifikasi');
+        $query = KlasifikasiLayanan::query()->orderBy('nama_klasifikasi');
 
         return datatables()->eloquent($query)
             ->addIndexColumn()
@@ -56,7 +58,9 @@ class KlasifikasiLayananController extends Controller
             'nama_klasifikasi.unique' => 'Nama klasifikasi layanan sudah ada.',
         ]);
 
-        \App\Models\KlasifikasiLayanan::create($request->all());
+        KlasifikasiLayanan::create($request->all());
+
+        auth()->user()->logPengguna($request, 'Tambah Klasifikasi Layanan', 'Menambahkan klasifikasi layanan dengan nama: '.$request->nama_klasifikasi);
 
         return back()->with('success', 'Klasifikasi layanan berhasil ditambahkan.');
     }
@@ -74,7 +78,7 @@ class KlasifikasiLayananController extends Controller
      */
     public function edit(string $id)
     {
-        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::findOrFail($id);
+        $klasifikasi_layanan = KlasifikasiLayanan::findOrFail($id);
 
         return view('klasifikasi-layanan.edit', compact('klasifikasi_layanan'));
     }
@@ -92,8 +96,10 @@ class KlasifikasiLayananController extends Controller
             'nama_klasifikasi.unique' => 'Nama klasifikasi layanan sudah ada.',
         ]);
 
-        $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::findOrFail($id);
+        $klasifikasi_layanan = KlasifikasiLayanan::findOrFail($id);
         $klasifikasi_layanan->update($request->all());
+
+        auth()->user()->logPengguna($request, 'Update Klasifikasi Layanan', 'Memperbarui klasifikasi layanan dengan nama: '.$request->nama_klasifikasi);
 
         return back()->with('success', 'Klasifikasi layanan berhasil diperbarui.');
     }
@@ -101,53 +107,33 @@ class KlasifikasiLayananController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         try {
-            $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::findOrFail($id);
+            $klasifikasi_layanan = KlasifikasiLayanan::findOrFail($id);
             
             // Check related pengaduan
             if ($klasifikasi_layanan->pengaduan()->exists()) {
+                auth()->user()->logPengguna($request, 'Hapus Klasifikasi Layanan', 'Menghapus klasifikasi layanan dengan nama: '.$klasifikasi_layanan->nama_klasifikasi);
                 return back()->with('error', 'Klasifikasi Layanan tidak dapat dihapus karena masih digunakan oleh data layanan informasi.');
             }
 
             // Check related layanan ULT (many-to-many)
             if ($klasifikasi_layanan->layanan_ult()->exists()) {
+                auth()->user()->logPengguna($request, 'Hapus Klasifikasi Layanan', 'Menghapus klasifikasi layanan dengan nama: '.$klasifikasi_layanan->nama_klasifikasi);
                 return back()->with('error', 'Klasifikasi Layanan tidak dapat dihapus karena masih digunakan oleh data layanan ULT.');
             }
 
+            auth()->user()->logPengguna($request, 'Hapus Klasifikasi Layanan', 'Menghapus klasifikasi layanan dengan nama: '.$klasifikasi_layanan->nama_klasifikasi);
             $klasifikasi_layanan->delete();
 
             return back()->with('success', 'Klasifikasi Layanan berhasil dihapus.');
         } catch (\Illuminate\Database\QueryException $e) {
+            auth()->user()->logPengguna($request, 'Gagal Hapus Klasifikasi Layanan', 'Gagal menghapus klasifikasi layanan dengan nama: '.$klasifikasi_layanan->nama_klasifikasi.' karena masih memiliki data terkait.');
             return back()->with('error', 'Klasifikasi Layanan tidak dapat dihapus karena masih memiliki data terkait.');
         } catch (\Exception $e) {
+            auth()->user()->logPengguna($request, 'Gagal Hapus Klasifikasi Layanan', 'Gagal menghapus klasifikasi layanan dengan nama: '.$klasifikasi_layanan->nama_klasifikasi.' karena terjadi kesalahan.');
             return back()->with('error', 'Terjadi kesalahan saat menghapus Klasifikasi Layanan.');
         }
-    }
-
-    public function import(Request $request)
-    {
-        $request->validate([
-            'file' => 'required|mimes:xlsx,csv,xls|max:2048',
-        ], [
-            'file.required' => 'File harus diunggah.',
-            'file.mimes' => 'Format file tidak didukung. Gunakan file dengan ekstensi xlsx, csv, atau xls.',
-            'file.max' => 'Ukuran file maksimal 2MB.',
-        ]);
-
-        // Proses impor file
-        $file = $request->file('file');
-        \Maatwebsite\Excel\Facades\Excel::import(new \App\Imports\KlasifikasiLayananImport, $file);
-
-        return back()->with('success', 'File berhasil diimpor.');
-    }
-
-    /**
-     * Export klasifikasi layanan to Excel.
-     */
-    public function export()
-    {
-        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\KlasifikasiLayananExport, 'klasifikasi-layanan.xlsx');
     }
 }

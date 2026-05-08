@@ -17,12 +17,12 @@
 
 {{-- Error Alert (single message) --}}
 @if (session('error'))
-    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-start mb-4" role="alert">
+    <div class="alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4" role="alert">
         <i class="ti ti-circle-x fs-5 me-2 mt-1"></i>
-        <div class="flex-grow-1" style="white-space: pre-line; max-height: 400px; overflow-y: auto;">
+        <div>
             <strong>Gagal!</strong> {{ session('error') }}
         </div>
-        <i class="ti ti-x fs-5 ms-auto align-self-start" data-bs-dismiss="alert" aria-label="Close" style="cursor: pointer;"></i>
+        <i class="ti ti-x fs-5 ms-auto" data-bs-dismiss="alert" aria-label="Close" style="cursor: pointer;"></i>
     </div>
 @endif
 
@@ -65,14 +65,14 @@
         if (flashError) {
             // Create and show error alert
             const alertDiv = document.createElement('div');
-            alertDiv.className = 'alert alert-danger alert-dismissible fade show d-flex align-items-start mb-4';
+            alertDiv.className = 'alert alert-danger alert-dismissible fade show d-flex align-items-center mb-4';
             alertDiv.setAttribute('role', 'alert');
             alertDiv.innerHTML = `
                 <i class="ti ti-circle-x fs-5 me-2 mt-1"></i>
-                <div class="flex-grow-1" style="white-space: pre-line; max-height: 400px; overflow-y: auto;">
+                <div>
                     <strong>Gagal!</strong> ${flashError}
                 </div>
-                <i class="ti ti-x fs-5 ms-auto align-self-start" data-bs-dismiss="alert" aria-label="Close" style="cursor: pointer;"></i>
+                <i class="ti ti-x fs-5 ms-auto" data-bs-dismiss="alert" aria-label="Close" style="cursor: pointer;"></i>
             `;
             
             const container = document.getElementById('ajax-alert-container');

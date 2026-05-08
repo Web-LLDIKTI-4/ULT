@@ -13,6 +13,9 @@ use App\Notifications\EmailVerificationNotification;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Http\Request;
+
+use Illuminate\Support\Facades\Hash;
 
 class User extends Authenticatable
 {
@@ -61,6 +64,26 @@ class User extends Authenticatable
         return [
             'password' => 'hashed',
         ];
+    }
+
+    public function logPengguna(
+        Request $request,
+        String $aktivitas,
+        String $keterangan = null
+    ) {
+        LogPengguna::create([
+            'userid' => auth()->id(),
+            'aktivitas' => $aktivitas,
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => $keterangan,
+        ]);
+    }
+
+    public function changePassword($newPassword) {
+        $this->password = Hash::make($newPassword);
+        $this->save();
     }
 
     public function jadwal_kegiatan() {

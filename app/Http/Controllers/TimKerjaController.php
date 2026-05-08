@@ -1,7 +1,8 @@
 <?php
 
 namespace App\Http\Controllers;
-
+use App\Models\TimKerja;
+use App\Models\LogPengguna;
 use Illuminate\Http\Request;
 
 class TimKerjaController extends Controller
@@ -19,7 +20,7 @@ class TimKerjaController extends Controller
      */
     public function getData()
     {
-        $query = \App\Models\TimKerja::query()->orderBy('nama_tim');
+        $query = TimKerja::query()->orderBy('nama_tim');
 
         return datatables()->eloquent($query)
             ->addIndexColumn()
@@ -56,8 +57,8 @@ class TimKerjaController extends Controller
             'nama_tim.unique' => 'Nama tim sudah ada.',
         ]);
 
-        \App\Models\TimKerja::create($request->all());
-
+        $tim_kerja = TimKerja::create($request->all());
+        auth()->user()->logPengguna($request, 'Tambah Tim Kerja', 'Menambahkan tim kerja dengan nama: '.$request->nama_tim);
         return back()->with('success', 'Tim kerja berhasil ditambahkan.');
     }
 
@@ -74,7 +75,7 @@ class TimKerjaController extends Controller
      */
     public function edit(string $id)
     {
-        $tim_kerja = \App\Models\TimKerja::findOrFail($id);
+        $tim_kerja = TimKerja::findOrFail($id);
 
         return view('tim-kerja.edit', compact('tim_kerja'));
     }
@@ -92,8 +93,9 @@ class TimKerjaController extends Controller
             'nama_tim.unique' => 'Nama tim sudah ada.',
         ]);
 
-        $tim_kerja = \App\Models\TimKerja::findOrFail($id);
+        $tim_kerja = TimKerja::findOrFail($id);
         $tim_kerja->update($request->all());
+        auth()->user()->logPengguna($request, 'Ubah Tim Kerja', 'Memperbarui data tim kerja dengan nama: '.$tim_kerja->nama_tim);
 
         return back()->with('success', 'Tim kerja berhasil diperbarui.');
     }
@@ -101,10 +103,10 @@ class TimKerjaController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         try {
-            $tim_kerja = \App\Models\TimKerja::findOrFail($id);
+            $tim_kerja = TimKerja::findOrFail($id);
 
             // Check related layanan informasi (many-to-many)
             if ($tim_kerja->pengaduan()->exists()) {
@@ -116,13 +118,14 @@ class TimKerjaController extends Controller
                 return back()->with('error', 'Tim Kerja tidak dapat dihapus karena masih digunakan oleh data layanan ULT.');
             }
 
+            auth()->user()->logPengguna($request, 'Hapus Tim Kerja', 'Menghapus tim kerja dengan nama: '.$tim_kerja->nama_tim);
             $tim_kerja->delete();
 
             return back()->with('success', 'Tim Kerja berhasil dihapus.');
         } catch (\Illuminate\Database\QueryException $e) {
             return back()->with('error', 'Tim Kerja tidak dapat dihapus karena masih memiliki data terkait.');
         } catch (\Exception $e) {
-            return back()->with('error', 'Terjadi kesalahan saat menghapus Tim Kerja.');
+            return back()->with('error', 'Terjadi kesalahan saat menghapus Tim Kerja: ' . $e->getMessage());
         }
     }
 }

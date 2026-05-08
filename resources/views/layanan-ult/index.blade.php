@@ -4,8 +4,8 @@
     <x-alert />
     <div class="card p-3">
         <x-header-button-data 
-            title="Import Data Layanan ULT"
-            :is_import="true"
+            {{-- title="Import Data Layanan ULT" --}}
+            {{-- :is_import="true" --}}
             :is_export="true"
             :create_route="'ult.create'" 
             :import_route="'ult.import'" 
