@@ -31,12 +31,15 @@ class LayananULTController extends Controller
             $oldestYear = $currentYear;
         }
 
-        $tahun_options = collect(range($oldestYear, $currentYear))->mapWithKeys(function ($year) {
+        $tahun_options = collect(range($currentYear, $oldestYear))->mapWithKeys(function ($year) {
             if ($year == now()->year) {
-                return [$year => ['display' => $year.' (Tahun Ini)', 'value' => $year]];
+                return [$year => ['display' => $year, 'value' => $year]];
             }
             return [$year => ['display' => $year, 'value' => $year]];
         })->toArray();
+
+        // Pastikan urutan dropdown: tahun terbaru paling atas
+        krsort($tahun_options, SORT_NUMERIC);
 
         return view('layanan-ult.index', compact('jenis_layanan', 'klasifikasi_layanan', 'setting', 'tahun_options', 'currentYear'));
     }

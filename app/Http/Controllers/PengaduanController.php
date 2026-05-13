@@ -30,12 +30,15 @@ class PengaduanController extends Controller
             $oldestYear = $currentYear;
         }
 
-        $tahun_options = collect(range($oldestYear, $currentYear))->mapWithKeys(function ($year) {
+        $tahun_options = collect(range($currentYear, $oldestYear))->mapWithKeys(function ($year) {
             if ($year == now()->year) {
-                return [$year => ['display' => $year.' (Tahun Ini)', 'value' => $year]];
+                return [$year => ['display' => $year, 'value' => $year]];
             }
             return [$year => ['display' => $year, 'value' => $year]];
         })->toArray();
+
+        // Pastikan urutan dropdown: tahun terbaru paling atas
+        krsort($tahun_options, SORT_NUMERIC);
 
         $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
         $platform_pengaduan = \App\Models\PlatformPengaduan::orderBy('nama_platform')->get();
@@ -882,12 +885,15 @@ class PengaduanController extends Controller
                     $oldestYear = $currentYear;
                 }
 
-                $tahun_options = collect(range($oldestYear, $currentYear))->mapWithKeys(function ($year) {
+                $tahun_options = collect(range($currentYear, $oldestYear))->mapWithKeys(function ($year) {
                     if ($year == now()->year) {
-                        return [$year => ['display' => $year.' (Tahun Ini)', 'value' => $year]];
+                        return [$year => ['display' => $year, 'value' => $year]];
                     }
                     return [$year => ['display' => $year, 'value' => $year]];
                 })->toArray();
+
+                // Pastikan urutan dropdown: tahun terbaru paling atas
+                krsort($tahun_options, SORT_NUMERIC);
 
                 $html = view('pengaduan.index', compact(
                     'pengaduan',
