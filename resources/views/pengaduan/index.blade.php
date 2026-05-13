@@ -5,7 +5,7 @@
     
     <div class="card p-3">
         <x-header-button-data 
-            {{-- :is_import="true" --}}
+            :is_import="true"
             :is_export="true"
             create_route="pengaduan.create" 
             import_route="pengaduan.import"
@@ -35,7 +35,8 @@
                     'label' => 'Periode',
                     'type' => 'select',
                     'width' => '1',
-                    'placeholder' => 'Tahun',
+                    'placeholder' => false,
+                    'default' => $currentYear,
                     'options' => $tahun_options
                 ],
                 {{-- [

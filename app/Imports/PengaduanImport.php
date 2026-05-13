@@ -103,24 +103,46 @@ class PengaduanImport extends BaseImport
         //     $userId = $user->id;
         // }
 
-        $platform = PlatformPengaduan::firstOrCreate(['nama_platform' => $platformName]);
-        $kategori = KategoriTamu::firstOrCreate(['nama_kategori' => $kategoriName]);
-        $statusPeng = StatusPengaduan::firstOrCreate(['nama_status_pengaduan' => $statusPengName]);
-        $statusTL = StatusTindakLanjut::firstOrCreate(['nama_status_tindaklanjut' => $statusTLName]);
+        // Resolve master data WITHOUT creating new records
+        $platform = PlatformPengaduan::where('nama_platform', $platformName)->first();
+        if (! $platform) {
+            throw new \Exception("Platform '{$platformName}' tidak ditemukan pada master data");
+        }
 
-        // Handle multiple klasifikasi layanan
+        $kategori = KategoriTamu::where('nama_kategori', $kategoriName)->first();
+        if (! $kategori) {
+            throw new \Exception("Kategori Tamu '{$kategoriName}' tidak ditemukan pada master data");
+        }
+
+        $statusPeng = StatusPengaduan::where('nama_status_pengaduan', $statusPengName)->first();
+        if (! $statusPeng) {
+            throw new \Exception("Status Layanan Informasi '{$statusPengName}' tidak ditemukan pada master data");
+        }
+
+        $statusTL = StatusTindakLanjut::where('nama_status_tindaklanjut', $statusTLName)->first();
+        if (! $statusTL) {
+            throw new \Exception("Status Tindak Lanjut '{$statusTLName}' tidak ditemukan pada master data");
+        }
+
+        // Handle multiple klasifikasi layanan (tanpa membuat data baru)
         $klasifikasiIds = [];
         $klasifikasiList = $this->parseList($klasifikasiName);
         foreach ($klasifikasiList as $singleKlasifikasi) {
-            $klasifikasi = KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => $singleKlasifikasi]);
+            $klasifikasi = KlasifikasiLayanan::where('nama_klasifikasi', $singleKlasifikasi)->first();
+            if (! $klasifikasi) {
+                throw new \Exception("Klasifikasi Layanan '{$singleKlasifikasi}' tidak ditemukan pada master data");
+            }
             $klasifikasiIds[] = $klasifikasi->id;
         }
 
-        // Handle multiple PIC tim kerja
+        // Handle multiple PIC tim kerja (tanpa membuat data baru)
         $timKerjaIds = [];
         $timKerjaList = $this->parseList($timKerjaName);
         foreach ($timKerjaList as $singleTimKerja) {
-            $timKerja = TimKerja::firstOrCreate(['nama_tim' => $singleTimKerja]);
+            $timKerja = TimKerja::where('nama_tim', $singleTimKerja)->first();
+            if (! $timKerja) {
+                throw new \Exception("PIC Tim Kerja '{$singleTimKerja}' tidak ditemukan pada master data");
+            }
             $timKerjaIds[] = $timKerja->id;
         }
 

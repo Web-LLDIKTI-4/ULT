@@ -105,21 +105,28 @@
                     
                     {{-- Select Filter --}}
                     @if($filter['type'] === 'select')
+                        @php
+                            $filterDefault = $filter['default'] ?? null;
+                            $showPlaceholder = !isset($filter['placeholder']) || $filter['placeholder'] !== false;
+                        @endphp
                         <select class="form-select form-select-sm column-filter select2-single" 
                                 data-column="{{ $filter['column'] }}" 
                                 data-type="select">
-                            @if(!isset($filter['placeholder']) || $filter['placeholder'] !== false)
-                                <option value="">{{ $filter['placeholder'] ?? 'Semua' }}</option>
+                            @if($showPlaceholder)
+                                <option value="" @if($filterDefault === null || $filterDefault === '') selected @endif>
+                                    {{ $filter['placeholder'] ?? 'Semua' }}
+                                </option>
                             @endif
                             @if(isset($filter['options']))
                                 @foreach($filter['options'] as $key => $option)
-                                    @if(is_array($option))
-                                        <option value="{{ $option['value'] ?? $key }}">
-                                            {{ $option['label'] ?? $option['name'] ?? $option['display'] ?? $option['value'] ?? $key }}
-                                        </option>
-                                    @else
-                                        <option value="{{ $key }}">{{ $option }}</option>
-                                    @endif
+                                    @php
+                                        $optValue = is_array($option) ? ($option['value'] ?? $key) : $key;
+                                        $optLabel = is_array($option)
+                                            ? ($option['label'] ?? $option['name'] ?? $option['display'] ?? $option['value'] ?? $key)
+                                            : $option;
+                                        $isSelected = $filterDefault !== null && (string) $filterDefault === (string) $optValue;
+                                    @endphp
+                                    <option value="{{ $optValue }}" @if($isSelected) selected @endif>{{ $optLabel }}</option>
                                 @endforeach
                             @endif
                         </select>
@@ -500,12 +507,17 @@ $(function() {
         const searchIcon = customSearchInput?.parentElement.querySelector('.custom-search-icon');
 
         if (customSearchInput && searchClearBtn) {
-            // Live search
+            // Live search dengan debounce supaya tidak query per keystroke
+            let searchTimer = null;
+            const runSearch = (value) => {
+                // Gunakan search regex=false, smart=true di sisi client; server pakai smart(true)
+                dt.search(value, false, true).draw();
+            };
+
             customSearchInput.addEventListener('input', function() {
                 const searchValue = this.value;
-                dt.search(searchValue).draw();
-                
-                // Toggle clear button and search icon
+
+                // Toggle clear button dan icon segera
                 if (searchValue) {
                     searchClearBtn.classList.remove('d-none');
                     if (searchIcon) searchIcon.style.display = 'none';
@@ -513,11 +525,24 @@ $(function() {
                     searchClearBtn.classList.add('d-none');
                     if (searchIcon) searchIcon.style.display = 'block';
                 }
+
+                if (searchTimer) clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => runSearch(searchValue), 350);
+            });
+
+            // Tekan Enter -> langsung cari tanpa menunggu debounce
+            customSearchInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    if (searchTimer) clearTimeout(searchTimer);
+                    runSearch(this.value);
+                }
             });
 
             // Clear button click
             searchClearBtn.addEventListener('click', function() {
                 customSearchInput.value = '';
+                if (searchTimer) clearTimeout(searchTimer);
                 dt.search('').draw();
                 this.classList.add('d-none');
                 if (searchIcon) searchIcon.style.display = 'block';

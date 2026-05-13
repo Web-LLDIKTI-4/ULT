@@ -148,28 +148,119 @@ class PengaduanController extends Controller
                     'useDataAttribute' => true,
                 ])->render();
             })
-            // Filter columns untuk pencarian global
-            // ->filterColumn('identitas_pelapor', function ($query, $keyword) {
-            //     $query->where('identitas_pelapor', 'like', "%{$keyword}%");
-            // })
-            // ->filterColumn('nama_instansi', function ($query, $keyword) {
-            //     $query->where('nama_instansi', 'like', "%{$keyword}%");
-            // })
-            // ->filterColumn('deskripsi_pengaduan', function ($query, $keyword) {
-            //     $query->where('deskripsi_pengaduan', 'like', "%{$keyword}%");
-            // })
-            // ->filterColumn('platform_pengaduan', function ($query, $keyword) {
-            //     $query->whereHas('platform_pengaduan', function ($q) use ($keyword) {
-            //         $q->where('nama_platform', 'like', "%{$keyword}%");
-            //     });
-            // })
-            ->filterColumn('klasifikasi_layanan', function ($query, $keyword) {
-                $query->whereHas('klasifikasi_layanan', function ($q) use ($keyword) {
-                    $q->where('nama_klasifikasi', 'like', "%{$keyword}%");
+            // Pencarian per-kolom (juga dipakai oleh global search agar akurat)
+            ->filterColumn('identitas_pelapor', function ($q, $keyword) {
+                $q->where('pengaduan.identitas_pelapor', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('nama_instansi', function ($q, $keyword) {
+                $q->where('pengaduan.nama_instansi', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('kategori_layanan_informasi', function ($q, $keyword) {
+                $q->where('pengaduan.kategori_layanan_informasi', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('platform_pengaduan', function ($q, $keyword) {
+                $q->whereHas('platform_pengaduan', function ($qq) use ($keyword) {
+                    $qq->where('nama_platform', 'like', "%{$keyword}%");
+                });
+            })
+            ->filterColumn('klasifikasi_layanan', function ($q, $keyword) {
+                $q->whereHas('klasifikasi_layanan', function ($qq) use ($keyword) {
+                    $qq->where('nama_klasifikasi', 'like', "%{$keyword}%");
+                });
+            })
+            // Pencarian tanggal toleran: dukung nama bulan Indonesia/Inggris,
+            // format dd/mm/yyyy, dd-mm-yyyy, yyyy-mm-dd, atau hanya angka bulan/tahun.
+            ->filterColumn('tanggal_pengaduan', function ($q, $keyword) {
+                $keyword = trim($keyword);
+                if ($keyword === '') {
+                    return;
+                }
+
+                $bulanMap = [
+                    'januari' => '01', 'jan' => '01', 'january' => '01',
+                    'februari' => '02', 'feb' => '02', 'february' => '02',
+                    'maret' => '03', 'mar' => '03', 'march' => '03',
+                    'april' => '04', 'apr' => '04',
+                    'mei' => '05', 'may' => '05',
+                    'juni' => '06', 'jun' => '06', 'june' => '06',
+                    'juli' => '07', 'jul' => '07', 'july' => '07',
+                    'agustus' => '08', 'agu' => '08', 'ags' => '08', 'aug' => '08', 'august' => '08',
+                    'september' => '09', 'sep' => '09', 'sept' => '09',
+                    'oktober' => '10', 'okt' => '10', 'oct' => '10', 'october' => '10',
+                    'november' => '11', 'nov' => '11',
+                    'desember' => '12', 'des' => '12', 'dec' => '12', 'december' => '12',
+                ];
+
+                $kwLower = mb_strtolower($keyword);
+                // Normalisasi separator menjadi spasi
+                $kwNorm = preg_replace('/[\/\-\.,]+/', ' ', $kwLower);
+                $kwNorm = preg_replace('/\s+/', ' ', trim($kwNorm));
+                $parts = $kwNorm === '' ? [] : explode(' ', $kwNorm);
+
+                // Ganti nama bulan menjadi angka
+                $normalized = array_map(function ($p) use ($bulanMap) {
+                    return $bulanMap[$p] ?? $p;
+                }, $parts);
+
+                $q->where(function ($sub) use ($keyword, $normalized, $parts, $bulanMap) {
+                    // 1) Cocokkan apa adanya terhadap kolom tanggal (string CAST)
+                    $sub->whereRaw('CAST(pengaduan.tanggal_pengaduan AS CHAR) LIKE ?', ["%{$keyword}%"]);
+
+                    // 2) Coba susun Y-m-d dari potongan angka (bulan sudah dinormalisasi)
+                    $angka = array_values(array_filter($normalized, fn ($v) => ctype_digit($v)));
+
+                    // 2a) Pola 3 bagian: dd mm yyyy / yyyy mm dd / mm dd yyyy
+                    if (count($angka) >= 3) {
+                        $a = $angka[0]; $b = $angka[1]; $c = $angka[2];
+                        $candidates = [];
+                        // yyyy-mm-dd
+                        if (strlen($a) === 4) {
+                            $candidates[] = sprintf('%04d-%02d-%02d', $a, $b, $c);
+                        }
+                        // dd-mm-yyyy
+                        if (strlen($c) === 4) {
+                            $candidates[] = sprintf('%04d-%02d-%02d', $c, $b, $a);
+                            // mm-dd-yyyy (jaga-jaga)
+                            $candidates[] = sprintf('%04d-%02d-%02d', $c, $a, $b);
+                        }
+                        foreach (array_unique($candidates) as $d) {
+                            $sub->orWhere('pengaduan.tanggal_pengaduan', $d);
+                        }
+                    }
+
+                    // 2b) Pola 2 bagian: bulan + tahun
+                    if (count($angka) >= 2) {
+                        [$x, $y] = [$angka[0], $angka[1]];
+                        if (strlen($y) === 4 && (int) $x >= 1 && (int) $x <= 12) {
+                            $sub->orWhereRaw('YEAR(pengaduan.tanggal_pengaduan) = ? AND MONTH(pengaduan.tanggal_pengaduan) = ?', [$y, (int) $x]);
+                        }
+                        if (strlen($x) === 4 && (int) $y >= 1 && (int) $y <= 12) {
+                            $sub->orWhereRaw('YEAR(pengaduan.tanggal_pengaduan) = ? AND MONTH(pengaduan.tanggal_pengaduan) = ?', [$x, (int) $y]);
+                        }
+                    }
+
+                    // 2c) Satu angka: tahun 4 digit / bulan / hari
+                    if (count($angka) === 1) {
+                        $n = $angka[0];
+                        if (strlen($n) === 4) {
+                            $sub->orWhereRaw('YEAR(pengaduan.tanggal_pengaduan) = ?', [$n]);
+                        } elseif ((int) $n >= 1 && (int) $n <= 12) {
+                            $sub->orWhereRaw('MONTH(pengaduan.tanggal_pengaduan) = ?', [(int) $n]);
+                        } elseif ((int) $n >= 1 && (int) $n <= 31) {
+                            $sub->orWhereRaw('DAY(pengaduan.tanggal_pengaduan) = ?', [(int) $n]);
+                        }
+                    }
+
+                    // 3) Hanya nama bulan tanpa angka lain
+                    foreach ($parts as $p) {
+                        if (isset($bulanMap[$p])) {
+                            $sub->orWhereRaw('MONTH(pengaduan.tanggal_pengaduan) = ?', [(int) $bulanMap[$p]]);
+                        }
+                    }
                 });
             })
             ->rawColumns(['status', 'action'])
-            ->smart(false)
+            ->smart(true)
             ->make(true);
     }
 
@@ -779,7 +870,34 @@ class PengaduanController extends Controller
                 $platform_pengaduan = \App\Models\PlatformPengaduan::all();
                 $status_pengaduan = \App\Models\StatusPengaduan::all();
                 $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
-                $html = view('pengaduan.index', compact('pengaduan', 'platform_pengaduan', 'status_pengaduan', 'klasifikasi_layanan'))->render();
+                $setting = \App\Models\Settings::first();
+
+                $currentYear = now()->year;
+                $oldestYear = (int) (\App\Models\Pengaduan::query()
+                    ->whereNotNull('tanggal_pengaduan')
+                    ->selectRaw('MIN(YEAR(tanggal_pengaduan)) as oldest_year')
+                    ->value('oldest_year') ?? $currentYear);
+
+                if ($oldestYear < 1 || $oldestYear > $currentYear) {
+                    $oldestYear = $currentYear;
+                }
+
+                $tahun_options = collect(range($oldestYear, $currentYear))->mapWithKeys(function ($year) {
+                    if ($year == now()->year) {
+                        return [$year => ['display' => $year.' (Tahun Ini)', 'value' => $year]];
+                    }
+                    return [$year => ['display' => $year, 'value' => $year]];
+                })->toArray();
+
+                $html = view('pengaduan.index', compact(
+                    'pengaduan',
+                    'platform_pengaduan',
+                    'status_pengaduan',
+                    'klasifikasi_layanan',
+                    'setting',
+                    'tahun_options',
+                    'currentYear'
+                ))->render();
 
                 return response()->json([
                     'success' => true,

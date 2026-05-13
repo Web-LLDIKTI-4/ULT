@@ -90,6 +90,11 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
         } else {
             // Jika tidak ada filter IDs, gunakan filter individual
 
+            // Filter by tahun (dropdown Periode)
+            if (! empty($this->filters['tahun']) && is_numeric($this->filters['tahun'])) {
+                $query->whereYear('tanggal', (int) $this->filters['tahun']);
+            }
+
             // Filter by jenis layanan
             if (! empty($this->filters['jenislayananid'])) {
                 $query->where('jenislayananid', $this->filters['jenislayananid']);
@@ -102,14 +107,23 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
                 });
             }
 
-            // Search filter
-            if (! empty($this->filters['search'])) {
-                $search = $this->filters['search'];
+            // Search filter (global search dari datatable, key bisa "query" atau "search")
+            $search = $this->filters['query'] ?? $this->filters['search'] ?? null;
+            if (! empty($search)) {
                 $query->where(function ($q) use ($search) {
                     $q->where('nama', 'like', "%{$search}%")
                         ->orWhere('asal', 'like', "%{$search}%")
                         ->orWhere('deskripsi_layanan', 'like', "%{$search}%")
-                        ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
+                        ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%")
+                        ->orWhereHas('jenis_layanan', function ($qq) use ($search) {
+                            $qq->where('nama_layanan', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('klasifikasi_layanan', function ($qq) use ($search) {
+                            $qq->where('nama_klasifikasi', 'like', "%{$search}%");
+                        })
+                        ->orWhereHas('tanda_terima', function ($qq) use ($search) {
+                            $qq->where('nama_berkas', 'like', "%{$search}%");
+                        });
                 });
             }
 

@@ -5,7 +5,7 @@
     <div class="card p-3">
         <x-header-button-data 
             {{-- title="Import Data Layanan ULT" --}}
-            {{-- :is_import="true" --}}
+            :is_import="true"
             :is_export="true"
             :create_route="'ult.create'" 
             :import_route="'ult.import'" 
@@ -63,28 +63,17 @@
             :length-options="[5, 10, 25, 50, 100]"
             :paging="true"
             themeColor="{{ $setting->theme_color }}"
-            {{-- :columnFilters="[
+            :columnFilters="[
                 [
-                    'column' => 3,
-                    'label' => 'Jenis Layanan',
+                    'column' => 5,
+                    'label' => 'Periode',
                     'type' => 'select',
-                    'width' => '3',
-                    'placeholder' => 'Semua Jenis Layanan',
-                    'options' => collect($jenis_layanan)->mapWithKeys(function($item) {
-                        return [$item->id => ['display' => $item->nama_layanan, 'value' => $item->id]];
-                    })->toArray()
+                    'width' => '1',
+                    'placeholder' => false,
+                    'default' => $currentYear,
+                    'options' => $tahun_options
                 ],
-                [
-                    'column' => 4,
-                    'label' => 'Klasifikasi Layanan',
-                    'type' => 'select',
-                    'width' => '3',
-                    'placeholder' => 'Semua Klasifikasi Layanan',
-                    'options' => collect($klasifikasi_layanan)->mapWithKeys(function($item) {
-                        return [$item->id => ['display' => $item->nama_klasifikasi, 'value' => $item->id]];
-                    })->toArray()
-                ]
-            ]" --}}
+            ]"
             :columns="$columns"
             :ordering="true"
             :responsive="true"
@@ -143,59 +132,11 @@
 @push('scripts')
 <script>
 $(document).ready(function() {
-    console.log('Document ready, waiting for DataTable...');
-    
-    // Wait for DataTable initialization
-    $('#ultTable').on('init.dt', function() {
-        console.log('DataTable initialized!');
-        
-        var table = $('#ultTable').DataTable();
-        var settings = table.settings()[0];
-        var originalAjax = settings.ajax;
-        
-        console.log('Original Ajax:', originalAjax);
-        
-        // Override ajax configuration
-        settings.ajax = {
-            url: typeof originalAjax === 'string' ? originalAjax : (originalAjax.url || originalAjax),
-            type: 'GET',
-            data: function(d) {
-                // Get filter values
-                var jenisLayanan = $('select[data-column="3"]').val();
-                var klasifikasiLayanan = $('select[data-column="4"]').val();
-                
-                // Add to request data
-                d.jenislayananid = jenisLayanan || '';
-                d.klasifikasilayananid = klasifikasiLayanan || '';
-                
-                console.log('Sending request with filters:', {
-                    jenislayananid: d.jenislayananid,
-                    klasifikasilayananid: d.klasifikasilayananid,
-                    search: d.search ? d.search.value : '',
-                    draw: d.draw
-                });
-                
-                return d;
-            }
-        };
-        
-        console.log('Ajax config updated:', settings.ajax);
-    });
-
     // Event delegation untuk buttons
     $(document).on('click', '[data-action="delete"]', function(e) {
         e.preventDefault();
         var id = $(this).data('id');
-        console.log('Delete button clicked, id:', id);
         showDeleteModal(id);
-    });
-    
-    // Test filter change
-    $(document).on('change', 'select[data-column="3"], select[data-column="4"]', function() {
-        console.log('Filter changed:', {
-            column: $(this).data('column'),
-            value: $(this).val()
-        });
     });
 });
 </script>

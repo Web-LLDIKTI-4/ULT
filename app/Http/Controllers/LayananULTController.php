@@ -21,7 +21,24 @@ class LayananULTController extends Controller
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
         $setting = \App\Models\Settings::first();
 
-        return view('layanan-ult.index', compact('jenis_layanan', 'klasifikasi_layanan', 'setting'));
+        $currentYear = now()->year;
+        $oldestYear = (int) (\App\Models\LayananULT::query()
+            ->whereNotNull('tanggal')
+            ->selectRaw('MIN(YEAR(tanggal)) as oldest_year')
+            ->value('oldest_year') ?? $currentYear);
+
+        if ($oldestYear < 1 || $oldestYear > $currentYear) {
+            $oldestYear = $currentYear;
+        }
+
+        $tahun_options = collect(range($oldestYear, $currentYear))->mapWithKeys(function ($year) {
+            if ($year == now()->year) {
+                return [$year => ['display' => $year.' (Tahun Ini)', 'value' => $year]];
+            }
+            return [$year => ['display' => $year, 'value' => $year]];
+        })->toArray();
+
+        return view('layanan-ult.index', compact('jenis_layanan', 'klasifikasi_layanan', 'setting', 'tahun_options', 'currentYear'));
     }
 
     /**
@@ -36,6 +53,7 @@ class LayananULTController extends Controller
         \Log::info('getData called with filters:', [
             'jenislayananid' => $request->input('jenislayananid'),
             'klasifikasilayananid' => $request->input('klasifikasilayananid'),
+            'tahun' => $request->input('filter_col_5') ?? $request->input('tahun'),
             'search' => $request->input('search.value'),
         ]);
 
@@ -52,6 +70,12 @@ class LayananULTController extends Controller
             $query->where('dokumen', 'YA');
         } else {
             $query->where('userid', auth()->user()->id);
+        }
+
+        // Filter berdasarkan tahun (dari dropdown Periode)
+        $selectedYear = $request->input('filter_col_5') ?? $request->input('tahun');
+        if (is_numeric($selectedYear) && (int) $selectedYear > 0) {
+            $query->whereYear('tanggal', (int) $selectedYear);
         }
 
         // Filter berdasarkan jenis layanan (dari dropdown)
@@ -127,6 +151,12 @@ class LayananULTController extends Controller
                 ])->render();
             })
             // Filter columns untuk pencarian global
+            ->filterColumn('nama', function ($q, $keyword) {
+                $q->where('layanan_ult.nama', 'like', "%{$keyword}%");
+            })
+            ->filterColumn('asal', function ($q, $keyword) {
+                $q->where('layanan_ult.asal', 'like', "%{$keyword}%");
+            })
             ->filterColumn('jenis_layanan', function ($query, $keyword) {
                 $query->whereHas('jenis_layanan', function ($q) use ($keyword) {
                     $q->where('nama_layanan', 'like', "%{$keyword}%");
@@ -142,6 +172,86 @@ class LayananULTController extends Controller
                     $q->where('nama_berkas', 'like', "%{$keyword}%");
                 });
             })
+            // Pencarian tanggal toleran: dukung nama bulan Indonesia/Inggris,
+            // format dd/mm/yyyy, dd-mm-yyyy, yyyy-mm-dd, atau hanya angka bulan/tahun.
+            ->filterColumn('tanggal', function ($q, $keyword) {
+                $keyword = trim($keyword);
+                if ($keyword === '') {
+                    return;
+                }
+
+                $bulanMap = [
+                    'januari' => '01', 'jan' => '01', 'january' => '01',
+                    'februari' => '02', 'feb' => '02', 'february' => '02',
+                    'maret' => '03', 'mar' => '03', 'march' => '03',
+                    'april' => '04', 'apr' => '04',
+                    'mei' => '05', 'may' => '05',
+                    'juni' => '06', 'jun' => '06', 'june' => '06',
+                    'juli' => '07', 'jul' => '07', 'july' => '07',
+                    'agustus' => '08', 'agu' => '08', 'ags' => '08', 'aug' => '08', 'august' => '08',
+                    'september' => '09', 'sep' => '09', 'sept' => '09',
+                    'oktober' => '10', 'okt' => '10', 'oct' => '10', 'october' => '10',
+                    'november' => '11', 'nov' => '11',
+                    'desember' => '12', 'des' => '12', 'dec' => '12', 'december' => '12',
+                ];
+
+                $kwLower = mb_strtolower($keyword);
+                $kwNorm = preg_replace('/[\/\-\.,]+/', ' ', $kwLower);
+                $kwNorm = preg_replace('/\s+/', ' ', trim($kwNorm));
+                $parts = $kwNorm === '' ? [] : explode(' ', $kwNorm);
+
+                $normalized = array_map(function ($p) use ($bulanMap) {
+                    return $bulanMap[$p] ?? $p;
+                }, $parts);
+
+                $q->where(function ($sub) use ($keyword, $normalized, $parts, $bulanMap) {
+                    $sub->whereRaw('CAST(layanan_ult.tanggal AS CHAR) LIKE ?', ["%{$keyword}%"]);
+
+                    $angka = array_values(array_filter($normalized, fn ($v) => ctype_digit($v)));
+
+                    if (count($angka) >= 3) {
+                        $a = $angka[0]; $b = $angka[1]; $c = $angka[2];
+                        $candidates = [];
+                        if (strlen($a) === 4) {
+                            $candidates[] = sprintf('%04d-%02d-%02d', $a, $b, $c);
+                        }
+                        if (strlen($c) === 4) {
+                            $candidates[] = sprintf('%04d-%02d-%02d', $c, $b, $a);
+                            $candidates[] = sprintf('%04d-%02d-%02d', $c, $a, $b);
+                        }
+                        foreach (array_unique($candidates) as $d) {
+                            $sub->orWhereDate('layanan_ult.tanggal', $d);
+                        }
+                    }
+
+                    if (count($angka) >= 2) {
+                        [$x, $y] = [$angka[0], $angka[1]];
+                        if (strlen($y) === 4 && (int) $x >= 1 && (int) $x <= 12) {
+                            $sub->orWhereRaw('YEAR(layanan_ult.tanggal) = ? AND MONTH(layanan_ult.tanggal) = ?', [$y, (int) $x]);
+                        }
+                        if (strlen($x) === 4 && (int) $y >= 1 && (int) $y <= 12) {
+                            $sub->orWhereRaw('YEAR(layanan_ult.tanggal) = ? AND MONTH(layanan_ult.tanggal) = ?', [$x, (int) $y]);
+                        }
+                    }
+
+                    if (count($angka) === 1) {
+                        $n = $angka[0];
+                        if (strlen($n) === 4) {
+                            $sub->orWhereRaw('YEAR(layanan_ult.tanggal) = ?', [$n]);
+                        } elseif ((int) $n >= 1 && (int) $n <= 12) {
+                            $sub->orWhereRaw('MONTH(layanan_ult.tanggal) = ?', [(int) $n]);
+                        } elseif ((int) $n >= 1 && (int) $n <= 31) {
+                            $sub->orWhereRaw('DAY(layanan_ult.tanggal) = ?', [(int) $n]);
+                        }
+                    }
+
+                    foreach ($parts as $p) {
+                        if (isset($bulanMap[$p])) {
+                            $sub->orWhereRaw('MONTH(layanan_ult.tanggal) = ?', [(int) $bulanMap[$p]]);
+                        }
+                    }
+                });
+            })
             // Order columns
             ->orderColumn('jenis_layanan', function ($query, $order) {
                 $query->leftJoin('jenis_layanan', 'layanan_ult.jenislayananid', '=', 'jenis_layanan.id')
@@ -151,7 +261,7 @@ class LayananULTController extends Controller
                 $query->orderBy('layanan_ult.tanggal', $order);
             })
             ->rawColumns(['tanda_terima', 'action'])
-            ->smart(false)
+            ->smart(true)
             ->make(true);
     }
 
@@ -900,7 +1010,21 @@ class LayananULTController extends Controller
     public function export(\Illuminate\Http\Request $request)
     {
         try {
-            $filters = $request->only(['jenislayananid', 'klasifikasilayananid', 'search', 'range', 'query', 'ids']);
+            $filters = $request->only([
+                'jenislayananid', 'klasifikasilayananid',
+                'search', 'query', 'range', 'ids',
+                'tahun',
+            ]);
+
+            // Periode (filter Tahun) dikirim oleh komponen datatable sebagai filter_col_5
+            // atau column_5. Normalisasi ke key "tahun".
+            $tahun = $request->input('tahun')
+                ?? $request->input('filter_col_5')
+                ?? $request->input('column_5');
+            if (is_numeric($tahun) && (int) $tahun > 0) {
+                $filters['tahun'] = (int) $tahun;
+            }
+
             $filename = 'ult_'.date('d-m-Y-His').'.xlsx';
 
             // Log Pengguna

@@ -11,7 +11,6 @@ use App\Models\StatusPengaduan;
 use App\Models\StatusTindakLanjut;
 use App\Models\TandaTerima;
 use App\Models\TimKerja;
-use App\Models\User;
 use Illuminate\Support\Collection;
 
 /**
@@ -45,7 +44,6 @@ class layananULTImport extends BaseImport
     protected function processRow(Collection $row): void
     {
         // Extract basic data with flexible column name matching
-        $pegawaiName = $this->colString($row, ['pegawai', 'Pegawai', 'nama_pegawai', 'nama-pegawai']);
         $jenisLayananName = $this->colString($row, ['jenis_layanan', 'jenis-layanan', 'Jenis Layanan']);
         $kategoriName = $this->colString($row, ['kategori_tamu', 'kategori-tamu', 'Kategori Tamu']);
         $klasifikasiName = $this->colString($row, ['klasifikasi_layanan', 'klasifikasi-layanan', 'Klasifikasi Layanan']);
@@ -104,45 +102,56 @@ class layananULTImport extends BaseImport
             'tanggal' => 'Tanggal',
         ]);
 
-        // Resolve user
-        $userId = $this->currentUserId;
-        if ($pegawaiName !== '') {
-            $user = User::where('name', $pegawaiName)->first();
-            if (! $user) {
-                throw new \Exception("Nama Pegawai '{$pegawaiName}' tidak ditemukan");
-            }
-            $userId = $user->id;
+        // userid yang disimpan SELALU pakai user yang sedang login.
+
+        // Resolve master data WITHOUT creating new records
+        $jenisLayanan = JenisLayanan::where('nama_layanan', $jenisLayananName)->first();
+        if (! $jenisLayanan) {
+            throw new \Exception("Jenis Layanan '{$jenisLayananName}' tidak ditemukan pada master data");
         }
 
-        // Create or find related records
-        $jenisLayanan = JenisLayanan::firstOrCreate(['nama_layanan' => $jenisLayananName]);
-        $kategori = KategoriTamu::firstOrCreate(['nama_kategori' => $kategoriName]);
+        $kategori = KategoriTamu::where('nama_kategori', $kategoriName)->first();
+        if (! $kategori) {
+            throw new \Exception("Kategori Tamu '{$kategoriName}' tidak ditemukan pada master data");
+        }
 
-        // Handle multiple klasifikasi layanan
+        // Handle multiple klasifikasi layanan (tanpa membuat data baru)
         $klasifikasiIds = [];
         $klasifikasiList = $this->parseList($klasifikasiName);
         foreach ($klasifikasiList as $kName) {
-            $klasifikasi = KlasifikasiLayanan::firstOrCreate(['nama_klasifikasi' => $kName]);
+            $klasifikasi = KlasifikasiLayanan::where('nama_klasifikasi', $kName)->first();
+            if (! $klasifikasi) {
+                throw new \Exception("Klasifikasi Layanan '{$kName}' tidak ditemukan pada master data");
+            }
             $klasifikasiIds[] = $klasifikasi->id;
         }
 
-        // Handle multiple tim kerja
+        // Handle multiple tim kerja (tanpa membuat data baru)
         $timKerjaIds = [];
         $timKerjaList = $this->parseList($timKerjaName);
         foreach ($timKerjaList as $tName) {
-            $timKerja = TimKerja::firstOrCreate(['nama_tim' => $tName]);
+            $timKerja = TimKerja::where('nama_tim', $tName)->first();
+            if (! $timKerja) {
+                throw new \Exception("PIC Tim Kerja '{$tName}' tidak ditemukan pada master data");
+            }
             $timKerjaIds[] = $timKerja->id;
         }
 
-        // Optional status pengaduan and tindak lanjut
+        // Optional status pengaduan and tindak lanjut (tanpa membuat data baru)
         $statusPengId = null;
         $statusTLId = null;
         if ($statusPengName !== '') {
-            $statusPeng = StatusPengaduan::firstOrCreate(['nama_status_pengaduan' => $statusPengName]);
+            $statusPeng = StatusPengaduan::where('nama_status_pengaduan', $statusPengName)->first();
+            if (! $statusPeng) {
+                throw new \Exception("Status Layanan Informasi '{$statusPengName}' tidak ditemukan pada master data");
+            }
             $statusPengId = $statusPeng->id;
         }
         if ($statusTLName !== '') {
-            $statusTL = StatusTindakLanjut::firstOrCreate(['nama_status_tindaklanjut' => $statusTLName]);
+            $statusTL = StatusTindakLanjut::where('nama_status_tindaklanjut', $statusTLName)->first();
+            if (! $statusTL) {
+                throw new \Exception("Status Tindak Lanjut '{$statusTLName}' tidak ditemukan pada master data");
+            }
             $statusTLId = $statusTL->id;
         }
 
@@ -162,7 +171,7 @@ class layananULTImport extends BaseImport
 
         // Create layanan ULT record
         $layananULT = LayananULT::create([
-            'userid' => $userId,
+            'userid' => auth()->id(),
             'jenislayananid' => $jenisLayanan->id,
             'kategoritamuid' => $kategori->id,
             'nama' => $nama,
