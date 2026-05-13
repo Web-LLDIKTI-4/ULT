@@ -22,7 +22,24 @@ class PenerimaanBerkasNonULTController extends Controller
         $tujuanPenerimaBerkas = TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
         $setting = \App\Models\Settings::first();
 
-        return view('penerimaan-berkas-non-ult.index', compact('tujuanPenerimaBerkas', 'setting'));
+        $currentYear = now()->year;
+        $oldestYear = (int) (PenerimaanBerkasNonULT::query()
+            ->whereNotNull('tanggal_surat_masuk')
+            ->selectRaw('MIN(YEAR(tanggal_surat_masuk)) as oldest_year')
+            ->value('oldest_year') ?? $currentYear);
+
+        if ($oldestYear < 1 || $oldestYear > $currentYear) {
+            $oldestYear = $currentYear;
+        }
+
+        $tahun_options = collect(range($oldestYear, $currentYear))->mapWithKeys(function ($year) {
+            if ($year == now()->year) {
+                return [$year => ['display' => $year.' (Tahun Ini)', 'value' => $year]];
+            }
+            return [$year => ['display' => $year, 'value' => $year]];
+        })->toArray();
+
+        return view('penerimaan-berkas-non-ult.index', compact('tujuanPenerimaBerkas', 'setting', 'tahun_options', 'currentYear'));
     }
 
     /**
@@ -31,6 +48,12 @@ class PenerimaanBerkasNonULTController extends Controller
     public function getData(Request $request)
     {
         $query = $this->getBerkasQuery();
+
+        // Filter berdasarkan tahun (dropdown Periode, kolom index 4 = Tanggal Surat Masuk)
+        $selectedYear = $request->input('filter_col_4') ?? $request->input('tahun');
+        if (is_numeric($selectedYear) && (int) $selectedYear > 0) {
+            $query->whereYear('tanggal_surat_masuk', (int) $selectedYear);
+        }
 
         // Order by created_at descending (newest first) by default
         $query->orderByDesc('created_at');
@@ -98,8 +121,89 @@ class PenerimaanBerkasNonULTController extends Controller
             ->filterColumn('nama_penerima_berkas', function ($query, $keyword) {
                 $query->where('nama_penerima_berkas', 'like', "%{$keyword}%");
             })
+            // Pencarian tanggal toleran (nama bulan ID/EN, dd/mm/yyyy, yyyy-mm-dd, dsb)
+            ->filterColumn('tanggal_surat_masuk', function ($q, $keyword) {
+                $keyword = trim($keyword);
+                if ($keyword === '') {
+                    return;
+                }
+
+                $bulanMap = [
+                    'januari' => '01', 'jan' => '01', 'january' => '01',
+                    'februari' => '02', 'feb' => '02', 'february' => '02',
+                    'maret' => '03', 'mar' => '03', 'march' => '03',
+                    'april' => '04', 'apr' => '04',
+                    'mei' => '05', 'may' => '05',
+                    'juni' => '06', 'jun' => '06', 'june' => '06',
+                    'juli' => '07', 'jul' => '07', 'july' => '07',
+                    'agustus' => '08', 'agu' => '08', 'ags' => '08', 'aug' => '08', 'august' => '08',
+                    'september' => '09', 'sep' => '09', 'sept' => '09',
+                    'oktober' => '10', 'okt' => '10', 'oct' => '10', 'october' => '10',
+                    'november' => '11', 'nov' => '11',
+                    'desember' => '12', 'des' => '12', 'dec' => '12', 'december' => '12',
+                ];
+
+                $kwLower = mb_strtolower($keyword);
+                $kwNorm = preg_replace('/[\/\-\.,]+/', ' ', $kwLower);
+                $kwNorm = preg_replace('/\s+/', ' ', trim($kwNorm));
+                $parts = $kwNorm === '' ? [] : explode(' ', $kwNorm);
+
+                $normalized = array_map(function ($p) use ($bulanMap) {
+                    return $bulanMap[$p] ?? $p;
+                }, $parts);
+
+                $col = 'penerimaan_berkas_non_ult.tanggal_surat_masuk';
+
+                $q->where(function ($sub) use ($keyword, $normalized, $parts, $bulanMap, $col) {
+                    $sub->whereRaw("CAST({$col} AS CHAR) LIKE ?", ["%{$keyword}%"]);
+
+                    $angka = array_values(array_filter($normalized, fn ($v) => ctype_digit($v)));
+
+                    if (count($angka) >= 3) {
+                        $a = $angka[0]; $b = $angka[1]; $c = $angka[2];
+                        $candidates = [];
+                        if (strlen($a) === 4) {
+                            $candidates[] = sprintf('%04d-%02d-%02d', $a, $b, $c);
+                        }
+                        if (strlen($c) === 4) {
+                            $candidates[] = sprintf('%04d-%02d-%02d', $c, $b, $a);
+                            $candidates[] = sprintf('%04d-%02d-%02d', $c, $a, $b);
+                        }
+                        foreach (array_unique($candidates) as $d) {
+                            $sub->orWhereDate($col, $d);
+                        }
+                    }
+
+                    if (count($angka) >= 2) {
+                        [$x, $y] = [$angka[0], $angka[1]];
+                        if (strlen($y) === 4 && (int) $x >= 1 && (int) $x <= 12) {
+                            $sub->orWhereRaw("YEAR({$col}) = ? AND MONTH({$col}) = ?", [$y, (int) $x]);
+                        }
+                        if (strlen($x) === 4 && (int) $y >= 1 && (int) $y <= 12) {
+                            $sub->orWhereRaw("YEAR({$col}) = ? AND MONTH({$col}) = ?", [$x, (int) $y]);
+                        }
+                    }
+
+                    if (count($angka) === 1) {
+                        $n = $angka[0];
+                        if (strlen($n) === 4) {
+                            $sub->orWhereRaw("YEAR({$col}) = ?", [$n]);
+                        } elseif ((int) $n >= 1 && (int) $n <= 12) {
+                            $sub->orWhereRaw("MONTH({$col}) = ?", [(int) $n]);
+                        } elseif ((int) $n >= 1 && (int) $n <= 31) {
+                            $sub->orWhereRaw("DAY({$col}) = ?", [(int) $n]);
+                        }
+                    }
+
+                    foreach ($parts as $p) {
+                        if (isset($bulanMap[$p])) {
+                            $sub->orWhereRaw("MONTH({$col}) = ?", [(int) $bulanMap[$p]]);
+                        }
+                    }
+                });
+            })
             ->rawColumns(['tanggal_diterima_display', 'action'])
-            ->smart(false)
+            ->smart(true)
             ->make(true);
     }
 

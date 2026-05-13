@@ -41,6 +41,17 @@
             :length-options="[5, 10, 25, 50, 100]"
             :paging="true"
             themeColor="{{ $setting->theme_color }}"
+            :columnFilters="[
+                [
+                    'column' => 4,
+                    'label' => 'Periode',
+                    'type' => 'select',
+                    'width' => '1',
+                    'placeholder' => false,
+                    'default' => $currentYear,
+                    'options' => $tahun_options
+                ],
+            ]"
             :columns="$columns"
             :ordering="true"
             :responsive="true"
