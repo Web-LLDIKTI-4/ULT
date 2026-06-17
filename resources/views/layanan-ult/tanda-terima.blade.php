@@ -206,7 +206,7 @@
 
 <body>
     <div class="container">
-        <div class="header">
+        <!-- <div class="header">
             <table width="100%" style="font-family: 'Times New Roman', Times, serif;">
                 <tr>
                     <td style="width: 15%; text-align: center;">
@@ -235,9 +235,7 @@
                 </tr>
             </table>
             <hr style="border: 1px solid black; margin-top: 5px; margin-bottom: 10px;">
-
-            <!-- <hr style="border: 2px solid black; width: 100%; margin-top: 5px;"> -->
-        </div>
+        </div> -->
 
         <div class="content">
             <table>
