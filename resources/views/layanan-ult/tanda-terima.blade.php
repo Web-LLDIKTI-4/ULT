@@ -240,14 +240,30 @@
         <div class="content">
             <table>
                 <tr>
-                    <td class="judul" colspan="3">TANDA TERIMA BERKAS/DOKUMEN <br> DI UNIT LAYANAN TERPADU <br> {{ strtoupper($setting->instansi) }}</td>
+                    <td class="judul" colspan="3">
+                        TANDA TERIMA BERKAS/DOKUMEN 
+                        @if (strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar')
+                            SURAT KELUAR
+                        @else
+                            SURAT MASUK
+                        @endif
+                        <br> 
+                        DI UNIT LAYANAN TERPADU 
+                        <br> 
+                        {{ strtoupper($setting->instansi) }}</td>
                 </tr>
             </table>
 
             <!-- Tabel data ringkas (simetris) -->
             <table class="data-table">
                 <tr>
-                    <td class="label">Telah Diterima Dari</td>
+                    <td class="label">
+                        @if (strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar')
+                            Diserahkan Oleh
+                        @else
+                            Telah Diterima Dari
+                        @endif
+                    </td>
                     <td class="width-titik-2">:</td>
                     <td>
                         @if (strtolower(str_replace(' ', '-', $tanda_terima->layananULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar')
