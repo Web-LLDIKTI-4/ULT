@@ -151,182 +151,150 @@
     </style>
     
     <!-- Card Simple Timeline - 3 Tahap -->
-    <div class="card shadow-lg border-0 mb-4">
-        <div class="card-header text-white" style="background: {{ $themeColor }};">
-            <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
-                <h5 class="mb-0"><i class="ti ti-timeline fs-5 me-2"></i>Timeline Penerimaan Berkas</h5>
-                @php
-                    $currentStep = 1;
-                    if ($penerimaanBerkasULT->tanggal_diterima) $currentStep = 2;
-                    if ($penerimaanBerkasULT->tanda_tangan_pegawai) $currentStep = 3;
-                @endphp
+    @if ($penerimaanBerkasULT->dokumen == 'YA' && $penerimaanBerkasULT->tanda_terima)
+        @php
+            $isSuratKeluar = strtolower(str_replace(' ', '-', $penerimaanBerkasULT->jenis_layanan->nama_layanan)) == 'penyerahan-surat-keluar';
+            $timelineTitle = $isSuratKeluar ? 'Timeline Penerimaan Berkas Surat Keluar' : 'Timeline Penerimaan Berkas Surat Masuk';
+            
+            $steps = [];
+            if ($isSuratKeluar) {
+                $steps = [
+                    [
+                        'icon' => 'ti ti-file-check',
+                        'is_completed' => true,
+                        'title_completed' => 'Petugas Memproses Berkas',
+                        'date' => $penerimaanBerkasULT->created_at,
+                    ],
+                    [
+                        'icon' => 'ti ti-file-invoice',
+                        'is_completed' => $penerimaanBerkasULT->signature_tamu || $penerimaanBerkasULT->signature_otomatis_tamu === 'YA',
+                        'title_completed' => 'Berkas Diterima Oleh ' . $penerimaanBerkasULT->nama,
+                        'title_pending' => 'Yang Bersangkutan',
+                        'desc_pending' => 'Belum diterima',
+                        'date' => $penerimaanBerkasULT->tanggal_diterima,
+                    ],
+                    [
+                        'icon' => 'ti ti-check',
+                        'is_completed' => ($penerimaanBerkasULT->signature_tamu || $penerimaanBerkasULT->signature_otomatis_tamu === 'YA') && ($penerimaanBerkasULT->signature_petugas || $penerimaanBerkasULT->signature_otomatis_petugas === 'YA'),
+                        'title_completed' => 'Selesai',
+                        'title_pending' => 'Proses Penerimaan Berkas Belum Selesai',
+                    ]
+                ];
+            } else {
+                $steps = [
+                    [
+                        'icon' => 'ti ti-file-check',
+                        'is_completed' => true,
+                        'title_completed' => 'Berkas Diterima ULT',
+                        'date' => $penerimaanBerkasULT->created_at,
+                    ],
+                    [
+                        'icon' => 'ti ti-file-invoice',
+                        'is_completed' => !empty($penerimaanBerkasULT->tanggal_diterima),
+                        'title_completed' => 'Berkas Diterima Oleh Operator Persuratan ULT',
+                        'title_pending' => 'Operator Persuratan ULT',
+                        'desc_pending' => 'Belum diterima',
+                        'date' => $penerimaanBerkasULT->tanggal_diterima,
+                    ],
+                    [
+                        'icon' => 'ti ti-signature',
+                        'is_completed' => !empty($penerimaanBerkasULT->tanggal_diterima) && !empty($penerimaanBerkasULT->tanda_tangan_pegawai),
+                        'title_completed' => 'Telah Ditandatangani Oleh ' . ($penerimaanBerkasULT->user->name ?? ''),
+                        'title_pending' => 'Penerima Berkas',
+                        'desc_pending' => 'Belum ditandatangani',
+                        'date' => $penerimaanBerkasULT->tanggal_diterima_pegawai,
+                        'fallback_desc' => 'Sudah ditandatangani'
+                    ],
+                    [
+                        'icon' => 'ti ti-check',
+                        'is_completed' => !empty($penerimaanBerkasULT->tanggal_diterima) && !empty($penerimaanBerkasULT->tanda_tangan_pegawai),
+                        'title_completed' => 'Selesai',
+                        'title_pending' => 'Proses Penerimaan Berkas Belum Selesai',
+                    ]
+                ];
+            }
+            
+            $totalSteps = count($steps);
+        @endphp
+
+        <div class="card shadow-lg border-0 mb-4">
+            <div class="card-header text-white" style="background: {{ $themeColor }};">
+                <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+                    <h5 class="mb-0">
+                        <i class="ti ti-timeline fs-5 me-2"></i>
+                        {{ $timelineTitle }}
+                    </h5>
+                </div>
             </div>
-        </div>
-        <div class="card-body p-3 p-md-4">
-            <div class="row justify-content-center">
-                <div class="col-12">
-                    <div class="timeline-horizontal position-relative" style="padding: 20px 0;">
-                        
-                        <!-- Step 1: Berkas Diterima ULT -->
-                        <div class="timeline-step text-center text-md-center">
-                            <div class="step-circle mx-auto mb-3 d-flex align-items-center justify-content-center shadow" 
-                                 style="width: 80px; height: 80px; border-radius: 50%; 
-                                 background: {{ $themeColor }};
-                                 border: 4px solid white; transition: all 0.3s ease;">
-                                <i class="ti ti-file-check text-white" style="font-size: 2rem;"></i>
-                            </div>
-                            <div class="step-content">
-                                <div class="step-badge badge bg-success mb-2">
-                                    <i class="ti ti-check"></i> Selesai
-                                </div>
-                                <h6 class="fw-bold mb-2">Berkas Diterima Oleh Petugas ULT <br /> {{ $penerimaanBerkasULT->user->name ?? '-' }}</h6>
-                                <small class="text-muted d-block">
-                                    <i class="ti ti-calendar me-1"></i>
-                                    {{ \Carbon\Carbon::parse($penerimaanBerkasULT->created_at)->translatedFormat('d M Y') }}
-                                </small>
-                                <small class="text-muted d-block">
-                                    <i class="ti ti-clock me-1"></i>
-                                    {{ \Carbon\Carbon::parse($penerimaanBerkasULT->created_at)->format('H:i') }} WIB
-                                </small>
-                            </div>
-                        </div>
-
-                        <!-- Connector Line 1-2 -->
-                        <div class="connector-line" style="position: absolute; top: 50px; left: calc(12.5% + 40px); width: calc(25% - 80px); height: 4px; 
-                             background: {{ $penerimaanBerkasULT->created_at && $penerimaanBerkasULT->tanggal_diterima ? $themeColor : '#e9ecef' }}; 
-                             z-index: 1; transition: all 0.5s ease;">
-                            @if($penerimaanBerkasULT->created_at && $penerimaanBerkasULT->tanggal_diterima)
-                                <div class="pulse-dot" style="position: absolute; width: 10px; height: 10px; background: {{ $themeColor }}; 
-                                     border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); 
-                                     animation: pulse 2s ease-in-out infinite;"></div>
-                            @endif
-                        </div>
-
-                        <!-- Step 2: Tanda Terima Diterima -->
-                        <div class="timeline-step text-center text-md-center">
-                            <div class="step-circle mx-auto mb-3 d-flex align-items-center justify-content-center shadow" 
-                                 style="width: 80px; height: 80px; border-radius: 50%; 
-                                 background: {{ $penerimaanBerkasULT->created_at && $penerimaanBerkasULT->tanggal_diterima ? $themeColor : 'linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%)' }};
-                                 border: 4px solid white; transition: all 0.3s ease;">
-                                <i class="ti ti-file-invoice text-white" style="font-size: 2rem;"></i>
-                            </div>
-                            <div class="step-content">
-                                @if($penerimaanBerkasULT->created_at && $penerimaanBerkasULT->tanggal_diterima)
-                                    <div class="step-badge badge bg-success mb-2">
-                                        <i class="ti ti-check"></i> Selesai
+            <div class="card-body p-3 p-md-4">
+                <div class="row justify-content-center">
+                    <div class="col-12">
+                        <div class="timeline-horizontal position-relative" style="padding: 20px 0;">
+                            @foreach($steps as $index => $step)
+                                <!-- Step {{ $index + 1 }} -->
+                                <div class="timeline-step text-center text-md-center">
+                                    <div class="step-circle mx-auto mb-3 d-flex align-items-center justify-content-center shadow" 
+                                        style="width: 80px; height: 80px; border-radius: 50%; 
+                                        background: {{ $step['is_completed'] ? $themeColor : 'linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%)' }};
+                                        border: 4px solid white; transition: all 0.3s ease;">
+                                        <i class="{{ $step['icon'] }} text-white" style="font-size: 2rem;"></i>
                                     </div>
-                                    <h6 class="fw-bold mb-2">Berkas Diterima Oleh <br /> Operator Persuratan ULT</h6>
-                                    <small class="text-muted d-block">
-                                        <i class="ti ti-calendar me-1"></i>
-                                        {{ \Carbon\Carbon::parse($penerimaanBerkasULT->tanggal_diterima)->translatedFormat('d M Y') }}
-                                    </small>
-                                    <small class="text-muted d-block">
-                                        <i class="ti ti-clock me-1"></i>
-                                        {{ \Carbon\Carbon::parse($penerimaanBerkasULT->tanggal_diterima)->format('H:i') }} WIB
-                                    </small>
-                                @else
-                                    <div class="step-badge badge bg-secondary mb-2">
-                                        <i class="ti ti-clock"></i> Menunggu
-                                    </div>
-                                    <h6 class="fw-bold mb-2 text-muted">Operator Persuratan ULT</h6>
-                                    <small class="text-muted d-block">Belum diterima</small>
-                                @endif
-                            </div>
-                        </div>
-
-                        <!-- Connector Line 2-3 -->
-                        <div class="connector-line" style="position: absolute; top: 50px; left: calc(37.5% + 40px); width: calc(25% - 80px); height: 4px; 
-                             background: {{ $penerimaanBerkasULT->created_at && $penerimaanBerkasULT->tanggal_diterima && $penerimaanBerkasULT->tanda_tangan_pegawai ? $themeColor : '#e9ecef' }}; 
-                             z-index: 1; transition: all 0.5s ease;">
-                            @if($penerimaanBerkasULT->created_at && $penerimaanBerkasULT->tanggal_diterima && $penerimaanBerkasULT->tanda_tangan_pegawai)
-                                <div class="pulse-dot" style="position: absolute; width: 10px; height: 10px; background: {{ $themeColor }}; 
-                                     border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); 
-                                     animation: pulse 2s ease-in-out infinite 0.5s;"></div>
-                            @endif
-                        </div>
-
-                        <!-- Step 3: Diterima Pegawai -->
-                        <div class="timeline-step text-center text-md-center">
-                            <div class="step-circle mx-auto mb-3 d-flex align-items-center justify-content-center shadow" 
-                                 style="width: 80px; height: 80px; border-radius: 50%; 
-                                 background: {{ $penerimaanBerkasULT->created_at && $penerimaanBerkasULT->tanggal_diterima && $penerimaanBerkasULT->tanda_tangan_pegawai ? $themeColor : 'linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%)' }};
-                                 border: 4px solid white; transition: all 0.3s ease;">
-                                <i class="ti ti-signature text-white" style="font-size: 2rem;"></i>
-                            </div>
-                            <div class="step-content">
-                                @if($penerimaanBerkasULT->created_at && $penerimaanBerkasULT->tanggal_diterima && $penerimaanBerkasULT->tanda_tangan_pegawai)
-                                    <div class="step-badge badge bg-success mb-2">
-                                        <i class="ti ti-check"></i> Selesai
-                                    </div>
-                                    <h6 class="fw-bold mb-2">Diterima dan Ditandatangani Oleh <br /> 
-                                        @if (!empty($penerimaanBerkasULT->nama_penerima_berkas->tujuan_penerima))
-                                            {{ $penerimaanBerkasULT->nama_penerima_berkas->tujuan_penerima }}
-                                        @elseif ($penerimaanBerkasULT->namapenerimaid)
-                                            {{ $penerimaanBerkasULT->namapenerimaid }}
+                                    <div class="step-content">
+                                        @if($step['is_completed'])
+                                            <div class="step-badge badge bg-success mb-2">
+                                                <i class="ti ti-check"></i> Selesai
+                                            </div>
+                                            <h6 class="fw-bold mb-2">{{ $step['title_completed'] }}</h6>
+                                            @if(!empty($step['date']))
+                                                <small class="text-muted d-block">
+                                                    <i class="ti ti-calendar me-1"></i>
+                                                    {{ \Carbon\Carbon::parse($step['date'])->translatedFormat('d M Y') }}
+                                                </small>
+                                                <small class="text-muted d-block">
+                                                    <i class="ti ti-clock me-1"></i>
+                                                    {{ \Carbon\Carbon::parse($step['date'])->format('H:i') }} WIB
+                                                </small>
+                                            @elseif(isset($step['fallback_desc']))
+                                                <small class="text-muted d-block">{{ $step['fallback_desc'] }}</small>
+                                            @endif
                                         @else
-                                            -
+                                            <div class="step-badge badge bg-secondary mb-2">
+                                                <i class="ti ti-clock"></i> Menunggu
+                                            </div>
+                                            <h6 class="fw-bold mb-2 text-muted">{{ $step['title_pending'] ?? 'Menunggu' }}</h6>
+                                            @if(isset($step['desc_pending']))
+                                                <small class="text-muted d-block">{{ $step['desc_pending'] }}</small>
+                                            @endif
                                         @endif
-                                    </h6>
-                                    @if($penerimaanBerkasULT->tanggal_diterima_pegawai)
-                                        <small class="text-muted d-block">
-                                            <i class="ti ti-calendar me-1"></i>
-                                            {{ \Carbon\Carbon::parse($penerimaanBerkasULT->tanggal_diterima_pegawai)->translatedFormat('d M Y') }}
-                                        </small>
-                                        <small class="text-muted d-block">
-                                            <i class="ti ti-clock me-1"></i>
-                                            {{ \Carbon\Carbon::parse($penerimaanBerkasULT->tanggal_diterima_pegawai)->format('H:i') }} WIB
-                                        </small>
-                                    @else
-                                        <small class="text-muted d-block">Sudah ditandatangani</small>
-                                    @endif
-                                @else
-                                    <div class="step-badge badge bg-secondary mb-2">
-                                        <i class="ti ti-clock"></i> Menunggu
                                     </div>
-                                    <h6 class="fw-bold mb-2 text-muted">Tujuan Penerima</h6>
-                                    <small class="text-muted d-block">Belum Diterima dan Ditandatangani YBS</small>
-                                @endif
-                            </div>
-                        </div>
+                                </div>
 
-                        <!-- Connector Line 3-4 -->
-                        <div class="connector-line" style="position: absolute; top: 50px; left: calc(62.5% + 40px); width: calc(25% - 80px); height: 4px; 
-                             background: {{ $penerimaanBerkasULT->created_at && $penerimaanBerkasULT->tanggal_diterima && $penerimaanBerkasULT->tanda_tangan_pegawai ? $themeColor : '#e9ecef' }}; 
-                             z-index: 1; transition: all 0.5s ease;">
-                            @if($penerimaanBerkasULT->created_at && $penerimaanBerkasULT->tanggal_diterima && $penerimaanBerkasULT->tanda_tangan_pegawai)
-                                <div class="pulse-dot" style="position: absolute; width: 10px; height: 10px; background: {{ $themeColor }}; 
-                                     border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); 
-                                     animation: pulse 2s ease-in-out infinite 1s;"></div>
-                            @endif
-                        </div>
-
-                        <!-- Step 4: Selesai -->
-                        <div class="timeline-step text-center text-md-center">
-                            <div class="step-circle mx-auto mb-3 d-flex align-items-center justify-content-center shadow" 
-                                 style="width: 80px; height: 80px; border-radius: 50%; 
-                                 background: {{ $penerimaanBerkasULT->created_at && $penerimaanBerkasULT->tanggal_diterima && $penerimaanBerkasULT->tanda_tangan_pegawai ? $themeColor : 'linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%)' }};
-                                 border: 4px solid white; transition: all 0.3s ease;">
-                                <i class="ti ti-check text-white" style="font-size: 2rem;"></i>
-                            </div>
-                            <div class="step-content">
-                                @if($penerimaanBerkasULT->created_at && $penerimaanBerkasULT->tanggal_diterima && $penerimaanBerkasULT->tanda_tangan_pegawai)
-                                    <div class="step-badge badge bg-success mb-2">
-                                        <i class="ti ti-check"></i> Selesai
+                                <!-- Connector Line to next step -->
+                                @if($index < $totalSteps - 1)
+                                    @php
+                                        $stepWidth = 100 / $totalSteps;
+                                        $centerCurrent = ($index + 0.5) * $stepWidth;
+                                        $leftPos = "calc({$centerCurrent}% + 40px)";
+                                        $widthPos = "calc({$stepWidth}% - 80px)";
+                                        $nextStepCompleted = $steps[$index + 1]['is_completed'];
+                                    @endphp
+                                    <div class="connector-line" style="position: absolute; top: 50px; left: {{ $leftPos }}; width: {{ $widthPos }}; height: 4px; 
+                                        background: {{ $nextStepCompleted ? $themeColor : '#e9ecef' }}; 
+                                        z-index: 1; transition: all 0.5s ease;">
+                                        @if($nextStepCompleted)
+                                            <div class="pulse-dot" style="position: absolute; width: 10px; height: 10px; background: {{ $themeColor }}; 
+                                                border-radius: 50%; top: 50%; left: 50%; transform: translate(-50%, -50%); 
+                                                animation: pulse 2s ease-in-out infinite {{ $index * 0.5 }}s;"></div>
+                                        @endif
                                     </div>
-                                    <h6 class="fw-bold mb-2">Selesai</h6>
-                                @else
-                                    <div class="step-badge badge bg-secondary mb-2">
-                                        <i class="ti ti-clock"></i> Menunggu
-                                    </div>
-                                    <h6 class="fw-bold mb-2 text-muted">Proses Penerimaan Berkas Belum Selesai</h6>
                                 @endif
-                            </div>
+                            @endforeach
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-    </div>
+    @endif
     
     <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
         <!-- Card 1: Detail Layanan ULT -->
