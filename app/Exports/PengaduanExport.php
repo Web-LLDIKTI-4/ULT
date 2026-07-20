@@ -17,9 +17,7 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping
 {
     protected Authenticatable $user;
-
     protected array $filters;
-
     protected int $rowNumber = 0; // counter for numbering
 
     /**
@@ -119,7 +117,11 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
                 $query->where(function ($q) use ($search) {
                     $q->where('identitas_pelapor', 'like', "%{$search}%")
                         ->orWhere('nama_instansi', 'like', "%{$search}%")
-                        ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%");
+                        ->orWhere('deskripsi_pengaduan', 'like', "%{$search}%")
+                        ->orWhere('kategori_layanan_informasi', 'like', "%{$search}%")
+                        ->orWhereHas('klasifikasi_layanan', function ($sub) use ($search) {
+                            $sub->where('nama_klasifikasi', 'like', "%{$search}%");
+                        });
                 });
             }
         }
