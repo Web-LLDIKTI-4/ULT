@@ -65,7 +65,7 @@ class PengaduanController extends Controller
         }
 
         // Untuk DataTable client-side, ambil semua data tanpa pagination
-        $pengaduan = $query->orderByDesc('created_at')->get();
+        $pengaduan = $query->orderByDesc('tanggal_pengaduan')->get();
 
         $setting = \App\Models\Settings::first();
 
@@ -114,8 +114,8 @@ class PengaduanController extends Controller
             });
         }
 
-        // Order by created_at descending (newest first) by default
-        $query->orderByDesc('created_at');
+        // Order by tanggal_pengaduan descending (newest first) by default
+        $query->orderByDesc('tanggal_pengaduan');
 
         return \Yajra\DataTables\Facades\DataTables::eloquent($query)
             ->addIndexColumn()
