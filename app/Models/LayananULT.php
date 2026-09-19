@@ -106,6 +106,11 @@ class LayananULT extends Model
         return $this->belongsTo(TujuanPenerimaBerkas::class, 'petugas_penerima');
     }
 
+    public function petugas_penerima()
+    {
+        return $this->belongsTo(User::class, 'petugas_penerima');
+    }
+
     public function nama_penerima_berkas()
     {
         return $this->belongsTo(TujuanPenerimaBerkas::class, 'namapenerimaid');

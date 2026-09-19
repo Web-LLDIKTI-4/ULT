@@ -12,6 +12,9 @@ use Illuminate\Support\Facades\Auth;
 
 class LayananULTController extends Controller
 {
+    /** Jenis layanan konsultasi: tanpa penerimaan/penyerahan berkas */
+    private const JENIS_KONSULTASI = ['2', '5', '6'];
+
     /**
      * Display a listing of the resource.
      */
@@ -103,8 +106,8 @@ class LayananULTController extends Controller
             }
         }
 
-        // Order by created_at descending (newest first) by default
-        $query->orderByDesc('created_at');
+        // Order by tanggal descending (newest first) by default
+        $query->orderByDesc('tanggal');
 
         return DataTables::eloquent($query)
             ->addIndexColumn()
@@ -364,10 +367,36 @@ class LayananULTController extends Controller
     }
 
     /**
+     * Jenis layanan konsultasi tidak memakai penerimaan/penyerahan berkas,
+     * hanya select petugas penerima. Bersihkan input berkas sebelum validasi.
+     */
+    private function normalizeBerkasInput(Request $request): void
+    {
+        if (! in_array((string) $request->input('jenislayananid'), self::JENIS_KONSULTASI, true)) {
+            return;
+        }
+
+        $request->merge([
+            'dokumen' => 'TIDAK',
+            'nama_berkas' => null,
+            'jumlah_berkas' => null,
+            'lampiran' => null,
+            'kelengkapan' => null,
+            'kekurangan' => null,
+            'signature_otomatis_tamu' => null,
+            'signature_otomatis_petugas' => null,
+            'signature-tamu' => null,
+            'signature-petugas' => null,
+        ]);
+    }
+
+    /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
     {
+        $this->normalizeBerkasInput($request);
+
         $request->validate([
             'jenislayananid' => 'required',
             'kategoritamuid' => 'required',
@@ -560,7 +589,7 @@ class LayananULTController extends Controller
      */
     public function show(string $id)
     {
-        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja', 'jenis_layanan', 'kategori_tamu', 'file_penyelesaian', 'file_penyelesaian_list', 'tanda_terima'])->findOrFail($id);
+        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja', 'jenis_layanan', 'kategori_tamu', 'file_penyelesaian', 'file_penyelesaian_list', 'tanda_terima', 'tujuan_penerima_berkas', 'user'])->findOrFail($id);
         $logs = \App\Models\LogLayananULT::where('layananultid', $layananULT->id)
             ->orderByDesc('created_at')
             ->get();
@@ -592,6 +621,9 @@ class LayananULTController extends Controller
     public function update(Request $request, string $id)
     {
         $layananULT = \App\Models\LayananULT::findOrFail($id);
+
+        $this->normalizeBerkasInput($request);
+
         $request->validate([
             'jenislayananid' => 'required',
             'kategoritamuid' => 'required',

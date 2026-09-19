@@ -299,12 +299,25 @@
     <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
         <!-- Card 1: Detail Layanan ULT -->
         <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
+            
             <div class="card-header bg-transparent border-0 pb-3">
                 <h5 class="card-title mb-0">
                     <i class="ti ti-file-text me-2"></i>Detail Layanan ULT
                 </h5>
             </div>
             <table class="table table-borderless mb-4">
+                <tr>
+                    <td class="fw-bold" style="width: 300px;">Petugas Penerima</td>
+                    <td style="width: 10px;">:</td>
+                    <td>
+                        @if ($layananULT->petugas_penerima)
+                            {{ $layananULT->tujuan_penerima_berkas->tujuan_penerima }}
+                        @else
+                            {{ $layananULT->user->name }}
+                            <small class="text-muted d-block">{{ $layananULT->user->email }}</small>
+                        @endif
+                    </td>
+                </tr>
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Jenis Layanan</td>
                     <td style="width: 10px;">:</td>

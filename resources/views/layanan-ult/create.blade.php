@@ -236,13 +236,26 @@
                     <small class="text-muted ms-2 fw-normal">penerimaan / penyerahan berkas</small>
                 </h6>
 
+                @php
+                    $jenisKonsultasi = ['2', '5', '6'];
+                    $isKonsultasi = in_array((string) old('jenislayananid'), $jenisKonsultasi, true);
+                @endphp
+
+                {{-- Slot petugas penerima di luar berkas: dipakai saat jenis layanan konsultasi --}}
+                <div class="{{ $isKonsultasi ? '' : 'd-none' }}" id="petugas-penerima-outer">
+                    @if ($isKonsultasi)
+                        @include('layanan-ult.partials.petugas-penerima-field', ['petugas_penerima' => $petugas_penerima, 'selected' => old('petugas_penerima')])
+                    @endif
+                </div>
+
+                <div class="{{ $isKonsultasi ? 'd-none' : '' }}" id="berkas-checkbox-wrapper">
                 <div class="form-check mb-3">
                     <input class="form-check-input" name="dokumen" type="checkbox" value="YA" id="berkas" {{ old('dokumen') == 'YA' ? 'checked' : '' }}>
                     <label class="form-check-label fw-bold" for="berkas">
                         <i class="ti ti-file-plus me-1"></i>Penerimaan / Penyerahan Berkas
                     </label>
                 </div>
-                
+
                 <div class="{{ old('dokumen') == 'YA' ? '' : 'd-none' }} mt-3" id="berkasFields">
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
@@ -298,19 +311,13 @@
                         @enderror
                     </div>
 
-                    <div class="mb-5">
-                        <label for="petugas_penerima" class="form-label">Petugas Penerima <i class="text-sm">(Petugas Yang Menerima) (Opsional)</i></label>
-                        <select class="form-select select2-single @error('petugas_penerima') is-invalid @enderror" id="petugas_penerima" name="petugas_penerima">
-                            <option value="">- Pilih Petugas Penerima -</option>
-                            @foreach ($petugas_penerima as $item)
-                                <option value="{{ $item->id }}" {{ old('petugas_penerima') == $item->id ? 'selected' : '' }}>{{ $item->tujuan_penerima }}</option>
-                            @endforeach
-                        </select>
-                        @error('petugas_penerima')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                    {{-- Slot petugas penerima di dalam berkas: dipakai saat jenis layanan non-konsultasi --}}
+                    <div id="petugas-penerima-inner">
+                        @unless ($isKonsultasi)
+                            @include('layanan-ult.partials.petugas-penerima-field', ['petugas_penerima' => $petugas_penerima, 'selected' => old('petugas_penerima')])
+                        @endunless
                     </div>
-                    
+
                     {{-- Tanda Tangan --}}
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
@@ -371,6 +378,7 @@
                         </div>
                     </div>
                 </div>
+                </div>
             </div>
 
             {{-- Button --}}
@@ -380,6 +388,30 @@
     <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 
     <script>
+        // Jenis layanan konsultasi: tanpa penerimaan/penyerahan berkas
+        const JENIS_KONSULTASI = @json($jenisKonsultasi);
+
+        const SELECT2_SINGLE_OPTIONS = {
+            theme: 'bootstrap-5',
+            width: '100%',
+            placeholder: function() {
+                const placeholder = $(this).data('placeholder') || $(this).find('option:first').text();
+                return placeholder === '' ? 'Pilih...' : placeholder;
+            },
+            allowClear: true,
+            escapeMarkup: function(markup) {
+                return markup;
+            },
+            language: {
+                noResults: function() {
+                    return "Tidak ada hasil ditemukan";
+                },
+                searching: function() {
+                    return "Mencari...";
+                }
+            }
+        };
+
         // ============================================
         // GLOBAL SIGNATURE PAD CONFIGURATION
         // ============================================
@@ -707,6 +739,7 @@
             const jenisLayananSelect = document.getElementById('jenislayananid');
             const konsultasiWrapper = document.querySelectorAll('.konsultasi-wrapper');
             const pengaduanWrapper = document.getElementById('pengaduan-wrapper');
+            const berkasCheckboxWrapper = document.getElementById('berkas-checkbox-wrapper');
 
             // Status pengaduan elements
             const statusPengaduanSelect = document.getElementById('statuspengaduanid');
@@ -812,17 +845,63 @@
             // ============================================
             
             function handleJenisLayananChange(value) {
-                console.log('Jenis layanan changed to:', value); // Debug log
                 if (pengaduanWrapper) {
                     if (value === '1') {
                         pengaduanWrapper.classList.remove('d-none');
-                        console.log('Showing pengaduan wrapper'); // Debug log
                     } else {
                         pengaduanWrapper.classList.add('d-none');
-                        console.log('Hiding pengaduan wrapper'); // Debug log
                         // Reset pengaduan fields when hidden
                         resetFields(pengaduanWrapper);
                     }
+                }
+
+                // Konsultasi (2/5/6): hanya form petugas penerima, tanpa berkas
+                const isKonsultasi = JENIS_KONSULTASI.includes(String(value));
+                // Pindahkan dulu agar nilainya tidak ikut ter-reset clearBerkasSection()
+                movePetugasPenerima(isKonsultasi);
+                if (berkasCheckboxWrapper) {
+                    if (isKonsultasi) {
+                        berkasCheckboxWrapper.classList.add('d-none');
+                        clearBerkasSection();
+                    } else {
+                        berkasCheckboxWrapper.classList.remove('d-none');
+                    }
+                }
+            }
+
+            // Pindahkan field petugas penerima ke luar/dalam blok berkas
+            function movePetugasPenerima(toOuter) {
+                const field = document.getElementById('petugas-penerima-field');
+                const outer = document.getElementById('petugas-penerima-outer');
+                const inner = document.getElementById('petugas-penerima-inner');
+                if (!field || !outer || !inner) return;
+
+                const target = toOuter ? outer : inner;
+                // Pindahkan field beserta container Select2-nya, tanpa destroy/re-init
+                // agar style dan state widget tetap utuh
+                if (field.parentElement !== target) {
+                    target.appendChild(field);
+                }
+                outer.classList.toggle('d-none', !toOuter);
+            }
+
+            // Uncheck berkas dan bersihkan isian di dalamnya
+            function clearBerkasSection() {
+                if (berkasCheckbox) berkasCheckbox.checked = false;
+                if (berkasFields) {
+                    berkasFields.classList.add('d-none');
+                    resetFields(berkasFields);
+                }
+                if (kekuranganBerkas) kekuranganBerkas.classList.add('d-none');
+                if (window.padMenyerahkan) {
+                    window.padMenyerahkan.clear();
+                    const inputMenyerahkan = document.getElementById('signature-tamu');
+                    if (inputMenyerahkan) inputMenyerahkan.value = '';
+                }
+                if (window.padPenerima) {
+                    window.padPenerima.clear();
+                    const inputPenerima = document.getElementById('signature-petugas');
+                    if (inputPenerima) inputPenerima.value = '';
                 }
             }
             
@@ -935,26 +1014,7 @@
             // ============================================
             
             // Initialize Select2 for single selects
-            $('.select2-single').select2({
-                theme: 'bootstrap-5',
-                width: '100%',
-                placeholder: function() {
-                    const placeholder = $(this).data('placeholder') || $(this).find('option:first').text();
-                    return placeholder === '' ? 'Pilih...' : placeholder;
-                },
-                allowClear: true,
-                escapeMarkup: function(markup) {
-                    return markup;
-                },
-                language: {
-                    noResults: function() {
-                        return "Tidak ada hasil ditemukan";
-                    },
-                    searching: function() {
-                        return "Mencari...";
-                    }
-                }
-            });
+            $('.select2-single').select2(SELECT2_SINGLE_OPTIONS);
 
             // Initialize Select2 for multiple selects with consistent design
             $('.select2-multiple').select2({

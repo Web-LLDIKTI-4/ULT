@@ -6,7 +6,7 @@
         <div class="card shadow-lg border-0 p-4 mb-4 align-self-start col table-responsive">
             <table class="table table-borderless mb-4">
                 <tr>
-                    <td class="fw-bold" style="width: 300px;">Petugas ULT</td>
+                    <td class="fw-bold" style="width: 300px;">Petugas Layanan Informasi</td>
                     <td style="width: 10px;">:</td>
                     <td>
                         {{ $pengaduan->user->name ?? '-' }}
