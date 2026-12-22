@@ -150,6 +150,7 @@ class JadwalKegiatanPimpinanController extends Controller
 
         try {
             $import = new JadwalKegiatanPimpinanImport(auth()->id());
+            \App\Services\XlsxNormalizer::normalize($request->file('file'));
             Excel::import($import, $request->file('file'));
 
             $importedCount = $import->getImportedCount();

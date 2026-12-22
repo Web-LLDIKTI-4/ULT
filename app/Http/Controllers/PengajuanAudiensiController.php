@@ -178,6 +178,7 @@ class PengajuanAudiensiController extends Controller
 
         try {
             $import = new \App\Imports\PengajuanImport(auth()->id());
+            \App\Services\XlsxNormalizer::normalize($request->file('file'));
             \Maatwebsite\Excel\Facades\Excel::import($import, $request->file('file'));
 
             $message = "File berhasil diimpor. Total: {$import->getImportedCount()} baris.";

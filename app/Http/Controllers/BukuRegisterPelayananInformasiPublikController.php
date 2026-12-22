@@ -200,6 +200,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
             $file = $request->file('file');
             $import = new \App\Imports\BukuRegisterImport(auth()->id());
 
+            \App\Services\XlsxNormalizer::normalize($file);
             Excel::import($import, $file);
 
             $message = "Data berhasil diimpor. Total: {$import->getImportedCount()} baris.";

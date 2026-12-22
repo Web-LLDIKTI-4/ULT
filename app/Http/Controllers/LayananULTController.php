@@ -977,6 +977,7 @@ class LayananULTController extends Controller
 
                 // Jalankan import menggunakan file Excel yang diekstrak
                 $import = new \App\Imports\layananULTImport(auth()->id(), $extraDirs);
+                \App\Services\XlsxNormalizer::normalize(storage_path('app/'.$excelFileRel));
                 \Maatwebsite\Excel\Facades\Excel::import($import, $excelFileRel, 'local');
 
                 // Cleanup ekstraksi setelah selesai
@@ -984,6 +985,7 @@ class LayananULTController extends Controller
             } else {
                 // Import biasa hanya data
                 $import = new \App\Imports\layananULTImport(auth()->id());
+                \App\Services\XlsxNormalizer::normalize($uploaded);
                 \Maatwebsite\Excel\Facades\Excel::import($import, $uploaded);
             }
 

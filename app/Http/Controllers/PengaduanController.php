@@ -826,6 +826,7 @@ class PengaduanController extends Controller
 
                 // Jalankan import menggunakan file Excel yang diekstrak
                 $import = new \App\Imports\PengaduanImport(auth()->id(), $extraDirs);
+                \App\Services\XlsxNormalizer::normalize(storage_path('app/'.$excelFileRel));
                 Excel::import($import, $excelFileRel, 'local');
 
                 // Cleanup ekstraksi setelah selesai
@@ -833,6 +834,7 @@ class PengaduanController extends Controller
             } else {
                 // Import biasa hanya data
                 $import = new \App\Imports\PengaduanImport(auth()->id());
+                \App\Services\XlsxNormalizer::normalize($uploaded);
                 Excel::import($import, $uploaded);
             }
 

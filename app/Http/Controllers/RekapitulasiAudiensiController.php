@@ -179,6 +179,7 @@ class RekapitulasiAudiensiController extends Controller
 
         try {
             $import = new \App\Imports\RekapitulasiAudiensiImport(auth()->id());
+            \App\Services\XlsxNormalizer::normalize($request->file('file'));
             \Maatwebsite\Excel\Facades\Excel::import($import, $request->file('file'));
 
             $rekap = \App\Models\RekapitulasiAudiensi::with('user')->get();

@@ -148,6 +148,7 @@ class KontakPimpinanPTController extends Controller
                 'user_id' => auth()->id()
             ]);
             
+            \App\Services\XlsxNormalizer::normalize($file);
             Excel::import($import, $file);
             
             // Check if any rows were imported
