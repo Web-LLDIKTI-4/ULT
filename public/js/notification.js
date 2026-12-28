@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const root = document.getElementById('notification-bell');
     if (!root) return;
 
-    const POLLING_MS = 30000; // saat Reverb terputus
+    const POLLING_MS = 10000; // saat Reverb terputus
     const CADANGAN_MS = 120000; // saat Reverb tersambung, untuk berjaga bila queue worker mati
     const userId = root.dataset.userId;
     const KEY = `notifikasi-terakhir-berbunyi:${userId}`;
