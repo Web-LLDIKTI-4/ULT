@@ -3,8 +3,8 @@
 namespace App\Events;
 
 use App\Models\Notifications;
-use Illuminate\Broadcasting\Channel;
 use Illuminate\Broadcasting\InteractsWithSockets;
+use Illuminate\Broadcasting\PrivateChannel;
 use Illuminate\Contracts\Broadcasting\ShouldBroadcast;
 use Illuminate\Foundation\Events\Dispatchable;
 use Illuminate\Queue\SerializesModels;
@@ -28,7 +28,7 @@ class NewNotification implements ShouldBroadcast
 
     public function broadcastOn()
     {
-        return new Channel("user.{$this->notification->userid}");
+        return new PrivateChannel("user.{$this->notification->userid}");
     }
 
     public function broadcastWith()

@@ -63,39 +63,22 @@ class NotificationController extends Controller
     }
 
     /**
-     * Check for new notifications since last check (for polling)
+     * Notifikasi yang lebih baru dari after_id (untuk polling).
+     * Memakai ID agar tidak bergantung pada jam komputer pengguna.
      */
     public function checkNew(Request $request)
     {
-        $timestamp = $request->get('timestamp');
-        
-        if (!$timestamp) {
-            return response()->json(['data' => []]);
-        }
-
-        // Convert timestamp ke Carbon date
-        $lastCheck = \Carbon\Carbon::createFromTimestamp($timestamp / 1000);
-        
-        // Get notifications yang lebih baru dari timestamp
-        $newNotifications = Notifications::where('userid', auth()->id())
-            ->where('created_at', '>', $lastCheck)
-            ->orderBy('created_at', 'desc')
-            ->get()
-            ->map(function ($notification) {
-                return [
-                    'id' => $notification->id,
-                    'title' => $notification->title,
-                    'message' => $notification->message,
-                    'route' => $notification->route,
-                    'is_read' => $notification->is_read,
-                    'created_at' => $notification->created_at->toISOString(),
-                ];
-            });
+        $notifications = Notifications::where('userid', auth()->id());
+        $lastId = (int) (clone $notifications)->max('id');
 
         return response()->json([
-            'data' => $newNotifications,
-            'count' => $newNotifications->count(),
-            'timestamp' => now()->timestamp * 1000
+            'data' => (clone $notifications)
+                ->where('id', '>', $request->integer('after_id', $lastId))
+                ->latest('id')
+                ->limit(10)
+                ->get(),
+            'last_id' => $lastId,
+            'unread_count' => (clone $notifications)->where('is_read', false)->count(),
         ]);
     }
 }
