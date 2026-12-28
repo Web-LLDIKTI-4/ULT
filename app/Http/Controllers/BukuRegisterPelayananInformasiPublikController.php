@@ -14,13 +14,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
 
     public function getData()
     {
-        if (in_array(auth()->user()->roleid, [1])) {
-            $query = \App\Models\BukuRegisterPelayananInformasiPublik::with('kategori_informasi')->orderBy('created_at', 'desc');
-        } else {
-            $query = \App\Models\BukuRegisterPelayananInformasiPublik::with('kategori_informasi')
-                ->where('userid', auth()->id())
-                ->orderBy('created_at', 'desc');
-        }
+        $query = \App\Models\BukuRegisterPelayananInformasiPublik::with('kategori_informasi')->orderBy('created_at', 'desc');
 
         return datatables()->eloquent($query)
             ->addIndexColumn()
@@ -277,7 +271,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
             $filename = 'buku_register_pelayanan_informasi_publik_'.date('d-m-Y-His').'.xlsx';
 
             return \Maatwebsite\Excel\Facades\Excel::download(
-                new \App\Exports\BukuRegisterExport(auth()->user(), $filters),
+                new \App\Exports\BukuRegisterExport($filters),
                 $filename
             );
 

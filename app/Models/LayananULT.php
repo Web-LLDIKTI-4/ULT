@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
@@ -18,7 +20,9 @@ class LayananULT extends Model
         'kategoritamuid',
         'tanggal',
         'nama',
+        'jenis_asal',
         'asal',
+        'kode_pt',
         'deskripsi_layanan',
         'statustindaklanjutid',
         'deskripsi_tindaklanjut',
@@ -63,6 +67,26 @@ class LayananULT extends Model
     public function klasifikasi_layanan()
     {
         return $this->belongsToMany(KlasifikasiLayanan::class, 'layanan_ult_klasifikasi_layanan', 'layananultid', 'klasifikasilayananid');
+    }
+
+    public function standar_pelayanan()
+    {
+        return $this->belongsToMany(StandarPelayanan::class, 'layanan_ult_standar_pelayanan', 'layananultid', 'standarpelayananid');
+    }
+
+    /** Gabungan nama klasifikasi layanan dan standar pelayanan publik */
+    protected function klasifikasiLabel(): Attribute
+    {
+        return Attribute::get(fn () => $this->klasifikasi_layanan->pluck('nama_klasifikasi')
+            ->concat($this->standar_pelayanan->pluck('nama'))
+            ->join(', '));
+    }
+
+    public function scopeCariKlasifikasi(Builder $query, string $keyword): void
+    {
+        $query->where(fn ($q) => $q
+            ->whereHas('klasifikasi_layanan', fn ($k) => $k->where('nama_klasifikasi', 'like', "%{$keyword}%"))
+            ->orWhereHas('standar_pelayanan', fn ($s) => $s->where('nama', 'like', "%{$keyword}%")));
     }
 
     public function tim_kerja()

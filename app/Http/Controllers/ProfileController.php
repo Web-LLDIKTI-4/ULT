@@ -2,17 +2,30 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\MenampilkanBerkas;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
+    use MenampilkanBerkas;
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
         return view('profile.index');
+    }
+
+    public function foto(User $user)
+    {
+        Gate::authorize('viewFoto', $user);
+        abort_unless($user->foto, 404);
+
+        return $this->tampilkanBerkas($user->fotoPath(), $user->foto)->setPrivate()->setMaxAge(86400);
     }
 
     /**
@@ -57,7 +70,7 @@ class ProfileController extends Controller
             'email' => 'required|email',
             'username' => 'required',
             'phone' => 'required|max:15',
-            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'foto' => 'nullable|image|mimes:jpeg,png,jpg,gif|extensions:jpeg,png,jpg,gif|max:2048',
         ], [
             'name.required' => 'Nama tidak boleh kosong.',
             'name.max' => 'Nama maksimal 100 karakter.',
@@ -67,7 +80,8 @@ class ProfileController extends Controller
             'phone.required' => 'Nomor telepon tidak boleh kosong.',
             'phone.max' => 'Nomor telepon maksimal 15 karakter.',
             'foto.image' => 'File harus berupa gambar.',
-            'foto.mimes' => 'Gambar harus berformat jpeg, png, jpg, gif, atau svg.',
+            'foto.mimes' => 'Gambar harus berformat jpeg, png, jpg, atau gif.',
+            'foto.extensions' => 'Gambar harus berformat jpeg, png, jpg, atau gif.',
             'foto.max' => 'Ukuran gambar maksimal 2MB.',
         ]);
 
@@ -114,8 +128,8 @@ class ProfileController extends Controller
         // Upload dan hapus foto lama jika ada
         if ($request->hasFile('foto')) {
             // Hapus foto lama jika ada
-            if (! empty($user->foto) && Storage::disk('public')->exists('foto_profiles/'.$user->foto)) {
-                Storage::disk('public')->delete('foto_profiles/'.$user->foto);
+            if ($user->foto) {
+                Storage::disk('public')->delete($user->fotoPath());
             }
 
             // Upload foto baru ke storage

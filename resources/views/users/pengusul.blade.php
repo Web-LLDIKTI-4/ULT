@@ -5,13 +5,15 @@
 
     <div class="card p-3">
         <div class="d-flex flex-column flex-md-row justify-content-end mb-5 gap-3">
-            <x-button
-                type="button"
-                class="btn-primary"
-                onclick="window.location.href='{{ route('users.create') }}'">
-                <i class="ti ti-plus me-1"></i>
-                Tambah Data
-            </x-button>
+            @canAccess('manage-users', 'create')
+                <x-button
+                    type="button"
+                    class="btn-primary"
+                    onclick="window.location.href='{{ route('users.create') }}'">
+                    <i class="ti ti-plus me-1"></i>
+                    Tambah Data
+                </x-button>
+            @endcanAccess
         </div>
 
         {{-- Datatable --}}
@@ -49,20 +51,26 @@
                         </td>
                         <td>
                             <div class="d-flex justify-content-start justify-content-md-center gap-3">
-                                <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('users.show', $item->id) }}'">
-                                    <i class="ti ti-eye"></i>
-                                </x-button>
-                                <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('users.edit', $item->id) }}'">
-                                    <i class="ti ti-pencil"></i>
-                                </x-button>
-                                <x-button
-                                    type="button"
-                                    class="btn-danger"
-                                    data-bs-toggle="modal"
-                                    data-bs-target="#modalDataDelete{{ $item->id }}"
-                                >
-                                    <i class="ti ti-trash"></i>
-                                </x-button>
+                                @canAccess('manage-users', 'show')
+                                    <x-button type="button" class="btn-primary" onclick="window.location.href='{{ route('users.show', $item->id) }}'">
+                                        <i class="ti ti-eye"></i>
+                                    </x-button>
+                                @endcanAccess
+                                @canAccess('manage-users', 'update')
+                                    <x-button type="button" class="btn-info" onclick="window.location.href='{{ route('users.edit', $item->id) }}'">
+                                        <i class="ti ti-pencil"></i>
+                                    </x-button>
+                                @endcanAccess
+                                @canAccess('manage-users', 'delete')
+                                    <x-button
+                                        type="button"
+                                        class="btn-danger"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#modalDataDelete{{ $item->id }}"
+                                    >
+                                        <i class="ti ti-trash"></i>
+                                    </x-button>
+                                @endcanAccess
                             </div>
                         </td>
                         <td></td> {{-- Empty cell for responsive control --}}

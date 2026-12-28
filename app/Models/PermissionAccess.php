@@ -17,6 +17,7 @@ class PermissionAccess extends Model
         'can_update',
         'can_update_status_penerimaan_berkas',
         'can_sign_pegawai',
+        'can_view_dashboard',
     ];
 
     protected $casts = [
@@ -26,6 +27,7 @@ class PermissionAccess extends Model
         'can_update' => 'boolean',
         'can_update_status_penerimaan_berkas' => 'boolean',
         'can_sign_pegawai' => 'boolean',
+        'can_view_dashboard' => 'boolean',
     ];
 
     public function permission()

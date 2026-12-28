@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
 class UsersController extends Controller
 {
@@ -21,20 +23,15 @@ class UsersController extends Controller
     {
         $users = \App\Models\User::with('roles')
             ->orderBy('name');
+        $pemilikData = \App\Models\User::idPemilikData();
 
         return datatables()->eloquent($users)
             ->addIndexColumn()
             ->addColumn('role', function ($row) {
                 return $row->roles->jenis_role ?? '-';
             })
-            ->addColumn('action', function ($row) {
-                return view('components.button-control-data', [
-                    'item' => $row,
-                    'prefixRoute' => 'users',
-                    'modalDeleteTarget' => '#modalDataDelete',
-                    'accessName' => 'manage-users',
-                    'useDataAttribute' => true,
-                ])->render();
+            ->addColumn('action', function ($row) use ($pemilikData) {
+                return view('users.action', ['item' => $row, 'punyaData' => $pemilikData->contains($row->id)])->render();
             })
             ->rawColumns(['action'])
             ->make(true);
@@ -73,7 +70,7 @@ class UsersController extends Controller
             'username' => 'required|min:3|unique:users,username|regex:/^\S+$/',
             'email' => 'required|email|unique:users,email',
             'phone' => 'required|max:15|unique:users,phone',
-            'role' => 'required|exists:role,id',
+            'role' => $this->roleRules($request),
             'password' => 'required|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
             'password_confirmation' => 'required',
         ], [
@@ -91,6 +88,7 @@ class UsersController extends Controller
             'phone.unique' => 'Nomor telepon sudah terdaftar.',
             'role.required' => 'Role harus dipilih.',
             'role.exists' => 'Role tidak valid.',
+            'role.not_in' => 'Hanya Superadmin yang boleh memberikan role Superadmin.',
             'password.required' => 'Password tidak boleh kosong.',
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
@@ -159,12 +157,15 @@ class UsersController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        $user = \App\Models\User::findOrFail($id);
+        Gate::authorize('update', $user);
+
         $request->validate([
             'name' => 'required|max:100',
             'username' => 'required|min:3|unique:users,username,'.$id.'|regex:/^\S+$/',
             'email' => 'required|email|unique:users,email,'.$id,
             'phone' => 'required|max:15|unique:users,phone,'.$id,
-            'role' => 'required|exists:role,id',
+            'role' => $this->roleRules($request),
             'password' => 'required_if:change_password,YA|min:8|confirmed|regex:/^(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/',
             'password_confirmation' => 'required_if:change_password,YA',
         ], [
@@ -182,14 +183,13 @@ class UsersController extends Controller
             'phone.unique' => 'Nomor telepon sudah terdaftar.',
             'role.required' => 'Role harus dipilih.',
             'role.exists' => 'Role tidak valid.',
+            'role.not_in' => 'Hanya Superadmin yang boleh memberikan role Superadmin.',
             'password.required_if' => 'Password tidak boleh kosong.',
             'password.min' => 'Password minimal 8 karakter.',
             'password.confirmed' => 'Konfirmasi password tidak cocok.',
             'password.regex' => 'Password harus mengandung setidaknya satu huruf besar, satu angka, dan satu karakter khusus.',
             'password_confirmation.required_if' => 'Konfirmasi password tidak boleh kosong.',
         ]);
-
-        $user = \App\Models\User::findOrFail($id);
 
         // Data yang akan di-update
         $updateData = [
@@ -237,6 +237,8 @@ class UsersController extends Controller
     public function update_status(Request $request, string $id)
     {
         $user = \App\Models\User::findOrFail($id);
+        Gate::authorize('update', $user);
+
         $user->status_account = $request->status;
         $user->save();
 
@@ -255,16 +257,20 @@ class UsersController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Request $request, string $id)
     {
         $user = \App\Models\User::findOrFail($id);
         if ($user->roles->id === 1) {
             return redirect()->back()->with('error', 'Tidak dapat menghapus Superadmin.');
         }
 
+        if ($user->id === Auth::id()) {
+            return redirect()->back()->with('error', 'Tidak dapat menghapus akun sendiri.');
+        }
+
         // Hapus foto profile jika ada
-        if (!empty($user->foto) && Storage::disk('public')->exists('foto_profiles/' . $user->foto)) {
-            Storage::disk('public')->delete('foto_profiles/' . $user->foto);
+        if ($user->foto) {
+            Storage::disk('public')->delete($user->fotoPath());
         }
 
         $user->delete();
@@ -279,5 +285,15 @@ class UsersController extends Controller
         ]);
 
         return back()->with('success', 'User berhasil dihapus.');
+    }
+
+    /** Role Superadmin hanya boleh diberikan oleh Superadmin */
+    private function roleRules(Request $request): array
+    {
+        return [
+            'required',
+            'exists:role,id',
+            Rule::when(! $request->user()->isSuperadmin(), [Rule::notIn([\App\Models\User::ROLE_SUPERADMIN])]),
+        ];
     }
 }

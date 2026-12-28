@@ -5,7 +5,6 @@ namespace App\Imports;
 use App\Models\KategoriTamu;
 use App\Models\KlasifikasiLayanan;
 use App\Models\Pengaduan;
-use App\Models\PengaduanFilePenyelesaian;
 use App\Models\PlatformPengaduan;
 use App\Models\StatusPengaduan;
 use App\Models\StatusTindakLanjut;
@@ -33,8 +32,6 @@ class PengaduanImport extends BaseImport
     {
         return [
             storage_path('app/import_bukti'),
-            storage_path('app/public/dokumen-penyelesaian-pengaduan'),
-            public_path('storage/dokumen-penyelesaian-pengaduan'),
         ];
     }
 
@@ -174,38 +171,6 @@ class PengaduanImport extends BaseImport
         }
 
         // Handle file penyelesaian
-        if ($filePenyelesaianRaw !== '') {
-            $fileList = $this->parseFileList($filePenyelesaianRaw);
-
-            if (! empty($fileList)) {
-                $processed = $this->processFileList(
-                    $fileList,
-                    'dokumen-penyelesaian-layanan-informasi',
-                    'dokumen_penyelesaian_layanan_informasi'
-                );
-
-                // Report not found files as warnings (don't stop import)
-                foreach ($processed['notFound'] as $notFoundFile) {
-                    $this->addError("File penyelesaian '{$notFoundFile}' tidak ditemukan");
-                }
-
-                // Create file records
-                foreach ($processed['found'] as $fileInfo) {
-                    $exists = PengaduanFilePenyelesaian::where('pengaduanid', $pengaduan->id)
-                        ->where('nama_file', basename($fileInfo['path']))
-                        ->exists();
-
-                    if (! $exists) {
-                        PengaduanFilePenyelesaian::create([
-                            'pengaduanid' => $pengaduan->id,
-                            'nama_file' => basename($fileInfo['path']),
-                            'path_file' => $fileInfo['path'],
-                            'ukuran_file' => $fileInfo['size'],
-                            'tipe_file' => pathinfo($fileInfo['path'], PATHINFO_EXTENSION),
-                        ]);
-                    }
-                }
-            }
-        }
+        $this->lampirkanFile($pengaduan->file_penyelesaian(), $filePenyelesaianRaw);
     }
 }

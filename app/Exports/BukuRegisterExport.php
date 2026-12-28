@@ -2,7 +2,6 @@
 
 namespace App\Exports;
 
-use Illuminate\Contracts\Auth\Authenticatable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
@@ -16,13 +15,10 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class BukuRegisterExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping, WithStyles
 {
-    protected Authenticatable $user;
-
     protected array $filters;
 
-    public function __construct(Authenticatable $user, array $filters = [])
+    public function __construct(array $filters = [])
     {
-        $this->user = $user;
         $this->filters = collect($filters)
             ->map(fn ($v) => is_string($v) ? trim($v) : $v)
             ->reject(fn ($v) => $v === null || $v === '')

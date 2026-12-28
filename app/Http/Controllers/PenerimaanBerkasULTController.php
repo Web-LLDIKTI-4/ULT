@@ -71,11 +71,7 @@ class PenerimaanBerkasULTController extends Controller
                 return $row->asal ?? '-';
             })
             ->editColumn('klasifikasi_layanan', function ($row) {
-                if ($row->klasifikasi_layanan && $row->klasifikasi_layanan->count() > 0) {
-                    return $row->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
-                }
-
-                return '-';
+                return $row->klasifikasi_label ?: '-';
             })
             ->editColumn('tanggal', function ($row) {
                 return \Carbon\Carbon::parse($row->tanggal)->translatedFormat('d F Y');
@@ -131,9 +127,7 @@ class PenerimaanBerkasULTController extends Controller
                 $query->where('asal', 'like', "%{$keyword}%");
             })
             ->filterColumn('klasifikasi_layanan', function ($query, $keyword) {
-                $query->whereHas('klasifikasi_layanan', function ($q) use ($keyword) {
-                    $q->where('nama_klasifikasi', 'like', "%{$keyword}%");
-                });
+                $query->cariKlasifikasi($keyword);
             })
             ->filterColumn('nama_berkas', function ($query, $keyword) {
                 $query->whereHas('tanda_terima', function ($q) use ($keyword) {
@@ -232,6 +226,7 @@ class PenerimaanBerkasULTController extends Controller
         return LayananULT::with([
             'jenis_layanan',
             'klasifikasi_layanan',
+            'standar_pelayanan',
             'tim_kerja',
             'kategori_tamu',
             'file_penyelesaian',
@@ -251,6 +246,7 @@ class PenerimaanBerkasULTController extends Controller
         $penerimaanBerkasULT = LayananULT::with([
             'jenis_layanan',
             'klasifikasi_layanan',
+            'standar_pelayanan',
             'tim_kerja',
             'kategori_tamu',
             'file_penyelesaian',

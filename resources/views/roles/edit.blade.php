@@ -46,7 +46,7 @@
         <div class="card mb-3">
             <div class="card-body">
                 <div class="table-responsive" style="max-height: 500px; overflow-y: auto;">
-                    <table class="table table-sm table-hover align-middle mb-0">
+                    <table class="table table-sm table-hover align-middle mb-0 tabel-hak-akses">
                         <thead class="table-light" style="position: sticky; top: 0; z-index: 10;">
                             <tr>
                                 <th style="min-width: 200px;">Hak Akses</th>
@@ -73,6 +73,10 @@
                                 <th class="text-center" style="width: 120px;">
                                     <span class="d-none d-md-inline">Tanda Tangan</span>
                                     <span class="d-md-none">✍</span>
+                                </th>
+                                <th class="text-center" style="width: 120px;">
+                                    <span class="d-none d-md-inline">Tampilan Dashboard</span>
+                                    <span class="d-md-none" title="Tampilan Dashboard">📊</span>
                                 </th>
                             </tr>
                         </thead>
@@ -139,6 +143,18 @@
                                         <span class="text-muted">-</span>
                                     @endif
                                 </td>
+                                <td class="text-center">
+                                    @if ($permission->punyaDashboard())
+                                        <input type="checkbox" 
+                                            class="form-check-input"
+                                            name="permission_accesses[{{ $permission->id }}][can_view_dashboard]" 
+                                            value="1"
+                                            aria-label="Tampilkan grafik {{ $permission->permission_name }} di dashboard"
+                                            @checked(old('permission_accesses.'.$permission->id.'.can_view_dashboard', $access?->can_view_dashboard ?? false))>
+                                    @else
+                                        <span class="text-muted">-</span>
+                                    @endif
+                                </td>
                             </tr>
                             @endforeach
                         </tbody>
@@ -156,6 +172,11 @@
             </div>
         </div>
     </form>
+
+    <style>
+        /* Semua kolom hak akses muat tanpa digeser di layar laptop */
+        .table-responsive .table.tabel-hak-akses > :not(caption) > tr > * { padding-inline: .5rem !important; letter-spacing: normal; }
+    </style>
 
     <script>
         document.addEventListener('DOMContentLoaded', function() {

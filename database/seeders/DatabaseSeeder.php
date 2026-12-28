@@ -22,6 +22,7 @@ class DatabaseSeeder extends Seeder
             SettingSeeder::class,
             PermissionsSeeder::class,
             RoleSeeder::class,
+            FaqAccessSeeder::class,
             UserSeeder::class,
             StatusTindaklanjutSeeder::class,
             StatusPengaduanSeeder::class,

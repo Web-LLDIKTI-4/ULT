@@ -105,6 +105,9 @@
                                 <th class="text-center" style="width: 13.75%">
                                     <i class="ti ti-trash me-1"></i>Mengubah Status Berkas ULT
                                 </th>
+                                <th class="text-center" style="width: 13.75%">
+                                    <i class="ti ti-chart-bar me-1"></i>Tampilan Dashboard
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -165,6 +168,19 @@
                                     </td>
                                     <td class="text-center">
                                         @if($access && ($access->can_update_status_penerimaan_berkas ?? false))
+                                            <span class="badge bg-success">
+                                                <i class="ti ti-check"></i> Yes
+                                            </span>
+                                        @else
+                                            <span class="badge bg-secondary">
+                                                <i class="ti ti-x"></i> No
+                                            </span>
+                                        @endif
+                                    </td>
+                                    <td class="text-center">
+                                        @if (! $permission->punyaDashboard())
+                                            <span class="text-muted">-</span>
+                                        @elseif ($access?->can_view_dashboard)
                                             <span class="badge bg-success">
                                                 <i class="ti ti-check"></i> Yes
                                             </span>

@@ -28,7 +28,7 @@
                                     <i class="ti ti-file-text text-primary fs-4"></i>
                                     <div>
                                         <small class="text-muted d-block">File Sebelumnya:</small>
-                                        <a href="{{ asset('storage/dokumen-panduan/' . $panduan->nama_file) }}" 
+                                        <a href="{{ route('panduan.file', $panduan->id) }}" 
                                            target="_blank" 
                                            class="text-decoration-none fw-semibold">
                                             {{ $panduan->nama_file }}

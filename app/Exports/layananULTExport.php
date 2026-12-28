@@ -5,7 +5,6 @@ namespace App\Exports;
 use App\Models\LayananULT;
 use App\Models\StatusPengaduan;
 use App\Models\StatusTindakLanjut;
-use Illuminate\Contracts\Auth\Authenticatable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
@@ -18,8 +17,6 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping
 {
-    protected Authenticatable $user;
-
     protected array $filters;
 
     protected int $rowNumber = 0;
@@ -28,9 +25,8 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
 
     protected array $statusTindakMap = [];
 
-    public function __construct(Authenticatable $user, array $filters = [])
+    public function __construct(array $filters = [])
     {
-        $this->user = $user;
         $this->filters = collect($filters)
             ->map(fn ($v) => is_string($v) ? trim($v) : $v)
             ->reject(fn ($v) => $v === null || $v === '')
@@ -68,18 +64,14 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             'Kekurangan Berkas',
             'Status Penerimaan Berkas',
             'Tanggal Berkas Diterima',
+            'Kode PT',
         ];
     }
 
     public function collection()
     {
-        $query = LayananULT::with(['klasifikasi_layanan', 'tim_kerja', 'tanda_terima', 'user', 'jenis_layanan', 'kategori_tamu', 'file_penyelesaian_list'])
+        $query = LayananULT::with(['klasifikasi_layanan', 'standar_pelayanan', 'tim_kerja', 'tanda_terima', 'user', 'jenis_layanan', 'kategori_tamu', 'file_penyelesaian_list'])
             ->orderByDesc('created_at');
-
-        $roleId = $this->user->roles->id ?? null;
-        if (! in_array($roleId, [1, 5, 7])) {
-            $query->where('userid', $this->user->id);
-        }
 
         // Filter berdasarkan IDs jika ada (data yang visible di tabel setelah filter)
         if (! empty($this->filters['ids'])) {
@@ -118,9 +110,7 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
                         ->orWhereHas('jenis_layanan', function ($qq) use ($search) {
                             $qq->where('nama_layanan', 'like', "%{$search}%");
                         })
-                        ->orWhereHas('klasifikasi_layanan', function ($qq) use ($search) {
-                            $qq->where('nama_klasifikasi', 'like', "%{$search}%");
-                        })
+                        ->orWhere(fn ($qq) => $qq->cariKlasifikasi($search))
                         ->orWhereHas('tanda_terima', function ($qq) use ($search) {
                             $qq->where('nama_berkas', 'like', "%{$search}%");
                         });
@@ -157,7 +147,7 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
         $tglDiterima = $row->tanggal_diterima ? \Carbon\Carbon::parse($row->tanggal_diterima)->format('d-m-Y') : null;
 
         // Handle many-to-many relationships
-        $klasifikasiNames = $row->klasifikasi_layanan->pluck('nama_klasifikasi')->implode(', ');
+        $klasifikasiNames = $row->klasifikasi_label;
         $timKerjaNames = $row->tim_kerja->pluck('nama_tim')->implode(', ');
 
         // File penyelesaian dari relasi yang benar
@@ -211,6 +201,8 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             optional($row)->status_penerimaan_berkas,
             // 25 Tanggal Berkas Diterima - dari layanan_ult langsung
             $tglDiterima,
+            // 26 Kode PT (asal tamu internal)
+            $row->kode_pt,
         ];
     }
 
@@ -222,7 +214,7 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
         return [
             AfterSheet::class => function (AfterSheet $event) {
                 $sheet = $event->sheet->getDelegate();
-                $lastColumn = 'X'; // 24 kolom A-X
+                $lastColumn = 'Y'; // 25 kolom A-Y
                 $highestRow = $sheet->getHighestRow();
                 $headerRange = 'A1:'.$lastColumn.'1';
                 $dataRange = "A1:{$lastColumn}{$highestRow}";

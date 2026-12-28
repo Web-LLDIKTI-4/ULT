@@ -86,6 +86,11 @@
         }
     }
     
+    // Bar horizontal: beri ruang per baris agar label tidak bertumpuk
+    if ($type === 'bar' && $horizontal) {
+        $height = max($height, count($chartCategories) * 32 + 60);
+    }
+
     // Generate unique ID
     $chartId = $id;
 @endphp

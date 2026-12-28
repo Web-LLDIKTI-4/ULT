@@ -4,13 +4,15 @@
     <x-alert />
 
     <div class="card p-3 rounded">
-        <form action="{{ route('perguruan-tinggi.sync') }}" method="POST" class="mb-3">
-            @csrf
-            @method('POST')
-            <x-button type="submit" class="btn-primary" component_type="loading">
-                <i class="ti ti-refresh me-1"></i> Sinkronisasi Data
-            </x-button>
-        </form>
+        @canAccess('manage-perguruan-tinggi', 'update')
+            <form action="{{ route('perguruan-tinggi.sync') }}" method="POST" class="mb-3">
+                @csrf
+                @method('POST')
+                <x-button type="submit" class="btn-primary" component_type="loading">
+                    <i class="ti ti-refresh me-1"></i> Sinkronisasi Data
+                </x-button>
+            </form>
+        @endcanAccess
 
         {{-- Datatables Server-Side dengan Yajra --}}
         @php

@@ -2,7 +2,6 @@
 
 namespace App\Exports;
 
-use Illuminate\Contracts\Auth\Authenticatable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
@@ -16,13 +15,10 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 class JadwalKegiatanPimpinanExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping, WithStyles
 {
-    protected Authenticatable $user;
-
     protected array $filters;
 
-    public function __construct(Authenticatable $user, array $filters = [])
+    public function __construct(array $filters = [])
     {
-        $this->user = $user;
         $this->filters = collect($filters)
             ->map(fn ($v) => is_string($v) ? trim($v) : $v)
             ->reject(fn ($v) => $v === null || $v === '')
@@ -32,11 +28,6 @@ class JadwalKegiatanPimpinanExport implements FromCollection, ShouldAutoSize, Wi
     public function collection()
     {
         $query = \App\Models\JadwalKegiatanPimpinan::query();
-
-        // Filter by user if not admin
-        if ($this->user->id != 1) {
-            $query->where('userid', $this->user->id);
-        }
 
         // Filter berdasarkan IDs jika ada (data yang visible di tabel setelah filter)
         if (! empty($this->filters['ids'])) {

@@ -415,7 +415,7 @@
                             Preview Cap Stempel
                         </label>
                         <div class="stempel-image-wrapper">
-                            <img src="{{ safe_image_url($setting->cap_stempel, 'images', '/images/default/cap.png') }}"
+                            <img src="{{ $setting->capStempelDataUri() ?? asset('images/default/cap.png') }}"
                                 alt="Cap Stempel" class="stempel-image">
                         </div>
                     </div>

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\MenampilkanBerkas;
 use App\Models\LogPengaduan;
 use App\Models\Pengaduan;
 use Illuminate\Http\Request;
@@ -13,12 +14,13 @@ use Illuminate\Support\Facades\Auth;
 
 class PengaduanController extends Controller
 {
+    use MenampilkanBerkas;
+
     /**
      * Display a listing of the resource (juga handle export jika ?export=1)
      */
     public function index(\Illuminate\Http\Request $request)
     {
-        $userid = auth()->user()->id;
         $currentYear = now()->year;
 
         $oldestYear = (int) (Pengaduan::query()
@@ -44,32 +46,9 @@ class PengaduanController extends Controller
         $platform_pengaduan = \App\Models\PlatformPengaduan::orderBy('nama_platform')->get();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
 
-        if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
-            $query = \App\Models\Pengaduan::with([
-                'user',
-                'kategori_tamu',
-                'klasifikasi_layanan',
-                'status_tindak_lanjut',
-                'status_pengaduan',
-                'tim_kerja',
-            ]);
-        } else {
-            $query = \App\Models\Pengaduan::with([
-                'user',
-                'kategori_tamu',
-                'klasifikasi_layanan',
-                'status_tindak_lanjut',
-                'status_pengaduan',
-                'tim_kerja',
-            ])->where('userid', $userid);
-        }
-
-        // Untuk DataTable client-side, ambil semua data tanpa pagination
-        $pengaduan = $query->orderByDesc('tanggal_pengaduan')->get();
-
         $setting = \App\Models\Settings::first();
 
-        return view('pengaduan.index', compact('platform_pengaduan', 'status_pengaduan', 'klasifikasi_layanan', 'pengaduan', 'setting', 'tahun_options', 'currentYear'));
+        return view('pengaduan.index', compact('platform_pengaduan', 'status_pengaduan', 'klasifikasi_layanan', 'setting', 'tahun_options', 'currentYear'));
     }
 
     /**
@@ -89,13 +68,6 @@ class PengaduanController extends Controller
         ])
         ->whereYear('tanggal_pengaduan', (int) $selectedYear)
         ->select('pengaduan.*');
-
-        // Filter berdasarkan role
-        if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
-            // Superadmin, Kabag, Admin - lihat semua
-        } else {
-            $query->where('userid', auth()->user()->id);
-        }
 
         // Filter berdasarkan platform (dari dropdown)
         if ($request->filled('platformid')) {
@@ -400,17 +372,7 @@ class PengaduanController extends Controller
                     continue;
                 }
 
-                $originalName = $file->getClientOriginalName();
-                // Simpan dengan nama asli file
-                $storedPath = $file->storeAs('dokumen-penyelesaian-pengaduan', $originalName, 'public');
-
-                \App\Models\PengaduanFilePenyelesaian::create([
-                    'pengaduanid' => $pengaduan->id,
-                    'nama_file' => $originalName,
-                    'path_file' => $storedPath,
-                    'ukuran_file' => $file->getSize(),
-                    'tipe_file' => $file->getClientMimeType(),
-                ]);
+                $pengaduan->file_penyelesaian()->create(\App\Models\PengaduanFilePenyelesaian::simpanFile($file, $file->getClientOriginalName()));
             }
         }
 
@@ -607,13 +569,7 @@ class PengaduanController extends Controller
         // Handle file penyelesaian deletion
         $deletePenyelesaianIds = array_filter((array) $request->input('delete_file_penyelesaian_ids', []), fn ($v) => is_numeric($v));
         if ($deletePenyelesaianIds) {
-            $filesToDelete = \App\Models\PengaduanFilePenyelesaian::where('pengaduanid', $pengaduan->id)
-                ->whereIn('id', $deletePenyelesaianIds)
-                ->get();
-            foreach ($filesToDelete as $f) {
-                Storage::delete($f->path_file);
-                $f->delete();
-            }
+            $pengaduan->file_penyelesaian()->whereIn('id', $deletePenyelesaianIds)->get()->each->delete();
         }
 
         // Upload file penyelesaian baru jika ada
@@ -623,17 +579,7 @@ class PengaduanController extends Controller
                     continue;
                 }
 
-                $originalName = $file->getClientOriginalName();
-                // Simpan dengan nama asli file
-                $storedPath = $file->storeAs('dokumen-penyelesaian-pengaduan', $originalName, 'public');
-
-                \App\Models\PengaduanFilePenyelesaian::create([
-                    'pengaduanid' => $pengaduan->id,
-                    'nama_file' => $originalName,
-                    'path_file' => $storedPath,
-                    'ukuran_file' => $file->getSize(),
-                    'tipe_file' => $file->getClientMimeType(),
-                ]);
+                $pengaduan->file_penyelesaian()->create(\App\Models\PengaduanFilePenyelesaian::simpanFile($file, $file->getClientOriginalName()));
             }
         }
         
@@ -699,12 +645,7 @@ class PengaduanController extends Controller
         ])->findOrFail($id);
 
         // Hapus file penyelesaian
-        foreach ($pengaduan->file_penyelesaian as $file) {
-            if (Storage::disk('public')->exists($file->path_file)) {
-                Storage::disk('public')->delete($file->path_file);
-            }
-            $file->delete();
-        }
+        $pengaduan->file_penyelesaian->each->delete();
 
         // Hapus log terkait
         \App\Models\HistoryHapusLayanan::create([
@@ -739,6 +680,13 @@ class PengaduanController extends Controller
         ]);
 
         return back()->with('success', 'Layanan Informasi dan file terkait berhasil dihapus.');
+    }
+
+    public function filePenyelesaian(string $id)
+    {
+        $file = \App\Models\PengaduanFilePenyelesaian::findOrFail($id);
+
+        return $this->tampilkanBerkas($file->path_file, $file->nama_file);
     }
 
     public function import(Request $request)
@@ -778,12 +726,10 @@ class PengaduanController extends Controller
 
                 $zip = new \ZipArchive;
                 if ($zip->open($zipPath) !== true) {
-                    $this->recursiveDelete($basePath);
                     throw new \Exception('Gagal membuka file ZIP. Pastikan file ZIP tidak corrupt.');
                 }
                 if (! $zip->extractTo($basePath)) {
                     $zip->close();
-                    $this->recursiveDelete($basePath);
                     throw new \Exception('Gagal mengekstrak file ZIP.');
                 }
                 $zip->close();
@@ -803,7 +749,6 @@ class PengaduanController extends Controller
                     }
                 }
                 if (! $excelFileRel) {
-                    $this->recursiveDelete($basePath);
                     throw new \Exception('Tidak ditemukan file Excel di dalam ZIP.');
                 }
 
@@ -828,9 +773,6 @@ class PengaduanController extends Controller
                 $import = new \App\Imports\PengaduanImport(auth()->id(), $extraDirs);
                 \App\Services\XlsxNormalizer::normalize(storage_path('app/'.$excelFileRel));
                 Excel::import($import, $excelFileRel, 'local');
-
-                // Cleanup ekstraksi setelah selesai
-                $this->recursiveDelete($basePath);
             } else {
                 // Import biasa hanya data
                 $import = new \App\Imports\PengaduanImport(auth()->id());
@@ -838,85 +780,11 @@ class PengaduanController extends Controller
                 Excel::import($import, $uploaded);
             }
 
-            // Ambil ulang data terbaru (mirip index) untuk sinkron tanpa reload
-            $userid = auth()->id();
-            $limit = (int) $request->get('limit', 5);
-            $search = $request->get('query');
-            $query = \App\Models\Pengaduan::with([
-                'user',
-                'kategori_tamu',
-                'klasifikasi_layanan',
-                'status_tindak_lanjut',
-                'status_pengaduan',
-                'tim_kerja',
-            ]);
-
-            if (auth()->user()->roles->id !== 1 && auth()->user()->roles->id !== 5) {
-                $query->where('userid', $userid);
-            }
-
-            if ($search) {
-                $query->where(function ($q) use ($search) {
-                    $q->where('identitas_pelapor', 'like', "%{$search}%")
-                        ->orWhere('deskripsi', 'like', "%{$search}%");
-                });
-            }
-            if ($request->filled('platformid')) {
-                $query->where('platformid', $request->platformid);
-            }
-            if ($request->filled('statuspengaduanid')) {
-                $query->where('statuspengaduanid', $request->statuspengaduanid);
-            }
-
-            $pengaduan = $query->orderByDesc('created_at')->paginate($limit);
-
             if ($request->ajax() || $request->wantsJson()) {
-                // Tambah variabel yang dibutuhkan oleh view index
-                $platform_pengaduan = \App\Models\PlatformPengaduan::all();
-                $status_pengaduan = \App\Models\StatusPengaduan::all();
-                $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::all();
-                $setting = \App\Models\Settings::first();
-
-                $currentYear = now()->year;
-                $oldestYear = (int) (\App\Models\Pengaduan::query()
-                    ->whereNotNull('tanggal_pengaduan')
-                    ->selectRaw('MIN(YEAR(tanggal_pengaduan)) as oldest_year')
-                    ->value('oldest_year') ?? $currentYear);
-
-                if ($oldestYear < 1 || $oldestYear > $currentYear) {
-                    $oldestYear = $currentYear;
-                }
-
-                $tahun_options = collect(range($currentYear, $oldestYear))->mapWithKeys(function ($year) {
-                    if ($year == now()->year) {
-                        return [$year => ['display' => $year, 'value' => $year]];
-                    }
-                    return [$year => ['display' => $year, 'value' => $year]];
-                })->toArray();
-
-                // Pastikan urutan dropdown: tahun terbaru paling atas
-                krsort($tahun_options, SORT_NUMERIC);
-
-                $html = view('pengaduan.index', compact(
-                    'pengaduan',
-                    'platform_pengaduan',
-                    'status_pengaduan',
-                    'klasifikasi_layanan',
-                    'setting',
-                    'tahun_options',
-                    'currentYear'
-                ))->render();
-
                 return response()->json([
                     'success' => true,
                     'message' => "File berhasil diimpor. Total: {$import->getImportedCount()} baris.",
                     'imported_count' => $import->getImportedCount(),
-                    'html' => $html,
-                    'pagination' => [
-                        'current_page' => $pengaduan->currentPage(),
-                        'last_page' => $pengaduan->lastPage(),
-                        'total' => $pengaduan->total(),
-                    ],
                 ]);
             }
 
@@ -944,6 +812,11 @@ class PengaduanController extends Controller
             }
 
             return back()->with('errors', $errors)->with('error', 'Import gagal. Lihat detail error di bawah.');
+        } finally {
+            // Hasil ekstraksi ZIP selalu dibersihkan, termasuk saat gagal
+            if (isset($basePath)) {
+                $this->recursiveDelete($basePath);
+            }
         }
     }
 
@@ -983,7 +856,7 @@ class PengaduanController extends Controller
             ]);
 
             return \Maatwebsite\Excel\Facades\Excel::download(
-                new \App\Exports\PengaduanExport(auth()->user(), $filters),
+                new \App\Exports\PengaduanExport($filters),
                 $filename
             );
 

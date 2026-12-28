@@ -9,23 +9,17 @@
                     <x-notification />
                 </li>
             @endif
+            <x-faq-topbar />
             <li class="nav-item topbar-user dropdown hidden-caret">
                 @php
                     // Get fresh user data untuk memastikan tidak cache
                     $currentUser = \App\Models\User::with('roles')->find(auth()->id());
-                    
-                    // Prioritas: fresh user foto > auth user foto > default
-                    $userFoto = null;
-                    if ($currentUser && $currentUser->foto) {
-                        $userFoto = $currentUser->foto;
-                    } elseif (auth()->user() && auth()->user()->foto) {
-                        $userFoto = auth()->user()->foto;
-                    }
+                    $fotoUrl = $currentUser?->fotoUrl() ?? asset('images/default/avatar.png');
                 @endphp
                 {{-- User Profile --}}
                 <a class="profile-pic" data-bs-toggle="dropdown" href="#" aria-expanded="false">
                     <div class="avatar-sm">
-                        <img src="{{ safe_image_url($userFoto, 'foto_profiles', 'images/default/avatar.png') }}" alt="image profile" class="avatar-img rounded-circle">
+                        <img src="{{ $fotoUrl }}" alt="image profile" class="avatar-img rounded-circle">
                     </div>
                     <span class="profile-username">
                         <span class="fw-bold">
@@ -39,7 +33,7 @@
                         <li>
                             <div class="user-box">
                                 <div class="avatar-lg">
-                                    <img src="{{ safe_image_url($userFoto, 'foto_profiles', 'images/default/avatar.png') }}" alt="image profile" class="avatar-img rounded-circle">
+                                    <img src="{{ $fotoUrl }}" alt="image profile" class="avatar-img rounded-circle">
                                 </div>
                                 <div class="u-text">
                                     <h4>{{ $currentUser->name ?? auth()->user()->name }}</h4>

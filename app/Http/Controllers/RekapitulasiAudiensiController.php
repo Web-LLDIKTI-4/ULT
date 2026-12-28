@@ -13,11 +13,7 @@ class RekapitulasiAudiensiController extends Controller
 
     public function getData()
     {
-        if (in_array(auth()->user()->roleid, [1])) {
-            $query = \App\Models\RekapitulasiAudiensi::with('user')->orderBy('created_at', 'desc');
-        } else {
-            $query = auth()->user()->rekap_audiensi()->with('user')->orderBy('created_at', 'desc');
-        }
+        $query = \App\Models\RekapitulasiAudiensi::with('user')->orderBy('created_at', 'desc');
 
         return datatables()->eloquent($query)
             ->addIndexColumn()
@@ -42,9 +38,6 @@ class RekapitulasiAudiensiController extends Controller
     public function showRekapAudiensi($id)
     {
         $rekap = \App\Models\RekapitulasiAudiensi::with('user')->findOrFail($id);
-        if (auth()->user()->roleid !== 1 && $rekap->userid !== auth()->id()) {
-            return redirect()->route('rekapitulasi-audiensi.index')->with('error', 'Anda tidak memiliki izin untuk melihat data ini.');
-        }
 
         return view('rekapitulasi-audiensi.show', compact('rekap'));
     }
@@ -97,9 +90,6 @@ class RekapitulasiAudiensiController extends Controller
     public function editRekapAudiensi($id)
     {
         $rekap = \App\Models\RekapitulasiAudiensi::findOrFail($id);
-        if (auth()->user()->roleid !== 1 && $rekap->userid !== auth()->id()) {
-            return redirect()->route('rekapitulasi-audiensi.index')->with('error', 'Anda tidak memiliki izin untuk mengedit data ini.');
-        }
 
         return view('rekapitulasi-audiensi.edit', compact('rekap'));
     }
@@ -107,9 +97,6 @@ class RekapitulasiAudiensiController extends Controller
     public function updateRekapAudiensi(Request $request, $id)
     {
         $rekap = \App\Models\RekapitulasiAudiensi::findOrFail($id);
-        if (auth()->user()->roleid !== 1 && $rekap->userid !== auth()->id()) {
-            return redirect()->route('rekapitulasi-audiensi.index')->with('error', 'Anda tidak memiliki izin untuk mengedit data ini.');
-        }
 
         $request->validate([
             'nama_tamu' => 'required|string|max:255',
@@ -150,9 +137,6 @@ class RekapitulasiAudiensiController extends Controller
     public function destroyRekapAudiensi($id)
     {
         $rekap = \App\Models\RekapitulasiAudiensi::findOrFail($id);
-        if (auth()->user()->roleid !== 1 && $rekap->userid !== auth()->id()) {
-            return redirect()->route('rekapitulasi-audiensi.index')->with('error', 'Anda tidak memiliki izin untuk menghapus data ini.');
-        }
 
         $rekap->delete();
 

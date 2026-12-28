@@ -83,7 +83,7 @@
                     <i class="ti ti-brand-zoom me-1"></i> Mulai Pertemuan
                 </x-button>
             @endif
-            @if ($pengajuan->status === 'pending')
+            @if ($pengajuan->status === 'pending' && auth()->user()->getPermissionAccess('manage-pengajuan')->can_update)
                 <x-button 
                     type="button" 
                     class="btn-primary" onclick="window.location.href='{{ route('pengajuan.edit', $pengajuan->id) }}'"

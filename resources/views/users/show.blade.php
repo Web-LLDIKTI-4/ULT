@@ -11,8 +11,8 @@
                 {{-- Header with gradient --}}
                 <div class="card-header border-0 text-white text-center py-4" style="background: linear-gradient(135deg, {{ $setting->theme_color ?? '#667eea' }} 0%, {{ $setting->theme_color ?? '#764ba2' }} 100%);">
                     <div class="position-relative d-inline-block">
-                        @if ($user->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists('foto_profiles/' . $user->foto))
-                            <img src="{{ \Illuminate\Support\Facades\Storage::url('foto_profiles/' . $user->foto) }}" 
+                        @if ($user->fotoUrl())
+                            <img src="{{ $user->fotoUrl() }}" 
                                  alt="Foto {{ $user->name }}" 
                                  class="rounded-circle border border-4 border-white shadow-lg" 
                                  style="width: 130px; height: 130px; object-fit: cover;">

@@ -2,10 +2,37 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\PermissionAccess;
+use App\Models\Permissions;
+use App\Models\Role;
+use App\Models\User;
 use Illuminate\Http\Request;
 
 class RoleController extends Controller
 {
+    private const HAK = [
+        'can_create',
+        'can_show',
+        'can_update',
+        'can_delete',
+        'can_update_status_penerimaan_berkas',
+        'can_sign_pegawai',
+    ];
+
+    private const ATURAN_HAK_AKSES = [
+        'permissions' => 'required|array',
+        'permissions.*' => 'integer|exists:permissions,id',
+        'permission_accesses' => 'nullable|array',
+        'permission_accesses.*.*' => 'nullable|boolean',
+    ];
+
+    private const PESAN = [
+        'jenis_role.required' => 'Jenis role harus diisi.',
+        'jenis_role.unique' => 'Jenis role sudah ada.',
+        'permissions.required' => 'Pilih minimal satu hak akses.',
+        'permissions.*.exists' => 'Hak akses tidak valid.',
+    ];
+
     /**
      * Display a listing of the resource.
      */
@@ -16,7 +43,7 @@ class RoleController extends Controller
 
     public function getData()
     {
-        $roles = \App\Models\Role::orderBy('jenis_role');
+        $roles = Role::orderBy('jenis_role');
 
         return datatables()->eloquent($roles)
             ->addIndexColumn()
@@ -38,7 +65,7 @@ class RoleController extends Controller
      */
     public function create()
     {
-        $permissions = \App\Models\Permissions::get();
+        $permissions = Permissions::get();
 
         return view('roles.create', compact('permissions'));
     }
@@ -50,50 +77,13 @@ class RoleController extends Controller
     {
         $request->validate([
             'jenis_role' => 'required|max:100|unique:role,jenis_role',
-            'permissions' => 'required|array',
-            'permission_accesses' => 'nullable|array',
-            'permission_accesses.*.can_create' => 'nullable|boolean',
-            'permission_accesses.*.can_show' => 'nullable|boolean',
-            'permission_accesses.*.can_update' => 'nullable|boolean',
-            'permission_accesses.*.can_delete' => 'nullable|boolean',
-            'permission_accesses.*.can_update_status_penerimaan_berkas' => 'nullable|boolean',
-            'permission_accesses.*.can_sign_pegawai' => 'nullable|boolean',
-        ], [
-            'jenis_role.required' => 'Jenis role harus diisi.',
-            'jenis_role.unique' => 'Jenis role sudah ada.',
-            'permissions.required' => 'Pilih minimal satu hak akses.',
-        ]);
+            ...self::ATURAN_HAK_AKSES,
+        ], self::PESAN);
 
         \DB::beginTransaction();
         try {
-            $role = \App\Models\Role::create(['jenis_role' => $request->jenis_role]);
-            $role->permissions()->sync($request->permissions);
-
-            // Save permission accesses (now with roleid for role-specific access)
-            // Loop through all selected permissions
-            foreach ($request->permissions as $permissionId) {
-                $accesses = $request->input('permission_accesses.'.$permissionId, []);
-
-                \App\Models\PermissionAccess::updateOrCreate(
-                    [
-                        'roleid' => $role->id,
-                        'permissionsid' => $permissionId,
-                    ],
-                    [
-                        'can_create' => ! empty($accesses['can_create']),
-                        'can_show' => ! empty($accesses['can_show']),
-                        'can_update' => ! empty($accesses['can_update']),
-                        'can_delete' => ! empty($accesses['can_delete']),
-                        'can_update_status_penerimaan_berkas' => ! empty($accesses['can_update_status_penerimaan_berkas']),
-                        'can_sign_pegawai' => ! empty($accesses['can_sign_pegawai']),
-                    ]
-                );
-            }
-
-            // Delete permission accesses for permissions that are no longer selected
-            \App\Models\PermissionAccess::where('roleid', $role->id)
-                ->whereNotIn('permissionsid', $request->permissions)
-                ->delete();
+            $role = Role::create(['jenis_role' => $request->jenis_role]);
+            $this->simpanHakAkses($role, $request);
 
             \DB::commit();
 
@@ -110,10 +100,10 @@ class RoleController extends Controller
      */
     public function show(string $id)
     {
-        $role = \App\Models\Role::with('permissions')->findOrFail($id);
+        $role = Role::with('permissions')->findOrFail($id);
 
         // Get permission accesses for this role
-        $permissionAccesses = \App\Models\PermissionAccess::where('roleid', $role->id)
+        $permissionAccesses = PermissionAccess::where('roleid', $role->id)
             ->with('permission')
             ->get()
             ->keyBy('permissionsid');
@@ -126,8 +116,10 @@ class RoleController extends Controller
      */
     public function edit(string $id)
     {
-        $role = \App\Models\Role::findOrFail($id);
-        $permissions = \App\Models\Permissions::get();
+        $this->pastikanBolehUbah($id);
+
+        $role = Role::findOrFail($id);
+        $permissions = Permissions::get();
         $selectedPermissions = $role->permissions->pluck('id')->toArray();
 
         return view('roles.edit', compact('role', 'permissions', 'selectedPermissions'));
@@ -138,53 +130,18 @@ class RoleController extends Controller
      */
     public function update(Request $request, string $id)
     {
+        $this->pastikanBolehUbah($id);
+
         $request->validate([
             'jenis_role' => 'required|max:100|unique:role,jenis_role,'.$id,
-            'permissions' => 'required|array',
-            'permission_accesses' => 'nullable|array',
-            'permission_accesses.*.can_create' => 'nullable|boolean',
-            'permission_accesses.*.can_show' => 'nullable|boolean',
-            'permission_accesses.*.can_update' => 'nullable|boolean',
-            'permission_accesses.*.can_delete' => 'nullable|boolean',
-            'permission_accesses.*.can_update_status_penerimaan_berkas' => 'nullable|boolean',
-            'permission_accesses.*.can_sign_pegawai' => 'nullable|boolean',
-        ], [
-            'jenis_role.required' => 'Jenis role harus diisi.',
-            'jenis_role.unique' => 'Jenis role sudah ada.',
-            'permissions.required' => 'Pilih minimal satu hak akses.',
-        ]);
+            ...self::ATURAN_HAK_AKSES,
+        ], self::PESAN);
 
         \DB::beginTransaction();
         try {
-            $role = \App\Models\Role::findOrFail($id);
+            $role = Role::findOrFail($id);
             $role->update(['jenis_role' => $request->jenis_role]);
-            $role->permissions()->sync($request->permissions);
-
-            // Update permission accesses (now with roleid for role-specific access)
-            // Loop through all selected permissions
-            foreach ($request->permissions as $permissionId) {
-                $accesses = $request->input('permission_accesses.'.$permissionId, []);
-
-                \App\Models\PermissionAccess::updateOrCreate(
-                    [
-                        'roleid' => $role->id,
-                        'permissionsid' => $permissionId,
-                    ],
-                    [
-                        'can_create' => ! empty($accesses['can_create']),
-                        'can_show' => ! empty($accesses['can_show']),
-                        'can_update' => ! empty($accesses['can_update']),
-                        'can_delete' => ! empty($accesses['can_delete']),
-                        'can_update_status_penerimaan_berkas' => ! empty($accesses['can_update_status_penerimaan_berkas']),
-                        'can_sign_pegawai' => ! empty($accesses['can_sign_pegawai']),
-                    ]
-                );
-            }
-
-            // Delete permission accesses for permissions that are no longer selected
-            \App\Models\PermissionAccess::where('roleid', $role->id)
-                ->whereNotIn('permissionsid', $request->permissions)
-                ->delete();
+            $this->simpanHakAkses($role, $request);
 
             \DB::commit();
 
@@ -202,7 +159,7 @@ class RoleController extends Controller
     public function destroy(string $id)
     {
         try {
-            $role = \App\Models\Role::findOrFail($id);
+            $role = Role::findOrFail($id);
 
             // Prevent deletion of Administrator role
             if ($role->id == 1) {
@@ -218,7 +175,7 @@ class RoleController extends Controller
             $role->permissions()->detach();
             
             // Delete permission accesses
-            \App\Models\PermissionAccess::where('roleid', $role->id)->delete();
+            PermissionAccess::where('roleid', $role->id)->delete();
             
             $role->delete();
 
@@ -228,5 +185,29 @@ class RoleController extends Controller
         } catch (\Exception $e) {
             return back()->with('error', 'Terjadi kesalahan saat menghapus Role.');
         }
+    }
+
+    /** Simpan hak akses terpilih beserta rinciannya, lalu buang rincian yang tidak dipilih lagi */
+    private function simpanHakAkses(Role $role, Request $request): void
+    {
+        $role->permissions()->sync($request->permissions);
+
+        foreach (Permissions::findMany($request->permissions) as $permission) {
+            $dipilih = fn (string $hak) => $request->boolean("permission_accesses.{$permission->id}.{$hak}");
+
+            PermissionAccess::updateOrCreate(
+                ['roleid' => $role->id, 'permissionsid' => $permission->id],
+                collect(self::HAK)->mapWithKeys(fn ($hak) => [$hak => $dipilih($hak)])->all()
+                    + ['can_view_dashboard' => $permission->punyaDashboard() && $dipilih('can_view_dashboard')]
+            );
+        }
+
+        PermissionAccess::where('roleid', $role->id)->whereNotIn('permissionsid', $request->permissions)->delete();
+    }
+
+    /** Hak role Superadmin hanya boleh diubah oleh Superadmin */
+    private function pastikanBolehUbah(string $id): void
+    {
+        abort_if((int) $id === User::ROLE_SUPERADMIN && ! auth()->user()->isSuperadmin(), 403);
     }
 }

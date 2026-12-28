@@ -163,6 +163,7 @@ return [
         'permission' => [
             'manage-kategori-tamu',
             'manage-klasifikasi-layanan',
+            'manage-standar-pelayanan',
             'manage-jenis-layanan',
             'manage-platform-pengaduan',
             'manage-status-tindaklanjut',
@@ -190,6 +191,13 @@ return [
         'icon' => 'ti ti-list-tree',
         // 'roles' => [1], // optional
         'permission' => 'manage-klasifikasi-layanan', // optional
+    ],
+    [
+        'type' => 'section',
+        'title' => 'Standar Pelayanan Publik',
+        'route' => 'standar-pelayanan.index',
+        'icon' => 'ti ti-certificate',
+        'permission' => 'manage-standar-pelayanan',
     ],
     [
         'type' => 'section',
@@ -335,6 +343,13 @@ return [
         'route' => 'log-pengguna.index',
         'icon' => 'ti ti-user-cog',
         'permission' => 'manage-log-pengguna', // optional
+    ],
+    [
+        'type' => 'nosection',
+        'title' => 'FAQ',
+        'route' => 'faq.index',
+        'icon' => 'ti ti-help-circle',
+        'permission' => 'manage-faq',
     ],
     // [
     //     'section' => 'Panduan Pengguna',

@@ -19,10 +19,6 @@ class JadwalKegiatanPimpinanController extends Controller
         $query = \App\Models\JadwalKegiatanPimpinan::with('user')
             ->orderByDesc('created_at');
 
-        if (auth()->user()->id != 1) {
-            $query->where('userid', auth()->user()->id);
-        }
-
         return datatables()->eloquent($query)
             ->addIndexColumn()
             ->addColumn('tanggal_mulai_acara', function ($row) {
@@ -134,7 +130,7 @@ class JadwalKegiatanPimpinanController extends Controller
         $filters = $request->only(['query', 'ids']);
 
         return Excel::download(
-            new JadwalKegiatanPimpinanExport(auth()->user(), $filters),
+            new JadwalKegiatanPimpinanExport($filters),
             'jadwal-kegiatan-pimpinan-'.date('Y-m-d-His').'.xlsx'
         );
     }

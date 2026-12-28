@@ -3,6 +3,8 @@
 namespace App\Imports;
 
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Http\File;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Concerns\SkipsEmptyRows;
@@ -40,6 +42,9 @@ abstract class BaseImport implements SkipsEmptyRows, ToCollection, WithHeadingRo
 
     /** @var array Normalized filename => full path mapping */
     protected array $fileIndex = [];
+
+    /** @var array File yang sudah disalin ke storage selama import ini */
+    protected array $fileTersimpan = [];
 
     /** @var bool Flag to build file index only once */
     protected bool $fileIndexBuilt = false;
@@ -89,6 +94,9 @@ abstract class BaseImport implements SkipsEmptyRows, ToCollection, WithHeadingRo
 
         // Throw exception with all collected errors if any
         if (! empty($this->errors)) {
+            // Database di-rollback, jadi file yang sudah disalin ikut dibersihkan
+            Storage::disk('public')->delete($this->fileTersimpan);
+
             throw new \Exception($this->formatErrors());
         }
     }
@@ -244,63 +252,41 @@ abstract class BaseImport implements SkipsEmptyRows, ToCollection, WithHeadingRo
     }
 
     /**
-     * Process and copy multiple files from list
-     *
-     * @param  array  $filenames  List of filenames to process
-     * @param  string  $targetFolder  Target storage folder
-     * @param  string|null  $preferredFolder  Preferred folder to search files
-     * @return array ['found' => [...], 'notFound' => [...]]
+     * Lampirkan file penyelesaian ke data yang baru diimpor.
+     * Sumbernya ZIP/folder import, atau file yang sudah tersimpan jika namanya tidak ganda.
      */
-    protected function processFileList(array $filenames, string $targetFolder, ?string $preferredFolder = null): array
+    protected function lampirkanFile(HasMany $relasi, string $daftarNama): void
     {
-        $result = ['found' => [], 'notFound' => []];
+        $model = $relasi->getRelated();
 
-        foreach ($filenames as $originalFilename) {
-            if ($originalFilename === '') {
-                continue;
-            }
+        foreach (array_unique($this->parseFileList($daftarNama)) as $nama) {
+            if ($sumber = $this->findFile($nama, 'dokumen_penyelesaian_layanan_informasi')) {
+                $file = new File($sumber);
 
-            $filePath = $this->findFile($originalFilename, $preferredFolder);
+                // Dicek dari isinya: folder tujuan publik, jadi skrip tidak boleh lolos
+                if (! in_array($file->guessExtension(), $model::FORMAT, true)) {
+                    $this->addError("Format file '{$nama}' tidak didukung, hanya ".implode(', ', $model::FORMAT));
 
-            if (! $filePath) {
-                $result['notFound'][] = $originalFilename;
-
-                continue;
-            }
-
-            // Check if already in target
-            if (! $this->isInTargetStorage($filePath, $targetFolder)) {
-                try {
-                    $storedPath = $this->copyToStorage($filePath, $targetFolder);
-                    $result['found'][] = [
-                        'original' => $originalFilename,
-                        'path' => $storedPath,
-                        'fullPath' => $filePath,
-                        'size' => filesize($filePath),
-                        'type' => mime_content_type($filePath) ?: 'application/octet-stream',
-                    ];
-                } catch (\Throwable $e) {
-                    $this->addError("Gagal salin file '{$originalFilename}': ".$e->getMessage());
-                    $result['notFound'][] = $originalFilename;
+                    continue;
                 }
-            } else {
-                // Already in target location
-                $relativePath = str_replace([
-                    storage_path('app/public/'),
-                    public_path('storage/'),
-                ], '', $filePath);
 
-                $result['found'][] = [
-                    'original' => $originalFilename,
-                    'path' => $relativePath,
-                    'fullPath' => $filePath,
-                    'size' => filesize($filePath),
-                    'type' => mime_content_type($filePath) ?: 'application/octet-stream',
-                ];
+                $kolom = $model::simpanFile($file, basename($sumber));
+                $this->fileTersimpan[] = $kolom['path_file'];
+                $relasi->create($kolom);
+
+                continue;
+            }
+
+            $tersimpan = $model::where('nama_file', $nama)->get()->unique('path_file');
+
+            if ($tersimpan->count() === 1) {
+                $relasi->create($tersimpan->first()->only(['nama_file', 'path_file', 'ukuran_file', 'tipe_file']));
+            } else {
+                $this->addError($tersimpan->isEmpty()
+                    ? "File penyelesaian '{$nama}' tidak ditemukan"
+                    : "Ada beberapa file bernama '{$nama}', sertakan file yang benar di dalam ZIP");
             }
         }
-
-        return $result;
     }
 
     /**
@@ -445,53 +431,6 @@ abstract class BaseImport implements SkipsEmptyRows, ToCollection, WithHeadingRo
         }
 
         return null;
-    }
-
-    /**
-     * Copy file to public storage
-     *
-     * @param  string  $sourcePath  Full path to source file
-     * @param  string  $targetFolder  Target folder in public storage (e.g., 'dokumen-penyelesaian-pengaduan')
-     * @param  string|null  $filename  Target filename (null = use source filename)
-     * @return string Relative path in storage
-     *
-     * @throws \Exception on copy failure
-     */
-    protected function copyToStorage(string $sourcePath, string $targetFolder, ?string $filename = null): string
-    {
-        if (! file_exists($sourcePath)) {
-            throw new \Exception("Source file not found: {$sourcePath}");
-        }
-
-        $filename = $filename ?? basename($sourcePath);
-
-        // Ensure target directory exists
-        if (! Storage::disk('public')->exists($targetFolder)) {
-            Storage::disk('public')->makeDirectory($targetFolder);
-        }
-
-        $targetPath = $targetFolder.'/'.$filename;
-
-        // Copy file
-        Storage::disk('public')->put($targetPath, file_get_contents($sourcePath));
-
-        return $targetPath;
-    }
-
-    /**
-     * Check if file is already in target storage location
-     *
-     * @param  string  $filePath  File path to check
-     * @param  string  $targetFolder  Target folder name
-     * @return bool True if file is already in target location
-     */
-    protected function isInTargetStorage(string $filePath, string $targetFolder): bool
-    {
-        $publicStoragePath = storage_path('app/public/'.$targetFolder);
-        $publicPath = public_path('storage/'.$targetFolder);
-
-        return str_starts_with($filePath, $publicStoragePath) ||
-               str_starts_with($filePath, $publicPath);
     }
 
     /**

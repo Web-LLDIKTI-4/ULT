@@ -66,8 +66,8 @@
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-start mb-1">
                                     <div class="d-flex align-items-center">
-                                        @if($log->pengaduan->user && $log->pengaduan->user->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists('foto_profiles/' . $log->pengaduan->user->foto))
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::url('foto_profiles/' . $log->pengaduan->user->foto) }}" 
+                                        @if($log->pengaduan->user?->fotoUrl())
+                                            <img src="{{ $log->pengaduan->user->fotoUrl() }}" 
                                                  alt="{{ $log->pengaduan->user->name }}" 
                                                  class="rounded-circle me-2" 
                                                  style="width: 32px; height: 32px; object-fit: cover;">
@@ -188,7 +188,7 @@
                         @endphp
                         <div class="log-item d-flex mb-3 p-3 rounded" 
                              style="border: 2px dashed {{ $activityConfig['color'] }}; background: {{ $activityConfig['bg_opacity'] }};"
-                             data-search-content="{{ strtolower($log->layanan_ult->user->name ?? '') }} {{ strtolower($log->description) }} {{ strtolower($log->activity) }} {{ strtolower($log->layanan_ult->klasifikasi_layanan->pluck('nama_klasifikasi')->join(' ') ?? '') }} {{ strtolower($log->layanan_ult->nama ?? '') }} {{ strtolower($log->layanan_ult->asal ?? '') }}"
+                             data-search-content="{{ strtolower($log->layanan_ult->user->name ?? '') }} {{ strtolower($log->description) }} {{ strtolower($log->activity) }} {{ strtolower($log->layanan_ult->klasifikasi_label ?? '') }} {{ strtolower($log->layanan_ult->nama ?? '') }} {{ strtolower($log->layanan_ult->asal ?? '') }}"
                              data-date="{{ $log->created_at->format('Y-m-d') }}">
                             <div class="flex-shrink-0 me-3">
                                 <div class="text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: {{ $activityConfig['color'] }};">
@@ -198,8 +198,8 @@
                             <div class="flex-grow-1">
                                 <div class="d-flex justify-content-between align-items-start mb-1">
                                     <div class="d-flex align-items-center">
-                                        @if($log->user && $log->layanan_ult->user->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists('foto_profiles/' . $log->layanan_ult->user->foto))
-                                            <img src="{{ \Illuminate\Support\Facades\Storage::url('foto_profiles/' . $log->layanan_ult->user->foto) }}" 
+                                        @if($log->layanan_ult->user?->fotoUrl())
+                                            <img src="{{ $log->layanan_ult->user->fotoUrl() }}" 
                                                  alt="{{ $log->layanan_ult->user->name }}" 
                                                  class="rounded-circle me-2" 
                                                  style="width: 32px; height: 32px; object-fit: cover;">
@@ -235,7 +235,7 @@
                                 @if($log->layanan_ult)
                                     <div class="bg-light p-2 rounded mt-2">
                                         <small class="text-muted">
-                                            <strong>Terkait:</strong> {{ $log->layanan_ult->klasifikasi_layanan->pluck('nama_klasifikasi')->join(", ") }} #{{ $log->layanan_ult->id }} - {{ $log->layanan_ult->nama }} ({{ $log->layanan_ult->asal }})
+                                            <strong>Terkait:</strong> {{ $log->layanan_ult->klasifikasi_label }} #{{ $log->layanan_ult->id }} - {{ $log->layanan_ult->nama }} ({{ $log->layanan_ult->asal }})
                                         </small>
                                     </div>
                                 @endif

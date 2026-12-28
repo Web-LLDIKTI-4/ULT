@@ -6,7 +6,8 @@ use App\Models\JenisLayanan;
 use App\Models\KategoriTamu;
 use App\Models\KlasifikasiLayanan;
 use App\Models\LayananULT;
-use App\Models\LayananUltFilePenyelesaian;
+use App\Models\PergururanTinggi;
+use App\Models\StandarPelayanan;
 use App\Models\StatusPengaduan;
 use App\Models\StatusTindakLanjut;
 use App\Models\TandaTerima;
@@ -23,6 +24,7 @@ use Illuminate\Support\Collection;
  * - Status Tindak Lanjut, Deskripsi Tindak Lanjut, File Penyelesaian Pengaduan
  * - Ajukan Berkas, Nama Berkas, Jumlah Berkas, Lampiran, Kelengkapan
  * - Kekurangan Berkas, Status Penerimaan Berkas, Tanggal Berkas Diterima
+ * - Kode PT (opsional)
  */
 class layananULTImport extends BaseImport
 {
@@ -33,8 +35,6 @@ class layananULTImport extends BaseImport
     {
         return [
             storage_path('app/import_bukti'),
-            storage_path('app/public/dokumen-penyelesaian-pengaduan'),
-            public_path('storage/dokumen-penyelesaian-pengaduan'),
         ];
     }
 
@@ -117,13 +117,22 @@ class layananULTImport extends BaseImport
 
         // Handle multiple klasifikasi layanan (tanpa membuat data baru)
         $klasifikasiIds = [];
+        $standarIds = [];
         $klasifikasiList = $this->parseList($klasifikasiName);
         foreach ($klasifikasiList as $kName) {
             $klasifikasi = KlasifikasiLayanan::where('nama_klasifikasi', $kName)->first();
-            if (! $klasifikasi) {
-                throw new \Exception("Klasifikasi Layanan '{$kName}' tidak ditemukan pada master data");
+            if ($klasifikasi) {
+                $klasifikasiIds[] = $klasifikasi->id;
+
+                continue;
             }
-            $klasifikasiIds[] = $klasifikasi->id;
+
+            // Kolom yang sama juga bisa berisi nama Standar Pelayanan Publik
+            $standar = StandarPelayanan::where('nama', $kName)->first();
+            if (! $standar) {
+                throw new \Exception("Klasifikasi Layanan / Standar Pelayanan Publik '{$kName}' tidak ditemukan pada master data");
+            }
+            $standarIds[] = $standar->id;
         }
 
         // Handle multiple tim kerja (tanpa membuat data baru)
@@ -169,13 +178,22 @@ class layananULTImport extends BaseImport
             throw new \Exception("Nilai 'Ajukan Berkas' tidak valid (YA/TIDAK), ditemukan: '{$ajukanBerkasRaw}'");
         }
 
+        // Kode PT opsional: jika diisi, asal tamu dianggap internal PT
+        $kodePt = $this->colString($row, ['kode_pt', 'kode-pt', 'Kode PT']);
+        $namaPt = $kodePt !== '' ? PergururanTinggi::where('kode_pt', $kodePt)->value('nama_pt') : null;
+        if ($kodePt !== '' && ! $namaPt) {
+            throw new \Exception("Kode PT '{$kodePt}' tidak ditemukan pada master data");
+        }
+
         // Create layanan ULT record
         $layananULT = LayananULT::create([
             'userid' => auth()->id(),
             'jenislayananid' => $jenisLayanan->id,
             'kategoritamuid' => $kategori->id,
             'nama' => $nama,
-            'asal' => $asal,
+            'jenis_asal' => $namaPt ? 'internal' : null,
+            'asal' => $namaPt ?? $asal,
+            'kode_pt' => $namaPt ? $kodePt : null,
             'tanggal' => $tanggalMasuk,
             'deskripsi_layanan' => $deskripsiLayanan ?: null,
             'statustindaklanjutid' => $statusTLId,
@@ -191,6 +209,9 @@ class layananULTImport extends BaseImport
         // Attach many-to-many relationships
         if (! empty($klasifikasiIds)) {
             $layananULT->klasifikasi_layanan()->attach($klasifikasiIds);
+        }
+        if (! empty($standarIds)) {
+            $layananULT->standar_pelayanan()->attach($standarIds);
         }
         if (! empty($timKerjaIds)) {
             $layananULT->tim_kerja()->attach($timKerjaIds);
@@ -209,39 +230,6 @@ class layananULTImport extends BaseImport
         }
 
         // Handle file penyelesaian
-        if ($fileListRaw !== '') {
-            $fileList = $this->parseFileList($fileListRaw);
-
-            if (! empty($fileList)) {
-                $processed = $this->processFileList(
-                    $fileList,
-                    'dokumen-penyelesaian-layanan-informasi',
-                    'dokumen_penyelesaian_layanan_informasi'
-                );
-
-                // Report not found files as warnings
-                foreach ($processed['notFound'] as $notFoundFile) {
-                    $this->addError("File Penyelesaian '{$notFoundFile}' tidak ditemukan");
-                }
-
-                // Create file records for found files
-                foreach ($processed['found'] as $fileInfo) {
-                    $filename = basename($fileInfo['path']);
-                    $exists = LayananUltFilePenyelesaian::where('layananultid', $layananULT->id)
-                        ->where('nama_file', $filename)
-                        ->exists();
-
-                    if (! $exists) {
-                        LayananUltFilePenyelesaian::create([
-                            'layananultid' => $layananULT->id,
-                            'nama_file' => $filename,
-                            'path_file' => $fileInfo['path'],
-                            'ukuran_file' => $fileInfo['size'],
-                            'tipe_file' => $fileInfo['type'],
-                        ]);
-                    }
-                }
-            }
-        }
+        $this->lampirkanFile($layananULT->file_penyelesaian(), $fileListRaw);
     }
 }

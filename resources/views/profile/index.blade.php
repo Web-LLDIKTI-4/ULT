@@ -25,7 +25,7 @@
             <div class="profile-avatar-section">
                 <div class="profile-avatar-wrapper">
                     <img 
-                        src="{{ auth()->user()->foto && \Illuminate\Support\Facades\Storage::disk('public')->exists('foto_profiles/' . auth()->user()->foto) ? \Illuminate\Support\Facades\Storage::url('foto_profiles/' . auth()->user()->foto) : 'https://ui-avatars.com/api/?name=' . urlencode(auth()->user()->name) . '&background=667eea&color=fff&size=150' }}" 
+                        src="{{ auth()->user()->fotoUrl() ?? 'https://ui-avatars.com/api/?name=' . urlencode(auth()->user()->name) . '&background=667eea&color=fff&size=150' }}" 
                         alt="Profile Photo" 
                         class="profile-avatar" 
                         id="profilePreview"

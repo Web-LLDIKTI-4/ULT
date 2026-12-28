@@ -21,9 +21,7 @@
                         <td style="width: 10px;">:</td>
                         <td>
                             @if ($panduan->nama_file)
-                                <button onclick="window.open('{{ asset('storage/dokumen-panduan/' . $panduan->nama_file) }}', '_blank')" class="btn btn-link p-0">
-                                    {{ $panduan->nama_file }}
-                                </button>
+                                <a href="{{ route('panduan.file', $panduan->id) }}" target="_blank">{{ $panduan->nama_file }}</a>
                             @else
                                 <span class="text-muted">
                                     <i>Tidak ada dokumen panduan</i>
@@ -40,13 +38,13 @@
             </div>
         </div>
 
-        <iframe 
-            src="{{ $panduan->nama_file ? asset('storage/dokumen-panduan/' . $panduan->nama_file) : '' }}" 
-            class="col align-self-start"
-            style="width:100%; height:80vh; border:none;"
-            @if (!$panduan->nama_file)
-                class="d-none"
-            @endif
-        ></iframe>
+        @if ($panduan->bisaDipratinjau())
+            <iframe
+                src="{{ route('panduan.file', $panduan->id) }}"
+                title="{{ $panduan->nama_file }}"
+                class="col align-self-start"
+                style="width:100%; height:80vh; border:none;"
+            ></iframe>
+        @endif
     </div>
 </x-app>

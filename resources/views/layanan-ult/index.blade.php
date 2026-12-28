@@ -111,6 +111,33 @@
         <p class="text-center fs-6">Scan QR code untuk melihat tanda terima penerimaan berkas dalam bentuk PDF.</p>
     </x-modal>
 
+    {{-- Pengingat SKM, muncul sekali setelah data berhasil ditambahkan --}}
+    @if (session('skm_reminder'))
+        <x-modal
+            id="modalReminderSkm"
+            title="Pengingat Pengisian SKM"
+            :justShow="true"
+        >
+            <div class="text-center">
+                <i class="ti ti-clipboard-check text-primary" style="font-size: 4rem;"></i>
+                <p class="fs-6 mt-3 mb-4">
+                    Data layanan berhasil disimpan. Mohon ingatkan tamu <strong class="text-break">{{ session('skm_reminder') }}</strong>
+                    untuk mengisi <strong>Survei Kepuasan Masyarakat (SKM)</strong>.
+                </p>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">
+                    <i class="ti ti-check me-1"></i>Mengerti
+                </button>
+            </div>
+        </x-modal>
+        @push('scripts')
+            <script>
+                $(function () {
+                    $('#modalReminderSkm').modal('show');
+                });
+            </script>
+        @endpush
+    @endif
+
     {{-- Define modal functions in inline script to ensure they're available immediately --}}
     <script>
         // Define modal functions globally IMMEDIATELY (not in push)

@@ -313,7 +313,12 @@
                 <tr>
                     <td class="fw-bold" style="width: 300px;">Asal Tamu</td>
                     <td style="width: 10px;">:</td>
-                    <td>{{ $penerimaanBerkasULT->nama_instansi ?? $penerimaanBerkasULT->asal ?? '-' }}</td>
+                    <td>
+                        {{ $penerimaanBerkasULT->asal ?? '-' }}
+                        @if ($penerimaanBerkasULT->kode_pt)
+                            <small class="text-muted d-block">Internal PT, kode: {{ $penerimaanBerkasULT->kode_pt }}</small>
+                        @endif
+                    </td>
                 </tr>
                 <tr>
                     <td class="fw-bold" style="width: 200px;">Kategori Tamu</td>
@@ -324,13 +329,22 @@
                     <td class="fw-bold" style="width: 200px;">Klasifikasi Layanan</td>
                     <td style="width: 10px;">:</td>
                     <td>
-                        @if($penerimaanBerkasULT->klasifikasi_layanan->isNotEmpty())
-                            @foreach($penerimaanBerkasULT->klasifikasi_layanan as $item)
-                                <span class="badge bg-primary me-1">{{ $item->nama_klasifikasi }}</span>
-                            @endforeach
-                        @else
+                        @forelse($penerimaanBerkasULT->klasifikasi_layanan as $item)
+                            <span class="badge bg-primary me-1">{{ $item->nama_klasifikasi }}</span>
+                        @empty
                             -
-                        @endif
+                        @endforelse
+                    </td>
+                </tr>
+                <tr>
+                    <td class="fw-bold" style="width: 200px;">Standar Pelayanan Publik</td>
+                    <td style="width: 10px;">:</td>
+                    <td>
+                        @forelse($penerimaanBerkasULT->standar_pelayanan as $item)
+                            <span class="badge bg-info me-1 text-wrap text-start">{{ $item->nama }}</span>
+                        @empty
+                            -
+                        @endforelse
                     </td>
                 </tr>
                 <tr>
@@ -413,7 +427,7 @@
                             <td>
                                 @if($penerimaanBerkasULT->file_penyelesaian_list->isNotEmpty())
                                     @foreach($penerimaanBerkasULT->file_penyelesaian_list as $item)
-                                        <a href="{{ asset('storage/' . $item->path_file) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                        <a href="{{ route('penerimaan-berkas-ult.filePenyelesaian', $item->id) }}" target="_blank" class="btn btn-outline-primary btn-sm">
                                             {{ $item->nama_file }}
                                         </a>
                                     @endforeach

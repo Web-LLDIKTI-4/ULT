@@ -17,6 +17,22 @@ class Permissions extends Model
         'group_name'
     ];
 
+    /** Menu yang punya tampilan di dashboard */
+    public const DASHBOARD = [
+        'manage-ult',
+        'manage-pengaduan',
+        'manage-rekapitulasi-audiensi',
+        'manage-buku-register-pelayanan-informasi-publik',
+        'manage-penerimaan-berkas-ult',
+        'manage-penerimaan-berkas-non-ult',
+        'manage-jadwal-kegiatan',
+    ];
+
+    public function punyaDashboard(): bool
+    {
+        return in_array($this->group_name, self::DASHBOARD, true);
+    }
+
     public function roles() {
         return $this->belongsToMany(Role::class, 'role_permissions');
     }

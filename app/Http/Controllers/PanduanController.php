@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\MenampilkanBerkas;
 use App\Models\Panduan;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 class PanduanController extends Controller
 {
+    use MenampilkanBerkas;
+
     /**
      * Display a listing of the resource.
      */
@@ -62,7 +67,7 @@ class PanduanController extends Controller
             'deskripsi.required' => 'Deskripsi panduan harus diisi.',
         ]);
 
-        $originalName = null;
+        $berkas = [];
 
         if ($request->hasFile('file')) {
             $request->validate([
@@ -72,16 +77,10 @@ class PanduanController extends Controller
                 'file.mimes' => 'File harus berupa file dengan ekstensi: pdf, doc, docx, ppt, pptx, jpg, jpeg, png, mp4.',
             ]);
 
-            $file = $request->file('file');
-            $originalName = $file->getClientOriginalName();
-            $file->storeAs('dokumen-panduan', $originalName, 'public');
+            $berkas = $this->simpanBerkas($request->file('file'));
         }
 
-        Panduan::create([
-            'judul' => $request->judul,
-            'deskripsi' => $request->deskripsi,
-            'nama_file' => $originalName,
-        ]);
+        Panduan::create($request->only('judul', 'deskripsi') + $berkas);
 
         auth()->user()->logPengguna($request, 'Tambah Panduan', 'Menambahkan panduan dengan judul: '.$request->judul);
 
@@ -138,33 +137,17 @@ class PanduanController extends Controller
                 'file.mimes' => 'File harus berupa file dengan ekstensi: pdf, doc, docx, ppt, pptx, jpg, jpeg, png, mp4.',
             ]);
 
-            // Hapus file lama jika ada
-            if ($panduan->nama_file) {
-                $oldFilePath = storage_path('app/public/dokumen-panduan/'.$panduan->nama_file);
-                if (file_exists($oldFilePath)) {
-                    unlink($oldFilePath);
-                }
-            }
-
-            // Upload file baru
-            $file = $request->file('file');
-            $originalName = $file->getClientOriginalName();
-            $file->storeAs('dokumen-panduan', $originalName, 'public');
-            $dataToUpdate['nama_file'] = $originalName;
-        }
-        // Handle checkbox hapus file
-        elseif ($request->has('hapus_file') && $request->hapus_file == '1') {
-            // Hapus file dari storage
-            if ($panduan->nama_file) {
-                $filePath = storage_path('app/public/dokumen-panduan/'.$panduan->nama_file);
-                if (file_exists($filePath)) {
-                    unlink($filePath);
-                }
-            }
-            $dataToUpdate['nama_file'] = null;
+            $dataToUpdate += $this->simpanBerkas($request->file('file'));
+        } elseif ($request->boolean('hapus_file')) {
+            $dataToUpdate += ['nama_file' => null, 'path_file' => null];
         }
 
+        $pathLama = $panduan->path_file;
         $panduan->update($dataToUpdate);
+
+        if ($pathLama !== $panduan->path_file) {
+            $this->hapusBerkas($pathLama);
+        }
 
         auth()->user()->logPengguna($request, 'Memperbarui Panduan', 'Memperbarui panduan dengan judul: '.$request->judul);
 
@@ -178,19 +161,34 @@ class PanduanController extends Controller
     {
         $panduan = Panduan::findOrFail($id);
 
-        // Hapus file dari storage jika ada
-        if ($panduan->nama_file) {
-            $filePath = storage_path('app/public/dokumen-panduan/'.$panduan->nama_file);
-            if (file_exists($filePath)) {
-                unlink($filePath);
-                logger()->info('File panduan deleted: '.$panduan->nama_file);
-            }
-        }
-
         $panduan->delete();
+        $this->hapusBerkas($panduan->path_file);
         auth()->user()->logPengguna(request(), 'Hapus Panduan', 'Menghapus panduan dengan judul: '.$panduan->judul);
 
         return back()->with('success', 'Panduan berhasil dihapus.');
+    }
+
+    public function file(string $id)
+    {
+        $panduan = Panduan::whereNotNull('path_file')->findOrFail($id);
+
+        return $this->tampilkanBerkas($panduan->path_file, $panduan->nama_file);
+    }
+
+    private function simpanBerkas(UploadedFile $file): array
+    {
+        return [
+            'nama_file' => $file->getClientOriginalName(),
+            'path_file' => $file->store('dokumen-panduan', 'public'),
+        ];
+    }
+
+    /** File lama bisa dipakai beberapa panduan, jadi hapus hanya jika tidak dipakai lagi */
+    private function hapusBerkas(?string $path): void
+    {
+        if ($path && ! Panduan::where('path_file', $path)->exists()) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     public function import(Request $request)

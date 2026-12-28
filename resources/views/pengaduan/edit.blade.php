@@ -413,7 +413,7 @@
                                                                 <input type="checkbox" class="delete-file-penyelesaian-checkbox" name="delete_file_penyelesaian_ids[]" value="{{ $file->id }}">
                                                                 <span>{{ $file->nama_file }}</span>
                                                             </label>
-                                                            <a class="text-decoration-underline" target="_blank" href="{{ asset('storage/' . $file->path_file) }}">Lihat</a>
+                                                            <a class="text-decoration-underline" target="_blank" href="{{ route('pengaduan.filePenyelesaian', $file->id) }}">Lihat</a>
                                                         </li>
                                                     @endforeach
                                                 </ul>

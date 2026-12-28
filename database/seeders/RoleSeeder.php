@@ -40,6 +40,8 @@ class RoleSeeder extends Seeder
                     'manage-tujuan-penerima-berkas',
                     'manage-history-hapus-layanan',
                     'manage-antrian',
+                    'manage-faq',
+                    'manage-standar-pelayanan',
                 ],
                 'read_only' => [
                     'manage-pengaduan',
@@ -139,7 +141,7 @@ class RoleSeeder extends Seeder
                 foreach ($rolePermissionIds as $permName => $permId) {
                     $isFullAccess = in_array($permName, $fullAccess);
 
-                    PermissionAccess::updateOrCreate(
+                    $access = PermissionAccess::updateOrCreate(
                         [
                             'roleid' => $role->id,
                             'permissionsid' => $permId,
@@ -152,6 +154,11 @@ class RoleSeeder extends Seeder
                             'can_sign_pegawai' => $config['can_sign_pegawai'],
                         ]
                     );
+
+                    // Hanya untuk data baru, agar pilihan admin tidak tertimpa saat seeder dijalankan ulang
+                    if ($access->wasRecentlyCreated) {
+                        $access->update(['can_view_dashboard' => in_array($permName, Permissions::DASHBOARD, true)]);
+                    }
                 }
             }
         }

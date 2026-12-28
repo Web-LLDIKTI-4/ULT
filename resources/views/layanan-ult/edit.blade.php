@@ -58,14 +58,7 @@
                         @enderror
                     </div>
                     <div class="col">
-                        <label for="asal" class="form-label">Asal Tamu <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control @error('asal') is-invalid @enderror" id="asal" name="asal" placeholder="Masukkan asal" value="{{ old('asal', $layananULT->asal) }}">
-                        <small class="text-muted d-block mb-1">
-                            <i class="ti ti-info-circle me-1"></i>Jika harus sama dengan PDDIKTI tidak boleh disingkat!
-                        </small>
-                        @error('asal')
-                            <div class="invalid-feedback">{{ $message }}</div>
-                        @enderror
+                        @include('layanan-ult.partials.asal-tamu-field')
                     </div>
                 </div>
             </div>
@@ -74,19 +67,7 @@
             <div>
                 <div class="d-flex flex-column flex-md-row gap-3">
                     <div class="col">
-                        <x-select-multiple 
-                            name="klasifikasi_layanan"
-                            id="klasifikasi_layanan"
-                            label="Klasifikasi Layanan"
-                            placeholder="Pilih Klasifikasi Layanan"
-                            :options="$klasifikasi_layanan->map(fn($item) => ['id' => $item->id, 'text' => $item->nama_klasifikasi])"
-                            :selected="old('klasifikasi_layanan', $layananULT->klasifikasi_layanan->pluck('id')->toArray())"
-                            :required="true"
-                            :searchable="true"
-                            :clearable="true"
-                            theme-color="{{ $setting->theme_color ?? '#007bff' }}"
-                            wrapper-class=""
-                        />
+                        @include('layanan-ult.partials.klasifikasi-field')
                     </div>
                     <div class="col">
                         <label for="tanggal" class="form-label">Tanggal <span class="text-danger">*</span></label>
@@ -228,7 +209,7 @@
                                                             <input type="checkbox" class="delete-penyelesaian-checkbox" name="delete_penyelesaian_ids[]" value="{{ $file->id }}">
                                                             <span>{{ $file->nama_file }}</span>
                                                         </label>
-                                                        <a class="text-decoration-underline" target="_blank" href="{{ asset('storage/'.$file->path_file) }}">Lihat</a>
+                                                        <a class="text-decoration-underline" target="_blank" href="{{ route('ult.filePenyelesaian', $file->id) }}">Lihat</a>
                                                     </li>
                                                 @endforeach
                                             </ul>

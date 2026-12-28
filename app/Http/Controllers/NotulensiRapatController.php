@@ -2,14 +2,25 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\MenampilkanBerkas;
 use App\Models\FileDokumentasiRapat;
 use App\Models\FileRapat;
 use App\Models\NotulensiRapat;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class NotulensiRapatController extends Controller
 {
+    use MenampilkanBerkas;
+
+    /** Input form => [folder di disk public, model] */
+    private const BERKAS = [
+        'file_dokumentasi_list' => [FileDokumentasiRapat::FOLDER, FileDokumentasiRapat::class],
+        'file_rapat_list' => [FileRapat::FOLDER, FileRapat::class],
+    ];
+
     public function index()
     {
         return view('notulensi-rapat.index');
@@ -19,8 +30,8 @@ class NotulensiRapatController extends Controller
     {
         $query = \App\Models\NotulensiRapat::query();
 
-        // Jika role_id bukan 1, filter berdasarkan user_id
-        if (auth()->user()->roleid != 1) {
+        // Selain Superadmin hanya melihat data miliknya
+        if (! auth()->user()->isSuperadmin()) {
             $query->where('user_id', auth()->id());
         }
 
@@ -65,8 +76,8 @@ class NotulensiRapatController extends Controller
             'nama_pemimpin_rapat' => 'required|max:255',
             'peserta_rapat' => 'required',
             'deskripsi' => 'nullable',
-            'file_dokumentasi_list.*' => 'nullable|file|mimes:jpg,jpeg,png,mp4|max:10240',
-            'file_rapat_list.*' => 'nullable|file|mimes:pdf|max:51200',
+            'file_dokumentasi_list.*' => 'nullable|file|mimes:jpg,jpeg,png,mp4|extensions:jpg,jpeg,png,mp4|max:10240',
+            'file_rapat_list.*' => 'nullable|file|mimes:pdf|extensions:pdf|max:51200',
         ], [
             'nama_rapat.required' => 'Nama rapat harus diisi.',
             'nama_rapat.max' => 'Nama rapat tidak boleh lebih dari 255 karakter.',
@@ -77,47 +88,17 @@ class NotulensiRapatController extends Controller
             'peserta_rapat.required' => 'Peserta rapat harus diisi.',
             'file_dokumentasi_list.*.file' => 'Setiap file dokumentasi harus berupa file yang valid.',
             'file_dokumentasi_list.*.mimes' => 'Format file dokumentasi harus berupa jpg, jpeg, png, atau mp4.',
+            'file_dokumentasi_list.*.extensions' => 'Format file dokumentasi harus berupa jpg, jpeg, png, atau mp4.',
             'file_dokumentasi_list.*.max' => 'Ukuran file dokumentasi tidak boleh lebih dari 10MB.',
             'file_rapat_list.*.file' => 'Setiap file rapat harus berupa file yang valid.',
             'file_rapat_list.*.mimes' => 'Format file rapat harus berupa pdf.',
+            'file_rapat_list.*.extensions' => 'Format file rapat harus berupa pdf.',
             'file_rapat_list.*.max' => 'Ukuran file rapat tidak boleh lebih dari 50MB.',
         ]);
 
         $notulensi = NotulensiRapat::create(['user_id' => auth()->id()] + $validated);
 
-        // Handle multiple file dokumentasi
-        if ($request->hasFile('file_dokumentasi_list')) {
-            foreach ($request->file('file_dokumentasi_list') as $file) {
-                if ($file->isValid()) {
-                    $fileName = time().'_'.uniqid().'_'.$file->getClientOriginalName();
-                    $fileSize = $file->getSize();
-                    $file->storeAs('file_dokumentasi_rapat', $fileName, 'public');
-
-                    FileDokumentasiRapat::create([
-                        'notulensi_rapat_id' => $notulensi->id,
-                        'nama_file' => $fileName,
-                        'ukuran_file' => $fileSize,
-                    ]);
-                }
-            }
-        }
-
-        // Handle multiple file rapat
-        if ($request->hasFile('file_rapat_list')) {
-            foreach ($request->file('file_rapat_list') as $file) {
-                if ($file->isValid()) {
-                    $fileName = time().'_'.uniqid().'_'.$file->getClientOriginalName();
-                    $fileSize = $file->getSize();
-                    $file->storeAs('file_rapat', $fileName, 'public');
-
-                    FileRapat::create([
-                        'notulensi_rapat_id' => $notulensi->id,
-                        'nama_file' => $fileName,
-                        'ukuran_file' => $fileSize,
-                    ]);
-                }
-            }
-        }
+        $this->simpanBerkas($request, $notulensi);
 
         return redirect()->route('notulensi-rapat.index')->with('success', 'Notulensi rapat berhasil ditambahkan.');
     }
@@ -125,6 +106,7 @@ class NotulensiRapatController extends Controller
     public function show(string $id)
     {
         $notulensi_rapat = NotulensiRapat::with(['fileDokumentasiRapat', 'fileRapat'])->findOrFail($id);
+        Gate::authorize('view', $notulensi_rapat);
 
         return view('notulensi-rapat.show', compact('notulensi_rapat'));
     }
@@ -132,20 +114,24 @@ class NotulensiRapatController extends Controller
     public function edit(string $id)
     {
         $notulensi_rapat = NotulensiRapat::with(['fileDokumentasiRapat', 'fileRapat'])->findOrFail($id);
+        Gate::authorize('update', $notulensi_rapat);
 
         return view('notulensi-rapat.edit', compact('notulensi_rapat'));
     }
 
     public function update(Request $request, string $id)
     {
+        $notulensi_rapat = NotulensiRapat::findOrFail($id);
+        Gate::authorize('update', $notulensi_rapat);
+
         $validated = $request->validate([
             'nama_rapat' => 'required|max:255',
             'tanggal_rapat' => 'required|date',
             'nama_pemimpin_rapat' => 'required|max:255',
             'peserta_rapat' => 'required',
             'deskripsi' => 'nullable',
-            'file_dokumentasi_list.*' => 'nullable|file|mimes:jpg,jpeg,png,mp4|max:10240',
-            'file_rapat_list.*' => 'nullable|file|mimes:pdf|max:51200',
+            'file_dokumentasi_list.*' => 'nullable|file|mimes:jpg,jpeg,png,mp4|extensions:jpg,jpeg,png,mp4|max:10240',
+            'file_rapat_list.*' => 'nullable|file|mimes:pdf|extensions:pdf|max:51200',
         ], [
             'nama_rapat.required' => 'Nama rapat harus diisi.',
             'nama_rapat.max' => 'Nama rapat tidak boleh lebih dari 255 karakter.',
@@ -156,48 +142,17 @@ class NotulensiRapatController extends Controller
             'peserta_rapat.required' => 'Peserta rapat harus diisi.',
             'file_dokumentasi_list.*.file' => 'Setiap file dokumentasi harus berupa file yang valid.',
             'file_dokumentasi_list.*.mimes' => 'Format file dokumentasi harus berupa jpg, jpeg, png, atau mp4.',
+            'file_dokumentasi_list.*.extensions' => 'Format file dokumentasi harus berupa jpg, jpeg, png, atau mp4.',
             'file_dokumentasi_list.*.max' => 'Ukuran file dokumentasi tidak boleh lebih dari 10MB.',
             'file_rapat_list.*.file' => 'Setiap file rapat harus berupa file yang valid.',
             'file_rapat_list.*.mimes' => 'Format file rapat harus berupa pdf.',
+            'file_rapat_list.*.extensions' => 'Format file rapat harus berupa pdf.',
             'file_rapat_list.*.max' => 'Ukuran file rapat tidak boleh lebih dari 50MB.',
         ]);
 
-        $notulensi_rapat = NotulensiRapat::findOrFail($id);
         $notulensi_rapat->update($validated);
 
-        // Handle multiple file dokumentasi baru
-        if ($request->hasFile('file_dokumentasi_list')) {
-            foreach ($request->file('file_dokumentasi_list') as $file) {
-                if ($file->isValid()) {
-                    $fileName = time().'_'.$file->getClientOriginalName();
-                    $fileSize = $file->getSize();
-                    $file->storeAs('file_dokumentasi_rapat', $fileName, 'public');
-
-                    FileDokumentasiRapat::create([
-                        'notulensi_rapat_id' => $notulensi_rapat->id,
-                        'nama_file' => $fileName,
-                        'ukuran_file' => $fileSize,
-                    ]);
-                }
-            }
-        }
-
-        // Handle multiple file rapat baru
-        if ($request->hasFile('file_rapat_list')) {
-            foreach ($request->file('file_rapat_list') as $file) {
-                if ($file->isValid()) {
-                    $fileName = time().'_'.$file->getClientOriginalName();
-                    $fileSize = $file->getSize();
-                    $file->storeAs('file_rapat', $fileName, 'public');
-
-                    FileRapat::create([
-                        'notulensi_rapat_id' => $notulensi_rapat->id,
-                        'nama_file' => $fileName,
-                        'ukuran_file' => $fileSize,
-                    ]);
-                }
-            }
-        }
+        $this->simpanBerkas($request, $notulensi_rapat);
 
         return redirect()->route('notulensi-rapat.index')->with('success', 'Notulensi rapat berhasil diperbarui.');
     }
@@ -205,13 +160,11 @@ class NotulensiRapatController extends Controller
     public function destroy(string $id)
     {
         $notulensi_rapat = NotulensiRapat::findOrFail($id);
+        Gate::authorize('delete', $notulensi_rapat);
 
         // Delete all related files from storage
-        foreach ($notulensi_rapat->fileDokumentasiRapat as $file) {
-            Storage::disk('public')->delete('file_dokumentasi_rapat/'.$file->nama_file);
-        }
-        foreach ($notulensi_rapat->fileRapat as $file) {
-            Storage::disk('public')->delete('file_rapat/'.$file->nama_file);
+        foreach ($notulensi_rapat->fileDokumentasiRapat->concat($notulensi_rapat->fileRapat) as $file) {
+            Storage::disk('public')->delete($file->path());
         }
 
         $notulensi_rapat->delete();
@@ -222,9 +175,10 @@ class NotulensiRapatController extends Controller
     public function deleteFileDokumentasi(string $id)
     {
         $file = FileDokumentasiRapat::findOrFail($id);
+        Gate::authorize('update', $file->notulensiRapat);
 
         // Delete from storage
-        Storage::disk('public')->delete('file_dokumentasi_rapat/'.$file->nama_file);
+        Storage::disk('public')->delete($file->path());
 
         // Delete from database
         $file->delete();
@@ -235,13 +189,47 @@ class NotulensiRapatController extends Controller
     public function deleteFileRapat(string $id)
     {
         $file = FileRapat::findOrFail($id);
+        Gate::authorize('update', $file->notulensiRapat);
 
         // Delete from storage
-        Storage::disk('public')->delete('file_rapat/'.$file->nama_file);
+        Storage::disk('public')->delete($file->path());
 
         // Delete from database
         $file->delete();
 
         return response()->json(['success' => true, 'message' => 'File rapat berhasil dihapus.']);
+    }
+
+    public function fileDokumentasi(string $id)
+    {
+        return $this->tampilkanBerkasRapat(FileDokumentasiRapat::findOrFail($id));
+    }
+
+    public function fileRapat(string $id)
+    {
+        return $this->tampilkanBerkasRapat(FileRapat::findOrFail($id));
+    }
+
+    private function tampilkanBerkasRapat(FileDokumentasiRapat|FileRapat $file): BinaryFileResponse
+    {
+        Gate::authorize('view', $file->notulensiRapat);
+
+        return $this->tampilkanBerkas($file->path(), $file->nama_file);
+    }
+
+    private function simpanBerkas(Request $request, NotulensiRapat $notulensi): void
+    {
+        foreach (self::BERKAS as $input => [$folder, $model]) {
+            foreach ($request->file($input, []) as $file) {
+                $namaFile = time().'_'.uniqid().'_'.$file->getClientOriginalName();
+                $file->storeAs($folder, $namaFile, 'public');
+
+                $model::create([
+                    'notulensi_rapat_id' => $notulensi->id,
+                    'nama_file' => $namaFile,
+                    'ukuran_file' => $file->getSize(),
+                ]);
+            }
+        }
     }
 }

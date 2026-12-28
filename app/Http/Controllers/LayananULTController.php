@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\MenampilkanBerkas;
+use App\Models\PergururanTinggi;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str; // added for ZIP import
@@ -12,6 +14,8 @@ use Illuminate\Support\Facades\Auth;
 
 class LayananULTController extends Controller
 {
+    use MenampilkanBerkas;
+
     /** Jenis layanan konsultasi: tanpa penerimaan/penyerahan berkas */
     private const JENIS_KONSULTASI = ['2', '5', '6'];
 
@@ -66,17 +70,9 @@ class LayananULTController extends Controller
         $query = \App\Models\LayananULT::with([
             'jenis_layanan:id,nama_layanan',
             'klasifikasi_layanan',
+            'standar_pelayanan',
             'tanda_terima:id,layananultid,nama_berkas',
         ])->select('layanan_ult.*');
-
-        // Filter berdasarkan role
-        if (in_array(auth()->user()->roles->id, [1, 5, 7])) {
-            // Superadmin, Kabag, Admin - lihat semua
-        } elseif (auth()->user()->hasPermission('manage-penerimaan-berkas-ult')) {
-            $query->where('dokumen', 'YA');
-        } else {
-            $query->where('userid', auth()->user()->id);
-        }
 
         // Filter berdasarkan tahun (dari dropdown Periode)
         $selectedYear = $request->input('filter_col_5') ?? $request->input('tahun');
@@ -115,11 +111,7 @@ class LayananULTController extends Controller
                 return $row->jenis_layanan->nama_layanan ?? '-';
             })
             ->editColumn('klasifikasi_layanan', function ($row) {
-                if ($row->klasifikasi_layanan && $row->klasifikasi_layanan->count() > 0) {
-                    return $row->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
-                }
-
-                return '-';
+                return $row->klasifikasi_label ?: '-';
             })
             ->editColumn('tanggal', function ($row) {
                 return \Carbon\Carbon::parse($row->tanggal)->translatedFormat('d F Y, H:i').' WIB';
@@ -169,9 +161,7 @@ class LayananULTController extends Controller
                 });
             })
             ->filterColumn('klasifikasi_layanan', function ($query, $keyword) {
-                $query->whereHas('klasifikasi_layanan', function ($q) use ($keyword) {
-                    $q->where('nama_klasifikasi', 'like', "%{$keyword}%");
-                });
+                $query->cariKlasifikasi($keyword);
             })
             ->filterColumn('nama_berkas', function ($query, $keyword) {
                 $query->whereHas('tanda_terima', function ($q) use ($keyword) {
@@ -296,7 +286,6 @@ class LayananULTController extends Controller
 
         $image = null;
         $defaultStempel = null;
-        $stempelImage = null;
 
         // Ambil settings sekali saja
         $settings = \App\Models\Settings::first();
@@ -315,20 +304,8 @@ class LayananULTController extends Controller
             $defaultStempel = 'data:image/'.$type.';base64,'.base64_encode($data);
         }
 
-        // Jika cap_stempel ada dan file-nya ada, gunakan itu; jika tidak, fallback ke default
-        if ($settings && ! empty($settings->cap_stempel)) {
-            $stempelPath = public_path('/images/'.ltrim($settings->cap_stempel, '/'));
-            if (file_exists($stempelPath)) {
-                $type = pathinfo($stempelPath, PATHINFO_EXTENSION);
-                $data = file_get_contents($stempelPath);
-                $stempelImage = 'data:image/'.$type.';base64,'.base64_encode($data);
-            }
-        }
-
-        // Fallback ke default bila null atau file tidak ditemukan
-        if (! $stempelImage) {
-            $stempelImage = $defaultStempel;
-        }
+        // Pakai cap yang diunggah, atau cap default bila belum ada
+        $stempelImage = $settings?->capStempelDataUri() ?? $defaultStempel;
 
         // Load signature font path
         $signatureFontPath = public_path('fonts/Signature.ttf');
@@ -358,12 +335,14 @@ class LayananULTController extends Controller
         $jenis_layanan = \App\Models\JenisLayanan::orderBy('nama_layanan')->get();
         $kategori_tamu = \App\Models\KategoriTamu::orderBy('nama_kategori')->get();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
+        $standar_pelayanan = \App\Models\StandarPelayanan::orderBy('nama')->get(['id', 'nama']);
+        $perguruan_tinggi = $this->perguruanTinggiOptions();
         $status_tindaklanjut = \App\Models\StatusTindakLanjut::orderBy('nama_status_tindaklanjut')->get();
         $tim_kerja = \App\Models\TimKerja::orderBy('nama_tim')->get();
         $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
         $petugas_penerima = \App\Models\TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
 
-        return view('layanan-ult.create', compact('status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'tim_kerja', 'petugas_penerima'));
+        return view('layanan-ult.create', compact('status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'standar_pelayanan', 'perguruan_tinggi', 'tim_kerja', 'petugas_penerima'));
     }
 
     /**
@@ -390,23 +369,92 @@ class LayananULTController extends Controller
         ]);
     }
 
+    /** PT tanpa kode tidak bisa dipilih karena yang disimpan adalah kode PT */
+    private function perguruanTinggiOptions()
+    {
+        return PergururanTinggi::whereNotNull('kode_pt')
+            ->where('kode_pt', '!=', '')
+            ->orderBy('nama_pt')
+            ->get(['kode_pt', 'nama_pt']);
+    }
+
+    /**
+     * Pecah pilihan gabungan ("klasifikasi:1", "standar:2") menjadi dua daftar id.
+     */
+    private function normalizeKlasifikasiInput(Request $request): void
+    {
+        $pilihan = collect($request->input('pilihan_layanan'))->filter(fn ($v) => is_string($v))->unique();
+        $ids = fn (string $prefix) => $pilihan
+            ->filter(fn ($v) => str_starts_with($v, $prefix.':'))
+            ->map(fn ($v) => Str::after($v, ':'))
+            ->values()
+            ->all();
+
+        $request->merge([
+            'klasifikasi_layanan' => $ids('klasifikasi'),
+            'standar_pelayanan' => $ids('standar'),
+        ]);
+    }
+
+    private function klasifikasiDanAsalRules(): array
+    {
+        return [
+            'pilihan_layanan' => 'required|array|min:1',
+            'pilihan_layanan.*' => ['string', 'regex:/^(klasifikasi|standar):[1-9]\d*$/D'],
+            'klasifikasi_layanan.*' => 'exists:klasifikasi_layanan,id',
+            'standar_pelayanan.*' => 'exists:standar_pelayanan,id',
+            'jenis_asal' => 'required|in:internal,eksternal',
+            'kode_pt' => ['exclude_unless:jenis_asal,internal', 'required', 'string', 'exists:perguruan_tinggi,kode_pt'],
+            'asal' => ['exclude_unless:jenis_asal,eksternal', 'required', 'string', 'max:255'],
+        ];
+    }
+
+    private function klasifikasiDanAsalMessages(): array
+    {
+        return [
+            'pilihan_layanan.required' => 'Klasifikasi layanan atau standar pelayanan publik harus dipilih.',
+            'pilihan_layanan.*.regex' => 'Pilihan klasifikasi layanan tidak valid.',
+            'klasifikasi_layanan.*.exists' => 'Klasifikasi layanan tidak valid.',
+            'standar_pelayanan.*.exists' => 'Standar pelayanan publik tidak valid.',
+            'jenis_asal.required' => 'Asal tamu harus dipilih.',
+            'jenis_asal.in' => 'Pilihan asal tamu tidak valid.',
+            'kode_pt.required' => 'Perguruan tinggi harus dipilih.',
+            'kode_pt.exists' => 'Perguruan tinggi tidak valid.',
+            'asal.required' => 'Asal tamu harus diisi.',
+            'asal.max' => 'Asal tamu tidak boleh lebih dari 255 karakter.',
+        ];
+    }
+
+    /** Nama PT ikut disalin ke kolom asal agar daftar, export, dan tanda terima tetap terbaca */
+    private function asalTamuData(Request $request): array
+    {
+        $isInternal = $request->jenis_asal === 'internal';
+
+        return [
+            'jenis_asal' => $request->jenis_asal,
+            'kode_pt' => $isInternal ? $request->kode_pt : null,
+            'asal' => $isInternal
+                ? PergururanTinggi::where('kode_pt', $request->kode_pt)->value('nama_pt')
+                : $request->asal,
+        ];
+    }
+
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
     {
         $this->normalizeBerkasInput($request);
+        $this->normalizeKlasifikasiInput($request);
 
         $request->validate([
             'jenislayananid' => 'required',
             'kategoritamuid' => 'required',
-            'klasifikasi_layanan' => 'required|min:1',
-            'klasifikasi_layanan.*' => 'exists:klasifikasi_layanan,id',
+            ...$this->klasifikasiDanAsalRules(),
             'tim_kerja' => 'required',
             'tim_kerja.*' => 'exists:tim_kerja,id',
             'tanggal' => 'required',
             'nama' => 'required|max:100',
-            'asal' => 'required|max:100',
             'deskripsi_layanan' => 'required',
 
             'statustindaklanjutid' => 'required',
@@ -415,7 +463,8 @@ class LayananULTController extends Controller
             'statuspengaduanid' => 'required_if:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
-            'file_penyelesaian_list.0' => 'required_if:sertakan_file_penyelesaian,YA|mimes:jpg,jpeg,png,pdf,doc,docx,xlsx,mp3,mp4,zip|max:10240',
+            'file_penyelesaian_list.0' => 'required_if:sertakan_file_penyelesaian,YA',
+            'file_penyelesaian_list.*' => 'mimes:jpg,jpeg,png,pdf,doc,docx,xlsx,mp3,mp4,zip|max:10240',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
@@ -436,15 +485,12 @@ class LayananULTController extends Controller
         ], [
             'jenislayananid.required' => 'Jenis layanan harus dipilih.',
             'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
-            'klasifikasi_layanan.required' => 'Klasifikasi layanan harus dipilih.',
-            'klasifikasi_layanan.*.exists' => 'Klasifikasi layanan tidak valid.',
+            ...$this->klasifikasiDanAsalMessages(),
             'tim_kerja.required' => 'Tim kerja harus dipilih.',
             'tim_kerja.*.exists' => 'Tim kerja tidak valid.',
             'tanggal.required' => 'Tanggal harus diisi.',
             'nama.required' => 'Nama tamu harus diisi.',
             'nama.max' => 'Nama tamu tidak boleh lebih dari 100 karakter.',
-            'asal.required' => 'Asal tamu harus diisi.',
-            'asal.max' => 'Asal tamu tidak boleh lebih dari 100 karakter.',
             'deskripsi_layanan.required' => 'Deskripsi layanan harus diisi.',
 
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
@@ -455,8 +501,8 @@ class LayananULTController extends Controller
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian harus diisi saat status pengaduan selesai.',
 
             'file_penyelesaian_list.0.required_if' => 'File penyelesaian harus diunggah.',
-            'file_penyelesaian_list.0.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, xlsx, mp3, mp4, zip.',
-            'file_penyelesaian_list.0.max' => 'Ukuran file penyelesaian maksimal 10MB.',
+            'file_penyelesaian_list.*.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, xlsx, mp3, mp4, zip.',
+            'file_penyelesaian_list.*.max' => 'Ukuran file penyelesaian maksimal 10MB.',
 
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
             'nama_berkas.max' => 'Nama berkas maksimal 100 karakter.',
@@ -480,7 +526,7 @@ class LayananULTController extends Controller
             'kategoritamuid' => $request->kategoritamuid,
             'tanggal' => $request->tanggal,
             'nama' => $request->nama,
-            'asal' => $request->asal,
+            ...$this->asalTamuData($request),
             'deskripsi_layanan' => $request->deskripsi_layanan,
 
             'statustindaklanjutid' => $request->statustindaklanjutid,
@@ -498,10 +544,9 @@ class LayananULTController extends Controller
             'signature_petugas' => $dokumenFlag === 'YA' ? $request->input('signature-petugas') : null,
         ]);
 
-        // Attach klasifikasi layanan (many-to-many)
-        if ($request->has('klasifikasi_layanan') && is_array($request->klasifikasi_layanan)) {
-            $layananULT->klasifikasi_layanan()->attach($request->klasifikasi_layanan);
-        }
+        // Attach klasifikasi layanan & standar pelayanan (many-to-many)
+        $layananULT->klasifikasi_layanan()->attach($request->klasifikasi_layanan);
+        $layananULT->standar_pelayanan()->attach($request->standar_pelayanan);
 
         // Attach tim kerja (many-to-many)
         if ($request->has('tim_kerja') && is_array($request->tim_kerja)) {
@@ -512,17 +557,7 @@ class LayananULTController extends Controller
         if ($request->hasFile('file_penyelesaian_list')) {
             foreach ($request->file('file_penyelesaian_list') as $file) {
                 if ($file->isValid()) {
-                    $originalName = $file->getClientOriginalName();
-                    $fileName = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
-                    $filePath = $file->storeAs('dokumen-penyelesaian-pengaduan', $fileName, 'public');
-
-                    \App\Models\LayananUltFilePenyelesaian::create([
-                        'layananultid' => $layananULT->id,
-                        'nama_file' => $originalName, // Nama file asli untuk tampilan
-                        'path_file' => $filePath, // Path file yang sebenarnya di storage
-                        'ukuran_file' => $file->getSize(),
-                        'tipe_file' => $file->getClientMimeType(),
-                    ]);
+                    $layananULT->file_penyelesaian()->create(\App\Models\LayananUltFilePenyelesaian::simpanFile($file, $file->getClientOriginalName()));
                 }
             }
         }
@@ -548,7 +583,7 @@ class LayananULTController extends Controller
         ]);
 
         // Trigger notification if status pengaduan is set
-        $klasifikasiNames = $layananULT->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
+        $klasifikasiNames = $layananULT->klasifikasi_label;
         $title = null;
         $message = null;
 
@@ -581,7 +616,10 @@ class LayananULTController extends Controller
             'keterangan' => 'Berhasil Menambahkan Layanan ULT: ID '.$layananULT->id.', Nama: '.$layananULT->nama,
         ]);
 
-        return redirect()->route('ult.index')->with('success', 'Layanan ULT berhasil ditambahkan.');
+        return redirect()->route('ult.index')->with([
+            'success' => 'Layanan ULT berhasil ditambahkan.',
+            'skm_reminder' => $layananULT->nama,
+        ]);
     }
 
     /**
@@ -589,7 +627,7 @@ class LayananULTController extends Controller
      */
     public function show(string $id)
     {
-        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja', 'jenis_layanan', 'kategori_tamu', 'file_penyelesaian', 'file_penyelesaian_list', 'tanda_terima', 'tujuan_penerima_berkas', 'user'])->findOrFail($id);
+        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'standar_pelayanan', 'tim_kerja', 'jenis_layanan', 'kategori_tamu', 'file_penyelesaian', 'file_penyelesaian_list', 'tanda_terima', 'tujuan_penerima_berkas', 'user'])->findOrFail($id);
         $logs = \App\Models\LogLayananULT::where('layananultid', $layananULT->id)
             ->orderByDesc('created_at')
             ->get();
@@ -602,17 +640,19 @@ class LayananULTController extends Controller
      */
     public function edit(string $id)
     {
-        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'tim_kerja', 'file_penyelesaian', 'file_penyelesaian_list', 'tanda_terima'])->findOrFail($id);
+        $layananULT = \App\Models\LayananULT::with(['klasifikasi_layanan', 'standar_pelayanan', 'tim_kerja', 'file_penyelesaian', 'file_penyelesaian_list', 'tanda_terima'])->findOrFail($id);
 
         $jenis_layanan = \App\Models\JenisLayanan::orderBy('nama_layanan')->get();
         $kategori_tamu = \App\Models\KategoriTamu::orderBy('nama_kategori')->get();
         $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
+        $standar_pelayanan = \App\Models\StandarPelayanan::orderBy('nama')->get(['id', 'nama']);
+        $perguruan_tinggi = $this->perguruanTinggiOptions();
         $status_tindaklanjut = \App\Models\StatusTindakLanjut::orderBy('nama_status_tindaklanjut')->get();
         $tim_kerja = \App\Models\TimKerja::orderBy('nama_tim')->get();
         $status_pengaduan = \App\Models\StatusPengaduan::orderBy('nama_status_pengaduan')->get();
         $petugas_penerima = \App\Models\TujuanPenerimaBerkas::orderBy('tujuan_penerima')->get();
 
-        return view('layanan-ult.edit', compact('layananULT', 'status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'tim_kerja', 'petugas_penerima'));
+        return view('layanan-ult.edit', compact('layananULT', 'status_pengaduan', 'status_tindaklanjut', 'jenis_layanan', 'kategori_tamu', 'klasifikasi_layanan', 'standar_pelayanan', 'perguruan_tinggi', 'tim_kerja', 'petugas_penerima'));
     }
 
     /**
@@ -623,17 +663,16 @@ class LayananULTController extends Controller
         $layananULT = \App\Models\LayananULT::findOrFail($id);
 
         $this->normalizeBerkasInput($request);
+        $this->normalizeKlasifikasiInput($request);
 
         $request->validate([
             'jenislayananid' => 'required',
             'kategoritamuid' => 'required',
-            'klasifikasi_layanan' => 'required|min:1',
-            'klasifikasi_layanan.*' => 'exists:klasifikasi_layanan,id',
+            ...$this->klasifikasiDanAsalRules(),
             'tim_kerja' => 'required',
             'tim_kerja.*' => 'exists:tim_kerja,id',
             'tanggal' => 'required',
             'nama' => 'required|max:100',
-            'asal' => 'required|max:100',
             'deskripsi_layanan' => 'required',
 
             'statustindaklanjutid' => 'required',
@@ -642,7 +681,7 @@ class LayananULTController extends Controller
             'statuspengaduanid' => 'required_if:jenislayananid,1',
             'deskripsi_pengaduan' => 'required_if:jenislayananid,1',
             'tanggal_penyelesaian_pengaduan' => 'required_if:statuspengaduanid,2',
-            'file_penyelesaian_list.0' => 'mimes:jpg,jpeg,png,pdf,doc,docx,xlsx,mp3,mp4,zip|max:10240',
+            'file_penyelesaian_list.*' => 'mimes:jpg,jpeg,png,pdf,doc,docx,xlsx,mp3,mp4,zip|max:10240',
 
             'nama_berkas' => 'required_if:dokumen,YA|max:100',
             'jumlah_berkas' => 'required_if:dokumen,YA',
@@ -663,15 +702,12 @@ class LayananULTController extends Controller
         ], [
             'jenislayananid.required' => 'Jenis layanan harus dipilih.',
             'kategoritamuid.required' => 'Kategori tamu harus dipilih.',
-            'klasifikasi_layanan.required' => 'Klasifikasi layanan harus dipilih.',
-            'klasifikasi_layanan.*.exists' => 'Klasifikasi layanan tidak valid.',
+            ...$this->klasifikasiDanAsalMessages(),
             'tim_kerja.required' => 'Tim kerja harus dipilih.',
             'tim_kerja.*.exists' => 'Tim kerja tidak valid.',
             'tanggal.required' => 'Tanggal harus diisi.',
             'nama.required' => 'Nama tamu harus diisi.',
             'nama.max' => 'Nama tamu tidak boleh lebih dari 100 karakter.',
-            'asal.required' => 'Asal tamu harus diisi.',
-            'asal.max' => 'Asal tamu tidak boleh lebih dari 100 karakter.',
             'deskripsi_layanan.required' => 'Deskripsi layanan harus diisi.',
 
             'statustindaklanjutid.required' => 'Status tindak lanjut harus dipilih.',
@@ -681,8 +717,8 @@ class LayananULTController extends Controller
             'deskripsi_pengaduan.required_if' => 'Deskripsi pengaduan harus diisi untuk jenis layanan Pengaduan.',
             'tanggal_penyelesaian_pengaduan.required_if' => 'Tanggal penyelesaian harus diisi saat status pengaduan selesai.',
 
-            'file_penyelesaian_list.0.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, xlsx, mp3, mp4, zip.',
-            'file_penyelesaian_list.0.max' => 'Ukuran file penyelesaian maksimal 10MB.',
+            'file_penyelesaian_list.*.mimes' => 'File penyelesaian harus berformat: jpg, jpeg, png, pdf, doc, docx, xlsx, mp3, mp4, zip.',
+            'file_penyelesaian_list.*.max' => 'Ukuran file penyelesaian maksimal 10MB.',
 
             'nama_berkas.required_if' => 'Nama berkas harus diisi.',
             'nama_berkas.max' => 'Nama berkas maksimal 100 karakter.',
@@ -704,7 +740,7 @@ class LayananULTController extends Controller
             'kategoritamuid' => $request->kategoritamuid,
             'tanggal' => $request->tanggal,
             'nama' => $request->nama,
-            'asal' => $request->asal,
+            ...$this->asalTamuData($request),
             'deskripsi_layanan' => $request->deskripsi_layanan,
 
             'statustindaklanjutid' => $request->statustindaklanjutid,
@@ -722,10 +758,9 @@ class LayananULTController extends Controller
             'signature_petugas' => $dokumenFlag === 'YA' ? $request->input('signature-petugas') : null,
         ]);
 
-        // Sync klasifikasi layanan (many-to-many)
-        if ($request->has('klasifikasi_layanan') && is_array($request->klasifikasi_layanan)) {
-            $layananULT->klasifikasi_layanan()->sync($request->klasifikasi_layanan);
-        }
+        // Sync klasifikasi layanan & standar pelayanan (many-to-many)
+        $layananULT->klasifikasi_layanan()->sync($request->klasifikasi_layanan);
+        $layananULT->standar_pelayanan()->sync($request->standar_pelayanan);
 
         // Sync tim kerja (many-to-many)
         if ($request->has('tim_kerja') && is_array($request->tim_kerja)) {
@@ -734,38 +769,14 @@ class LayananULTController extends Controller
 
         // Handle deletion of existing penyelesaian files
         if ($request->has('delete_penyelesaian_ids') && is_array($request->delete_penyelesaian_ids)) {
-            foreach ($request->delete_penyelesaian_ids as $fileId) {
-                $file = \App\Models\LayananUltFilePenyelesaian::where('id', $fileId)
-                    ->where('layananultid', $layananULT->id)
-                    ->first();
-
-                if ($file) {
-                    // Delete physical file
-                    if (Storage::disk('public')->exists($file->path_file)) {
-                        Storage::disk('public')->delete($file->path_file);
-                    }
-
-                    // Delete database record
-                    $file->delete();
-                }
-            }
+            $layananULT->file_penyelesaian()->whereIn('id', $request->delete_penyelesaian_ids)->get()->each->delete();
         }
 
         // Handle file uploads for penyelesaian
         if ($request->hasFile('file_penyelesaian_list')) {
             foreach ($request->file('file_penyelesaian_list') as $file) {
                 if ($file->isValid()) {
-                    $originalName = $file->getClientOriginalName();
-                    $fileName = time().'_'.uniqid().'.'.$file->getClientOriginalExtension();
-                    $filePath = $file->storeAs('dokumen-penyelesaian-pengaduan', $fileName, 'public');
-
-                    \App\Models\LayananUltFilePenyelesaian::create([
-                        'layananultid' => $layananULT->id,
-                        'nama_file' => $originalName, // Nama file asli untuk tampilan
-                        'path_file' => $filePath, // Path file yang sebenarnya di storage
-                        'ukuran_file' => $file->getSize(),
-                        'tipe_file' => $file->getClientMimeType(),
-                    ]);
+                    $layananULT->file_penyelesaian()->create(\App\Models\LayananUltFilePenyelesaian::simpanFile($file, $file->getClientOriginalName()));
                 }
             }
         }
@@ -808,7 +819,7 @@ class LayananULTController extends Controller
         ]);
 
         // Trigger notification if status pengaduan is set
-        $klasifikasiNames = $layananULT->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', ');
+        $klasifikasiNames = $layananULT->klasifikasi_label;
         $title = null;
         $message = null;
 
@@ -862,7 +873,7 @@ class LayananULTController extends Controller
             'layanan' => 'Unit Layanan Terpadu',
             'kategori_tamu_pelapor' => $layananULT->kategori_tamu->nama_kategori,
             'jenis_layanan' => $layananULT->jenis_layanan->nama_layanan,
-            'klasifikasi_layanan' => $layananULT->klasifikasi_layanan->pluck('nama_klasifikasi')->join(', '),
+            'klasifikasi_layanan' => $layananULT->klasifikasi_label,
             'tim_kerja' => $layananULT->tim_kerja->pluck('nama_tim')->join(', '),
             'nama' => $layananULT->nama,
             'asal' => $layananULT->asal,
@@ -872,13 +883,7 @@ class LayananULTController extends Controller
         ]);
 
         // Delete all related files from storage
-        if ($layananULT->file_penyelesaian_list) {
-            foreach ($layananULT->file_penyelesaian_list as $filePenyelesaian) {
-                if ($filePenyelesaian->path_file) {
-                    Storage::disk('public')->delete($filePenyelesaian->path_file);
-                }
-            }
-        }
+        $layananULT->file_penyelesaian_list->each->delete();
 
         $layananULT->delete();
 
@@ -893,6 +898,13 @@ class LayananULTController extends Controller
         ]);
 
         return back()->with('success', 'Layanan ULT berhasil dihapus.');
+    }
+
+    public function filePenyelesaian(string $id)
+    {
+        $file = \App\Models\LayananUltFilePenyelesaian::findOrFail($id);
+
+        return $this->tampilkanBerkas($file->path_file, $file->nama_file);
     }
 
     public function import(Request $request)
@@ -932,12 +944,10 @@ class LayananULTController extends Controller
 
                 $zip = new \ZipArchive;
                 if ($zip->open($zipPath) !== true) {
-                    $this->recursiveDelete($basePath);
                     throw new \Exception('Gagal membuka file ZIP. Pastikan file ZIP tidak corrupt.');
                 }
                 if (! $zip->extractTo($basePath)) {
                     $zip->close();
-                    $this->recursiveDelete($basePath);
                     throw new \Exception('Gagal mengekstrak file ZIP.');
                 }
                 $zip->close();
@@ -957,7 +967,6 @@ class LayananULTController extends Controller
                     }
                 }
                 if (! $excelFileRel) {
-                    $this->recursiveDelete($basePath);
                     throw new \Exception('Tidak ditemukan file Excel di dalam ZIP.');
                 }
 
@@ -979,9 +988,6 @@ class LayananULTController extends Controller
                 $import = new \App\Imports\layananULTImport(auth()->id(), $extraDirs);
                 \App\Services\XlsxNormalizer::normalize(storage_path('app/'.$excelFileRel));
                 \Maatwebsite\Excel\Facades\Excel::import($import, $excelFileRel, 'local');
-
-                // Cleanup ekstraksi setelah selesai
-                $this->recursiveDelete($basePath);
             } else {
                 // Import biasa hanya data
                 $import = new \App\Imports\layananULTImport(auth()->id());
@@ -989,28 +995,11 @@ class LayananULTController extends Controller
                 \Maatwebsite\Excel\Facades\Excel::import($import, $uploaded);
             }
 
-            // Ambil ulang data terbaru untuk sinkron tanpa reload
-            $jenis_layanan = \App\Models\JenisLayanan::orderBy('nama_layanan')->get();
-            $klasifikasi_layanan = \App\Models\KlasifikasiLayanan::orderBy('nama_klasifikasi')->get();
-            $setting = \App\Models\Settings::first();
-
-            if (in_array(auth()->user()->roles->id, [1, 4, 5, 7])) {
-                $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian']);
-            } else {
-                $layananULT = \App\Models\LayananULT::with(['jenis_layanan', 'klasifikasi_layanan', 'tim_kerja', 'kategori_tamu', 'file_penyelesaian'])
-                    ->where('userid', auth()->user()->id);
-            }
-
-            $layananULT = $layananULT->orderByDesc('created_at')->get();
-
             if ($request->ajax() || $request->wantsJson()) {
-                $html = view('layanan-ult.index', compact('layananULT', 'jenis_layanan', 'klasifikasi_layanan', 'setting'))->render();
-
                 return response()->json([
                     'success' => true,
                     'message' => "File berhasil diimpor. Total: {$import->getImportedCount()} baris.",
                     'imported_count' => $import->getImportedCount(),
-                    'html' => $html,
                 ]);
             }
 
@@ -1038,6 +1027,11 @@ class LayananULTController extends Controller
             }
 
             return back()->with('errors', $errors)->with('error', 'Import gagal. Lihat detail error di bawah.');
+        } finally {
+            // Hasil ekstraksi ZIP selalu dibersihkan, termasuk saat gagal
+            if (isset($basePath)) {
+                $this->recursiveDelete($basePath);
+            }
         }
     }
 
@@ -1075,7 +1069,7 @@ class LayananULTController extends Controller
             ]);
 
             return \Maatwebsite\Excel\Facades\Excel::download(
-                new \App\Exports\layananULTExport(auth()->user(), $filters),
+                new \App\Exports\layananULTExport($filters),
                 $filename
             );
 
@@ -1083,39 +1077,6 @@ class LayananULTController extends Controller
             \Log::error('Export error: '.$e->getMessage());
 
             return redirect()->back()->with('error', 'Export gagal: '.$e->getMessage());
-        }
-    }
-
-    /**
-     * Delete specific file penyelesaian
-     */
-    public function deleteFilePenyelesaian($id)
-    {
-        try {
-            $filePenyelesaian = \App\Models\LayananUltFilePenyelesaian::findOrFail($id);
-
-            // Check authorization - only allow if user owns the layanan or is admin
-            $layananULT = \App\Models\LayananULT::find($filePenyelesaian->layananultid);
-
-            if (auth()->user()->roles->id !== 1 && auth()->user()->roles->id !== 5) {
-                // Check if user owns the layanan
-                if ($layananULT && $layananULT->userid !== auth()->user()->id) {
-                    return response()->json(['success' => false, 'message' => 'Unauthorized'], 403);
-                }
-            }
-
-            // Delete the file from storage
-            if ($filePenyelesaian->path_file) {
-                Storage::disk('public')->delete($filePenyelesaian->path_file);
-            }
-
-            // Delete the record
-            $filePenyelesaian->delete();
-
-            return response()->json(['success' => true, 'message' => 'File penyelesaian berhasil dihapus']);
-
-        } catch (\Exception $e) {
-            return response()->json(['success' => false, 'message' => 'Error: '.$e->getMessage()], 500);
         }
     }
 

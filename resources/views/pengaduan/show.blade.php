@@ -135,7 +135,7 @@
                     <td>
                         @if($pengaduan->file_penyelesaian->isNotEmpty())
                             @foreach($pengaduan->file_penyelesaian as $file)
-                                <a href="{{ asset('storage/' . $file->path_file) }}" target="_blank" class="btn btn-outline-primary btn-sm">
+                                <a href="{{ route('pengaduan.filePenyelesaian', $file->id) }}" target="_blank" class="btn btn-outline-primary btn-sm">
                                     {{ $file->nama_file }}
                                 </a>
                             @endforeach

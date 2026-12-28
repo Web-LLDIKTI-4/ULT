@@ -68,7 +68,7 @@
                         <div class="list-group-item d-flex justify-content-between align-items-center">
                             <div>
                                 <i class="ti ti-file me-2"></i>
-                                <a href="{{ Storage::url('dokumentasi_rapat/' . $file->nama_file) }}" target="_blank">
+                                <a href="{{ route('notulensi-rapat.fileDokumentasi', $file->id) }}" target="_blank">
                                     {{ $file->nama_file }}
                                 </a>
                                 <small class="text-muted ms-2">({{ number_format($file->ukuran_file / 1024, 2) }} KB)</small>
@@ -131,7 +131,7 @@
                         <div class="list-group-item d-flex justify-content-between align-items-center">
                             <div>
                                 <i class="ti ti-file-text me-2"></i>
-                                <a href="{{ Storage::url('file_rapat/' . $file->nama_file) }}" target="_blank">
+                                <a href="{{ route('notulensi-rapat.fileRapat', $file->id) }}" target="_blank">
                                     {{ $file->nama_file }}
                                 </a>
                                 <small class="text-muted ms-2">({{ number_format($file->ukuran_file / 1024, 2) }} KB)</small>

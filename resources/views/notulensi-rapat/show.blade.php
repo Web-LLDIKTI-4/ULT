@@ -59,11 +59,11 @@
                                                 <div class="card border shadow-sm">
                                                     <div class="position-relative" style="padding-top: 75%; background: #f8f9fa;">
                                                         <img 
-                                                            data-src="{{ asset('storage/file_dokumentasi_rapat/'.$file->nama_file) }}" 
+                                                            data-src="{{ route('notulensi-rapat.fileDokumentasi', $file->id) }}" 
                                                             alt="{{ $file->nama_file }}"
                                                             class="lazy-load position-absolute top-0 start-0 w-100 h-100 rounded"
                                                             style="object-fit: cover; cursor: pointer; opacity: 0; transition: opacity 0.3s;"
-                                                            onclick="openImageModal('{{ asset('storage/file_dokumentasi_rapat/'.$file->nama_file) }}', '{{ $file->nama_file }}')"
+                                                            onclick="openImageModal(@js(route('notulensi-rapat.fileDokumentasi', $file->id)), @js($file->nama_file))"
                                                         >
                                                         <div class="position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center loading-spinner">
                                                             <div class="spinner-border text-primary" role="status">
@@ -88,7 +88,7 @@
                                                         preload="metadata"
                                                         style="max-height: 300px; object-fit: cover;"
                                                     >
-                                                        <source src="{{ asset('storage/file_dokumentasi_rapat/'.$file->nama_file) }}#t=0.1" type="video/{{ $fileExtension }}">
+                                                        <source src="{{ route('notulensi-rapat.fileDokumentasi', $file->id) }}#t=0.1" type="video/{{ $fileExtension }}">
                                                         Browser Anda tidak mendukung video tag.
                                                     </video>
                                                     <div class="card-body p-2">
@@ -127,7 +127,7 @@
                                                 @if($isPdf)
                                                     <div class="position-relative" style="height: 300px; background: #f8f9fa;">
                                                         <iframe 
-                                                            data-src="{{ asset('storage/file_rapat/'.$file->nama_file) }}#toolbar=0&navpanes=0&scrollbar=0"
+                                                            data-src="{{ route('notulensi-rapat.fileRapat', $file->id) }}#toolbar=0&navpanes=0&scrollbar=0"
                                                             class="lazy-pdf w-100 h-100 border-0 rounded-top"
                                                             style="opacity: 0; transition: opacity 0.3s;"
                                                             loading="lazy"
@@ -139,7 +139,7 @@
                                                             <small class="text-muted">Loading PDF preview...</small>
                                                         </div>
                                                         {{-- Preview placeholder dengan icon PDF besar --}}
-                                                        <div class="pdf-placeholder position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center" style="background: {{ $setting->theme_color }}; cursor: pointer;" onclick="openPdfModal('{{ asset('storage/file_rapat/'.$file->nama_file) }}', '{{ $file->nama_file }}')">
+                                                        <div class="pdf-placeholder position-absolute top-0 start-0 w-100 h-100 d-flex flex-column align-items-center justify-content-center" style="background: {{ $setting->theme_color }}; cursor: pointer;" onclick="openPdfModal(@js(route('notulensi-rapat.fileRapat', $file->id)), @js($file->nama_file))">
                                                             <i class="ti ti-file-text" style="font-size: 80px; color: white; opacity: 0.9;"></i>
                                                             <span class="text-white mt-2 fw-bold">PDF Document</span>
                                                             <small class="text-white opacity-75">Click to view</small>
@@ -162,11 +162,11 @@
                                                     </div>
                                                     <div class="d-flex gap-2">
                                                         @if($isPdf)
-                                                            <button onclick="openPdfModal('{{ asset('storage/file_rapat/'.$file->nama_file) }}', '{{ $file->nama_file }}')" class="btn btn-sm btn-primary flex-grow-1">
+                                                            <button onclick="openPdfModal(@js(route('notulensi-rapat.fileRapat', $file->id)), @js($file->nama_file))" class="btn btn-sm btn-primary flex-grow-1">
                                                                 <i class="ti ti-eye me-1"></i>View
                                                             </button>
                                                         @endif
-                                                        <a href="{{ asset('storage/file_rapat/'.$file->nama_file) }}" download class="btn btn-sm btn-success flex-grow-1">
+                                                        <a href="{{ route('notulensi-rapat.fileRapat', $file->id) }}" download="{{ $file->nama_file }}" class="btn btn-sm btn-success flex-grow-1">
                                                             <i class="ti ti-download me-1"></i>Download
                                                         </a>
                                                     </div>
@@ -299,6 +299,7 @@
             document.getElementById('modalPdf').src = pdfSrc;
             document.getElementById('pdfModalFileName').textContent = pdfName;
             document.getElementById('pdfDownloadBtn').href = pdfSrc;
+            document.getElementById('pdfDownloadBtn').download = pdfName;
             modal.show();
         }
     </script>

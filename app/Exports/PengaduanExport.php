@@ -3,7 +3,6 @@
 namespace App\Exports;
 
 use App\Models\Pengaduan;
-use Illuminate\Contracts\Auth\Authenticatable;
 use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithEvents;
@@ -16,7 +15,6 @@ use PhpOffice\PhpSpreadsheet\Style\Fill;
 
 class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping
 {
-    protected Authenticatable $user;
     protected array $filters;
     protected int $rowNumber = 0; // counter for numbering
 
@@ -48,10 +46,9 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
         return $text;
     }
 
-    public function __construct(Authenticatable $user, array $filters = [])
+    public function __construct(array $filters = [])
     {
-        $this->user = $user;
-        // Hilangkan filter kosong sehingga jika user tidak memilih filter apapun -> export semua (sesuai role)
+        // Hilangkan filter kosong sehingga jika user tidak memilih filter apapun -> export semua
         $this->filters = collect($filters)
             ->map(fn ($v) => is_string($v) ? trim($v) : $v)
             ->reject(fn ($v) => $v === null || $v === '')
@@ -61,8 +58,6 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
         \Log::info('PengaduanExport initialized', [
             'original_filters' => $filters,
             'processed_filters' => $this->filters,
-            'user_id' => $user->id,
-            'user_role' => $user->roles->id ?? null,
         ]);
     }
 
@@ -81,12 +76,6 @@ class PengaduanExport implements FromCollection, ShouldAutoSize, WithEvents, Wit
             'file_penyelesaian',
             'user',
         ])->orderByDesc('created_at');
-
-        // Role restriction (role id 1 / 5 = admin level, others only own data)
-        $roleId = $this->user->roles->id ?? null;
-        if (! in_array($roleId, [1, 5, 7])) {
-            $query->where('userid', $this->user->id);
-        }
 
         // Filter berdasarkan IDs jika ada (data yang visible di tabel setelah filter)
         if (! empty($this->filters['ids'])) {

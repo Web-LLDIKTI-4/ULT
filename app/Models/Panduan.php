@@ -14,6 +14,12 @@ class Panduan extends Model
         'judul',
         'deskripsi',
         'nama_file',
+        'path_file',
     ];
-    
+
+    /** Jenis pratinjau di halaman detail: hanya PDF, gambar, dan video yang bisa dibuka browser */
+    public function bisaDipratinjau(): bool
+    {
+        return (bool) preg_match('/\.(pdf|jpe?g|png|mp4)$/i', (string) $this->nama_file);
+    }
 }

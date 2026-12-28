@@ -77,13 +77,15 @@
                         </td>
                         <td>
                             <div class="d-flex gap-2 justify-content-start justify-content-md-center align-items-center">
-                                <x-button 
-                                    type="button" 
-                                    onclick="location.href='{{ route('pengajuan.show', $item->id) }}'"
-                                    class="btn-primary text-white"
-                                >
-                                    <i class="ti ti-eye"></i>
-                                </x-button>
+                                @canAccess('manage-pengajuan', 'show')
+                                    <x-button 
+                                        type="button" 
+                                        onclick="location.href='{{ route('pengajuan.show', $item->id) }}'"
+                                        class="btn-primary text-white"
+                                    >
+                                        <i class="ti ti-eye"></i>
+                                    </x-button>
+                                @endcanAccess
                             </div>
                         </td>
                         <td></td> {{-- Kolom kosong untuk control icon --}}

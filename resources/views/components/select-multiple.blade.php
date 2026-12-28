@@ -2,6 +2,7 @@
     'name' => '',
     'id' => '',
     'label' => '',
+    'note' => '',
     'placeholder' => 'Pilih data...',
     'options' => [],
     'selected' => [],
@@ -30,6 +31,11 @@
                 <span class="text-danger">*</span>
             @endif
         </label>
+    @endif
+    @if($note)
+        <small class="text-muted d-block mb-1">
+            <i class="ti ti-info-circle me-1"></i>{{ $note }}
+        </small>
     @endif
     
     <div class="multi-select-dropdown {{ $class }}" id="{{ $componentId }}" 
@@ -62,9 +68,20 @@
                         $value = is_array($option) ? $option['id'] : $option->id;
                         $text = is_array($option) ? $option['text'] : $option->text;
                         $isSelected = in_array($value, $selectedValues);
+                        // Opsi boleh punya "group"; judulnya tampil saat grup berganti
+                        $group = data_get($option, 'group');
+                        // "warna" opsional membedakan opsi dan badge-nya, mis. "oranye"
+                        $warna = data_get($option, 'warna') ? 'multi-select-' . data_get($option, 'warna') : '';
+                        $isNewGroup = $group && $group !== ($lastGroup ?? null);
+                        $lastGroup = $group;
                     @endphp
-                    <button type="button" class="multi-select-option {{ $isSelected ? 'selected' : '' }}"
+                    @if($isNewGroup)
+                        <div class="multi-select-group" data-group="{{ $group }}">{{ $group }}</div>
+                    @endif
+                    <button type="button" class="multi-select-option {{ $warna }} {{ $isSelected ? 'selected' : '' }}"
+                        data-warna="{{ $warna }}"
                         data-value="{{ $value }}"
+                        data-group="{{ $group }}"
                         data-text="{{ $text }}">
                         <span class="multi-select-option-text">{{ $text }}</span>
                         <span class="multi-select-option-check">✓</span>
@@ -92,6 +109,11 @@
     width: 100%;
     --theme-color: {{ $themeColor }};
     --theme-color-rgb: {{ implode(', ', sscanf($themeColor, '#%02x%02x%02x')) }};
+}
+
+.multi-select-oranye {
+    --theme-color: #c2410c;
+    --theme-color-rgb: 249, 115, 22;
 }
 
 .multi-select-toggle {
@@ -211,6 +233,14 @@
     max-height: 200px;
     overflow-y: auto;
     padding: 8px 0;
+}
+
+.multi-select-group {
+    padding: 8px 16px 4px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #6c757d;
+    border-bottom: 1px solid #e0e6eb;
 }
 
 .multi-select-option {
@@ -363,11 +393,12 @@ function initMultiSelect(dropdown) {
                 const option = optionsContainer.querySelector(`[data-value="${value}"]`);
                 if (option) {
                     const item = document.createElement('span');
-                    item.className = 'multi-select-item';
+                    item.className = `multi-select-item ${option.dataset.warna}`;
                     item.innerHTML = `
-                        <span>${option.dataset.text}</span>
+                        <span></span>
                         ${config.clearable ? `<button type="button" class="multi-select-item-remove" data-value="${value}">×</button>` : ''}
                     `;
+                    item.querySelector('span').textContent = option.dataset.text;
                     selectedItemsContainer.appendChild(item);
                 }
             });
@@ -442,6 +473,12 @@ function initMultiSelect(dropdown) {
             const matches = text.includes(searchTerm.toLowerCase());
             option.style.display = matches ? 'flex' : 'none';
             if (matches) hasVisibleOptions = true;
+        });
+        
+        // Sembunyikan judul grup yang tidak punya opsi cocok
+        optionsContainer.querySelectorAll('.multi-select-group').forEach(header => {
+            const adaCocok = [...options].some(o => o.dataset.group === header.dataset.group && o.style.display !== 'none');
+            header.style.display = adaCocok ? '' : 'none';
         });
         
         // Show/hide no results message

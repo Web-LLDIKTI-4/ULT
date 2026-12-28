@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 
 class FileDokumentasiRapat extends Model
 {
+    /** Folder di disk public */
+    public const FOLDER = 'file_dokumentasi_rapat';
+
     protected $table = 'file_dokumentasi_rapat';
 
     protected $fillable = [
@@ -17,5 +20,10 @@ class FileDokumentasiRapat extends Model
     public function notulensiRapat()
     {
         return $this->belongsTo(NotulensiRapat::class, 'notulensi_rapat_id');
+    }
+
+    public function path(): string
+    {
+        return self::FOLDER.'/'.$this->nama_file;
     }
 }

@@ -23,7 +23,6 @@ class TandaTerimaController extends Controller
 
         $image = null;
         $defaultStempel = null;
-        $stempelImage = null;
 
         // Ambil settings sekali saja
         $settings = Settings::first();
@@ -42,20 +41,8 @@ class TandaTerimaController extends Controller
             $defaultStempel = 'data:image/' . $type . ';base64,' . base64_encode($data);
         }
 
-        // Jika cap_stempel ada dan file-nya ada, gunakan itu; jika tidak, fallback ke default
-        if ($settings && !empty($settings->cap_stempel)) {
-            $stempelPath = public_path('/images/' . ltrim($settings->cap_stempel, '/'));
-            if (file_exists($stempelPath)) {
-                $type = pathinfo($stempelPath, PATHINFO_EXTENSION);
-                $data = file_get_contents($stempelPath);
-                $stempelImage = 'data:image/' . $type . ';base64,' . base64_encode($data);
-            }
-        }
-        
-        // Fallback ke default bila null atau file tidak ditemukan
-        if (!$stempelImage) {
-            $stempelImage = $defaultStempel;
-        }
+        // Pakai cap yang diunggah, atau cap default bila belum ada
+        $stempelImage = $settings?->capStempelDataUri() ?? $defaultStempel;
 
         // Load signature font path
         $signatureFontPath = public_path('fonts/Signature.ttf');

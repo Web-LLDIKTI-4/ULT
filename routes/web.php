@@ -66,6 +66,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     // Dashboard
     Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard.index');
+    Route::get('/dashboard/faq', [\App\Http\Controllers\FaqController::class, 'daftar'])->name('dashboard.faq');
+    Route::get('/dashboard/faq/{faq}/gambar', [\App\Http\Controllers\FaqController::class, 'gambar'])->name('dashboard.faq.gambar');
 
     // Notification Routes
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
@@ -83,6 +85,7 @@ Route::middleware('auth')->group(function () {
 
     // Profile Routes
     Route::get('profile', [\App\Http\Controllers\ProfileController::class, 'index'])->name('profile.index');
+    Route::get('foto-profil/{user}', [\App\Http\Controllers\ProfileController::class, 'foto'])->name('foto-profil');
     Route::put('profile/{id}', [\App\Http\Controllers\ProfileController::class, 'update'])->name('profile.update');
 
     // Change Password Routes
@@ -91,6 +94,7 @@ Route::middleware('auth')->group(function () {
 
     // Panduan Routes
     Route::get('panduan', [\App\Http\Controllers\PanduanController::class, 'index'])->name('panduan.index');
+    Route::get('panduan/{id}/file', [\App\Http\Controllers\PanduanController::class, 'file'])->name('panduan.file');
     Route::get('panduan/{id}/show', [\App\Http\Controllers\PanduanController::class, 'show'])->name('panduan.show');
 
     // Backup Routes - hanya untuk superadmin (roleid = 1)
@@ -150,6 +154,8 @@ Route::middleware('auth')->group(function () {
         Route::put('users/{id}/update-status', [\App\Http\Controllers\UsersController::class, 'update_status'])->name('users.update_status');
         Route::get('users/{id}/show', [\App\Http\Controllers\UsersController::class, 'show'])->name('users.show');
         Route::delete('users/{id}/delete', [\App\Http\Controllers\UsersController::class, 'destroy'])->name('users.destroy');
+        Route::get('users/{user}/transfer', [\App\Http\Controllers\TransferDataPenggunaController::class, 'show'])->name('users.transferSummary');
+        Route::post('users/{user}/transfer', [\App\Http\Controllers\TransferDataPenggunaController::class, 'store'])->name('users.transfer');
     });
 
     // Panduan Management
@@ -256,6 +262,30 @@ Route::middleware('auth')->group(function () {
         Route::delete('klasifikasi-layanan/{id}/delete', [\App\Http\Controllers\KlasifikasiLayananController::class, 'destroy'])->name('klasifikasi-layanan.destroy');
     });
 
+    // FAQ Management
+    Route::middleware('permissions:manage-faq')->group(function () {
+        Route::get('faq', [\App\Http\Controllers\FaqController::class, 'index'])->name('faq.index');
+        Route::get('faq/get-data', [\App\Http\Controllers\FaqController::class, 'getData'])->name('faq.getData');
+        Route::get('faq/create', [\App\Http\Controllers\FaqController::class, 'create'])->name('faq.create');
+        Route::post('faq/store', [\App\Http\Controllers\FaqController::class, 'store'])->name('faq.store');
+        Route::get('faq/{faq}/edit', [\App\Http\Controllers\FaqController::class, 'edit'])->name('faq.edit');
+        Route::put('faq/{faq}/update', [\App\Http\Controllers\FaqController::class, 'update'])->name('faq.update');
+        Route::delete('faq/{faq}/delete', [\App\Http\Controllers\FaqController::class, 'destroy'])->name('faq.destroy');
+    });
+
+    // Standar Pelayanan Publik Management
+    Route::middleware('permissions:manage-standar-pelayanan')->group(function () {
+        Route::get('standar-pelayanan', [\App\Http\Controllers\StandarPelayananController::class, 'index'])->name('standar-pelayanan.index');
+        Route::get('standar-pelayanan/get-data', [\App\Http\Controllers\StandarPelayananController::class, 'getData'])->name('standar-pelayanan.getData');
+        Route::get('standar-pelayanan/create', [\App\Http\Controllers\StandarPelayananController::class, 'create'])->name('standar-pelayanan.create');
+        Route::post('standar-pelayanan/store', [\App\Http\Controllers\StandarPelayananController::class, 'store'])->name('standar-pelayanan.store');
+        Route::get('standar-pelayanan/{id}/edit', [\App\Http\Controllers\StandarPelayananController::class, 'edit'])->name('standar-pelayanan.edit');
+        Route::put('standar-pelayanan/{id}/update', [\App\Http\Controllers\StandarPelayananController::class, 'update'])->name('standar-pelayanan.update');
+        Route::delete('standar-pelayanan/{id}/delete', [\App\Http\Controllers\StandarPelayananController::class, 'destroy'])->name('standar-pelayanan.destroy');
+        Route::get('standar-pelayanan/{id}/lihat', [\App\Http\Controllers\StandarPelayananController::class, 'lihat'])->name('standar-pelayanan.lihat');
+        Route::get('standar-pelayanan/{id}/unduh', [\App\Http\Controllers\StandarPelayananController::class, 'unduh'])->name('standar-pelayanan.unduh');
+    });
+
     // Jenis Layanan Management
     Route::middleware('permissions:manage-jenis-layanan')->group(function () {
         Route::get('jenis-layanan', [\App\Http\Controllers\JenisLayananController::class, 'index'])->name('jenis-layanan.index');
@@ -315,6 +345,7 @@ Route::middleware('auth')->group(function () {
         Route::get('pengaduan/{id}/edit', [\App\Http\Controllers\PengaduanController::class, 'edit'])->name('pengaduan.edit');
         Route::put('pengaduan/{id}/update', [\App\Http\Controllers\PengaduanController::class, 'update'])->name('pengaduan.update');
         Route::get('pengaduan/{id}/show', [\App\Http\Controllers\PengaduanController::class, 'show'])->name('pengaduan.show');
+        Route::get('pengaduan/file-penyelesaian/{id}', [\App\Http\Controllers\PengaduanController::class, 'filePenyelesaian'])->name('pengaduan.filePenyelesaian');
         Route::delete('pengaduan/{id}/delete', [\App\Http\Controllers\PengaduanController::class, 'destroy'])->name('pengaduan.destroy');
         Route::post('pengaduan/import', [\App\Http\Controllers\PengaduanController::class, 'import'])->name('pengaduan.import');
         Route::get('pengaduan/export', [\App\Http\Controllers\PengaduanController::class, 'export'])->name('pengaduan.export');
@@ -329,6 +360,7 @@ Route::middleware('auth')->group(function () {
         Route::get('ult/{id}/edit', [\App\Http\Controllers\LayananULTController::class, 'edit'])->name('ult.edit');
         Route::put('ult/{id}/update', [\App\Http\Controllers\LayananULTController::class, 'update'])->name('ult.update');
         Route::get('ult/{id}/show', [\App\Http\Controllers\LayananULTController::class, 'show'])->name('ult.show');
+        Route::get('ult/file-penyelesaian/{id}', [\App\Http\Controllers\LayananULTController::class, 'filePenyelesaian'])->name('ult.filePenyelesaian');
         Route::delete('ult/{id}/delete', [\App\Http\Controllers\LayananULTController::class, 'destroy'])->name('ult.destroy');
         Route::post('ult/import', [\App\Http\Controllers\LayananULTController::class, 'import'])->name('ult.import');
         Route::get('ult/export', [\App\Http\Controllers\LayananULTController::class, 'export'])->name('ult.export');
@@ -339,6 +371,7 @@ Route::middleware('auth')->group(function () {
         Route::get('penerimaan-berkas-ult', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'index'])->name('penerimaan-berkas-ult.index');
         Route::get('penerimaan-berkas-ult/get-data', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'getData'])->name('penerimaan-berkas-ult.getData');
         Route::get('penerimaan-berkas-ult/{id}/show', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'show'])->name('penerimaan-berkas-ult.show');
+        Route::get('penerimaan-berkas-ult/file-penyelesaian/{id}', [\App\Http\Controllers\LayananULTController::class, 'filePenyelesaian'])->name('penerimaan-berkas-ult.filePenyelesaian');
         Route::get('penerimaan-berkas-ult/{id}/update-status', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'updateStatusPenerimaanBerkasULT'])->name('penerimaan-berkas-ult.updateStatus');
         Route::put('penerimaan-berkas-ult/{id}/update-sign-pegawai', [\App\Http\Controllers\PenerimaanBerkasULTController::class, 'updateSignPegawai'])->name('penerimaan-berkas-ult.updateSignPegawai');
     });
@@ -473,6 +506,8 @@ Route::middleware('auth')->group(function () {
         Route::get('notulensi-rapat/{id}/edit', [\App\Http\Controllers\NotulensiRapatController::class, 'edit'])->name('notulensi-rapat.edit');
         Route::put('notulensi-rapat/{id}/update', [\App\Http\Controllers\NotulensiRapatController::class, 'update'])->name('notulensi-rapat.update');
         Route::get('notulensi-rapat/{id}/show', [\App\Http\Controllers\NotulensiRapatController::class, 'show'])->name('notulensi-rapat.show');
+        Route::get('notulensi-rapat/file-dokumentasi/{id}', [\App\Http\Controllers\NotulensiRapatController::class, 'fileDokumentasi'])->name('notulensi-rapat.fileDokumentasi');
+        Route::get('notulensi-rapat/file-rapat/{id}', [\App\Http\Controllers\NotulensiRapatController::class, 'fileRapat'])->name('notulensi-rapat.fileRapat');
         Route::delete('notulensi-rapat/{id}/delete', [\App\Http\Controllers\NotulensiRapatController::class, 'destroy'])->name('notulensi-rapat.destroy');
         Route::delete('notulensi-rapat/delete-file-dokumentasi/{id}', [\App\Http\Controllers\NotulensiRapatController::class, 'deleteFileDokumentasi'])->name('notulensi-rapat.deleteFileDokumentasi');
         Route::delete('notulensi-rapat/delete-file-rapat/{id}', [\App\Http\Controllers\NotulensiRapatController::class, 'deleteFileRapat'])->name('notulensi-rapat.deleteFileRapat');

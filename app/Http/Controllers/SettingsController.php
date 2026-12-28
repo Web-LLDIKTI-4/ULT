@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Settings;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Auth;
 
 class SettingsController extends Controller
@@ -223,11 +224,11 @@ class SettingsController extends Controller
 
             if ($request->hasFile('cap_stempel')) {
                 // Proses upload cap_stempel
-                if ($setting && ! empty($setting->cap_stempel) && file_exists(public_path('images/'.$setting->cap_stempel))) {
-                    @unlink(public_path('images/'.$setting->cap_stempel));
+                if ($setting?->cap_stempel) {
+                    File::delete(public_path('images/'.basename($setting->cap_stempel)));
                 }
                 $capStempel = $request->file('cap_stempel');
-                $capStempelName = 'cap_stempel_'.time().'.'.$capStempel->getClientOriginalExtension();
+                $capStempelName = 'cap_stempel_'.time().'.'.$capStempel->extension();
                 $capStempel->move(public_path('images'), $capStempelName);
                 $data['cap_stempel'] = $capStempelName;
             }
