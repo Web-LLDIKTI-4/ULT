@@ -35,3 +35,5 @@ arsip.sql
 # Others
 optimize.bat
 run.bat
+
+/graphify-out

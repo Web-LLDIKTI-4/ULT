@@ -58,7 +58,7 @@ class PengaduanImport extends BaseImport
 
         // Parse dates
         $tglPengaduan = $this->parseDate($this->col($row, ['tanggal_layanan_informasi', 'tanggal-layanan-informasi', 'Tanggal Layanan Informasi']));
-        $tglPenyelesaian = $this->parseDate($this->col($row, ['tanggal_penyelesaian_layanan_informasi', 'tanggal-penyelesaian-layanan-informasi', 'Tanggal Penyelesaian Layanan Informasi']));
+        $tglPenyelesaian = $this->parseDate($this->col($row, ['tanggal_penyelesaian_layanan_informasi', 'tanggal-penyelesaian-layanan-informasi', 'Tanggal Penyelesaian Layanan Informasi', 'tanggal_penyelesaian_pengaduan']));
         $tglTL = $this->parseDate($this->col($row, ['tanggal_tindak_lanjut', 'tanggal-tindak-lanjut', 'Tanggal Tindak Lanjut']));
 
         // File list
