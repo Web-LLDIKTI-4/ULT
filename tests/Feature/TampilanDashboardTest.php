@@ -106,13 +106,13 @@ class TampilanDashboardTest extends TestCase
 
     public function test_tombol_faq_otomatis_mengikuti_hak_akses(): void
     {
-        $faq = Faq::create(['pertanyaan' => 'A', 'gambar' => UploadedFile::fake()->image('a.png')->store('faq', 'local')]);
+        $faq = Faq::create(['pertanyaan' => 'A', 'nama_file' => 'a.png', 'path_file' => UploadedFile::fake()->image('a.png')->store('faq', 'local')]);
         $superadmin = auth()->user();
         $user = $this->buatRole(['manage-ult' => false]);
 
         $this->actingAs($user->fresh())->get(route('dashboard.index'))->assertOk()->assertDontSee('faqTopbar')->assertDontSee('modalDetailFaq');
         $this->get(route('dashboard.faq'))->assertForbidden();
-        $this->get($faq->gambarUrl())->assertForbidden();
+        $this->get($faq->fileUrl())->assertForbidden();
 
         // Cukup memilih hak aksesnya, tanpa centang apa pun
         $this->actingAs($superadmin)->put(route('roles.update', $user->roleid), [
@@ -121,7 +121,7 @@ class TampilanDashboardTest extends TestCase
 
         $this->actingAs($user->fresh())->get(route('dashboard.index'))->assertOk()->assertSee('faqTopbar');
         $this->get(route('dashboard.faq'))->assertOk()->assertDontSee('Tambah FAQ');
-        $this->get($faq->gambarUrl())->assertOk();
+        $this->get($faq->fileUrl())->assertOk();
         $this->get(route('faq.create'))->assertForbidden();
         $this->delete(route('faq.destroy', $faq))->assertForbidden();
     }

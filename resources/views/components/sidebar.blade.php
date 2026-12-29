@@ -1,5 +1,12 @@
 <?php
-    $sidebarMenu = config('sidebar-menu');
+    // Urut nama: menu utama beserta submenunya, Dashboard tetap paling atas
+    $namaMenu = fn ($menu) => strtolower($menu['section'] ?? $menu['title']);
+    $sidebarMenu = collect(config('sidebar-menu'))
+        ->chunkWhile(fn ($menu) => ! isset($menu['section']) && ($menu['type'] ?? null) !== 'nosection')
+        ->map(fn ($grup) => $grup->take(1)->concat($grup->skip(1)->sortBy($namaMenu)))
+        ->sortBy(fn ($grup) => ($grup->first()['route'] ?? null) === 'dashboard.index' ? '' : $namaMenu($grup->first()))
+        ->flatten(1)
+        ->all();
 ?>
 
 {{-- Sidebar Styles --}}
@@ -195,14 +202,6 @@
                                         @endforeach
                                     </ul>
                                 </div>
-                            </li>
-                        @elseif($showSection && !$hasChildren)
-                            {{-- Section header tanpa children (seperti sebelumnya) --}}
-                            <li class="nav-section">
-                                <span class="sidebar-mini-icon">
-                                    <i class="{{ $menu['icon'] ?? 'ti ti-dots' }}"></i>
-                                </span>
-                                <h4 class="text-section">{{ $menu['section'] }}</h4>
                             </li>
                         @endif
                     @elseif(isset($menu['route']) && isset($menu['title']))

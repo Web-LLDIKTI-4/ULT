@@ -11,11 +11,22 @@ class Faq extends Model
     protected $fillable = [
         'pertanyaan',
         'jawaban',
-        'gambar',
+        'nama_file',
+        'path_file',
     ];
 
-    public function gambarUrl(): ?string
+    public function fileUrl(): ?string
     {
-        return $this->gambar ? route('dashboard.faq.gambar', $this) : null;
+        return $this->path_file ? route('dashboard.faq.file', $this) : null;
+    }
+
+    /** Jenis pratinjau di browser: "pdf", "gambar", atau null jika hanya bisa diunduh */
+    public function jenisPratinjau(): ?string
+    {
+        return match (strtolower(pathinfo((string) $this->path_file, PATHINFO_EXTENSION))) {
+            'pdf' => 'pdf',
+            'jpg', 'jpeg', 'png', 'webp' => 'gambar',
+            default => null,
+        };
     }
 }

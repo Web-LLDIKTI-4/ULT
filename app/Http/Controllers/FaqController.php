@@ -23,10 +23,10 @@ class FaqController extends Controller
     {
         Gate::authorize('viewAny', Faq::class);
 
-        return datatables()->eloquent(Faq::query()->select(['id', 'pertanyaan', 'jawaban', 'gambar'])->latest('id'))
+        return datatables()->eloquent(Faq::query()->select(['id', 'pertanyaan', 'jawaban', 'nama_file', 'path_file'])->latest('id'))
             ->addIndexColumn()
             ->addColumn('action', fn (Faq $faq) => view('faq.partials.action-manage', compact('faq'))->render())
-            ->removeColumn('jawaban', 'gambar')
+            ->removeColumn('jawaban', 'nama_file', 'path_file')
             ->rawColumns(['action'])
             ->make(true);
     }
@@ -39,12 +39,12 @@ class FaqController extends Controller
         return view('faq.partials.daftar', ['faq' => Faq::latest('id')->get()]);
     }
 
-    public function gambar(Faq $faq)
+    public function file(Faq $faq)
     {
         Gate::authorize('viewAny', Faq::class);
-        abort_unless($faq->gambar, 404);
+        abort_unless($faq->path_file, 404);
 
-        return $this->tampilkanBerkas($faq->gambar, basename($faq->gambar), 'local');
+        return $this->tampilkanBerkas($faq->path_file, $faq->nama_file ?? basename($faq->path_file), 'local');
     }
 
     public function create()
@@ -58,8 +58,7 @@ class FaqController extends Controller
     {
         Gate::authorize('create', Faq::class);
 
-        $data = $this->validated($request);
-        $data['gambar'] = $request->file('gambar')?->store('faq', 'local');
+        $data = $this->validated($request) + $this->simpanFile($request);
 
         Faq::create($data);
 
@@ -80,20 +79,17 @@ class FaqController extends Controller
         Gate::authorize('update', $faq);
 
         $data = $this->validated($request, $faq);
-        $gambarLama = $faq->gambar;
+        $fileLama = $faq->path_file;
+        $file = $this->simpanFile($request);
 
-        if ($request->hasFile('gambar')) {
-            $data['gambar'] = $request->file('gambar')->store('faq', 'local');
-        } elseif ($request->boolean('hapus_gambar')) {
-            $data['gambar'] = null;
-        } else {
-            $data['gambar'] = $gambarLama;
+        if (! $file && $request->boolean('hapus_file')) {
+            $file = ['nama_file' => null, 'path_file' => null];
         }
 
-        $faq->update($data);
+        $faq->update($data + $file);
 
-        if ($gambarLama && $gambarLama !== $faq->gambar) {
-            Storage::disk('local')->delete($gambarLama);
+        if ($fileLama && $fileLama !== $faq->path_file) {
+            Storage::disk('local')->delete($fileLama);
         }
 
         auth()->user()->logPengguna($request, 'Update FAQ', 'Memperbarui FAQ: '.$faq->pertanyaan);
@@ -106,8 +102,8 @@ class FaqController extends Controller
         Gate::authorize('delete', $faq);
 
         $faq->delete();
-        if ($faq->gambar) {
-            Storage::disk('local')->delete($faq->gambar);
+        if ($faq->path_file) {
+            Storage::disk('local')->delete($faq->path_file);
         }
 
         auth()->user()->logPengguna($request, 'Hapus FAQ', 'Menghapus FAQ: '.$faq->pertanyaan);
@@ -115,25 +111,34 @@ class FaqController extends Controller
         return back()->with('success', 'FAQ berhasil dihapus.');
     }
 
+    private function simpanFile(Request $request): array
+    {
+        $file = $request->file('file');
+
+        return $file ? [
+            'nama_file' => $file->getClientOriginalName(),
+            'path_file' => $file->store('faq', 'local'),
+        ] : [];
+    }
+
     private function validated(Request $request, ?Faq $faq = null): array
     {
-        // Jawaban boleh kosong selama masih ada gambar (baru atau yang lama)
-        $adaGambar = $request->hasFile('gambar')
-            || ($faq?->gambar && ! $request->boolean('hapus_gambar'));
+        // Jawaban boleh kosong selama masih ada dokumen (baru atau yang lama)
+        $adaFile = $request->hasFile('file')
+            || ($faq?->path_file && ! $request->boolean('hapus_file'));
 
         $request->validate([
             'pertanyaan' => 'required|string|max:255',
-            'jawaban' => [$adaGambar ? 'nullable' : 'required', 'string', 'max:10000'],
-            'gambar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+            'jawaban' => [$adaFile ? 'nullable' : 'required', 'string', 'max:10000'],
+            'file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,webp|max:10240',
         ], [
             'pertanyaan.required' => 'Pertanyaan harus diisi.',
             'pertanyaan.max' => 'Pertanyaan tidak boleh lebih dari 255 karakter.',
-            'jawaban.required' => 'Isi jawaban teks atau unggah gambar, minimal salah satu.',
+            'jawaban.required' => 'Isi jawaban teks atau unggah dokumen, minimal salah satu.',
             'jawaban.max' => 'Jawaban tidak boleh lebih dari 10.000 karakter.',
-            'gambar.uploaded' => 'Gambar gagal diunggah, ukuran maksimal 2MB.',
-            'gambar.image' => 'File harus berupa gambar.',
-            'gambar.mimes' => 'Gambar harus berformat jpg, jpeg, png, atau webp.',
-            'gambar.max' => 'Ukuran gambar maksimal 2MB.',
+            'file.uploaded' => 'Dokumen gagal diunggah, ukuran maksimal 10MB.',
+            'file.mimes' => 'Dokumen harus berformat pdf, doc, docx, xls, xlsx, ppt, pptx, jpg, jpeg, png, atau webp.',
+            'file.max' => 'Ukuran dokumen maksimal 10MB.',
         ]);
 
         return $request->only('pertanyaan', 'jawaban');

@@ -17,6 +17,7 @@ class PermissionsMiddleware
         'store' => 'can_create',
         'import' => 'can_create',
         'show' => 'can_show',
+        'file' => 'can_show',
         'fileDokumentasi' => 'can_show',
         'fileRapat' => 'can_show',
         'filePenyelesaian' => 'can_show',

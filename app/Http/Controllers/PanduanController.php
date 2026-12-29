@@ -30,16 +30,12 @@ class PanduanController extends Controller
         return datatables()->eloquent($query)
             ->addIndexColumn()
             ->addColumn('action', function ($panduan) {
-                if (auth()->user()->roleid != 1) {
-                    return '<a href="' . route('panduan.show', $panduan->id) . '" class="btn btn-sm btn-info" data-bs-toggle="tooltip" title="Lihat Detail Panduan"><i class="ti ti-eye"></i></a>';
-                } else {
-                    return view('components.button-control-data', [
-                        'item' => $panduan,
-                        'prefixRoute' => 'panduan',
-                        'accessName' => 'manage-panduan',
-                        'useDataAttribute' => true
-                    ])->render();
-                }
+                return view('components.button-control-data', [
+                    'item' => $panduan,
+                    'prefixRoute' => 'panduan',
+                    'accessName' => 'manage-panduan',
+                    'useDataAttribute' => true,
+                ])->render();
             })
             ->rawColumns(['action'])
             ->make(true);

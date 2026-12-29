@@ -10,7 +10,8 @@
             </div>
             <div class="modal-body">
                 <div id="faqJawaban" class="text-break"></div>
-                <img id="faqGambar" src="" alt="" class="img-fluid rounded mt-3 d-none">
+                <div id="faqPratinjau" class="mt-3"></div>
+                <a id="faqFile" href="#" target="_blank" class="d-none mt-3 text-break"><i class="ti ti-file-text me-1" aria-hidden="true"></i><span></span></a>
             </div>
         </div>
     </div>
@@ -18,13 +19,24 @@
 
 <script>
     $(document).on('click', '.btn-detail-faq', function () {
-        const { pertanyaan, jawaban, gambar } = this.dataset;
+        const { pertanyaan, jawaban, file, namaFile, jenis } = this.dataset;
+        const pratinjau = $('#faqPratinjau').empty();
 
         $('#modalDetailFaqLabel').text(pertanyaan);
         // Jawaban sudah di-escape di server oleh format_text()
         $('#faqJawaban').html(jawaban);
-        $('#faqGambar').attr({ src: gambar, alt: pertanyaan }).toggleClass('d-none', !gambar);
+        $('#faqFile').attr('href', file || '#').toggleClass('d-none', !file).toggleClass('d-inline-block', !!file).find('span').text(namaFile);
+
+        // Dokumen baru dimuat saat modal dibuka
+        if (jenis === 'pdf') {
+            $('<iframe>', { src: file, title: namaFile, class: 'w-100 border rounded' }).css('height', '65vh').appendTo(pratinjau);
+        } else if (jenis === 'gambar') {
+            $('<img>', { src: file, alt: pertanyaan, class: 'img-fluid rounded' }).appendTo(pratinjau);
+        }
+
         $('#modalDetailFaq').modal('show');
     });
+
+    $(document).on('hidden.bs.modal', '#modalDetailFaq', () => $('#faqPratinjau').empty());
 </script>
 @endPushOnce

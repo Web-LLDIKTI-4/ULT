@@ -285,7 +285,7 @@ return [
         'title' => 'Hak Akses',
         'route' => 'permissions.index',
         'icon' => 'ti ti-lock',
-        // 'roles' => [1], // optional
+        'roles' => [1], // route-nya juga khusus Superadmin
         'permission' => 'view-permissions', // optional
     ],
     [
@@ -319,8 +319,11 @@ return [
     ],
     [
         'section' => 'Log Aktivitas',
-        'roles' => [1], // optional
-        'permission' => ['manage-history-hapus-layanan'], // optional
+        'permission' => [
+            'view-permissions',
+            'manage-history-hapus-layanan',
+            'manage-log-pengguna',
+        ], // optional
         'icon' => 'ti ti-activity',
     ],
     [
@@ -328,7 +331,8 @@ return [
         'title' => 'Log Aktivitas Layanan',
         'route' => 'log-aktivitas-layanan.index',
         'icon' => 'ti ti-logs',
-        'roles' => [1], // optional
+        'roles' => [1], // route-nya juga khusus Superadmin
+        'permission' => 'view-permissions',
     ],
     [
         'type' => 'section',
@@ -361,7 +365,6 @@ return [
         'title' => 'Panduan',
         'route' => 'panduan.index',
         'icon' => 'ti ti-book',
-        // 'roles' => [1, 2, 3, 4, 5, 7], // optional
-        // 'permission' => 'view-panduan', // optional
+        'permission' => 'manage-panduan',
     ],
 ];

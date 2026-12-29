@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
-/** Panduan, foto profil, gambar FAQ, dan cap stempel */
+/** Panduan, foto profil, dokumen FAQ, dan cap stempel */
 class BerkasUnggahanTest extends TestCase
 {
     use RefreshDatabase;
@@ -63,14 +63,14 @@ class BerkasUnggahanTest extends TestCase
         $this->put(route('panduan.update', $a->id), ['judul' => 'a', 'deskripsi' => 'x', 'file' => UploadedFile::fake()->create('a.docx', 5, 'application/vnd.openxmlformats-officedocument.wordprocessingml.document')])->assertSessionHasNoErrors();
         Storage::disk('public')->assertMissing($a->path_file);
         $this->assertStringStartsWith('attachment', $this->get(route('panduan.file', $a->id))->headers->get('Content-Disposition'));
-        $this->get(route('panduan.show', $a->id))->assertOk()->assertDontSee('<iframe', false);
-        $this->get(route('panduan.show', $b->id))->assertOk()->assertSee('<iframe', false)->assertDontSee('storage/dokumen-panduan');
+        $this->get(route('panduan.show', $a->id))->assertOk()->assertDontSee('src="'.route('panduan.file', $a->id), false);
+        $this->get(route('panduan.show', $b->id))->assertOk()->assertSee('src="'.route('panduan.file', $b->id), false)->assertDontSee('storage/dokumen-panduan');
 
         $this->put(route('panduan.update', $a->id), ['judul' => 'a', 'deskripsi' => 'x', 'hapus_file' => 1])->assertSessionHasNoErrors();
         $this->assertNull($a->fresh()->path_file);
         $this->get(route('panduan.file', $a->id))->assertNotFound();
 
-        $this->actingAs($this->user('OPERATOR ULT'))->get(route('panduan.file', $b->id))->assertOk();
+        $this->actingAs($this->user('OPERATOR ULT'))->get(route('panduan.file', $b->id))->assertForbidden();
         $this->assertTamuDitolak(route('panduan.file', $b->id));
 
         $this->actingAs($admin)->delete(route('panduan.destroy', $b->id));
@@ -113,17 +113,17 @@ class BerkasUnggahanTest extends TestCase
         $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
-    public function test_gambar_faq_hanya_untuk_role_dengan_hak_akses_faq(): void
+    public function test_dokumen_faq_hanya_untuk_role_dengan_hak_akses_faq(): void
     {
-        $this->actingAs($this->user('SUPERADMIN'))->post(route('faq.store'), ['pertanyaan' => 'A', 'gambar' => UploadedFile::fake()->image('a.png')])->assertSessionHasNoErrors();
+        $this->actingAs($this->user('SUPERADMIN'))->post(route('faq.store'), ['pertanyaan' => 'A', 'file' => UploadedFile::fake()->image('a.png')])->assertSessionHasNoErrors();
         $faq = Faq::firstOrFail();
 
-        $this->get($faq->gambarUrl())->assertOk()->assertHeader('Content-Type', 'image/png');
+        $this->get($faq->fileUrl())->assertOk()->assertHeader('Content-Type', 'image/png');
         $operator = $this->user('OPERATOR KEGIATAN');
-        $this->actingAs($operator)->get($faq->gambarUrl())->assertOk();
+        $this->actingAs($operator)->get($faq->fileUrl())->assertOk();
         $operator->roles->permissions()->detach(Permissions::where('group_name', 'manage-faq')->value('id'));
-        $this->actingAs($operator->fresh())->get($faq->gambarUrl())->assertForbidden();
-        $this->assertTamuDitolak($faq->gambarUrl());
+        $this->actingAs($operator->fresh())->get($faq->fileUrl())->assertForbidden();
+        $this->assertTamuDitolak($faq->fileUrl());
     }
 
     public function test_cap_stempel_tersimpan_dan_tercetak_di_tanda_terima(): void

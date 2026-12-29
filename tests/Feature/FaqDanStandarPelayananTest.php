@@ -47,41 +47,75 @@ class FaqDanStandarPelayananTest extends TestCase
         return new UploadedFile($path, $nama, null, null, true);
     }
 
-    public function test_faq_bisa_teks_saja_gambar_saja_atau_keduanya(): void
+    public function test_faq_bisa_teks_saja_dokumen_saja_atau_keduanya(): void
     {
         $this->actingAs($this->userWithRole('SUPERADMIN'));
 
         $this->post(route('faq.store'), ['pertanyaan' => 'A', 'jawaban' => 'teks'])->assertSessionHasNoErrors();
-        $this->post(route('faq.store'), ['pertanyaan' => 'B', 'gambar' => UploadedFile::fake()->image('b.png')])->assertSessionHasNoErrors();
-        $this->post(route('faq.store'), ['pertanyaan' => 'C', 'jawaban' => 'teks', 'gambar' => UploadedFile::fake()->image('c.jpg')])->assertSessionHasNoErrors();
+        $this->post(route('faq.store'), ['pertanyaan' => 'B', 'file' => UploadedFile::fake()->image('b.png')])->assertSessionHasNoErrors();
+        $this->post(route('faq.store'), ['pertanyaan' => 'C', 'jawaban' => 'teks', 'file' => UploadedFile::fake()->image('c.jpg')])->assertSessionHasNoErrors();
         $this->post(route('faq.store'), ['pertanyaan' => 'D'])->assertSessionHasErrors('jawaban');
 
         $this->assertSame(3, Faq::count());
-        Storage::disk('local')->assertExists(Faq::where('pertanyaan', 'B')->value('gambar'));
+        Storage::disk('local')->assertExists(Faq::where('pertanyaan', 'B')->value('path_file'));
         $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
-    public function test_faq_menolak_file_bukan_gambar(): void
+    public function test_faq_menolak_file_berbahaya_atau_terlalu_besar(): void
     {
         $this->actingAs($this->userWithRole('SUPERADMIN'))
-            ->post(route('faq.store'), ['pertanyaan' => 'A', 'jawaban' => 'x', 'gambar' => $this->fileAsli('x.png', '<?php echo 1;')])
-            ->assertSessionHasErrors('gambar');
+            ->post(route('faq.store'), ['pertanyaan' => 'A', 'jawaban' => 'x', 'file' => $this->fileAsli('x.pdf', '<?php echo 1;')])
+            ->assertSessionHasErrors('file');
+        $this->post(route('faq.store'), ['pertanyaan' => 'A', 'jawaban' => 'x', 'file' => $this->fileAsli('x.svg', '<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')])->assertSessionHasErrors('file');
+        $this->post(route('faq.store'), ['pertanyaan' => 'A', 'jawaban' => 'x', 'file' => UploadedFile::fake()->create('besar.pdf', 10241, 'application/pdf')])->assertSessionHasErrors('file');
+        $this->assertSame(0, Faq::count());
     }
 
-    public function test_gambar_faq_lama_terhapus_saat_diganti_dan_dihapus(): void
+    public function test_faq_menerima_dokumen_dan_memakai_nama_aslinya(): void
     {
         $this->actingAs($this->userWithRole('SUPERADMIN'));
-        $this->post(route('faq.store'), ['pertanyaan' => 'A', 'gambar' => UploadedFile::fake()->image('a.png')]);
+        $this->get(route('faq.create'))->assertOk()->assertSee('name="file"', false)->assertDontSee('name="gambar"', false);
+
+        // PDF dibuka di browser, Word dan Excel diunduh
+        $docx = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+        $xlsx = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+        foreach ([['alur.pdf', 'application/pdf', 'pdf'], ['surat.docx', $docx, null], ['data.xlsx', $xlsx, null]] as [$nama, $mime, $jenis]) {
+            $file = $jenis ? UploadedFile::fake()->createWithContent($nama, '%PDF-1.4 isi') : UploadedFile::fake()->create($nama, 5, $mime);
+            $this->post(route('faq.store'), ['pertanyaan' => $nama, 'file' => $file])->assertSessionHasNoErrors();
+            $faq = Faq::where('pertanyaan', $nama)->firstOrFail();
+
+            $this->assertSame([$nama, $jenis], [$faq->nama_file, $faq->jenisPratinjau()]);
+            $disposisi = $this->get($faq->fileUrl())->assertOk()->headers->get('Content-Disposition');
+            $this->assertStringStartsWith($jenis ? 'inline' : 'attachment', $disposisi);
+            $this->assertStringContainsString($nama, $disposisi);
+            $this->get(route('faq.edit', $faq))->assertOk()->assertSee($nama);
+        }
+
+        $this->get(route('dashboard.faq'))->assertOk()->assertSee('data-jenis="pdf"', false)->assertSee('data-nama-file="surat.docx"', false);
+        $baris = $this->getJson(route('faq.getData').'?draw=1&start=0&length=10')->assertOk()->json('data.0');
+        $this->assertStringContainsString('data-nama-file', $baris['action']);
+        $this->assertArrayNotHasKey('path_file', $baris);
+
+        // Ubah teks saja: dokumen tetap ada
+        $this->put(route('faq.update', $faq), ['pertanyaan' => 'Baru'])->assertSessionHasNoErrors();
+        $this->assertSame('data.xlsx', $faq->refresh()->nama_file);
+        Storage::disk('local')->assertExists($faq->path_file);
+    }
+
+    public function test_dokumen_faq_lama_terhapus_saat_diganti_dan_dihapus(): void
+    {
+        $this->actingAs($this->userWithRole('SUPERADMIN'));
+        $this->post(route('faq.store'), ['pertanyaan' => 'A', 'file' => UploadedFile::fake()->image('a.png')]);
         $faq = Faq::first();
-        $lama = $faq->gambar;
+        $lama = $faq->path_file;
 
-        // Menghapus gambar tanpa jawaban teks harus ditolak
-        $this->put(route('faq.update', $faq), ['pertanyaan' => 'A', 'hapus_gambar' => 1])->assertSessionHasErrors('jawaban');
+        // Menghapus dokumen tanpa jawaban teks harus ditolak
+        $this->put(route('faq.update', $faq), ['pertanyaan' => 'A', 'hapus_file' => 1])->assertSessionHasErrors('jawaban');
 
-        $this->put(route('faq.update', $faq), ['pertanyaan' => 'A', 'gambar' => UploadedFile::fake()->image('b.png')])->assertSessionHasNoErrors();
+        $this->put(route('faq.update', $faq), ['pertanyaan' => 'A', 'file' => UploadedFile::fake()->image('b.png')])->assertSessionHasNoErrors();
         Storage::disk('local')->assertMissing($lama);
 
-        $baru = $faq->refresh()->gambar;
+        $baru = $faq->refresh()->path_file;
         $this->delete(route('faq.destroy', $faq));
         Storage::disk('local')->assertMissing($baru);
         $this->assertSame(0, Faq::count());

@@ -18,7 +18,7 @@
             </div>
 
             <div class="alert alert-info mb-0">
-                <i class="ti ti-info-circle me-1"></i>Jawaban bisa berupa teks, gambar, atau keduanya. Minimal isi salah satu.
+                <i class="ti ti-info-circle me-1"></i>Jawaban bisa berupa teks, dokumen, atau keduanya. Minimal isi salah satu.
             </div>
 
             <div>
@@ -30,20 +30,20 @@
             </div>
 
             <div>
-                <label for="gambar" class="form-label">Gambar</label>
-                <input type="file" class="form-control @error('gambar') is-invalid @enderror" id="gambar" name="gambar" accept=".jpg,.jpeg,.png,.webp">
-                <small class="text-muted d-block mt-1">Format jpg, jpeg, png, atau webp. Maksimal 2MB.</small>
-                @error('gambar')
+                <label for="file" class="form-label">Dokumen</label>
+                <input type="file" class="form-control @error('file') is-invalid @enderror" id="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.webp">
+                <small class="text-muted d-block mt-1">Format pdf, doc, docx, xls, xlsx, ppt, pptx, jpg, jpeg, png, atau webp. Maksimal 10MB. PDF dan gambar tampil di detail, jenis lain hanya bisa diunduh.</small>
+                @error('file')
                     <div class="invalid-feedback d-block">{{ $message }}</div>
                 @enderror
 
-                @if ($faq->gambar)
+                @if ($faq->path_file)
                     <div class="mt-2 p-2 border rounded bg-light">
-                        <small class="text-muted d-block mb-2">Gambar saat ini:</small>
-                        <img src="{{ $faq->gambarUrl() }}" alt="Gambar FAQ saat ini" class="img-fluid rounded" style="max-height: 200px;">
+                        <small class="text-muted d-block">Dokumen saat ini:</small>
+                        <a href="{{ $faq->fileUrl() }}" target="_blank" class="fw-semibold text-break">{{ $faq->nama_file }}</a>
                         <div class="form-check mt-2">
-                            <input class="form-check-input" type="checkbox" name="hapus_gambar" id="hapus_gambar" value="1" @checked(old('hapus_gambar'))>
-                            <label class="form-check-label text-danger" for="hapus_gambar">Hapus gambar ini</label>
+                            <input class="form-check-input" type="checkbox" name="hapus_file" id="hapus_file" value="1" @checked(old('hapus_file'))>
+                            <label class="form-check-label text-danger" for="hapus_file">Hapus dokumen ini</label>
                         </div>
                     </div>
                 @endif

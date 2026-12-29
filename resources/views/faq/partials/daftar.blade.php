@@ -7,7 +7,9 @@
             class="btn btn-sm btn-outline-primary btn-detail-faq"
             data-pertanyaan="{{ $item->pertanyaan }}"
             data-jawaban="{{ format_text($item->jawaban) }}"
-            data-gambar="{{ $item->gambarUrl() }}"
+            data-file="{{ $item->fileUrl() }}"
+            data-nama-file="{{ $item->nama_file }}"
+            data-jenis="{{ $item->jenisPratinjau() }}"
             aria-label="Lihat detail: {{ $item->pertanyaan }}"
         >Lihat detail</button>
     </li>

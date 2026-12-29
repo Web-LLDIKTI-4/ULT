@@ -67,7 +67,7 @@ Route::middleware('auth')->group(function () {
     // Dashboard
     Route::get('/dashboard', [\App\Http\Controllers\DashboardController::class, 'index'])->name('dashboard.index');
     Route::get('/dashboard/faq', [\App\Http\Controllers\FaqController::class, 'daftar'])->name('dashboard.faq');
-    Route::get('/dashboard/faq/{faq}/gambar', [\App\Http\Controllers\FaqController::class, 'gambar'])->name('dashboard.faq.gambar');
+    Route::get('/dashboard/faq/{faq}/file', [\App\Http\Controllers\FaqController::class, 'file'])->name('dashboard.faq.file');
 
     // Notification Routes
     Route::get('/notifications', [\App\Http\Controllers\NotificationController::class, 'index']);
@@ -91,11 +91,6 @@ Route::middleware('auth')->group(function () {
     // Change Password Routes
     Route::get('change-password', [\App\Http\Controllers\ChangePasswordController::class, 'index'])->name('change-password.index');
     Route::put('change-password/{id}', [\App\Http\Controllers\ChangePasswordController::class, 'update'])->name('change-password.update');
-
-    // Panduan Routes
-    Route::get('panduan', [\App\Http\Controllers\PanduanController::class, 'index'])->name('panduan.index');
-    Route::get('panduan/{id}/file', [\App\Http\Controllers\PanduanController::class, 'file'])->name('panduan.file');
-    Route::get('panduan/{id}/show', [\App\Http\Controllers\PanduanController::class, 'show'])->name('panduan.show');
 
     // Backup Routes - hanya untuk superadmin (roleid = 1)
     Route::middleware('role:1')->group(function () {
@@ -159,8 +154,11 @@ Route::middleware('auth')->group(function () {
     });
 
     // Panduan Management
-    Route::middleware(['permissions:manage-panduan', 'role:1'])->group(function () {
+    Route::middleware('permissions:manage-panduan')->group(function () {
+        Route::get('panduan', [\App\Http\Controllers\PanduanController::class, 'index'])->name('panduan.index');
         Route::get('panduan/get-data', [\App\Http\Controllers\PanduanController::class, 'getData'])->name('panduan.getData');
+        Route::get('panduan/{id}/show', [\App\Http\Controllers\PanduanController::class, 'show'])->name('panduan.show');
+        Route::get('panduan/{id}/file', [\App\Http\Controllers\PanduanController::class, 'file'])->name('panduan.file');
         Route::get('panduan/create', [\App\Http\Controllers\PanduanController::class, 'create'])->name('panduan.create');
         Route::post('panduan/store', [\App\Http\Controllers\PanduanController::class, 'store'])->name('panduan.store');
         Route::get('panduan/{id}/edit', [\App\Http\Controllers\PanduanController::class, 'edit'])->name('panduan.edit');
