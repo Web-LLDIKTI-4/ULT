@@ -228,10 +228,7 @@ class PengajuanAudiensiController extends Controller
             $filters = $request->only(['query', 'ids']);
             $filename = 'pengajuan_audiensi_' . date('Y-m-d-His') . '.xlsx';
             
-            return \Maatwebsite\Excel\Facades\Excel::download(
-                new \App\Exports\PengajuanExport($filters, auth()->user()),
-                $filename
-            );
+            return (new \App\Exports\PengajuanExport($filters))->download($filename);
             
         } catch (\Exception $e) {
             \Log::error('Export error: ' . $e->getMessage());

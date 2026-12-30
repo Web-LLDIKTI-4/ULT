@@ -129,10 +129,8 @@ class JadwalKegiatanPimpinanController extends Controller
     {
         $filters = $request->only(['query', 'ids']);
 
-        return Excel::download(
-            new JadwalKegiatanPimpinanExport($filters),
-            'jadwal-kegiatan-pimpinan-'.date('Y-m-d-His').'.xlsx'
-        );
+        return (new JadwalKegiatanPimpinanExport($filters))
+            ->download('jadwal-kegiatan-pimpinan-'.date('Y-m-d-His').'.xlsx');
     }
 
     public function import(Request $request)

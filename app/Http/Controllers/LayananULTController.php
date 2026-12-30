@@ -1068,10 +1068,7 @@ class LayananULTController extends Controller
                 'keterangan' => 'Berhasil Meng Export Layanan ULT.',
             ]);
 
-            return \Maatwebsite\Excel\Facades\Excel::download(
-                new \App\Exports\layananULTExport($filters),
-                $filename
-            );
+            return (new \App\Exports\layananULTExport($filters))->download($filename);
 
         } catch (\Exception $e) {
             \Log::error('Export error: '.$e->getMessage());

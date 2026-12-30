@@ -855,10 +855,7 @@ class PengaduanController extends Controller
                 'keterangan' => 'Berhasil Meng Export Layanan Informasi.',
             ]);
 
-            return \Maatwebsite\Excel\Facades\Excel::download(
-                new \App\Exports\PengaduanExport($filters),
-                $filename
-            );
+            return (new \App\Exports\PengaduanExport($filters))->download($filename);
 
         } catch (\Exception $e) {
             \Log::error('Export layanan informasi error: '.$e->getMessage());

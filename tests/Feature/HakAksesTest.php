@@ -340,7 +340,8 @@ class HakAksesTest extends TestCase
             $this->get(route("$prefix.show", $item->id))->assertOk();
             $this->get(route("$prefix.edit", $item->id))->assertForbidden();
             $this->delete(route("$prefix.destroy", $item->id))->assertForbidden();
-            $this->assertStringContainsString('attachment', (string) $this->get(route("$prefix.export"))->assertOk()->headers->get('content-disposition'), $prefix);
+            $unduhan = $this->get(route("$prefix.export"))->assertOk()->assertDownload();
+            unlink($unduhan->baseResponse->getFile()->getPathname());
             $this->assertCount(1, $export->collection(), $prefix);
 
             $this->actingAs($luar);

@@ -17,6 +17,7 @@ use App\Models\TimKerja;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 use Tests\TestCase;
@@ -161,7 +162,9 @@ class LayananUltFormTest extends TestCase
         Storage::fake('local');
         $this->post(route('ult.store'), $this->payload(['jenis_asal' => 'internal', 'kode_pt' => '041001']))->assertSessionHasNoErrors();
 
-        Excel::store(new layananULTExport(['query' => 'Legalisir']), 'ult.xlsx', 'local');
+        $path = (new layananULTExport(['query' => 'Legalisir']))->toFile();
+        Storage::disk('local')->put('ult.xlsx', file_get_contents($path));
+        unlink($path);
         LayananULT::query()->delete();
         Excel::import(new layananULTImport(auth()->id()), 'ult.xlsx', 'local');
 
@@ -174,11 +177,58 @@ class LayananUltFormTest extends TestCase
     public function test_import_lewat_halaman_melaporkan_berhasil(): void
     {
         $this->post(route('ult.store'), $this->payload())->assertSessionHasNoErrors();
-        $path = tempnam(sys_get_temp_dir(), 'ult').'.xlsx';
-        file_put_contents($path, Excel::raw(new layananULTExport, \Maatwebsite\Excel\Excel::XLSX));
+        $path = (new layananULTExport)->toFile();
 
         $this->post(route('ult.import'), ['file' => new UploadedFile($path, 'ult.xlsx', null, null, true)], ['X-Requested-With' => 'XMLHttpRequest', 'Accept' => 'application/json'])
             ->assertOk()->assertJson(['success' => true, 'imported_count' => 1]);
         $this->assertSame(2, LayananULT::count());
+    }
+
+    /** Export dibaca bertahap: semua baris ikut, tanpa memuat tanda tangan, dan teks tidak jadi rumus */
+    public function test_export_data_besar_hemat_memori_dan_lengkap(): void
+    {
+        $this->post(route('ult.store'), $this->payload())->assertSessionHasNoErrors();
+        $dasar = collect(LayananULT::firstOrFail()->getAttributes())->except('id')->all();
+        LayananULT::query()->delete();
+
+        foreach (range(0, 5) as $kelompok) {
+            LayananULT::insert(array_map(fn ($i) => [
+                'nama' => 'Tamu '.($kelompok * 100 + $i),
+                'asal' => '=1+1',
+                'deskripsi_layanan' => "Baris <1> & \"2\"\x0B\nbaru",
+            ] + $dasar, range(1, 100)));
+        }
+        LayananULT::query()->update(['signature_tamu' => DB::raw("REPEAT('A', 60000)")]);
+
+        gc_collect_cycles();
+        memory_reset_peak_usage();
+        $awal = memory_get_usage();
+        $path = (new layananULTExport)->toFile();
+        $this->assertLessThan(20 * 1024 * 1024, memory_get_peak_usage() - $awal);
+
+        // Cukup baca kolom H-J agar test tetap ringan
+        $reader = \PhpOffice\PhpSpreadsheet\IOFactory::createReader('Xlsx');
+        $reader->setReadFilter(new class implements \PhpOffice\PhpSpreadsheet\Reader\IReadFilter
+        {
+            public function readCell($columnAddress, $row, $worksheetName = '')
+            {
+                return in_array($columnAddress, ['H', 'I', 'J'], true);
+            }
+        });
+        $workbook = $reader->load($path);
+        $sheet = $workbook->getActiveSheet();
+        unlink($path);
+        $this->assertSame(601, $sheet->getHighestRow());
+        $this->assertCount(600, array_unique(array_column($sheet->rangeToArray('H2:H601'), 0)));
+        $this->assertSame('Tamu 600', (string) $sheet->getCell('H2')->getValue());
+        $this->assertSame('=1+1', (string) $sheet->getCell('I2')->getValue());
+        $this->assertFalse($sheet->getCell('I2')->isFormula());
+        $this->assertSame("Baris <1> & \"2\"\nbaru", (string) $sheet->getCell('J2')->getValue());
+
+        $workbook->disconnectWorksheets();
+
+        $response = $this->get(route('ult.export'))->assertOk()
+            ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        unlink($response->baseResponse->getFile()->getPathname());
     }
 }

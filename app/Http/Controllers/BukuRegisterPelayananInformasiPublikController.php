@@ -270,10 +270,7 @@ class BukuRegisterPelayananInformasiPublikController extends Controller
 
             $filename = 'buku_register_pelayanan_informasi_publik_'.date('d-m-Y-His').'.xlsx';
 
-            return \Maatwebsite\Excel\Facades\Excel::download(
-                new \App\Exports\BukuRegisterExport($filters),
-                $filename
-            );
+            return (new \App\Exports\BukuRegisterExport($filters))->download($filename);
 
         } catch (\Exception $e) {
             // \Log::error('Export buku register error: '.$e->getMessage());

@@ -5,81 +5,67 @@ namespace App\Exports;
 use App\Models\LayananULT;
 use App\Models\StatusPengaduan;
 use App\Models\StatusTindakLanjut;
-use Maatwebsite\Excel\Concerns\FromCollection;
-use Maatwebsite\Excel\Concerns\ShouldAutoSize;
-use Maatwebsite\Excel\Concerns\WithEvents;
-use Maatwebsite\Excel\Concerns\WithHeadings;
-use Maatwebsite\Excel\Concerns\WithMapping;
-use Maatwebsite\Excel\Events\AfterSheet;
-use PhpOffice\PhpSpreadsheet\Style\Alignment;
-use PhpOffice\PhpSpreadsheet\Style\Border;
-use PhpOffice\PhpSpreadsheet\Style\Fill;
+use Illuminate\Support\LazyCollection;
 
-class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, WithHeadings, WithMapping
+class layananULTExport extends StreamedExport
 {
-    protected array $filters;
-
-    protected int $rowNumber = 0;
-
     protected array $statusPengaduanMap = [];
 
     protected array $statusTindakMap = [];
 
     public function __construct(array $filters = [])
     {
-        $this->filters = collect($filters)
-            ->map(fn ($v) => is_string($v) ? trim($v) : $v)
-            ->reject(fn ($v) => $v === null || $v === '')
-            ->toArray();
+        parent::__construct($filters);
 
         // Cache nama status sesuai kolom sebenarnya
         $this->statusPengaduanMap = StatusPengaduan::query()->pluck('nama_status_pengaduan', 'id')->all() ?? [];
         $this->statusTindakMap = StatusTindakLanjut::query()->pluck('nama_status_tindaklanjut', 'id')->all() ?? [];
     }
 
-    public function headings(): array
+    protected function columns(): array
     {
         return [
-            'No',
-            'Pegawai',
-            'Jenis Layanan',
-            'Kategori Tamu',
-            'Klasifikasi Layanan',
-            'PIC Tim Kerja',
-            'Tanggal',
-            'Nama Tamu',
-            'Asal Tamu',
-            'Deskripsi Layanan',
-            'Status Layanan Informasi',
-            'Tanggal Penyelesaian Layanan Informasi',
-            'Deskripsi Layanan Informasi',
-            'File Penyelesaian Layanan Informasi',
-            'Status Tindak Lanjut',
-            'Deskripsi Tindak Lanjut',
-            'Ajukan Berkas',
-            'Nama Berkas',
-            'Jumlah Berkas',
-            'Lampiran',
-            'Kelengkapan',
-            'Kekurangan Berkas',
-            'Status Penerimaan Berkas',
-            'Tanggal Berkas Diterima',
-            'Kode PT',
+            'No' => ['width' => 6, 'center' => true],
+            'Pegawai' => ['width' => 25],
+            'Jenis Layanan' => ['width' => 22],
+            'Kategori Tamu' => ['width' => 20],
+            'Klasifikasi Layanan' => ['width' => 40, 'wrap' => true],
+            'PIC Tim Kerja' => ['width' => 30, 'wrap' => true],
+            'Tanggal' => ['width' => 13],
+            'Nama Tamu' => ['width' => 28],
+            'Asal Tamu' => ['width' => 35],
+            'Deskripsi Layanan' => ['width' => 50, 'wrap' => true],
+            'Status Layanan Informasi' => ['width' => 20],
+            'Tanggal Penyelesaian Layanan Informasi' => ['width' => 22],
+            'Deskripsi Layanan Informasi' => ['width' => 50, 'wrap' => true],
+            'File Penyelesaian Layanan Informasi' => ['width' => 35, 'wrap' => true],
+            'Status Tindak Lanjut' => ['width' => 20],
+            'Deskripsi Tindak Lanjut' => ['width' => 50, 'wrap' => true],
+            'Ajukan Berkas' => ['width' => 12],
+            'Nama Berkas' => ['width' => 30],
+            'Jumlah Berkas' => ['width' => 12],
+            'Lampiran' => ['width' => 25],
+            'Kelengkapan' => ['width' => 18],
+            'Kekurangan Berkas' => ['width' => 35, 'wrap' => true],
+            'Status Penerimaan Berkas' => ['width' => 20],
+            'Tanggal Berkas Diterima' => ['width' => 18],
+            'Kode PT' => ['width' => 12],
         ];
     }
 
-    public function collection()
+    /** Data dibaca bertahap; kolom tanda tangan (base64) sengaja tidak diambil */
+    public function collection(): LazyCollection
     {
-        $query = LayananULT::with(['klasifikasi_layanan', 'standar_pelayanan', 'tim_kerja', 'tanda_terima', 'user', 'jenis_layanan', 'kategori_tamu', 'file_penyelesaian_list'])
-            ->orderByDesc('created_at');
+        $query = LayananULT::query()
+            ->select([
+                'id', 'userid', 'jenislayananid', 'kategoritamuid', 'statuspengaduanid', 'statustindaklanjutid',
+                'tanggal', 'nama', 'asal', 'kode_pt', 'dokumen', 'deskripsi_layanan', 'deskripsi_pengaduan',
+                'tanggal_penyelesaian_pengaduan', 'deskripsi_tindaklanjut', 'status_penerimaan_berkas', 'tanggal_diterima',
+            ])
+            ->with(['klasifikasi_layanan', 'standar_pelayanan', 'tim_kerja', 'tanda_terima', 'user:id,name', 'jenis_layanan', 'kategori_tamu', 'file_penyelesaian_list']);
 
         // Filter berdasarkan IDs jika ada (data yang visible di tabel setelah filter)
-        if (! empty($this->filters['ids'])) {
-            $ids = is_string($this->filters['ids'])
-                ? explode(',', $this->filters['ids'])
-                : $this->filters['ids'];
-            $query->whereIn('id', $ids);
-        } else {
+        if (! $this->filterIds($query)) {
             // Jika tidak ada filter IDs, gunakan filter individual
 
             // Filter by tahun (dropdown Periode)
@@ -131,12 +117,11 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             }
         }
 
-        return $query->get();
+        return $this->stream($query);
     }
 
-    public function map($row): array
+    protected function map($row): array
     {
-        $this->rowNumber++;
         $tanda = $row->tanda_terima; // bisa null
 
         // Format tanggal - gunakan field yang benar
@@ -203,90 +188,6 @@ class layananULTExport implements FromCollection, ShouldAutoSize, WithEvents, Wi
             $tglDiterima,
             // 26 Kode PT (asal tamu internal)
             $row->kode_pt,
-        ];
-    }
-
-    /**
-     * Register events for additional worksheet formatting
-     */
-    public function registerEvents(): array
-    {
-        return [
-            AfterSheet::class => function (AfterSheet $event) {
-                $sheet = $event->sheet->getDelegate();
-                $lastColumn = 'Y'; // 25 kolom A-Y
-                $highestRow = $sheet->getHighestRow();
-                $headerRange = 'A1:'.$lastColumn.'1';
-                $dataRange = "A1:{$lastColumn}{$highestRow}";
-
-                // Header styles: bold, centered, with background color
-                $sheet->getStyle($headerRange)->applyFromArray([
-                    'font' => [
-                        'bold' => true,
-                        'color' => ['rgb' => 'FFFFFF'],
-                        'size' => 11,
-                    ],
-                    'fill' => [
-                        'fillType' => Fill::FILL_SOLID,
-                        'startColor' => ['rgb' => '4472C4'],
-                    ],
-                    'alignment' => [
-                        'horizontal' => Alignment::HORIZONTAL_CENTER,
-                        'vertical' => Alignment::VERTICAL_CENTER,
-                        'wrapText' => true,
-                    ],
-                    'borders' => [
-                        'allBorders' => [
-                            'borderStyle' => Border::BORDER_THIN,
-                            'color' => ['rgb' => '000000'],
-                        ],
-                    ],
-                ]);
-
-                // Data rows borders
-                if ($highestRow > 1) {
-                    $sheet->getStyle($dataRange)->applyFromArray([
-                        'borders' => [
-                            'allBorders' => [
-                                'borderStyle' => Border::BORDER_THIN,
-                                'color' => ['rgb' => 'CCCCCC'],
-                            ],
-                        ],
-                    ]);
-                }
-
-                // Set header row height
-                $sheet->getRowDimension(1)->setRowHeight(30);
-
-                // Center align No column for all data rows
-                if ($highestRow > 1) {
-                    $sheet->getStyle("A2:A{$highestRow}")
-                        ->getAlignment()
-                        ->setHorizontal(Alignment::HORIZONTAL_CENTER);
-
-                    // Wrap text for long content columns
-                    $sheet->getStyle("J2:J{$highestRow}")
-                        ->getAlignment()
-                        ->setWrapText(true);
-                    $sheet->getStyle("M2:N{$highestRow}")
-                        ->getAlignment()
-                        ->setWrapText(true);
-                    $sheet->getStyle("P2:P{$highestRow}")
-                        ->getAlignment()
-                        ->setWrapText(true);
-                    $sheet->getStyle("V2:V{$highestRow}")
-                        ->getAlignment()
-                        ->setWrapText(true);
-
-                    // Vertical center alignment for all data
-                    $sheet->getStyle("A2:{$lastColumn}{$highestRow}")
-                        ->getAlignment()
-                        ->setVertical(Alignment::VERTICAL_CENTER);
-                }
-
-                // Freeze first row (header)
-                $sheet->freezePane('A2');
-            },
         ];
     }
 }

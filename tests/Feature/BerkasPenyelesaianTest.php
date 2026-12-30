@@ -21,8 +21,6 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Testing\TestResponse;
-use Maatwebsite\Excel\Excel as Format;
-use Maatwebsite\Excel\Facades\Excel;
 use Tests\TestCase;
 
 class BerkasPenyelesaianTest extends TestCase
@@ -47,6 +45,15 @@ class BerkasPenyelesaianTest extends TestCase
             'password' => 'password', 'phone' => '0800000000',
             'roleid' => Role::where('jenis_role', $role)->value('id'),
         ]);
+    }
+
+    private function isiExport(PengaduanExport $export): string
+    {
+        $path = $export->toFile();
+        $isi = file_get_contents($path);
+        unlink($path);
+
+        return $isi;
     }
 
     private function pdf(string $nama, string $isi): UploadedFile
@@ -186,7 +193,7 @@ class BerkasPenyelesaianTest extends TestCase
             $lama = PengaduanFilePenyelesaian::firstOrFail();
 
             // File dari ZIP disimpan terpisah, file lama tidak tertimpa
-            $this->import('pengaduan', Excel::raw(new PengaduanExport, Format::XLSX), ['surat.pdf' => '%PDF-1.4 baru'])->assertOk()->assertJson(['imported_count' => 1]);
+            $this->import('pengaduan', $this->isiExport(new PengaduanExport), ['surat.pdf' => '%PDF-1.4 baru'])->assertOk()->assertJson(['imported_count' => 1]);
             $baru = PengaduanFilePenyelesaian::latest('id')->first();
             $this->assertNotSame($lama->path_file, $baru->path_file);
             $this->assertStringContainsString('lama', Storage::disk('public')->get($lama->path_file));
@@ -195,17 +202,17 @@ class BerkasPenyelesaianTest extends TestCase
             // Isi ZIP mengikuti format yang sama dengan form, jadi skrip tidak pernah masuk ke folder publik
             foreach (['<?php echo 1;', '<!DOCTYPE html><html><script>alert(1)</script></html>'] as $skrip) {
                 $sebelum = Storage::disk('public')->allFiles();
-                $this->import('pengaduan', Excel::raw(new PengaduanExport(['ids' => (string) $lama->pengaduanid]), Format::XLSX), ['surat.pdf' => $skrip])->assertStatus(422)->assertSee('Format file');
+                $this->import('pengaduan', $this->isiExport(new PengaduanExport(['ids' => (string) $lama->pengaduanid])), ['surat.pdf' => $skrip])->assertStatus(422)->assertSee('Format file');
                 $this->assertSame($sebelum, Storage::disk('public')->allFiles());
             }
 
             // Nama ganda tanpa file di ZIP ditolak, bukan ditebak
-            $this->import('pengaduan', Excel::raw(new PengaduanExport, Format::XLSX))->assertStatus(422)->assertSee('Ada beberapa file bernama');
+            $this->import('pengaduan', $this->isiExport(new PengaduanExport))->assertStatus(422)->assertSee('Ada beberapa file bernama');
             $this->assertSame(2, Pengaduan::count());
 
             // Satu file tidak ada: import dibatalkan dan file yang sudah disalin ikut dibersihkan
             $baru->pengaduan->file_penyelesaian()->create(['nama_file' => 'hilang.pdf', 'path_file' => 'x', 'ukuran_file' => 1, 'tipe_file' => 'x']);
-            $excel = Excel::raw(new PengaduanExport, Format::XLSX);
+            $excel = $this->isiExport(new PengaduanExport);
             PengaduanFilePenyelesaian::where('nama_file', 'hilang.pdf')->delete();
             $sebelum = Storage::disk('public')->allFiles();
             $this->import('pengaduan', $excel, ['surat.pdf' => '%PDF-1.4 x'])->assertStatus(422)->assertSee('hilang.pdf');

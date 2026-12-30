@@ -259,6 +259,6 @@ class PanduanController extends Controller
     public function export()
     {
         auth()->user()->logPengguna(request(), 'Export Panduan', 'Mengekspor data panduan ke Excel');
-        return \Maatwebsite\Excel\Facades\Excel::download(new \App\Exports\PanduanExport, 'panduan.xlsx');
+        return (new \App\Exports\PanduanExport)->download('panduan.xlsx');
     }
 }
