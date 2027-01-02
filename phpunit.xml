@@ -25,6 +25,7 @@
         <env name="CACHE_STORE" value="array"/>
         <!-- Database khusus test, jangan diarahkan ke database dev -->
         <env name="DB_DATABASE" value="ult_test"/>
+        <env name="SYNC_TO_PRODUCTION" value="false"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="QUEUE_CONNECTION" value="sync"/>

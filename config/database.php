@@ -63,6 +63,11 @@ return [
             'timezone' => env('DB_TIMEZONE', '+07:00'),
         ],
 
+        // Baca-saja lewat API production (lihat App\Database\ProductionApiConnection)
+        'production_api' => [
+            'driver' => 'mysql',
+        ],
+
         'mariadb' => [
             'driver' => 'mariadb',
             'url' => env('DB_URL'),

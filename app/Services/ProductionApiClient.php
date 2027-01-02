@@ -2,7 +2,9 @@
 
 namespace App\Services;
 
+use App\Exceptions\ProductionApiException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class ProductionApiClient
 {
@@ -121,6 +123,39 @@ class ProductionApiClient
         } catch (\Exception $e) {
             return [];
         }
+    }
+
+    /**
+     * Run a SELECT query on production. Throws instead of returning empty data on failure.
+     *
+     * @throws ProductionApiException
+     */
+    public function select(string $sql, array $params = []): array
+    {
+        try {
+            $response = Http::connectTimeout(5)->timeout(10)
+                ->withToken($this->getApiToken())
+                ->acceptJson()
+                ->post($this->getApiUrl(), [
+                    'action' => 'query',
+                    'sql' => $sql,
+                    'params' => array_values($params),
+                ]);
+        } catch (\Exception $e) {
+            Log::error('Production API unreachable', ['error' => $e->getMessage()]);
+
+            throw new ProductionApiException('Server production tidak dapat dihubungi. Silakan coba lagi.', previous: $e);
+        }
+
+        $data = $response->json('data');
+
+        if (! $response->successful() || ! is_array($data)) {
+            Log::error('Production API query failed', ['status' => $response->status(), 'error' => $response->json('error')]);
+
+            throw new ProductionApiException('Gagal mengambil data dari server production.');
+        }
+
+        return $data;
     }
 
     /**

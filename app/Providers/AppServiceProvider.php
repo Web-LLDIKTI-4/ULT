@@ -2,9 +2,11 @@
 
 namespace App\Providers;
 
+use App\Database\ProductionApiConnection;
 use App\Services\ProductionApiClient;
 // use Illuminate\Pagination\Paginator;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
@@ -35,6 +37,8 @@ class AppServiceProvider extends ServiceProvider
 
         // Localization Carbon
         Carbon::setLocale(config('app.locale'));
+
+        DB::extend('production_api', fn ($config, $name) => new ProductionApiConnection($this->productionApi, $config + ['name' => $name]));
 
         // Add custom Request macro for real IP address
         \Illuminate\Http\Request::macro('realIp', function () {
