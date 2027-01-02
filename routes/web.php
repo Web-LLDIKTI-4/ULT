@@ -394,7 +394,6 @@ Route::middleware('auth')->group(function () {
         Route::get('antrian', [\App\Http\Controllers\AntrianController::class, 'index'])->name('antrian.index');
         Route::get('antrian/get-data', [\App\Http\Controllers\AntrianController::class, 'getData'])->name('antrian.getData');
         Route::get('antrian/export', [\App\Http\Controllers\AntrianController::class, 'export'])->name('antrian.export');
-        Route::delete('antrian/tampilan', [\App\Http\Controllers\AntrianController::class, 'destroyTampilan'])->name('antrian.tampilan.destroy');
         Route::delete('antrian/{id}/delete', [\App\Http\Controllers\AntrianController::class, 'destroy'])->name('antrian.destroy');
 
         // Loket

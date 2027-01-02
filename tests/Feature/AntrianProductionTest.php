@@ -92,7 +92,7 @@ class AntrianProductionTest extends TestCase
         Http::fake(['production.test/*' => function ($request) {
             $this->assertSame('Bearer token-uji', $request->header('Authorization')[0]);
             $this->assertSame('query', $request['action']);
-            $this->assertMatchesRegularExpression('/^(select|delete from `queues` where) /i', $request['sql']);
+            $this->assertMatchesRegularExpression('/^(select |delete from `queues` where `id` = \?$)/i', $request['sql']);
             $sql = str_replace('`queues`', '`queues_production`', $request['sql']);
 
             return Http::response(['success' => true, 'data' => str_starts_with($sql, 'delete')
@@ -187,8 +187,11 @@ class AntrianProductionTest extends TestCase
         $sheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($path)->getActiveSheet()->toArray();
         $this->assertSame(['ULT001', 'ULT003', 'ULT002'], array_column(array_slice($sheet, 1), 1));
 
-        $this->delete(route('antrian.tampilan.destroy'), ['jumlah' => 3, 'filter_col_periode' => '2026'])->assertSessionHas('success');
-        $this->assertSame(['ULT004'], DB::table('queues_production')->pluck('number')->all());
+        // id production sama dengan id lokal: yang terhapus harus tetap milik production
+        $id = Queue::value('id');
+        DB::table('queues_production')->where('number', 'ULT002')->update(['id' => $id]);
+        $this->deleteJson(route('antrian.destroy', $id))->assertOk()->assertJson(['message' => 'Antrian ULT002 berhasil dihapus.']);
+        $this->assertEqualsCanonicalizing(['ULT001', 'ULT003', 'ULT004'], DB::table('queues_production')->pluck('number')->all());
         $this->assertSame(['LOKAL1'], Queue::pluck('number')->all());
     }
 
@@ -197,7 +200,7 @@ class AntrianProductionTest extends TestCase
         $this->aktifkanSync();
         Http::fake(['production.test/*' => Http::failedConnection()]);
 
-        $this->delete(route('antrian.tampilan.destroy'), ['jumlah' => 1])->assertSessionHas('error');
+        $this->deleteJson(route('antrian.destroy', Queue::value('id')))->assertStatus(502)->assertJsonStructure(['message']);
         $this->get(route('antrian.export'))->assertRedirect()->assertSessionHas('error');
         $this->assertSame(1, Queue::count());
         $this->assertDatabaseCount('log_pengguna', 0);
@@ -207,6 +210,7 @@ class AntrianProductionTest extends TestCase
     {
         return [
             'hapus tanpa filter' => [fn ($db) => $db->table('queues')->delete()],
+            'hapus massal' => [fn ($db) => $db->table('queues')->where('id', '>', 0)->delete()],
             'hapus tabel lain' => [fn ($db) => $db->table('users')->where('id', 1)->delete()],
             'ubah' => [fn ($db) => $db->table('queues')->where('id', 1)->update(['status' => 'finished'])],
             'tambah' => [fn ($db) => $db->table('queues')->insert(['number' => 'X'])],

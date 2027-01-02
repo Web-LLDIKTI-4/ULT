@@ -70,7 +70,13 @@ class AntrianController extends Controller
 
                 return '<span class="badge '.$warna.'">'.(Queue::STATUS[$row->status] ?? '-').'</span>';
             })
-            ->rawColumns(['status_display']);
+            ->addColumn('action', fn ($row) => view('components.button-control-data', [
+                'item' => $row,
+                'prefixRoute' => 'antrian',
+                'accessName' => 'manage-antrian',
+                'useDataAttribute' => true,
+            ])->render())
+            ->rawColumns(['status_display', 'action']);
 
         try {
             return $dataTable->make(true);
@@ -116,39 +122,24 @@ class AntrianController extends Controller
         return $file;
     }
 
-    /** Hapus semua antrian sesuai filter dan pencarian yang tampil */
-    public function destroyTampilan(Request $request)
+    /** Hapus satu antrian dari sumber yang sama dengan tabel */
+    public function destroy(Request $request, $id)
     {
-        $filters = $request->validate([
-            'jumlah' => 'required|integer|min:1',
-            'filter_col_periode' => 'nullable|string|max:10',
-            'filter_col_bulan' => 'nullable|string|max:2',
-            'query' => 'nullable|string|max:255',
-        ]);
-
         try {
-            $antrian = Queue::sumber()->tampilan($filters);
-            $tampil = (clone $antrian)->toBase()->selectRaw('COUNT(*) as jumlah, MAX(id) as id_terakhir')->first();
+            $antrian = Queue::sumber()->find($id);
 
-            // Cegah terhapusnya data yang tidak dilihat pengguna
-            if ((int) $tampil->jumlah !== (int) $filters['jumlah']) {
-                return back()->with('error', 'Data antrian sudah berubah sejak ditampilkan. Periksa kembali lalu ulangi.');
+            if (! $antrian) {
+                return response()->json(['message' => 'Data antrian tidak ditemukan atau sudah dihapus.'], 404);
             }
 
-            $terhapus = $antrian->where('id', '<=', $tampil->id_terakhir)->delete();
+            $antrian->delete();
         } catch (ProductionApiException $e) {
-            return back()->with('error', 'Hapus data gagal: '.$e->getMessage());
+            return response()->json(['message' => $e->getMessage()], 502);
         }
 
-        $this->catatLog($request, 'Berhasil Menghapus Data Antrian', sprintf(
-            'Berhasil menghapus %d data antrian (periode: %s, bulan: %s, pencarian: %s).',
-            $terhapus,
-            $filters['filter_col_periode'] ?? 'Hari Ini',
-            $filters['filter_col_bulan'] ?? 'ALL',
-            $filters['query'] ?? '-'
-        ));
+        $this->catatLog($request, 'Berhasil Menghapus Data Antrian', "Berhasil menghapus antrian {$antrian->number} tanggal {$antrian->created_at->format('d-m-Y H:i')}.");
 
-        return back()->with('success', "{$terhapus} data antrian berhasil dihapus.");
+        return response()->json(['message' => "Antrian {$antrian->number} berhasil dihapus."]);
     }
 
     private function catatLog(Request $request, string $aktivitas, string $keterangan): void
@@ -161,13 +152,5 @@ class AntrianController extends Controller
             'user_agent' => $request->userAgent(),
             'keterangan' => $keterangan,
         ]);
-    }
-
-    public function destroy($id)
-    {
-        $queue = Queue::findOrFail($id);
-        $queue->delete();
-
-        return back()->with('success', 'Data antrian berhasil dihapus.');
     }
 }

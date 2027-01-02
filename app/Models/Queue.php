@@ -34,7 +34,7 @@ class Queue extends Model
         return (new ProductionApiClient)->isEnabled() ? static::on('production_api') : static::query();
     }
 
-    /** Filter yang sama untuk tabel, export, dan hapus di halaman Data Antrian */
+    /** Filter export, sama dengan yang tampil di tabel Data Antrian */
     public function scopeTampilan(Builder $query, array $filters): void
     {
         $query->periode($filters['filter_col_periode'] ?? null, $filters['filter_col_bulan'] ?? null)

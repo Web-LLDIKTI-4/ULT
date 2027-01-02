@@ -12,7 +12,7 @@ use PhpOffice\PhpSpreadsheet\IOFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
-/** Hapus dan export harus sama persis dengan data yang tampil di tabel */
+/** Export sesuai data yang tampil, dan hapus per baris dari kolom Aksi */
 class AntrianHapusExportTest extends TestCase
 {
     use RefreshDatabase;
@@ -72,10 +72,9 @@ class AntrianHapusExportTest extends TestCase
     }
 
     #[DataProvider('filter')]
-    public function test_hapus_dan_export_sama_dengan_yang_tampil(array $filter, int $jumlah): void
+    public function test_export_sama_dengan_yang_tampil(array $filter, int $jumlah): void
     {
         $user = $this->masuk();
-        $semua = Queue::pluck('id')->all();
         $tampil = $this->tampil($filter);
         $this->assertCount($jumlah, $tampil);
 
@@ -85,29 +84,35 @@ class AntrianHapusExportTest extends TestCase
         $harapan = Queue::whereIn('id', $tampil)->latest()->get()->map(fn ($q) => [$q->number, $q->created_at->format('d-m-Y H:i'), Queue::STATUS[$q->status]])->all();
         $this->assertSame($harapan, array_map(fn ($b) => [$b[1], $b[4], $b[5]], array_slice($sheet, 1)));
 
-        $this->delete(route('antrian.tampilan.destroy'), $filter + ['jumlah' => $jumlah])->assertSessionHas('success');
-        $this->assertEqualsCanonicalizing(array_diff($semua, $tampil), Queue::pluck('id')->all());
-
         $this->assertDatabaseHas('log_pengguna', ['userid' => $user->id, 'aktivitas' => 'Berhasil Meng Export Data Antrian']);
-        $this->assertDatabaseHas('log_pengguna', ['userid' => $user->id, 'aktivitas' => 'Berhasil Menghapus Data Antrian']);
     }
 
-    public function test_hapus_dibatalkan_jika_jumlah_data_sudah_berubah(): void
+    public function test_hapus_satu_baris(): void
     {
-        $this->masuk();
+        $user = $this->masuk();
+        $antrian = Queue::where('number', 'ULT001')->oldest()->first(); // nomor yang sama ada di hari lain
 
-        $this->delete(route('antrian.tampilan.destroy'), ['jumlah' => 2])->assertSessionHas('error');
-        $this->delete(route('antrian.tampilan.destroy'))->assertSessionHasErrors('jumlah');
-        $this->delete(route('antrian.tampilan.destroy'), ['jumlah' => 1, 'filter_col_periode' => ['ALL']])->assertSessionHasErrors('filter_col_periode');
-        $this->assertSame(4, Queue::count());
+        $baris = collect($this->getJson(route('antrian.getData', ['draw' => 1, 'start' => 0, 'length' => 50, 'filter_col_periode' => 'ALL']))->json('data'));
+        $this->assertStringContainsString("showDeleteModal({$antrian->id})", $baris->firstWhere('id', $antrian->id)['action']);
+        $this->get(route('antrian.index'))->assertOk()->assertSee('Aksi')->assertSee('id="modalHapusAntrian"', false);
+
+        $this->deleteJson(route('antrian.destroy', $antrian->id))->assertOk()->assertJson(['message' => 'Antrian ULT001 berhasil dihapus.']);
+
+        $this->assertModelMissing($antrian);
+        $this->assertSame(3, Queue::count());
+        $this->assertDatabaseHas('log_pengguna', ['userid' => $user->id, 'keterangan' => 'Berhasil menghapus antrian ULT001 tanggal 31-05-2025 08:00.']);
+
+        $this->deleteJson(route('antrian.destroy', $antrian->id))->assertNotFound()->assertJsonStructure(['message']);
+        $this->assertSame(3, Queue::count());
     }
 
-    public function test_tombol_dan_aksi_hapus_mengikuti_hak_akses(): void
+    public function test_tanpa_hak_hapus_kolom_aksi_tidak_ada_dan_aksi_ditolak(): void
     {
         $this->masuk(bolehHapus: false);
 
-        $this->get(route('antrian.index'))->assertOk()->assertDontSee('modalHapusAntrian"', false)->assertSee('Export');
-        $this->delete(route('antrian.tampilan.destroy'), ['jumlah' => 1])->assertForbidden();
+        $this->get(route('antrian.index'))->assertOk()->assertDontSee('id="modalHapusAntrian"', false)->assertDontSee('Aksi')->assertSee('Export');
+        $this->assertStringNotContainsString('showDeleteModal', $this->getJson(route('antrian.getData', ['draw' => 1, 'start' => 0, 'length' => 50]))->getContent());
+        $this->deleteJson(route('antrian.destroy', Queue::value('id')))->assertForbidden();
         $this->assertSame(4, Queue::count());
     }
 }

@@ -6,7 +6,7 @@ use App\Services\ProductionApiClient;
 use Illuminate\Database\MySqlConnection;
 use LogicException;
 
-/** Koneksi ke database production lewat API: hanya SELECT dan hapus antrian ber-filter. */
+/** Koneksi ke database production lewat API: hanya SELECT dan hapus satu antrian. */
 class ProductionApiConnection extends MySqlConnection
 {
     public function __construct(private ProductionApiClient $client, array $config)
@@ -29,7 +29,7 @@ class ProductionApiConnection extends MySqlConnection
 
     public function delete($query, $bindings = [])
     {
-        if (! str_starts_with($query, 'delete from `queues` where ')) {
+        if ($query !== 'delete from `queues` where `id` = ?') {
             throw new LogicException('Koneksi production_api tidak menerima perintah tulis ini.');
         }
 
