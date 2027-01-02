@@ -17,6 +17,15 @@
     @endif
 
     <div class="card p-3">
+        <div class="d-flex justify-content-end gap-3 mb-4">
+            @canAccess('manage-antrian', 'delete')
+                <x-button type="button" class="btn-danger" id="btnHapusAntrian" data-bs-toggle="modal" data-bs-target="#modalHapusAntrian" disabled>
+                    <i class="ti ti-trash"></i> Hapus Data
+                </x-button>
+            @endcanAccess
+            <x-export-button tableId="antrianTable" exportUrl="{{ route('antrian.export') }}" />
+        </div>
+
         {{-- Datatables Server-Side dengan Yajra --}}
         @php
             $columns = [
@@ -70,6 +79,26 @@
         />
     </div>
 
+    @canAccess('manage-antrian', 'delete')
+        <x-modal id="modalHapusAntrian" :isDelete="true" :action="route('antrian.tampilan.destroy')" method="DELETE">
+            <p class="mb-2">
+                <strong><span id="jumlahHapusAntrian">0</span> data antrian</strong> yang sesuai filter akan dihapus
+                dari database <strong>{{ $dariProduction ? 'production' : 'aplikasi ini' }}</strong>, termasuk yang ada di halaman tabel berikutnya.
+            </p>
+            <ul class="mb-2">
+                <li>Periode: <strong id="periodeHapusAntrian"></strong></li>
+                <li>Pencarian: <strong id="cariHapusAntrian"></strong></li>
+            </ul>
+            <p class="text-danger small mb-0">
+                Jika antrian hari ini ikut terhapus, antrian yang masih menunggu akan hilang dan nomor dimulai lagi dari ULT001.
+            </p>
+            <input type="hidden" name="jumlah">
+            <input type="hidden" name="filter_col_periode">
+            <input type="hidden" name="filter_col_bulan">
+            <input type="hidden" name="query">
+        </x-modal>
+    @endcanAccess
+
     @push('scripts')
     <script>
         $(function() {
@@ -92,6 +121,32 @@
             });
 
             syncBulan();
+
+            // Hapus mengikuti permintaan terakhir tabel, yaitu data yang sedang tampil
+            const $tabel = $('#antrianTable');
+            const $modal = $('#modalHapusAntrian');
+
+            $tabel.on('draw.dt', function() {
+                $('#btnHapusAntrian').prop('disabled', !$tabel.DataTable().page.info().recordsDisplay);
+            });
+
+            $modal.on('show.bs.modal', function() {
+                const dt = $tabel.DataTable();
+                const param = dt.ajax.params();
+                const jumlah = dt.page.info().recordsDisplay;
+                const periode = param.filter_col_periode || '';
+                const bulan = periode ? (param.filter_col_bulan || '') : '';
+                const cari = param.search.value || '';
+                const label = ($select, nilai) => $select.find('option').filter((i, o) => o.value === nilai).text().trim();
+
+                $('#jumlahHapusAntrian').text(jumlah.toLocaleString('id-ID'));
+                $('#periodeHapusAntrian').text(label($periode, periode) + (bulan ? ', ' + label($bulan, bulan) : ''));
+                $('#cariHapusAntrian').text(cari || '-');
+                $modal.find('[name=jumlah]').val(jumlah);
+                $modal.find('[name=filter_col_periode]').val(periode);
+                $modal.find('[name=filter_col_bulan]').val(bulan);
+                $modal.find('[name=query]').val(cari);
+            });
         });
     </script>
     @endpush

@@ -63,7 +63,7 @@ return [
             'timezone' => env('DB_TIMEZONE', '+07:00'),
         ],
 
-        // Baca-saja lewat API production (lihat App\Database\ProductionApiConnection)
+        // Lewat API production, bukan koneksi langsung (lihat App\Database\ProductionApiConnection)
         'production_api' => [
             'driver' => 'mysql',
         ],

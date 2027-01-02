@@ -132,6 +132,21 @@ class ProductionApiClient
      */
     public function select(string $sql, array $params = []): array
     {
+        return $this->query($sql, $params);
+    }
+
+    /**
+     * Run a DELETE query on production and return the number of deleted rows.
+     *
+     * @throws ProductionApiException
+     */
+    public function delete(string $sql, array $params = []): int
+    {
+        return (int) ($this->query($sql, $params)['affected_rows'] ?? 0);
+    }
+
+    private function query(string $sql, array $params): array
+    {
         try {
             $response = Http::connectTimeout(5)->timeout(10)
                 ->withToken($this->getApiToken())
@@ -152,7 +167,7 @@ class ProductionApiClient
         if (! $response->successful() || ! is_array($data)) {
             Log::error('Production API query failed', ['status' => $response->status(), 'error' => $response->json('error')]);
 
-            throw new ProductionApiException('Gagal mengambil data dari server production.');
+            throw new ProductionApiException('Server production gagal memproses permintaan.');
         }
 
         return $data;

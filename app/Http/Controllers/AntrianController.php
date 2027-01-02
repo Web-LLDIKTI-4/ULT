@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\ProductionApiException;
+use App\Exports\AntrianExport;
+use App\Models\LogPengguna;
 use App\Models\Queue;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -26,7 +28,7 @@ class AntrianController extends Controller
         $dariProduction = $this->productionApi->isEnabled();
 
         try {
-            $oldest = $this->antrian()->min('created_at');
+            $oldest = Queue::sumber()->min('created_at');
         } catch (ProductionApiException) {
             $oldest = null; // halaman tetap terbuka, pesan error tampil di tabel
         }
@@ -47,7 +49,8 @@ class AntrianController extends Controller
 
     public function getData(Request $request)
     {
-        $dataTable = DataTables::eloquent($this->filterPeriode($this->antrian(), $request))
+        $dataTable = DataTables::eloquent(Queue::sumber()->periode($request->input('filter_col_periode'), $request->input('filter_col_bulan')))
+            ->filter(fn ($query) => $query->cari($request->input('search.value')))
             ->order(fn ($query) => $this->urutkan($query, $request))
             ->addIndexColumn()
             ->editColumn('number', function ($row) {
@@ -63,20 +66,11 @@ class AntrianController extends Controller
                 return \Carbon\Carbon::parse($row->created_at)->translatedFormat('d F Y, H:i').' WIB';
             })
             ->addColumn('status_display', function ($row) {
-                if ($row->status === 'waiting') {
-                    return '<span class="badge bg-warning">Sedang Menunggu</span>';
-                } elseif ($row->status === 'served') {
-                    return '<span class="badge bg-info">Sedang Dipanggil</span>';
-                } elseif ($row->status === 'finished') {
-                    return '<span class="badge bg-primary">Selesai</span>';
-                }
-                return '<span class="badge bg-secondary">-</span>';
+                $warna = ['waiting' => 'bg-warning', 'served' => 'bg-info', 'finished' => 'bg-primary'][$row->status] ?? 'bg-secondary';
+
+                return '<span class="badge '.$warna.'">'.(Queue::STATUS[$row->status] ?? '-').'</span>';
             })
-            ->filterColumn('number', function ($query, $keyword) {
-                $query->where('number', 'like', "%{$keyword}%");
-            })
-            ->rawColumns(['status_display'])
-            ->smart(false);
+            ->rawColumns(['status_display']);
 
         try {
             return $dataTable->make(true);
@@ -89,12 +83,6 @@ class AntrianController extends Controller
                 'error' => $e->getMessage(),
             ]);
         }
-    }
-
-    /** Antrian dari production bila sync aktif, selain itu dari database lokal */
-    private function antrian(): Builder
-    {
-        return $this->productionApi->isEnabled() ? Queue::on('production_api') : Queue::query();
     }
 
     /** Urutan kolom pilihan pengguna, lalu yang terbaru dicetak */
@@ -113,21 +101,66 @@ class AntrianController extends Controller
         $query->orderByDesc('created_at')->orderByDesc('id');
     }
 
-    /** Filter periode: kosong/tidak valid = hari ini, ALL = semua tahun, angka = tahun. Bulan opsional. */
-    private function filterPeriode(Builder $query, Request $request): Builder
+    /** Export semua antrian sesuai filter dan pencarian yang tampil */
+    public function export(Request $request)
     {
-        $periode = $request->input('filter_col_periode');
-        $tahun = filter_var($periode, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1970, 'max_range' => 9999]]);
-
-        if ($periode !== 'ALL' && $tahun === false) {
-            return $query->whereDate('created_at', now()->toDateString());
+        try {
+            $file = (new AntrianExport($request->only(['filter_col_periode', 'filter_col_bulan', 'query'])))
+                ->download('data_antrian_'.now()->format('d-m-Y-His').'.xlsx');
+        } catch (ProductionApiException $e) {
+            return back()->with('error', 'Export gagal: '.$e->getMessage());
         }
 
-        $bulan = filter_var($request->input('filter_col_bulan'), FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 12]]);
+        $this->catatLog($request, 'Berhasil Meng Export Data Antrian', 'Berhasil Meng Export Data Antrian.');
 
-        return $query
-            ->when($tahun !== false, fn ($q) => $q->whereYear('created_at', $tahun))
-            ->when($bulan !== false, fn ($q) => $q->whereMonth('created_at', $bulan));
+        return $file;
+    }
+
+    /** Hapus semua antrian sesuai filter dan pencarian yang tampil */
+    public function destroyTampilan(Request $request)
+    {
+        $filters = $request->validate([
+            'jumlah' => 'required|integer|min:1',
+            'filter_col_periode' => 'nullable|string|max:10',
+            'filter_col_bulan' => 'nullable|string|max:2',
+            'query' => 'nullable|string|max:255',
+        ]);
+
+        try {
+            $antrian = Queue::sumber()->tampilan($filters);
+            $tampil = (clone $antrian)->toBase()->selectRaw('COUNT(*) as jumlah, MAX(id) as id_terakhir')->first();
+
+            // Cegah terhapusnya data yang tidak dilihat pengguna
+            if ((int) $tampil->jumlah !== (int) $filters['jumlah']) {
+                return back()->with('error', 'Data antrian sudah berubah sejak ditampilkan. Periksa kembali lalu ulangi.');
+            }
+
+            $terhapus = $antrian->where('id', '<=', $tampil->id_terakhir)->delete();
+        } catch (ProductionApiException $e) {
+            return back()->with('error', 'Hapus data gagal: '.$e->getMessage());
+        }
+
+        $this->catatLog($request, 'Berhasil Menghapus Data Antrian', sprintf(
+            'Berhasil menghapus %d data antrian (periode: %s, bulan: %s, pencarian: %s).',
+            $terhapus,
+            $filters['filter_col_periode'] ?? 'Hari Ini',
+            $filters['filter_col_bulan'] ?? 'ALL',
+            $filters['query'] ?? '-'
+        ));
+
+        return back()->with('success', "{$terhapus} data antrian berhasil dihapus.");
+    }
+
+    private function catatLog(Request $request, string $aktivitas, string $keterangan): void
+    {
+        LogPengguna::create([
+            'userid' => $request->user()->id,
+            'aktivitas' => $aktivitas,
+            'ip_address' => $request->realIp(),
+            'lokasi' => $request->ipLocation(),
+            'user_agent' => $request->userAgent(),
+            'keterangan' => $keterangan,
+        ]);
     }
 
     public function destroy($id)

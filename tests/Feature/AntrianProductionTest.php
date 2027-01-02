@@ -41,7 +41,7 @@ class AntrianProductionTest extends TestCase
         $role = Role::create(['jenis_role' => 'UJI ANTRIAN']);
         $id = Permissions::where('group_name', 'manage-antrian')->value('id');
         $role->permissions()->attach($id);
-        PermissionAccess::create(['roleid' => $role->id, 'permissionsid' => $id, 'can_show' => true, 'can_create' => false, 'can_update' => false, 'can_delete' => false]);
+        PermissionAccess::create(['roleid' => $role->id, 'permissionsid' => $id, 'can_show' => true, 'can_create' => false, 'can_update' => false, 'can_delete' => true]);
         $this->actingAs(User::create([
             'name' => 'Uji', 'username' => 'ujiantrian', 'email' => 'uji@example.test',
             'password' => 'password', 'phone' => '081234567890', 'roleid' => $role->id,
@@ -92,9 +92,12 @@ class AntrianProductionTest extends TestCase
         Http::fake(['production.test/*' => function ($request) {
             $this->assertSame('Bearer token-uji', $request->header('Authorization')[0]);
             $this->assertSame('query', $request['action']);
-            $this->assertMatchesRegularExpression('/^select /i', $request['sql']);
+            $this->assertMatchesRegularExpression('/^(select|delete from `queues` where) /i', $request['sql']);
+            $sql = str_replace('`queues`', '`queues_production`', $request['sql']);
 
-            return Http::response(['success' => true, 'data' => DB::select(str_replace('`queues`', '`queues_production`', $request['sql']), $request['params'])]);
+            return Http::response(['success' => true, 'data' => str_starts_with($sql, 'delete')
+                ? ['affected_rows' => DB::delete($sql, $request['params'])]
+                : DB::select($sql, $request['params'])]);
         }]);
     }
 
@@ -176,16 +179,51 @@ class AntrianProductionTest extends TestCase
         $this->get(route('antrian.index'))->assertOk();
     }
 
-    public function test_koneksi_production_menolak_penulisan(): void
+    public function test_hapus_dan_export_memakai_data_production(): void
+    {
+        $this->production();
+
+        $path = $this->get(route('antrian.export', ['filter_col_periode' => '2026']))->assertOk()->getFile()->getPathname();
+        $sheet = \PhpOffice\PhpSpreadsheet\IOFactory::load($path)->getActiveSheet()->toArray();
+        $this->assertSame(['ULT001', 'ULT003', 'ULT002'], array_column(array_slice($sheet, 1), 1));
+
+        $this->delete(route('antrian.tampilan.destroy'), ['jumlah' => 3, 'filter_col_periode' => '2026'])->assertSessionHas('success');
+        $this->assertSame(['ULT004'], DB::table('queues_production')->pluck('number')->all());
+        $this->assertSame(['LOKAL1'], Queue::pluck('number')->all());
+    }
+
+    public function test_hapus_dan_export_gagal_saat_production_mati(): void
+    {
+        $this->aktifkanSync();
+        Http::fake(['production.test/*' => Http::failedConnection()]);
+
+        $this->delete(route('antrian.tampilan.destroy'), ['jumlah' => 1])->assertSessionHas('error');
+        $this->get(route('antrian.export'))->assertRedirect()->assertSessionHas('error');
+        $this->assertSame(1, Queue::count());
+        $this->assertDatabaseCount('log_pengguna', 0);
+    }
+
+    public static function penulisan(): array
+    {
+        return [
+            'hapus tanpa filter' => [fn ($db) => $db->table('queues')->delete()],
+            'hapus tabel lain' => [fn ($db) => $db->table('users')->where('id', 1)->delete()],
+            'ubah' => [fn ($db) => $db->table('queues')->where('id', 1)->update(['status' => 'finished'])],
+            'tambah' => [fn ($db) => $db->table('queues')->insert(['number' => 'X'])],
+        ];
+    }
+
+    #[DataProvider('penulisan')]
+    public function test_koneksi_production_menolak_penulisan_lain(\Closure $tulis): void
     {
         $this->aktifkanSync();
         Http::fake();
 
         try {
-            Queue::on('production_api')->where('number', 'ULT001')->delete();
+            $tulis(DB::connection('production_api'));
             $this->fail('Penulisan seharusnya ditolak');
         } catch (\LogicException|\Illuminate\Database\QueryException $e) {
-            $this->assertStringContainsString('hanya untuk membaca', $e->getMessage());
+            $this->assertStringContainsString('tidak menerima perintah tulis', $e->getMessage());
         }
         Http::assertNothingSent();
     }
